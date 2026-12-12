@@ -169,3 +169,9 @@ Status: ✅ implementado e validado em desktop (`1440×900`) e mobile (`390×844
 - **Cabeçalho em 2 linhas:** Linha 1 com título dinâmico da seção ativa (`#header-section-title`), controles operacionais (`Modo Seguro / Piloto Automático`, `Rodar Ciclo`, `Pausar Automação`) e grupo utilitário discreto (`.header-utils`: `Conectar QR Code`, `Sincronizar leads.json`, `Trocar Token`); Linha 2 (`.telemetry-bar`) com pílulas uniformes de baixa poluição visual.
 - **Grid de 3 colunas (`.layout`):** `minmax(270px, 300px) minmax(420px, 1fr) minmax(350px, 390px)` no desktop, empilhando em `<= 1240px`.
 - **Contratos & Testes:** `113` IDs originais preservados (`0` ausentes; `119` IDs no total); `security.test.mjs` ✅, `smoke.test.mjs` ✅ (26/26) e validação Playwright desktop/mobile sem erros JS ou overflow horizontal. Próximas etapas: Etapa 2 (cards de KPIs) e Etapa 3 (interior da caixa de chat).
+
+## 17. Fase 1 — Refinamento Visual KPIs, Cabeçalho em 1 Linha e Capturas (concluída em 2026-12-11)
+Status: ✅ implementado e validado com capturas antes/depois em `automation/dashboard/.preview-check/` (`before.png`, `after.png`, `after-mobile.png`).
+- **Cabeçalho:** `.header-top` ajustado para manter título à esquerda, controles operacionais e `.header-utils` discretos alinhados na mesma linha em `1440×900`; `.telemetry-bar` em linha 2 compacta.
+- **Hierarquia dos 8 KPIs:** `.kpi-grid` compactado para 1 linha de 8 cards no desktop (`>= 1320px`), 4 colunas em tablet e 2 colunas no mobile, com valores em `#211D2B` e rótulos/subtítulos em `#777181`.
+- **Contratos & Testes:** `113/113` IDs originais preservados; `security.test.mjs` ✅, `smoke.test.mjs` ✅ (26/26), `kpiRows: 1`, `overflowX: false` e `pageErrors: 0` em `1440×900` e `390×844`.
