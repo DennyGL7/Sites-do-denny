@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Site-Denny — Central de Prospecção &amp; Negociação IA</title>
+  <style>
+    :root {
+      --sidebar-bg: #171525;
+      --sidebar-active: #3A2D59;
+      --accent: #8061D9;
+      --accent-hover: #6E4EC9;
+      --accent-soft: #EDE7FA;
+      --bg: #F6F5FA;
+      --surface: #FFFFFF;
+      --surface-2: #FAF9FD;
+      --border: #E4E0EE;
+      --text: #211D2B;
+      --muted: #777181;
+      --gold: #8061D9;
+      --gold-soft: #EDE7FA;
+      --green: #10B981;
+      --green-soft: #ECFDF5;
+      --green-text: #065F46;
+      --red: #EF4444;
+      --red-soft: #FEF2F2;
+      --red-text: #991B1B;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-text: #92400E;
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+      --shadow-sm: 0 1px 3px rgba(33, 29, 43, 0.05), 0 1px 2px rgba(33, 29, 43, 0.03);
+      --shadow-md: 0 6px 20px rgba(23, 21, 37, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Auth Banner (always above sidebar and header) */
+    .auth-banner {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 9999;
+      background: #171525;
+      border-bottom: 2px solid var(--accent);
+      padding: 10px 20px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 16px rgba(23, 21, 37, 0.35);
+    }
+    .auth-banner.open { display: flex; }
+    .auth-banner-msg { font-size: 13px; color: #EDE7FA; font-weight: 600; }
+    .auth-banner-form { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .auth-banner-form input[type="password"] {
+      width: 280px;
+      max-width: 70vw;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid #3A2D59;
+      background: #231F38;
+      color: #FFFFFF;
+      font-size: 13px;
+    }
+    .auth-banner-form input[type="password"]::placeholder { color: #A69EC0; }
+
+    /* App Shell: Fixed Graphite Sidebar + Light Main Workspace */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      color: #F4F2FA;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 2px 6px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .sidebar-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #8061D9 0%, #5B3EC4 100%);
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(128, 97, 217, 0.4);
+    }
+    .sidebar-brand-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+    .sidebar-brand-text strong { font-size: 14.5px; font-weight: 800; letter-spacing: 0.04em; color: #FFFFFF; }
+    .sidebar-brand-text span { font-size: 11px; color: #A8A2BC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+    .sidebar-section-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #847D9C;
+      padding: 12px 10px 4px;
+      font-weight: 700;
+    }
+    .sidebar-section-label:first-child { padding-top: 2px; }
+    .sidebar-link,
+    .tab-btn {
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #C9C3DA;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .sidebar-link svg,
+    .tab-btn svg { width: 17px; height: 17px; flex-shrink: 0; opacity: 0.85; stroke-width: 1.8; }
+    .sidebar-link:hover,
+    .tab-btn:hover {
+      background: var(--sidebar-active);
+      color: #FFFFFF;
+    }
+    .tab-btn.active {
+      background: var(--sidebar-active);
+      border-color: rgba(128, 97, 217, 0.55);
+      color: #FFFFFF;
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .tab-btn.active svg { color: #C5B3F7; opacity: 1; }
+    .nav-count-badge {
+      margin-left: auto;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .sidebar-footer {
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11.5px;
+      color: #9B94B3;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 21, 37, 0.55);
+      z-index: 35;
+    }
+    .sidebar-backdrop.open { display: block; }
+    .mobile-menu-btn {
+      display: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .main-shell {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 12px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand { display: flex; flex-direction: column; gap: 1px; }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .header-utils {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      padding-left: 8px;
+      border-left: 1px solid var(--border);
+    }
+    .telemetry-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid #F0EDF7;
+    }
+    .pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.accent { border-color: #DCD3F5; color: #5636B8; background: var(--accent-soft); }
+    .pill.danger { border-color: #FECACA; color: var(--red-text); background: var(--red-soft); }
+    .pill.ok { border-color: #A7F3D0; color: var(--green-text); background: var(--green-soft); }
+
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); background: var(--surface-2); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-primary { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #FFFFFF; }
+    .btn-success { background: var(--green); color: #FFFFFF; border-color: var(--green); }
+    .btn-success:hover { background: #059669; border-color: #059669; color: #FFFFFF; }
+    .btn-danger { border-color: #FECACA; color: var(--red-text); background: var(--red-soft); }
+    .btn-danger:hover { border-color: var(--red); background: #FEE2E2; }
+
+    .pause-banner {
+      background: var(--red-soft);
+      border-bottom: 1px solid #FECACA;
+      color: var(--red-text);
+      padding: 10px 22px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .pause-banner.open { display: flex; }
+
+    .niche-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 22px 0;
+    }
+    .niche-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .niche-btn {
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+    }
+    .niche-btn:hover { color: var(--text); }
+    .niche-btn.active { background: var(--accent); color: #FFFFFF; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 12px;
+      padding: 14px 22px 0;
+    }
+    @media (min-width: 1520px) { .kpi-grid { grid-template-columns: repeat(8, minmax(130px, 1fr)); } }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); }
+    .kpi-card.gold .kpi-value { color: var(--accent); }
+    .kpi-card.green .kpi-value { color: var(--green-text); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(270px, 300px) minmax(420px, 1fr) minmax(350px, 390px);
+      gap: 16px;
+      padding: 16px 22px 28px;
+      min-height: calc(100vh - 240px);
+    }
+    @media (max-width: 1240px) { .layout { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .filter-row {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .filter-chip.active { border-color: var(--accent); color: #5636B8; background: var(--accent-soft); }
+
+    .list {
+      overflow-y: auto;
+      max-height: 70vh;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lead-card {
+      text-align: left;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .lead-card:hover { border-color: #CBBDF2; background: var(--surface-2); }
+    .lead-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .lead-title { font-weight: 700; font-size: 13.5px; color: var(--text); }
+    .lead-meta { font-size: 12px; color: var(--muted); }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+    }
+    .badge.niche-barbearia { border-color: #CBBDF2; color: #5636B8; background: var(--accent-soft); }
+    .badge.niche-delivery { border-color: #FED7AA; color: #9A3412; background: #FFF7ED; }
+    .badge.stage-handoff_fechamento { border-color: #A7F3D0; color: var(--green-text); background: var(--green-soft); }
+    .badge.stage-venda_concluida { border-color: #6EE7B7; color: var(--green-text); background: var(--green-soft); }
+    .badge.stage-em_negociacao { border-color: #BFDBFE; color: #1E40AF; background: var(--blue-soft); }
+    .badge.stage-aguardando_resposta { border-color: #FDE68A; color: var(--amber-text); background: var(--amber-soft); }
+    .badge.stage-site_pronto { border-color: #CBBDF2; color: #5636B8; background: var(--accent-soft); }
+    .badge.stage-encerrado_sem_acordo { border-color: #FECACA; color: var(--red-text); background: var(--red-soft); }
+    .badge.prop-aprovada { border-color: #A7F3D0; color: var(--green-text); background: var(--green-soft); }
+    .badge.prop-pendente { border-color: #FDE68A; color: var(--amber-text); background: var(--amber-soft); }
+
+    .chat-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+    }
+    .chat-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .lead-dossier-bar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .lead-dossier-bar strong { color: var(--text); }
+
+    .proposal-box {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    textarea, select, input[type="text"], input[type="number"] {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea:focus, select:focus, input:focus { outline: 2px solid rgba(128, 97, 217, 0.25); border-color: var(--accent); }
+    textarea { width: 100%; resize: vertical; min-height: 68px; }
+
+    .messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      max-height: 36vh;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg);
+    }
+    .msg {
+      max-width: 84%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: var(--shadow-sm);
+    }
+    .msg.in { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .msg.out { align-self: flex-end; background: var(--accent-soft); border: 1px solid #CBBDF2; color: #211D2B; }
+    .msg-time { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); }
+
+    .sim-box {
+      border-top: 1px solid var(--border);
+      padding: 12px 14px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .input-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .input-row input[type="text"] { flex: 1; min-width: 200px; }
+    .notice { font-size: 12px; font-weight: 600; color: var(--accent); min-height: 16px; }
+
+    .handoff-card {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #A7F3D0;
+      background: var(--green-soft);
+      color: var(--green-text);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .rules-box {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rules-box strong { color: var(--accent); }
+
+    .qr-panel {
+      margin: 14px 22px 0;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #CBBDF2;
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+      display: none;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .qr-panel.open { display: flex; }
+    .qr-panel img { width: 180px; height: 180px; border-radius: 10px; background: #fff; padding: 8px; border: 1px solid var(--border); }
+
+    .container-pad { padding: 16px 22px 28px; display: flex; flex-direction: column; gap: 16px; }
+    .card-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .form-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; background: var(--surface-2); }
+    .inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: var(--shadow-md);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      header { padding: 12px 16px; }
+      .niche-bar, .kpi-grid, .layout, .container-pad { padding-left: 16px; padding-right: 16px; }
+      .qr-panel { margin-left: 16px; margin-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-banner" id="auth-banner" role="region" aria-label="Autenticação do Dashboard">
+    <span class="auth-banner-msg" id="auth-banner-msg">Autenticação necessária: informe o DASHBOARD_AUTH_TOKEN.</span>
+    <form class="auth-banner-form" id="auth-banner-form">
+      <input type="password" id="auth-token-input" placeholder="Cole o DASHBOARD_AUTH_TOKEN" autocomplete="off">
+      <button type="submit" class="btn btn-primary btn-sm" id="btn-auth-save">Salvar Token</button>
+    </form>
+  </div>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar" aria-label="Navegação principal">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div class="sidebar-brand-text">
+          <strong>SITE-DENNY</strong>
+          <span>Central Comercial IA</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Seções do painel">
+        <span class="sidebar-section-label">Painel</span>
+        <a href="#sec-overview" class="sidebar-link" id="nav-overview-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Visão Geral</span>
+        </a>
+        <button type="button" class="tab-btn active" data-tab="operacao">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Leads &amp; Demos</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="prospeccao">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Prospecção (10/dia)</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="aprovacao">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Fila de Aprovação</span>
+          <span class="nav-count-badge" id="tab-approval-count">0</span>
+        </button>
+
+        <span class="sidebar-section-label">Infraestrutura</span>
+        <button type="button" class="tab-btn" data-tab="whatsapp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>WhatsApp &amp; Docker</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="governanca">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Governança &amp; Logs</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>Modo: Baileys Nativo</span>
+        <span>Fuso: America/Recife</span>
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header>
+        <div class="header-top">
+          <div class="header-left">
+            <button type="button" class="mobile-menu-btn" id="btn-sidebar-toggle" aria-label="Abrir menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <div class="brand">
+              <h1 id="header-section-title">Leads &amp; Demos</h1>
+              <span>SITE-DENNY · Central Comercial IA · Multi-Nicho</span>
+            </div>
+          </div>
+          <div class="header-actions">
+            <div id="mode-switch" style="display:inline-flex; gap:4px; background:var(--bg); padding:3px; border-radius:9px; border:1px solid var(--border);">
+              <button type="button" class="btn btn-sm btn-success" id="btn-mode-safe" title="Agentes 1-3 rodam sozinhos; 1º disparo aguarda seu clique; Agente 4 responde automaticamente.">Modo Seguro</button>
+              <button type="button" class="btn btn-sm" id="btn-mode-auto" title="Dispara o 1º contato automaticamente a cada 45s-90s entre 09h e 18h.">Piloto Automático Total</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-pipeline-tick">Rodar Ciclo</button>
+            <button type="button" class="btn btn-sm btn-danger" id="btn-global-pause">Pausar Automação</button>
+            <div class="header-utils">
+              <button type="button" class="btn btn-sm" id="btn-qr">Conectar QR Code</button>
+              <button type="button" class="btn btn-sm" id="btn-sync">Sincronizar leads.json</button>
+              <button type="button" class="btn btn-sm" id="btn-auth-change" style="display:none;">Trocar Token</button>
+            </div>
+          </div>
+        </div>
+        <div class="telemetry-bar" aria-label="Telemetria do sistema">
+          <span class="pill accent" id="pill-provider">WhatsApp: ...</span>
+          <span class="pill" id="pill-ai">IA: ...</span>
+          <span class="pill" id="pill-pipeline">Pipeline 30s: Modo Seguro</span>
+          <span class="pill" id="pill-cap">Contatos hoje: 0/6</span>
+          <span class="pill" id="pill-prospect-cap">Prospecção hoje: 0/10</span>
+        </div>
+      </header>
+
+      <div class="pause-banner" id="pause-banner">
+        <span id="pause-banner-text">Automação pausada.</span>
+        <button type="button" class="btn btn-success" id="btn-banner-resume">Retomar Automação</button>
+      </div>
+
+      <section class="qr-panel" id="qr-panel">
+        <img id="qr-img" alt="QR Code WhatsApp" style="display:none;">
+        <div>
+          <strong id="qr-title">Conexão WhatsApp (Baileys Nativo · ./auth_info)</strong>
+          <p id="qr-text" style="margin:6px 0; color: var(--muted); font-size: 13px;"></p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-danger" id="btn-qr-reset">Desconectar / Limpar Sessão</button>
+            <button type="button" class="btn" id="btn-qr-close">Fechar</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-overview" aria-label="Visão Geral">
+        <section class="niche-bar" aria-label="Filtro de nicho">
+          <div class="niche-pills" id="niche-selector">
+            <button type="button" class="niche-btn active" data-niche="todos">Todos os Nichos</button>
+            <button type="button" class="niche-btn" data-niche="barbearia">Barbearias</button>
+            <button type="button" class="niche-btn" data-niche="delivery">Pizzarias &amp; Hamburguerias</button>
+          </div>
+          <span id="niche-context-label" style="font-size:12px; color:var(--muted);">Visão consolidada · Teto global de 6 contatos/dia</span>
+        </section>
+
+        <!-- 8-Card Funnel & Commercial Results -->
+        <section class="kpi-grid" aria-label="Indicadores do funil comercial">
+          <div class="kpi-card">
+            <span class="kpi-label">Encontradas</span>
+            <span class="kpi-value" id="kpi-found">0</span>
+            <span class="kpi-sub">Total analisado</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Qualificadas</span>
+            <span class="kpi-value" id="kpi-qualified">0</span>
+            <span class="kpi-sub">Ativas sem site próprio</span>
+          </div>
+          <div class="kpi-card gold">
+            <span class="kpi-label">Demos (Criadas / Pub.)</span>
+            <span class="kpi-value" id="kpi-demos">0 / 0</span>
+            <span class="kpi-sub">Cloudflare temporário</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Contatos Realizados</span>
+            <span class="kpi-value" id="kpi-outreach">0</span>
+            <span class="kpi-sub">Aprovações: <span id="kpi-pending-approval">0</span></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Respostas Recebidas</span>
+            <span class="kpi-value" id="kpi-replies">0</span>
+            <span class="kpi-sub">Taxa: <span id="kpi-reply-rate">0%</span></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Em Negociação / Handoff</span>
+            <span class="kpi-value" id="kpi-negotiating">0</span>
+            <span class="kpi-sub">Conversas ativas</span>
+          </div>
+          <div class="kpi-card green">
+            <span class="kpi-label">Vendas Concluídas</span>
+            <span class="kpi-value" id="kpi-sales">0</span>
+            <span class="kpi-sub">Conversão: <span id="kpi-conv-rate">0%</span></span>
+          </div>
+          <div class="kpi-card gold">
+            <span class="kpi-label">Receita / Custo Est.</span>
+            <span class="kpi-value" id="kpi-revenue">R$ 0</span>
+            <span class="kpi-sub">Custo est.: <span id="kpi-cost">R$ 0,00</span></span>
+          </div>
+        </section>
+      </section>
+
+      <!-- TAB 1: Operação & Conversas (3 colunas estilo WhatsApp Web) -->
+      <section class="tab-panel active" id="tab-operacao">
+        <main class="layout">
+          <!-- Coluna Esquerda: Lista Compacta de Leads -->
+          <section class="panel">
+            <div class="panel-head">
+              <span id="leads-panel-title">Leads</span>
+              <span id="leads-count">0</span>
+            </div>
+            <div class="filter-row" id="lead-filters">
+              <button type="button" class="filter-chip active" data-filter="todos">Todos</button>
+              <button type="button" class="filter-chip" data-filter="aprovacao">Aprovar</button>
+              <button type="button" class="filter-chip" data-filter="negociacao">Negociação</button>
+              <button type="button" class="filter-chip" data-filter="handoff">Handoff</button>
+              <button type="button" class="filter-chip" data-filter="vendas">Vendas</button>
+            </div>
+            <div class="list" id="leads-list" style="max-height:74vh;"></div>
+          </section>
+
+          <!-- Coluna Central: Chat & Ações de Site/Demo -->
+          <section class="panel">
+            <div class="chat-header">
+              <div>
+                <div id="chat-lead-name" style="font-weight:700; font-size:15px;">Selecione uma barbearia</div>
+                <div id="chat-lead-meta" style="font-size:12px; color:var(--muted);"></div>
+              </div>
+              <div class="chat-actions">
+                <a class="btn btn-primary" id="btn-view-demo" href="#" target="_blank" rel="noopener noreferrer">Ver Demo</a>
+                <button type="button" class="btn" id="btn-deploy-demo" disabled>Publicar / Atualizar Site</button>
+                <a class="btn" id="btn-wa-direct" href="#" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+                <button type="button" class="btn btn-success" id="btn-toggle-pause">IA: Ligada</button>
+              </div>
+            </div>
+
+            <div class="messages" id="messages-box" style="max-height:54vh; min-height:300px;"></div>
+
+            <div class="sim-box">
+              <form class="input-row" id="manual-form">
+                <input type="text" id="manual-input" placeholder="Digite sua resposta manual (pausa a IA automaticamente)..." autocomplete="off">
+                <button type="submit" class="btn btn-primary">Enviar</button>
+              </form>
+
+              <details id="test-mode-drawer" style="border-top:1px solid var(--border); padding-top:8px;">
+                <summary style="cursor:pointer; font-size:12px; color:var(--muted); user-select:none;">
+                  Modo Teste (simular respostas do cliente, gerar/validar demo e ignorar horário)
+                </summary>
+                <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+                  <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <label class="inline-check" id="wrap-force-hours" title="Disponível apenas quando envio real está travado">
+                      <input type="checkbox" id="chk-force-hours"> Ignorar horário (simulação)
+                    </label>
+                    <button type="button" class="btn btn-sm" id="btn-generate-demo">Gerar Demo</button>
+                    <button type="button" class="btn btn-sm" id="btn-publish-dryrun">Validar / Publicar Cloudflare</button>
+                  </div>
+                  <div class="chips" id="quick-chips">
+                    <button type="button" class="chip" data-text="Quanto custa esse site?">Quanto custa?</button>
+                    <button type="button" class="chip" data-text="Tem mensalidade todo mês?">Tem mensalidade?</button>
+                    <button type="button" class="chip" data-text="Achei caro, consegue desconto à vista no Pix?">Pedir desconto (Piso R$ 250)</button>
+                    <button type="button" class="chip" data-text="Já uso AppBarber e Instagram">Já uso AppBarber</button>
+                    <button type="button" class="chip" data-text="Gostei! Quero fechar, pode mandar o Pix">Quero fechar (Handoff)</button>
+                    <button type="button" class="chip" data-text="Não tenho interesse, pode parar">Não tenho interesse (Opt-out)</button>
+                  </div>
+                  <form class="input-row" id="sim-form">
+                    <input type="text" id="sim-input" placeholder="Simular resposta recebida do cliente no WhatsApp..." autocomplete="off">
+                    <button type="submit" class="btn">Simular Resposta</button>
+                  </form>
+                </div>
+              </details>
+              <div class="notice" id="notice-box"></div>
+            </div>
+          </section>
+
+          <!-- Coluna Direita: Proposta, Registro de Venda & Handoff -->
+          <section class="panel" style="overflow-y:auto; max-height:82vh;">
+            <div class="panel-head">
+              <span>Aprovação da 1ª Proposta</span>
+              <span class="badge" id="detail-proposal-status">rascunho</span>
+            </div>
+
+            <div class="lead-dossier-bar" id="lead-dossier-bar">
+              <div><strong>Fonte:</strong> <span id="detail-fonte">-</span> · <strong>Score:</strong> <span id="detail-score">-</span></div>
+              <div><strong>Motivo:</strong> <span id="detail-motivo">-</span></div>
+            </div>
+
+            <div class="proposal-box" id="proposal-box">
+              <select id="proposal-package" style="width:100%;">
+                <option value="site_profissional">Site Profissional — R$ 297 (hospedagem Cloudflare + 2 alterações grátis)</option>
+                <option value="cardapio_digital">Cardápio Digital Delivery — R$ 297 (sem comissão + pedidos no WhatsApp)</option>
+              </select>
+              <textarea id="proposal-text" placeholder="Texto da proposta personalizada..." style="min-height:110px;"></textarea>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn" id="btn-regen-proposal">Gerar com IA</button>
+                <button type="button" class="btn" id="btn-save-proposal">Salvar</button>
+                <button type="button" class="btn btn-success" id="btn-approve-proposal">Aprovar</button>
+                <button type="button" class="btn btn-danger" id="btn-reject-proposal">Rejeitar</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-outreach" style="width:100%; justify-content:center;">
+                Enviar 1º Contato (WhatsApp)
+              </button>
+            </div>
+
+            <div class="panel-head" style="border-top:1px solid var(--border);">
+              <span>Fechamento / Venda</span>
+            </div>
+            <div style="padding:12px 14px; display:flex; flex-direction:column; gap:8px; border-bottom:1px solid var(--border);">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-success" id="btn-win-297" style="flex:1; justify-content:center;">Registrar Venda (R$ 297)</button>
+                <button type="button" class="btn btn-success" id="btn-win-397" style="flex:1; justify-content:center;">Registrar Venda (R$ 397)</button>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input type="number" id="outcome-value" value="297" min="250" step="1" style="width:90px;" title="Outro valor (R$)">
+                <button type="button" class="btn" id="btn-close-win">Outro Valor</button>
+                <button type="button" class="btn btn-danger" id="btn-close-loss" style="margin-left:auto;">Sem Interesse</button>
+              </div>
+            </div>
+
+            <div class="panel-head">
+              <span>Fila de Handoff</span>
+              <span id="handoffs-count">0</span>
+            </div>
+            <div class="list" id="handoffs-list" style="max-height:24vh;"></div>
+
+            <div class="rules-box">
+              <strong>Regras Comerciais Ativas</strong>
+              <div>• Site Profissional: <b>R$ 297</b> (único, <b>hospedagem gratuita Cloudflare</b> + <b>2 alterações grátis</b>; domínio opcional)</div>
+              <div>• Após as 2 grátis: <b>R$ 30/alteração</b> avulsa ou <b>R$ 60/mês</b> opcional</div>
+              <div>• Desconto máx.: <b>15% no Pix (piso R$ 250)</b> só sob objeção</div>
+            </div>
+          </section>
+        </main>
+      </section>
+
+      <!-- TAB 2: Prospecção -->
+      <section class="tab-panel" id="tab-prospeccao">
+        <div class="container-pad">
+          <div class="card-section">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
+              <div>
+                <strong style="font-size:15px;">Motor de Prospecção Multi-Nicho (até 10/dia por nicho)</strong>
+                <div style="font-size:12px; color:var(--muted);">Filtra estabelecimentos ativos sem site/cardápio próprio (ou presos a apps pagos), evita duplicidades e valida WhatsApp.</div>
+              </div>
+              <div class="form-grid">
+                <label class="field">
+                  Nicho
+                  <select id="prospect-niche">
+                    <option value="barbearia">Barbearias</option>
+                    <option value="delivery">Pizzarias &amp; Hamburguerias (Delivery)</option>
+                  </select>
+                </label>
+                <label class="field">
+                  Fonte
+                  <select id="prospect-mode">
+                    <option value="google_maps_web">Google Maps Web (100% Gratuito via Playwright)</option>
+                    <option value="simulacao">Simulação Local</option>
+                  </select>
+                </label>
+                <label class="field">
+                  Cidade (PE)
+                  <select id="prospect-city">
+                    <option value="">Todas (Abreu e Lima, Igarassu, Paulista)</option>
+                    <option value="Abreu e Lima">Abreu e Lima</option>
+                    <option value="Igarassu">Igarassu</option>
+                    <option value="Paulista">Paulista</option>
+                  </select>
+                </label>
+                <label class="field">
+                  Quantidade (1–10)
+                  <input type="number" id="prospect-limit" value="10" min="1" max="10" style="width:85px;">
+                </label>
+                <button type="button" class="btn btn-primary" id="btn-run-prospect">Executar Prospecção</button>
+                <button type="button" class="btn btn-success" id="btn-run-batch">Buscar + Gerar &amp; Publicar Demos</button>
+              </div>
+            </div>
+            <div class="notice" id="prospect-notice"></div>
+          </div>
+
+          <div class="card-section">
+            <strong>Histórico de Execuções de Prospecção</strong>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data/Hora</th>
+                    <th>Nicho</th>
+                    <th>Modo</th>
+                    <th>Cidade / Filtro</th>
+                    <th>Encontradas</th>
+                    <th>Qualificadas</th>
+                    <th>Duplicadas</th>
+                    <th>Blocklist</th>
+                    <th>Descartadas</th>
+                  </tr>
+                </thead>
+                <tbody id="runs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Fila de Aprovação -->
+      <section class="tab-panel" id="tab-aprovacao">
+        <div class="container-pad">
+          <div class="card-section">
+            <strong>Propostas Aguardando Revisão Humana Obrigatória</strong>
+            <div style="font-size:12px; color:var(--muted);">Nenhum primeiro contato é enviado automaticamente sem a sua aprovação prévia.</div>
+            <div id="approval-queue-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Governança, Blocklist & Logs -->
+      <section class="tab-panel" id="tab-governanca">
+        <div class="container-pad">
+          <div class="card-section">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
+              <div>
+                <strong>Integração Gemini API (Agente Comercial)</strong>
+                <div style="font-size:12px; color:var(--muted);" id="gemini-status-text">Verificando modo de IA...</div>
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-test-gemini">Testar Conexão Gemini</button>
+            </div>
+            <div class="notice" id="gemini-test-notice"></div>
+          </div>
+
+          <div class="card-section">
+            <strong>Skills Modulares dos 4 Agentes (<code>.agent/skills/</code>)</strong>
+            <div style="font-size:12px; color:var(--muted);" id="pipeline-last-summary">Último ciclo: aguardando execução...</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Agente</th>
+                    <th>Arquivo Skill</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="skills-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card-section">
+            <strong>Blocklist Permanente (Opt-outs e Empresas Recusadas)</strong>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Empresa</th>
+                    <th>Telefone</th>
+                    <th>Motivo</th>
+                    <th>Data</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody id="blocklist-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card-section">
+            <strong>Logs de Auditoria &amp; Erros do Sistema</strong>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data/Hora</th>
+                    <th>Nível</th>
+                    <th>Categoria</th>
+                    <th>Lead</th>
+                    <th>Mensagem</th>
+                  </tr>
+                </thead>
+                <tbody id="logs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: WhatsApp & Docker -->
+      <section class="tab-panel" id="tab-whatsapp">
+        <div class="container-pad">
+          <div class="card-section">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
+              <div>
+                <strong style="font-size:15px;">Configuração WhatsApp (@whiskeysockets/baileys) &amp; Travas de Segurança</strong>
+                <div style="font-size:12px; color:var(--muted);">Sessão salva localmente em <code>./auth_info</code> sem banco externo. Envios reais só ocorrem com <code>ALLOW_REAL_WHATSAPP_SEND=true</code>.</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <span class="pill" id="wa-mode-pill">Modo: ...</span>
+                <button type="button" class="btn" id="btn-wa-test">Testar Conexão WhatsApp</button>
+                <button type="button" class="btn btn-primary" id="btn-wa-qr-tab">Conectar QR Code (WhatsApp)</button>
+                <button type="button" class="btn btn-danger" id="btn-wa-disconnect">Desconectar / Limpar Sessão</button>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">
+              <strong>Pasta de sessão:</strong> <span id="wa-auth-dir">./auth_info</span> ·
+              <strong>Estado:</strong> <span id="wa-conn-state">-</span>
+            </div>
+            <div class="notice" id="wa-test-notice"></div>
+          </div>
+
+          <div class="card-section">
+            <strong>Checklist de Segurança &amp; Prontidão</strong>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Verificação</th>
+                    <th>Status</th>
+                    <th>Detalhe</th>
+                  </tr>
+                </thead>
+                <tbody id="wa-checklist-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card-section">
+            <strong>Docker Enxuto (Container Único Node.js)</strong>
+            <div style="font-size:13px; color:var(--muted); display:flex; flex-direction:column; gap:6px;">
+              <div>• <strong>Subir o sistema completo (Agente + Painel + Baileys):</strong> <code>docker compose up -d</code></div>
+              <div>• <strong>Conectar WhatsApp:</strong> clique em <b>Conectar QR Code (WhatsApp)</b> no topo e escaneie pelo celular.</div>
+              <div>• <strong>Liberar envio real:</strong> ajuste <code>ALLOW_REAL_WHATSAPP_SEND=true</code> no <code>.env</code> e rode <code>docker compose up -d</code>.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      leads: [],
+      selectedId: null,
+      handoffs: [],
+      status: null,
+      runs: [],
+      blocklist: [],
+      logs: [],
+      waConfig: null,
+      pipelineStatus: null,
+      niche: "todos",
+      filter: "todos",
+      activeTab: "operacao",
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function setNotice(msg) {
+      $("notice-box").textContent = msg || "";
+    }
+
+    function fmtBRL(n) {
+      return Number(n || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    const AUTH_TOKEN_KEY = "dashboardAuthToken";
+
+    function updateAuthChangeButton() {
+      const btn = $("btn-auth-change");
+      if (!btn) return;
+      btn.style.display = localStorage.getItem(AUTH_TOKEN_KEY) ? "" : "none";
+    }
+
+    function showAuthBanner(message) {
+      const banner = $("auth-banner");
+      const msgEl = $("auth-banner-msg");
+      if (!banner) return;
+      const alreadyOpen = banner.classList.contains("open");
+      if (msgEl && message) msgEl.textContent = message;
+      if (!alreadyOpen) {
+        banner.classList.add("open");
+        const input = $("auth-token-input");
+        if (input) input.focus();
+      }
+      updateAuthChangeButton();
+    }
+
+    function hideAuthBanner() {
+      const banner = $("auth-banner");
+      if (banner) banner.classList.remove("open");
+      updateAuthChangeButton();
+    }
+
+    async function api(url, opts = {}) {
+      const token = localStorage.getItem(AUTH_TOKEN_KEY) || "";
+      const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(url, { ...opts, headers });
+      if (res.status === 401) {
+        if (token) {
+          localStorage.removeItem(AUTH_TOKEN_KEY);
+          showAuthBanner("Token inválido ou expirado. Cole o DASHBOARD_AUTH_TOKEN.");
+        } else {
+          showAuthBanner("Autenticação necessária: cole o DASHBOARD_AUTH_TOKEN.");
+        }
+      } else if (res.ok) {
+        hideAuthBanner();
+      }
+      return res.json();
+    }
+
+    function renderStatus() {
+      const s = state.status;
+      if (!s) return;
+      const mode = s.provider?.mode || "mock";
+      const conn = s.provider?.state || "desconectado";
+      $("pill-provider").textContent = `WhatsApp: ${mode} (${conn})`;
+      $("pill-ai").textContent = `IA: ${s.aiMode}`;
+      $("pill-cap").textContent = `Contatos hoje: ${s.outreachToday}/${s.dailyLimit}`;
+      $("pill-prospect-cap").textContent = `Prospecção hoje: ${s.prospectedToday}/${s.dailyProspectLimit}`;
+
+      const opMode = s.operationMode || "modo_seguro";
+      const safeBtn = $("btn-mode-safe");
+      const autoBtn = $("btn-mode-auto");
+      if (opMode === "piloto_automatico") {
+        safeBtn.className = "btn btn-sm";
+        autoBtn.className = "btn btn-sm btn-primary";
+        $("pill-pipeline").textContent = "Pipeline 30s: Piloto Automático";
+      } else {
+        safeBtn.className = "btn btn-sm btn-success";
+        autoBtn.className = "btn btn-sm";
+        $("pill-pipeline").textContent = "Pipeline 30s: Modo Seguro";
+      }
+
+      const forceChk = $("chk-force-hours");
+      const forceWrap = $("wrap-force-hours");
+      if (mode === "mock") {
+        forceChk.disabled = false;
+        forceWrap.style.opacity = "1";
+      } else {
+        forceChk.checked = false;
+        forceChk.disabled = true;
+        forceWrap.style.opacity = "0.45";
+      }
+
+      const pauseBtn = $("btn-global-pause");
+      const banner = $("pause-banner");
+      if (s.globalPaused) {
+        pauseBtn.textContent = "Retomar Automação";
+        pauseBtn.className = "btn btn-success";
+        banner.classList.add("open");
+        $("pause-banner-text").textContent = `Automação pausada: ${s.pausedReason || "Pausa manual"}`;
+      } else {
+        pauseBtn.textContent = "Pausar Automação";
+        pauseBtn.className = "btn btn-danger";
+        banner.classList.remove("open");
+      }
+
+      const m = s.metrics || {};
+      $("kpi-found").textContent = String(m.empresas_encontradas ?? 0);
+      $("kpi-qualified").textContent = String(m.empresas_qualificadas ?? 0);
+      $("kpi-demos").textContent = `${m.demos_criadas ?? 0} / ${m.demos_publicadas ?? 0}`;
+      $("kpi-outreach").textContent = String(m.contatos_realizados ?? 0);
+      $("kpi-pending-approval").textContent = String(m.aguardando_aprovacao_proposta ?? 0);
+      $("tab-approval-count").textContent = String(m.aguardando_aprovacao_proposta ?? 0);
+      $("kpi-replies").textContent = String(m.respostas_recebidas ?? 0);
+      $("kpi-reply-rate").textContent = `${m.taxa_resposta_percent ?? 0}%`;
+      $("kpi-negotiating").textContent = String(m.negociacoes_andamento ?? 0);
+      $("kpi-sales").textContent = String(m.vendas_concluidas ?? 0);
+      $("kpi-conv-rate").textContent = `${m.taxa_conversao_percent ?? 0}%`;
+      $("kpi-revenue").textContent = fmtBRL(m.receita_fechada_brl ?? 0);
+      $("kpi-cost").textContent = fmtBRL(m.custo_estimado_total_brl ?? 0);
+    }
+
+    function filteredLeads() {
+      return state.leads.filter((l) => {
+        if (state.filter === "barbearias") {
+          return /barbear|barber/i.test(`${l.subnicho || ""} ${l.nome || ""}`);
+        }
+        if (state.filter === "aprovacao") {
+          return (l.proposal_status === "pendente_aprovacao" || l.proposal_status === "rascunho") && !l.opt_out;
+        }
+        if (state.filter === "negociacao") {
+          return l.stage === "em_negociacao" || l.stage === "aguardando_resposta";
+        }
+        if (state.filter === "handoff") {
+          return l.stage === "handoff_fechamento";
+        }
+        if (state.filter === "vendas") {
+          return l.stage === "venda_concluida" || l.closed_outcome === "venda_concluida";
+        }
+        return true;
+      });
+    }
+
+    function renderLeads() {
+      const box = $("leads-list");
+      box.replaceChildren();
+      const visible = filteredLeads();
+      $("leads-count").textContent = `${visible.length}/${state.leads.length}`;
+
+      for (const lead of visible) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lead-card" + (lead.id === state.selectedId ? " active" : "");
+        btn.addEventListener("click", () => selectLead(lead.id));
+
+        const title = document.createElement("div");
+        title.className = "lead-title";
+        title.textContent = lead.nome;
+
+        const meta = document.createElement("div");
+        meta.className = "lead-meta";
+        meta.textContent = [lead.bairro, lead.cidade, lead.whatsapp].filter(Boolean).join(" · ");
+
+        const badges = document.createElement("div");
+        badges.className = "badges";
+
+        const nicheBadge = document.createElement("span");
+        const isDel = lead.niche === "delivery";
+        nicheBadge.className = `badge ${isDel ? "niche-delivery" : "niche-barbearia"}`;
+        nicheBadge.textContent = isDel ? "Delivery" : "Barbearia";
+        badges.appendChild(nicheBadge);
+
+        const st = document.createElement("span");
+        st.className = `badge stage-${lead.stage}`;
+        st.textContent = lead.stage;
+        badges.appendChild(st);
+
+        const prop = document.createElement("span");
+        prop.className = `badge ${lead.proposal_status === "aprovada" ? "prop-aprovada" : "prop-pendente"}`;
+        prop.textContent = lead.proposal_status === "aprovada" ? "proposta ok" : lead.proposal_status || "rascunho";
+        badges.appendChild(prop);
+
+        if (lead.qualification_score) {
+          const sc = document.createElement("span");
+          sc.className = "badge";
+          sc.textContent = `${lead.qualification_score} pts`;
+          badges.appendChild(sc);
+        }
+
+        if (lead.bot_paused) {
+          const b = document.createElement("span");
+          b.className = "badge";
+          b.textContent = lead.opt_out ? "opt-out" : "IA pausada";
+          badges.appendChild(b);
+        }
+
+        btn.append(title, meta, badges);
+        box.appendChild(btn);
+      }
+    }
+
+    function updateQuickChipsForLead(lead) {
+      const box = $("quick-chips");
+      if (!box) return;
+      const isDel = lead?.niche === "delivery";
+      const chips = isDel
+        ? [
+            ["Pode mandar o link da prévia!", "Pode mandar o link!"],
+            ["Quanto custa esse cardápio?", "Quanto custa?"],
+            ["Já uso iFood, por que teria cardápio próprio?", "Já uso iFood"],
+            ["Tem mensalidade ou comissão por pedido?", "Tem mensalidade?"],
+            ["Achei caro, consegue desconto à vista no Pix?", "Pedir desconto (Piso R$ 250)"],
+            ["Gostei! Quero fechar, pode mandar o Pix", "Quero fechar (Handoff)"],
+            ["Não tenho interesse, pode parar", "Não tenho interesse (Opt-out)"],
+          ]
+        : [
+            ["Pode mandar o link!", "Pode mandar o link!"],
+            ["Quanto custa esse site?", "Quanto custa?"],
+            ["Tem mensalidade todo mês?", "Tem mensalidade?"],
+            ["Achei caro, consegue desconto à vista no Pix?", "Pedir desconto (Piso R$ 250)"],
+            ["Já uso AppBarber e Instagram", "Já uso AppBarber"],
+            ["Gostei! Quero fechar, pode mandar o Pix", "Quero fechar (Handoff)"],
+            ["Não tenho interesse, pode parar", "Não tenho interesse (Opt-out)"],
+          ];
+      box.replaceChildren();
+      for (const [text, label] of chips) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.dataset.text = text;
+        btn.textContent = label;
+        box.appendChild(btn);
+      }
+    }
+
+    function renderLeadDetail(lead, messages) {
+      $("chat-lead-name").textContent = lead ? lead.nome : "Selecione um lead";
+      const nicheLabel = lead?.niche === "delivery" ? "Delivery" : "Barbearia";
+      $("chat-lead-meta").textContent = lead
+        ? `${nicheLabel} · ${lead.whatsapp || "Sem telefone"} · Estágio: ${lead.stage} · ${lead.bot_paused ? "IA pausada" : "IA ativa"}`
+        : "";
+      updateQuickChipsForLead(lead);
+
+      $("detail-fonte").textContent = lead?.fonte_dados || "-";
+      $("detail-score").textContent = lead?.qualification_score ? `${lead.qualification_score}/100` : "-";
+      $("detail-motivo").textContent = lead?.motivo_selecao || "-";
+
+      $("detail-proposal-status").textContent = lead?.proposal_status || "rascunho";
+      $("detail-proposal-status").className = `badge ${lead?.proposal_status === "aprovada" ? "prop-aprovada" : "prop-pendente"}`;
+      $("proposal-package").value = lead?.proposal_package || (lead?.niche === "delivery" ? "cardapio_digital" : "site_profissional");
+      $("proposal-text").value = lead?.proposal_text || "";
+
+      const pauseBtn = $("btn-toggle-pause");
+      if (lead?.bot_paused) {
+        pauseBtn.textContent = "IA: Pausada";
+        pauseBtn.className = "btn btn-danger";
+      } else {
+        pauseBtn.textContent = "IA: Ligada";
+        pauseBtn.className = "btn btn-success";
+      }
+      $("btn-wa-direct").href = lead?.whatsapp_digits
+        ? `https://wa.me/${encodeURIComponent(lead.whatsapp_digits)}`
+        : "#";
+
+      const demoBtn = $("btn-view-demo");
+      const deployBtn = $("btn-deploy-demo");
+      if (lead?.demo_url) {
+        demoBtn.href = lead.demo_url;
+        demoBtn.textContent = "Ver Demo";
+        demoBtn.style.opacity = "1";
+        demoBtn.style.pointerEvents = "auto";
+      } else {
+        demoBtn.href = "#";
+        demoBtn.textContent = "Sem Demo";
+        demoBtn.style.opacity = "0.45";
+        demoBtn.style.pointerEvents = "none";
+      }
+      if (deployBtn) {
+        deployBtn.dataset.slug = lead?.id || "";
+        deployBtn.disabled = !lead;
+        if (!deployBtn.dataset.loading) {
+          deployBtn.textContent = "Publicar / Atualizar Site";
+        }
+      }
+
+      if (state.status?.aiMode) {
+        $("gemini-status-text").textContent = `Modo ativo: ${state.status.aiMode}`;
+      }
+
+      const box = $("messages-box");
+      box.replaceChildren();
+
+      if (!messages || messages.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.color = "#9ca3af";
+        empty.style.fontSize = "13px";
+        empty.textContent = "Nenhuma mensagem ainda. Aprove a proposta acima e clique em 'Enviar 1º Contato'.";
+        box.appendChild(empty);
+        return;
+      }
+
+      for (const m of messages) {
+        const bubble = document.createElement("div");
+        bubble.className = `msg ${m.direction === "out" ? "out" : "in"}`;
+        bubble.textContent = m.body;
+
+        const ts = document.createElement("span");
+        ts.className = "msg-time";
+        const sender = m.direction === "out" ? (m.author || "Automação") : "Cliente";
+        ts.textContent = `${sender} · ${new Date(m.created_at).toLocaleTimeString("pt-BR")}`;
+        bubble.appendChild(ts);
+        box.appendChild(bubble);
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderHandoffs() {
+      const box = $("handoffs-list");
+      box.replaceChildren();
+      $("handoffs-count").textContent = String(state.handoffs.filter((h) => h.status === "pendente").length);
+
+      if (state.handoffs.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.color = "#9ca3af";
+        empty.style.fontSize = "13px";
+        empty.textContent = "Nenhum fechamento pendente ainda.";
+        box.appendChild(empty);
+        return;
+      }
+
+      for (const h of state.handoffs) {
+        const card = document.createElement("div");
+        card.className = "handoff-card";
+
+        const title = document.createElement("strong");
+        title.textContent = `${h.lead_nome} (${h.status})`;
+
+        const sum = document.createElement("div");
+        sum.textContent = h.summary;
+
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.gap = "6px";
+        actions.style.flexWrap = "wrap";
+
+        const btnFocus = document.createElement("button");
+        btnFocus.type = "button";
+        btnFocus.className = "btn";
+        btnFocus.textContent = "Abrir Conversa";
+        btnFocus.addEventListener("click", () => selectLead(h.lead_id));
+
+        const link = document.createElement("a");
+        link.className = "btn btn-primary";
+        link.textContent = "WhatsApp";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.href = `https://wa.me/${encodeURIComponent(h.whatsapp_digits || "")}`;
+
+        actions.append(btnFocus, link);
+        card.append(title, sum, actions);
+        box.appendChild(card);
+      }
+    }
+
+    function renderRuns() {
+      const tbody = $("runs-tbody");
+      tbody.replaceChildren();
+      for (const r of state.runs) {
+        const tr = document.createElement("tr");
+        const cols = [
+          new Date(r.created_at).toLocaleString("pt-BR"),
+          r.niche === "delivery" ? "Delivery" : "Barbearia",
+          r.mode,
+          r.city || r.query || "-",
+          String(r.found_count),
+          String(r.qualified_count),
+          String(r.skipped_duplicates),
+          String(r.skipped_blocklist),
+          String(r.skipped_unqualified),
+        ];
+        for (const c of cols) {
+          const td = document.createElement("td");
+          td.textContent = c;
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderApprovalQueue() {
+      const box = $("approval-queue-list");
+      box.replaceChildren();
+      const pending = state.leads.filter(
+        (l) =>
+          (l.proposal_status === "pendente_aprovacao" || l.proposal_status === "rascunho") &&
+          !l.opt_out &&
+          l.stage !== "encerrado_sem_acordo" &&
+          l.stage !== "venda_concluida"
+      );
+      if (pending.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.color = "#9ca3af";
+        empty.style.fontSize = "13px";
+        empty.textContent = "Nenhuma proposta aguardando aprovação no momento.";
+        box.appendChild(empty);
+        return;
+      }
+
+      for (const l of pending) {
+        const card = document.createElement("div");
+        card.className = "lead-card";
+        card.style.cursor = "default";
+
+        const head = document.createElement("div");
+        head.style.display = "flex";
+        head.style.justifyContent = "space-between";
+        head.style.alignItems = "center";
+        head.style.gap = "8px";
+
+        const title = document.createElement("strong");
+        title.textContent = `${l.nome} · ${l.cidade || ""} (${l.qualification_score || 0} pts)`;
+
+        const btns = document.createElement("div");
+        btns.style.display = "flex";
+        btns.style.gap = "6px";
+
+        const btnApprove = document.createElement("button");
+        btnApprove.type = "button";
+        btnApprove.className = "btn btn-success";
+        btnApprove.textContent = "Aprovar";
+        btnApprove.addEventListener("click", async () => {
+          await api(`/api/leads/${encodeURIComponent(l.id)}/proposal`, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "approve",
+              proposal_package: l.proposal_package || "site_profissional",
+              proposal_text: l.proposal_text || "",
+            }),
+          });
+          setNotice(`Proposta de ${l.nome} aprovada.`);
+          await refreshAll();
+        });
+
+        const btnEdit = document.createElement("button");
+        btnEdit.type = "button";
+        btnEdit.className = "btn";
+        btnEdit.textContent = "Revisar na Aba Operação";
+        btnEdit.addEventListener("click", async () => {
+          switchTab("operacao");
+          await selectLead(l.id);
+        });
+
+        btns.append(btnEdit, btnApprove);
+        head.append(title, btns);
+
+        const motivo = document.createElement("div");
+        motivo.className = "lead-meta";
+        motivo.textContent = l.motivo_selecao || l.fonte_dados || "";
+
+        const preview = document.createElement("div");
+        preview.style.fontSize = "12.5px";
+        preview.style.color = "#d1d5db";
+        preview.textContent = l.proposal_text || "(Proposta padrão será gerada ao salvar)";
+
+        card.append(head, motivo, preview);
+        box.appendChild(card);
+      }
+    }
+
+    function renderBlocklistAndLogs() {
+      const bBody = $("blocklist-tbody");
+      bBody.replaceChildren();
+      for (const b of state.blocklist) {
+        const tr = document.createElement("tr");
+        const cells = [
+          b.nome || b.slug || "-",
+          b.whatsapp_digits || "-",
+          b.reason,
+          new Date(b.created_at).toLocaleString("pt-BR"),
+        ];
+        for (const c of cells) {
+          const td = document.createElement("td");
+          td.textContent = c;
+          tr.appendChild(td);
+        }
+        const tdAct = document.createElement("td");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn";
+        btn.textContent = "Remover";
+        btn.addEventListener("click", async () => {
+          await api(`/api/blocklist/${b.id}`, { method: "DELETE" });
+          await refreshAll();
+        });
+        tdAct.appendChild(btn);
+        tr.appendChild(tdAct);
+        bBody.appendChild(tr);
+      }
+
+      const lBody = $("logs-tbody");
+      lBody.replaceChildren();
+      for (const log of state.logs) {
+        const tr = document.createElement("tr");
+        const cells = [
+          new Date(log.created_at).toLocaleString("pt-BR"),
+          log.level.toUpperCase(),
+          log.category,
+          log.lead_nome || log.lead_id || "-",
+          log.message,
+        ];
+        for (const c of cells) {
+          const td = document.createElement("td");
+          td.textContent = c;
+          tr.appendChild(td);
+        }
+        lBody.appendChild(tr);
+      }
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-panel").forEach((p) => {
+        p.classList.toggle("active", p.id === `tab-${tabName}`);
+      });
+      const titles = {
+        operacao: "Leads & Demos",
+        prospeccao: "Prospecção (Meta 10/dia)",
+        aprovacao: "Fila de Aprovação",
+        whatsapp: "WhatsApp & Docker",
+        governanca: "Governança, Blocklist & Logs",
+      };
+      const titleEl = $("header-section-title");
+      if (titleEl && titles[tabName]) titleEl.textContent = titles[tabName];
+    }
+
+    async function selectLead(id) {
+      state.selectedId = id;
+      renderLeads();
+      const data = await api(`/api/leads/${encodeURIComponent(id)}/messages`);
+      if (data.ok) {
+        renderLeadDetail(data.lead, data.messages);
+      }
+    }
+
+    async function refreshAll() {
+      const qNiche = state.niche && state.niche !== "todos" ? `?niche=${encodeURIComponent(state.niche)}` : "";
+      const [statusRes, leadsRes, handoffsRes, runsRes, blockRes, logsRes, waRes, pipeRes] = await Promise.all([
+        api(`/api/status${qNiche}`),
+        api(`/api/leads${qNiche}`),
+        api(`/api/handoffs${qNiche}`),
+        api(`/api/prospect/runs${qNiche}`),
+        api("/api/blocklist"),
+        api("/api/logs?limit=50"),
+        api("/api/config/whatsapp"),
+        api("/api/pipeline/status"),
+      ]);
+      state.status = statusRes;
+      state.leads = leadsRes.leads || [];
+      state.handoffs = handoffsRes.handoffs || [];
+      state.runs = runsRes.runs || [];
+      state.blocklist = blockRes.blocklist || [];
+      state.logs = logsRes.logs || [];
+      state.waConfig = waRes;
+      state.pipelineStatus = pipeRes;
+
+      renderStatus();
+      renderHandoffs();
+      renderRuns();
+      renderApprovalQueue();
+      renderBlocklistAndLogs();
+      renderWhatsAppConfig();
+      renderPipelineSkills();
+
+      if (state.leads.length > 0 && (!state.selectedId || !state.leads.some((l) => l.id === state.selectedId))) {
+        state.selectedId = state.leads[0].id;
+      } else if (state.leads.length === 0) {
+        state.selectedId = null;
+        renderLeadDetail(null, []);
+      }
+      renderLeads();
+      if (state.selectedId) {
+        await selectLead(state.selectedId);
+      }
+    }
+
+    function renderPipelineSkills() {
+      const ps = state.pipelineStatus;
+      if (!ps) return;
+      $("pipeline-last-summary").textContent = ps.lastTickAt
+        ? `Último ciclo (${new Date(ps.lastTickAt).toLocaleTimeString("pt-BR")}): ${ps.lastSummary || "-"}`
+        : "Último ciclo: aguardando execução automática (a cada 30s)...";
+
+      const tbody = $("skills-tbody");
+      tbody.replaceChildren();
+      for (const s of ps.skills || []) {
+        const tr = document.createElement("tr");
+        const tdRole = document.createElement("td");
+        tdRole.textContent = s.role;
+        const tdFile = document.createElement("td");
+        tdFile.textContent = s.file;
+        const tdStatus = document.createElement("td");
+        tdStatus.textContent = s.loaded ? `Carregada (${s.bytes} bytes)` : "Não encontrada";
+        tdStatus.style.color = s.loaded ? "#86efac" : "#fca5a5";
+        tr.append(tdRole, tdFile, tdStatus);
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function setOperationMode(mode) {
+      const res = await api("/api/automation/mode", {
+        method: "POST",
+        body: JSON.stringify({ mode }),
+      });
+      if (res.ok) {
+        setNotice(
+          mode === "piloto_automatico"
+            ? "Modo Piloto Automático Total ativado (disparos a cada 45s-90s entre 09h e 18h)."
+            : "Modo Seguro ativado (Agentes 1-3 automáticos; 1º envio aguarda seu clique)."
+        );
+      }
+      await refreshAll();
+    }
+
+    $("btn-mode-safe").addEventListener("click", () => setOperationMode("modo_seguro"));
+    $("btn-mode-auto").addEventListener("click", () => setOperationMode("piloto_automatico"));
+
+    $("btn-pipeline-tick").addEventListener("click", async () => {
+      setNotice("Executando ciclo em cadeia dos agentes...");
+      const res = await api("/api/pipeline/tick", {
+        method: "POST",
+        body: JSON.stringify({ forceBusinessHours: Boolean($("chk-force-hours")?.checked) }),
+      });
+      setNotice(`Ciclo concluído: ${res.summary || res.reason || "ok"}`);
+      await refreshAll();
+    });
+
+    function renderWhatsAppConfig() {
+      const cfg = state.waConfig;
+      if (!cfg) return;
+      const pill = $("wa-mode-pill");
+      if (cfg.providerMode === "mock") {
+        pill.textContent = "Modo: Simulação Segura (mock)";
+        pill.className = "pill accent";
+      } else if (!cfg.allowRealSend) {
+        pill.textContent = `Baileys (${cfg.state || "desconectado"} · Envio Real Travado)`;
+        pill.className = "pill accent";
+      } else {
+        pill.textContent = `Baileys (${cfg.state || "desconectado"} · Envio Real Liberado)`;
+        pill.className = cfg.state === "open" ? "pill ok" : "pill accent";
+      }
+
+      $("wa-auth-dir").textContent = cfg.authDir || "./auth_info";
+      $("wa-conn-state").textContent = cfg.connectedUser
+        ? `${cfg.state} (${cfg.connectedUser})`
+        : (cfg.state || "disconnected");
+
+      const tbody = $("wa-checklist-tbody");
+      tbody.replaceChildren();
+      for (const item of cfg.checklist || []) {
+        const tr = document.createElement("tr");
+        const tdLabel = document.createElement("td");
+        tdLabel.textContent = item.label;
+        const tdStatus = document.createElement("td");
+        tdStatus.textContent = item.ok ? "OK" : "ATENÇÃO";
+        tdStatus.style.color = item.ok ? "#86efac" : "#fcd34d";
+        tdStatus.style.fontWeight = "700";
+        const tdDetail = document.createElement("td");
+        tdDetail.textContent = item.detail;
+        tr.append(tdLabel, tdStatus, tdDetail);
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    $("btn-wa-test").addEventListener("click", async () => {
+      $("wa-test-notice").textContent = "Testando conexão com provedor WhatsApp...";
+      const res = await api("/api/whatsapp/test-connection", { method: "POST", body: "{}" });
+      $("wa-test-notice").textContent = res.ok
+        ? `Conexão OK (${res.health?.mode} · estado: ${res.health?.state} · envio real: ${res.allowRealSend ? "liberado" : "travado"}).`
+        : `Falha na conexão: ${res.health?.error || "verifique o container Evolution API"}`;
+    });
+
+    $("btn-wa-qr-tab").addEventListener("click", () => {
+      $("btn-qr").click();
+    });
+
+    $("niche-selector")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".niche-btn");
+      if (!btn) return;
+      state.niche = btn.dataset.niche || "todos";
+      document.querySelectorAll("#niche-selector .niche-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.niche === state.niche);
+      });
+      const titleMap = {
+        todos: "Leads",
+        barbearia: "Barbearias",
+        delivery: "Pizzarias & Hamburguerias",
+      };
+      const ctxMap = {
+        todos: "Visão consolidada · Teto global de 6 contatos/dia",
+        barbearia: "Contexto: Barbearias · Site Profissional R$ 297",
+        delivery: "Contexto: Pizzarias & Hamburguerias · Cardápio Digital R$ 297 (sem taxas de app)",
+      };
+      $("leads-panel-title").textContent = titleMap[state.niche] || "Leads";
+      $("niche-context-label").textContent = ctxMap[state.niche] || "";
+      if (state.niche === "barbearia" || state.niche === "delivery") {
+        const pn = $("prospect-niche");
+        if (pn) pn.value = state.niche;
+      }
+      refreshAll();
+    });
+
+    $("lead-filters").addEventListener("click", (e) => {
+      const chip = e.target.closest(".filter-chip");
+      if (!chip) return;
+      state.filter = chip.dataset.filter;
+      document.querySelectorAll("#lead-filters .filter-chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.filter === state.filter);
+      });
+      renderLeads();
+    });
+
+    async function toggleGlobalAutomation() {
+      const isPaused = Boolean(state.status?.globalPaused);
+      if (isPaused) {
+        await api("/api/automation/resume", { method: "POST", body: "{}" });
+        setNotice("Automação retomada.");
+      } else {
+        await api("/api/automation/pause", {
+          method: "POST",
+          body: JSON.stringify({ reason: "Pausado manualmente pelo operador." }),
+        });
+        setNotice("Automação pausada globalmente.");
+      }
+      await refreshAll();
+    }
+
+    $("btn-global-pause").addEventListener("click", toggleGlobalAutomation);
+    $("btn-banner-resume").addEventListener("click", toggleGlobalAutomation);
+
+    $("btn-sync").addEventListener("click", async () => {
+      const res = await api("/api/sync-leads", { method: "POST", body: "{}" });
+      setNotice(`Leads sincronizados (${res.total} no total).`);
+      await refreshAll();
+    });
+
+    async function submitProposal(action) {
+      if (!state.selectedId) return;
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/proposal`, {
+        method: "POST",
+        body: JSON.stringify({
+          action,
+          proposal_package: $("proposal-package").value,
+          proposal_text: $("proposal-text").value,
+        }),
+      });
+      if (res.ok) {
+        setNotice(
+          action === "approve"
+            ? "Proposta aprovada! Pronta para envio."
+            : action === "reject"
+              ? "Proposta marcada como rejeitada."
+              : "Proposta salva."
+        );
+      }
+      await refreshAll();
+    }
+
+    $("btn-save-proposal").addEventListener("click", () => submitProposal("save"));
+    $("btn-approve-proposal").addEventListener("click", () => submitProposal("approve"));
+    $("btn-reject-proposal").addEventListener("click", () => submitProposal("reject"));
+
+    $("btn-regen-proposal").addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/proposal/regenerate`, {
+        method: "POST",
+        body: JSON.stringify({ proposal_package: $("proposal-package").value }),
+      });
+      if (res.ok) {
+        setNotice("Rascunho regenerado para o pacote selecionado.");
+      }
+      await refreshAll();
+    });
+
+    $("btn-generate-demo").addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      setNotice("Gerando demonstração...");
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/demo/generate`, {
+        method: "POST",
+        body: "{}",
+      });
+      if (res.ok) {
+        setNotice(`Demo pronta em ${res.demoUrl}!`);
+      } else {
+        setNotice(`Bloqueado: ${res.message || res.error}`);
+      }
+      await refreshAll();
+    });
+
+    $("btn-publish-dryrun").addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const dryRun = !state.waConfig?.cloudflareConfigured;
+      setNotice(dryRun ? "Validando staging Cloudflare Pages..." : "Publicando na Cloudflare Pages...");
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/demo/publish`, {
+        method: "POST",
+        body: JSON.stringify({ dryRun }),
+      });
+      if (res.ok) {
+        setNotice(res.publicUrl ? `Publicado em ${res.publicUrl}` : (res.message || "Cloudflare Pages validado!"));
+      } else {
+        setNotice(`Erro Cloudflare: ${res.message || res.error}`);
+      }
+      await refreshAll();
+    });
+
+    $("btn-deploy-demo").addEventListener("click", async () => {
+      const btn = $("btn-deploy-demo");
+      const slug = btn.dataset.slug || state.selectedId;
+      if (!slug) return;
+      btn.dataset.loading = "1";
+      btn.disabled = true;
+      btn.textContent = "Publicando...";
+      setNotice(`Enviando ${slug} para a Cloudflare Pages...`);
+      try {
+        const res = await api(`/api/demos/${encodeURIComponent(slug)}/deploy`, {
+          method: "POST",
+          body: "{}",
+        });
+        if (res.ok) {
+          setNotice(`Site publicado no ar: ${res.publicUrl}`);
+          await refreshAll();
+        } else {
+          setNotice(`Erro ao publicar: ${res.message || res.error}`);
+        }
+      } catch (err) {
+        setNotice(`Erro ao publicar: ${err.message}`);
+      } finally {
+        delete btn.dataset.loading;
+        btn.disabled = !state.selectedId;
+        btn.textContent = "Publicar / Atualizar Site";
+      }
+    });
+
+    $("btn-test-gemini").addEventListener("click", async () => {
+      $("gemini-test-notice").textContent = "Testando conexão...";
+      const res = await api("/api/ai/test", { method: "POST", body: "{}" });
+      $("gemini-test-notice").textContent = res.ok
+        ? `Gemini conectado (${res.model}) em ${res.latencyMs}ms.`
+        : `Aviso: ${res.error}`;
+    });
+
+    $("btn-outreach").addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const force = $("chk-force-hours").checked && state.status?.provider?.mode === "mock";
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/outreach`, {
+        method: "POST",
+        body: JSON.stringify({ force }),
+      });
+      if (res.ok) {
+        setNotice("Contato enviado com sucesso.");
+      } else {
+        setNotice(`Bloqueado: ${res.message || res.error}`);
+      }
+      await refreshAll();
+    });
+
+    $("btn-toggle-pause").addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/toggle-pause`, {
+        method: "POST",
+        body: "{}",
+      });
+      if (res.ok) {
+        setNotice(res.lead.bot_paused ? "IA pausada para este contato." : "IA retomada.");
+      }
+      await refreshAll();
+    });
+
+    $("manual-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.selectedId) return;
+      const input = $("manual-input");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/manual-reply`, {
+        method: "POST",
+        body: JSON.stringify({ text }),
+      });
+      if (res.ok) {
+        setNotice("Mensagem manual enviada e IA pausada para este contato.");
+      } else {
+        setNotice(`Erro: ${res.error}`);
+      }
+      await refreshAll();
+    });
+
+    $("sim-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.selectedId) return;
+      const input = $("sim-input");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/simulate-reply`, {
+        method: "POST",
+        body: JSON.stringify({ text }),
+      });
+      if (res.ok) {
+        setNotice(`Ação da IA: ${res.result?.action || res.result?.reason || "processado"}`);
+      }
+      await refreshAll();
+    });
+
+    $("quick-chips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      $("sim-input").value = chip.dataset.text || "";
+      $("sim-form").dispatchEvent(new Event("submit", { cancelable: true }));
+    });
+
+    async function registerSale(val) {
+      if (!state.selectedId) return;
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/outcome`, {
+        method: "POST",
+        body: JSON.stringify({ outcome: "venda_concluida", value_brl: val }),
+      });
+      if (res.ok) setNotice(`Venda registrada por ${fmtBRL(val)}!`);
+      await refreshAll();
+    }
+
+    $("btn-win-297").addEventListener("click", () => registerSale(297));
+    $("btn-win-397").addEventListener("click", () => registerSale(397));
+    $("btn-close-win").addEventListener("click", () => registerSale(Number($("outcome-value").value || 297)));
+
+    $("btn-close-loss").addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/outcome`, {
+        method: "POST",
+        body: JSON.stringify({ outcome: "sem_interesse", notes: "Encerrado manualmente pelo operador." }),
+      });
+      if (res.ok) setNotice("Lead encerrado sem interesse e adicionado à blocklist.");
+      await refreshAll();
+    });
+
+    $("btn-run-prospect").addEventListener("click", async () => {
+      const niche = $("prospect-niche")?.value || "barbearia";
+      const mode = $("prospect-mode")?.value || "google_maps_web";
+      const city = $("prospect-city").value;
+      const limit = Number($("prospect-limit").value || 10);
+      $("prospect-notice").textContent = `Pesquisando ${niche === "delivery" ? "pizzarias/hamburguerias" : "barbearias"}...`;
+      const res = await api("/api/prospect/run", {
+        method: "POST",
+        body: JSON.stringify({ mode, niche, city, limit }),
+      });
+      if (res.ok) {
+        $("prospect-notice").textContent =
+          `Prospecção (${niche}) concluída: ${res.qualifiedCount} qualificadas, ${res.skippedDuplicates} duplicadas, ${res.skippedBlocklist} bloqueadas, ${res.skippedUnqualified} descartadas.`;
+      } else {
+        $("prospect-notice").textContent = `Bloqueado: ${res.message || res.error}`;
+      }
+      await refreshAll();
+    });
+
+    $("btn-run-batch").addEventListener("click", async () => {
+      const niche = $("prospect-niche")?.value || "barbearia";
+      const mode = $("prospect-mode")?.value || "google_maps_web";
+      const city = $("prospect-city").value;
+      const limit = Number($("prospect-limit").value || 10);
+      $("prospect-notice").textContent = `Buscando ${limit} ${niche === "delivery" ? "pizzarias/hamburguerias" : "barbearias"} no Google Maps Web, gerando demos e publicando na Cloudflare...`;
+      const res = await api("/api/pipeline/run-batch", {
+        method: "POST",
+        body: JSON.stringify({ mode, niche, city, limit, publishCloudflare: true }),
+      });
+      if (res.ok) {
+        $("prospect-notice").textContent =
+          `Lote (${niche}) concluído: ${res.qualifiedCount} novos leads, ${res.builtCount} demos geradas, ${res.publishedCount} publicadas na Cloudflare Pages.`;
+      } else {
+        $("prospect-notice").textContent = `Bloqueado: ${res.message || res.error}`;
+      }
+      await refreshAll();
+    });
+
+    let qrPollTimer = null;
+
+    function stopQrPolling() {
+      if (qrPollTimer) {
+        clearInterval(qrPollTimer);
+        qrPollTimer = null;
+      }
+    }
+
+    function applyQrState(qrData) {
+      const qrImg = $("qr-img");
+      if (qrData?.state === "open") {
+        qrImg.style.display = "none";
+        $("qr-text").textContent = `WhatsApp conectado com sucesso! (${qrData.connectedUser || "sessão ativa em ./auth_info"}).`;
+        stopQrPolling();
+        refreshAll();
+        return;
+      }
+      if (qrData?.base64) {
+        qrImg.style.display = "block";
+        qrImg.src = qrData.base64.startsWith("data:") ? qrData.base64 : `data:image/png;base64,${qrData.base64}`;
+        $("qr-text").textContent = "Escaneie este QR Code no WhatsApp (Aparelhos conectados).";
+      } else {
+        qrImg.style.display = "none";
+        $("qr-text").textContent = qrData?.message || qrData?.lastError || "Aguardando QR Code do WhatsApp...";
+      }
+    }
+
+    $("btn-qr").addEventListener("click", async () => {
+      const panel = $("qr-panel");
+      panel.classList.add("open");
+      $("qr-img").style.display = "none";
+      $("qr-text").textContent = "Gerando QR Code no WhatsApp via Baileys...";
+
+      const res = await api("/api/whatsapp/connect", { method: "POST", body: "{}" });
+      applyQrState(res?.qr);
+
+      stopQrPolling();
+      if (res?.mode === "baileys" && res?.qr?.state !== "open") {
+        qrPollTimer = setInterval(async () => {
+          if (!panel.classList.contains("open")) {
+            stopQrPolling();
+            return;
+          }
+          const poll = await api("/api/whatsapp/qr");
+          applyQrState(poll);
+        }, 3000);
+      }
+    });
+
+    async function disconnectWhatsAppSession() {
+      stopQrPolling();
+      await api("/api/whatsapp/disconnect", {
+        method: "POST",
+        body: JSON.stringify({ clearSession: true }),
+      });
+      $("qr-img").style.display = "none";
+      $("qr-text").textContent = "Sessão desconectada e ./auth_info limpa.";
+      $("wa-test-notice").textContent = "Sessão WhatsApp desconectada e limpa.";
+      await refreshAll();
+    }
+
+    $("btn-qr-reset").addEventListener("click", disconnectWhatsAppSession);
+    $("btn-wa-disconnect").addEventListener("click", disconnectWhatsAppSession);
+
+    $("btn-qr-close").addEventListener("click", () => {
+      stopQrPolling();
+      $("qr-panel").classList.remove("open");
+    });
+
+    $("auth-banner-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = $("auth-token-input");
+      const entered = (input?.value || "").trim();
+      if (!entered) {
+        if (input) input.focus();
+        return;
+      }
+      localStorage.setItem(AUTH_TOKEN_KEY, entered);
+      if (input) input.value = "";
+      hideAuthBanner();
+      await refreshAll();
+    });
+
+    $("btn-auth-change").addEventListener("click", () => {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      showAuthBanner("Informe o novo DASHBOARD_AUTH_TOKEN.");
+    });
+
+    updateAuthChangeButton();
+    refreshAll();
+
+    // Mobile/Tablet sidebar drawer toggle (layout helper only)
+    (() => {
+      const sidebar = $("app-sidebar");
+      const backdrop = $("sidebar-backdrop");
+      const toggleBtn = $("btn-sidebar-toggle");
+      const closeDrawer = () => {
+        sidebar?.classList.remove("open");
+        backdrop?.classList.remove("open");
+      };
+      toggleBtn?.addEventListener("click", () => {
+        sidebar?.classList.toggle("open");
+        backdrop?.classList.toggle("open");
+      });
+      backdrop?.addEventListener("click", closeDrawer);
+      document.querySelectorAll(".sidebar .tab-btn, #nav-overview-link").forEach((el) => {
+        el.addEventListener("click", closeDrawer);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1216 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  addMessage,
+  addToBlocklist,
+  detectLeadNiche,
+  getAutomationSettings,
+  getLeadById,
+  getMessages,
+  initDb,
+  isBarbershopLead,
+  isDeliveryLead,
+  isValidBrMobilePhone,
+  listAuditLogs,
+  listBlocklist,
+  listHandoffs,
+  listLeads,
+  recordProspectingRun,
+  syncLeadsFromJson,
+  syncResolvedWhatsAppToLeadsJson,
+  updateLeadState,
+} from "../src/db.mjs";
+import sharp from "sharp";
+import { extractBrandAccentFromBuffer } from "../src/brand-assets.mjs";
+import {
+  buildDemoForLead,
+  filterServicesForLead,
+  publishDemoToCloudflarePages,
+  replaceDemoUrlInProposal,
+} from "../src/demo-builder.mjs";
+import {
+  buildPersonalizedProposal,
+  closeLeadOutcome,
+  generateCopywriterMessage,
+  generateNegotiationDecision,
+  handleIncomingMessage,
+  listAgentSkills,
+  loadAgentSkill,
+  loadPlaybook,
+  refreshPendingProposals,
+  sendManualMessage,
+  startLeadOutreach,
+  validateAgentReply,
+  validateCopywriterMessage,
+} from "../src/negotiator.mjs";
+import {
+  buildMapsQueries,
+  detectCaptchaOrBlock,
+  extractPlaceIdFromUrl,
+  isClosedStatusText,
+  parseBrazilAddress,
+  parseRatingAndReviews,
+  resolveChromiumExecutablePath,
+} from "../src/maps-scraper.mjs";
+import { computeRandomAutoDelaySeconds, runPipelineTick, runProspectBuildAndPublishBatch } from "../src/pipeline.js";
+import {
+  classifyWhatsAppAuditRisk,
+  evaluateProspectCandidate,
+  isAggregatorOrMissingSite,
+  runProspectingBatch,
+} from "../src/prospector.mjs";
+import { createAutomationServer } from "../src/server.mjs";
+import {
+  BaileysWhatsAppProvider,
+  buildBrWhatsAppCandidates,
+  createWhatsAppProvider,
+  MockWhatsAppProvider,
+  parseBaileysMessage,
+  parseEvolutionWebhook,
+} from "../src/whatsapp-provider.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const WORKSPACE_ROOT = path.resolve(__dirname, "..", "..");
+const TMP_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "site-denny-smoke-"));
+const DB_PATH = path.join(TMP_DIR, "test.db");
+
+// Prepare an isolated temp workspace copy for demo generation tests
+const TMP_WS = path.join(TMP_DIR, "ws");
+fs.mkdirSync(path.join(TMP_WS, "templates", "barbearia-padrao"), { recursive: true });
+fs.mkdirSync(path.join(TMP_WS, "templates", "delivery-padrao"), { recursive: true });
+fs.mkdirSync(path.join(TMP_WS, "sites", "barbearia-matheus-correia"), { recursive: true });
+fs.copyFileSync(
+  path.join(WORKSPACE_ROOT, "templates", "barbearia-padrao", "styles.css"),
+  path.join(TMP_WS, "templates", "barbearia-padrao", "styles.css")
+);
+fs.copyFileSync(
+  path.join(WORKSPACE_ROOT, "templates", "barbearia-padrao", "script.js"),
+  path.join(TMP_WS, "templates", "barbearia-padrao", "script.js")
+);
+fs.copyFileSync(
+  path.join(WORKSPACE_ROOT, "templates", "delivery-padrao", "styles.css"),
+  path.join(TMP_WS, "templates", "delivery-padrao", "styles.css")
+);
+fs.copyFileSync(
+  path.join(WORKSPACE_ROOT, "templates", "delivery-padrao", "script.js"),
+  path.join(TMP_WS, "templates", "delivery-padrao", "script.js")
+);
+fs.mkdirSync(path.join(TMP_WS, "automation", "assets", "ai-delivery"), { recursive: true });
+for (const imgName of fs.readdirSync(path.join(WORKSPACE_ROOT, "automation", "assets", "ai-delivery"))) {
+  fs.copyFileSync(
+    path.join(WORKSPACE_ROOT, "automation", "assets", "ai-delivery", imgName),
+    path.join(TMP_WS, "automation", "assets", "ai-delivery", imgName)
+  );
+}
+fs.copyFileSync(
+  path.join(WORKSPACE_ROOT, "sites", "barbearia-matheus-correia", "index.html"),
+  path.join(TMP_WS, "sites", "barbearia-matheus-correia", "index.html")
+);
+fs.copyFileSync(
+  path.join(WORKSPACE_ROOT, "sites", "barbearia-matheus-correia", "dossie.md"),
+  path.join(TMP_WS, "sites", "barbearia-matheus-correia", "dossie.md")
+);
+fs.mkdirSync(path.join(TMP_WS, "automation", "assets", "ai-barber"), { recursive: true });
+for (const imgName of ["hero-1.jpg", "hero-2.jpg", "ritual-1.jpg", "ritual-2.jpg", "shop-1.jpg", "products-1.jpg", "barber-1.jpg", "barber-2.jpg"]) {
+  fs.copyFileSync(
+    path.join(WORKSPACE_ROOT, "automation", "assets", "ai-barber", imgName),
+    path.join(TMP_WS, "automation", "assets", "ai-barber", imgName)
+  );
+}
+
+fs.mkdirSync(path.join(TMP_WS, "prospects"), { recursive: true });
+const tmpLeadsRaw = JSON.parse(fs.readFileSync(path.join(WORKSPACE_ROOT, "prospects", "leads.json"), "utf8"));
+for (const l of tmpLeadsRaw.leads || []) {
+  delete l.demo_url;
+  delete l.public_url;
+  delete l.proposal_text;
+}
+fs.writeFileSync(path.join(TMP_WS, "prospects", "leads.json"), JSON.stringify(tmpLeadsRaw, null, 2), "utf8");
+
+let db;
+let server;
+// Fixture: simulates a previously sent (approved) commercial outreach; incoming messages from
+// leads without any outbound message are ignored by design (security round 2).
+const markContacted = (leadId) =>
+  addMessage(db, { lead_id: leadId, direction: "out", body: "(fixture) abordagem comercial previa", author: "Denny" });
+const originalFetch = globalThis.fetch;
+
+try {
+  db = initDb(DB_PATH);
+  const leadsJsonPath = path.join(TMP_WS, "prospects", "leads.json");
+  const playbookPath = path.join(WORKSPACE_ROOT, "automation", "config", "playbook.json");
+  const playbook = loadPlaybook(playbookPath);
+
+  // 1. Verify revised commercial offer (no 397 package, dominio_incluso=false)
+  assert.equal(playbook.oferta.preco_site_brl, 297);
+  assert.equal(playbook.oferta.dominio_incluso, false);
+  assert.equal(playbook.oferta.hospedagem_inclusa, true);
+  assert.equal(playbook.oferta.piso_minimo_pix_brl, 250);
+  assert.equal(playbook.oferta.pacote_presenca_local_brl, undefined);
+  assert.equal(playbook.oferta.alteracao_avulsa_brl, 30);
+  assert.equal(playbook.oferta.mensalidade_opcional_brl, 60);
+  assert.equal(playbook.oferta.alteracoes_gratis_na_compra, 2);
+
+  // 2. Strict barbershop filter + auto-proposal + demo_url on pilot
+  assert.equal(isBarbershopLead({ nome: "Don João BarberShop", subnicho: "Barbearia" }), true);
+  assert.equal(isBarbershopLead({ nome: "Moraes Burger e Espetinho", subnicho: "Hamburgueria" }), false);
+  assert.equal(isBarbershopLead({ nome: "Fernanda Gleice Nails", subnicho: "Unhas" }), false);
+
+  const syncRes = syncLeadsFromJson(db, leadsJsonPath, TMP_WS, {
+    playbook,
+    buildProposalFn: buildPersonalizedProposal,
+  });
+  assert.ok(syncRes.total >= 6);
+  assert.ok(syncRes.inserted >= 2, "Only barbershops should be imported");
+  assert.equal(syncRes.skipped_non_barbershop, 4, "Non-barbershop leads must be filtered out");
+
+  const pilot = getLeadById(db, "barbearia-matheus-correia");
+  assert.ok(pilot, "Pilot lead should exist");
+  assert.equal(pilot.stage, "site_pronto");
+  assert.equal(pilot.demo_url, "/demos/barbearia-matheus-correia/");
+  assert.equal(pilot.proposal_status, "pendente_aprovacao");
+  assert.match(pilot.proposal_text, /Meu nome é Denny/);
+  assert.match(pilot.proposal_text, /criação de páginas web/);
+  assert.match(pilot.proposal_text, /Barbearia Matheus Correia/);
+  assert.doesNotMatch(pilot.proposal_text, /\/demos\/|https?:\/\//i, "1st cold message must NOT include demo link");
+  assert.doesNotMatch(pilot.proposal_text, /R\$|297|equipe do|Abreu e Lima|Centro/i);
+
+  // 3. Prospecting simulation batch (5-10/day)
+  addToBlocklist(db, {
+    whatsapp_digits: "5581900001005",
+    nome: "Corte Fino Igarassu (Simulação)",
+    reason: "recusa_previa",
+  });
+
+  const prospectRes = await runProspectingBatch({
+    db,
+    playbook,
+    mode: "simulacao",
+    limit: 10,
+  });
+  assert.equal(prospectRes.ok, true);
+  assert.equal(prospectRes.qualifiedCount, 10);
+  assert.ok(prospectRes.skippedUnqualified >= 2);
+  assert.ok(prospectRes.skippedBlocklist >= 1);
+
+  const capRes = await runProspectingBatch({ db, playbook, mode: "simulacao", limit: 5 });
+  assert.equal(capRes.ok, false);
+  assert.equal(capRes.error, "daily_prospect_limit_reached");
+
+  // 4. Demo builder for qualified barbershop (and rejection for unqualified)
+  const demoRes = await buildDemoForLead({
+    db,
+    workspaceRoot: TMP_WS,
+    leadId: "sim-barbearia-imperial-abreu",
+    playbook,
+  });
+  assert.equal(demoRes.ok, true);
+  assert.equal(demoRes.demoUrl, "/demos/demo-sim-barbearia-imperial-abreu/");
+  const generatedHtml = fs.readFileSync(path.join(demoRes.dir, "index.html"), "utf8");
+  assert.match(generatedHtml, /DEMONSTRAÇÃO NÃO OFICIAL/);
+  assert.ok(fs.existsSync(path.join(demoRes.dir, "_headers")));
+  assert.ok(fs.existsSync(path.join(demoRes.dir, ".assetsignore")));
+  assert.ok(fs.existsSync(path.join(demoRes.dir, "cloudflare.config.ts")));
+  const cfConfigText = fs.readFileSync(path.join(demoRes.dir, "cloudflare.config.ts"), "utf8");
+  assert.match(cfConfigText, /workersDev:\s*true/);
+
+  // 5. Proposal approval gate & follow-up cap
+  const provider = new MockWhatsAppProvider();
+  const config = {
+    rootDir: TMP_WS,
+    port: 0,
+    prospectMode: "simulacao",
+    geminiApiKey: "",
+    geminiModel: "gemini-2.5-flash",
+    handoffWhatsApp: "5581999990000",
+    webhookSecret: "smoke-webhook-secret-0123456789",
+    enableEvolutionWebhook: true,
+    leadsJsonPath,
+    playbookPath,
+  };
+
+  const blockedByApproval = await startLeadOutreach({
+    db,
+    provider,
+    playbook,
+    workspaceRoot: TMP_WS,
+    leadId: "barbearia-matheus-correia",
+    force: true,
+  });
+  assert.equal(blockedByApproval.ok, false);
+  assert.equal(blockedByApproval.error, "proposal_not_approved");
+
+  updateLeadState(db, "barbearia-matheus-correia", {
+    proposal_status: "aprovada",
+    proposal_approved_at: new Date().toISOString(),
+  });
+
+  const outreach = await startLeadOutreach({
+    db,
+    provider,
+    playbook,
+    workspaceRoot: TMP_WS,
+    leadId: "barbearia-matheus-correia",
+    force: true,
+    skipCooldown: true,
+  });
+  assert.equal(outreach.ok, true);
+  assert.match(outreach.text, /Meu nome é Denny/);
+  assert.doesNotMatch(outreach.text, /R\$|297/);
+
+  const followup1 = await startLeadOutreach({
+    db,
+    provider,
+    playbook,
+    workspaceRoot: TMP_WS,
+    leadId: "barbearia-matheus-correia",
+    force: true,
+    skipCooldown: true,
+  });
+  assert.equal(followup1.ok, true);
+
+  const followupBlocked = await startLeadOutreach({
+    db,
+    provider,
+    playbook,
+    workspaceRoot: TMP_WS,
+    leadId: "barbearia-matheus-correia",
+    force: true,
+    skipCooldown: true,
+  });
+  assert.equal(followupBlocked.ok, false);
+  assert.equal(followupBlocked.error, "max_followups_reached");
+
+  // 6. Negotiation guardrails & mocked Gemini API (x-goog-api-key header + validation)
+  assert.equal(validateAgentReply("Site por R$ 297 com hospedagem gratuita na Cloudflare e alterações R$ 30.", playbook, "Quanto custa?").valid, true);
+  assert.equal(validateAgentReply("Site por R$ 297; depois R$ 30 por alteração ou R$ 60/mês opcional.", playbook, "Quanto custa?").valid, true);
+  assert.equal(validateAgentReply("Site por R$ 297 com domínio incluso!", playbook, "Quanto custa?").valid, false);
+  assert.equal(validateAgentReply("Temos pacote por R$ 397.", playbook, "Quanto custa?").valid, false);
+  assert.equal(validateAgentReply("Faço por R$ 150 hoje!", playbook, "Quanto custa?").valid, false);
+  assert.equal(validateAgentReply("Consigo por R$ 250 com desconto!", playbook, "Quanto custa?").valid, false);
+  assert.equal(validateAgentReply("Consigo por R$ 250 no Pix.", playbook, "Achei caro, tem desconto?").valid, true);
+
+  let capturedHeaderKey = "";
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("generativelanguage.googleapis.com")) {
+      capturedHeaderKey = init?.headers?.["x-goog-api-key"] || "";
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      action: "reply",
+                      reply: "O Site Profissional sai por R$ 297 em pagamento único com hospedagem gratuita na Cloudflare inclusa e domínio próprio opcional.",
+                      summary: "Resposta via Gemini validada.",
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    return originalFetch(url, init);
+  };
+
+  const geminiDecision = await generateNegotiationDecision({
+    db,
+    lead: pilot,
+    dossie: "",
+    playbook,
+    history: [],
+    incomingText: "Quanto custa?",
+    geminiApiKey: "fake-test-key",
+    geminiModel: "gemini-2.5-flash",
+  });
+  assert.equal(capturedHeaderKey, "fake-test-key", "Gemini key must be sent in x-goog-api-key header");
+  assert.equal(geminiDecision.aiSource, "gemini");
+  assert.match(geminiDecision.reply, /297/);
+  globalThis.fetch = originalFetch;
+
+  // 7. Handoff, manual takeover & sale closing
+  const parsedReply = parseEvolutionWebhook({
+    event: "messages.upsert",
+    data: {
+      key: { remoteJid: "5581986624671@s.whatsapp.net", fromMe: false, id: "MSG-CLOSE-001" },
+      message: { conversation: "Gostei, quero fechar, manda o Pix" },
+    },
+  });
+  const closeOutcome = await handleIncomingMessage({
+    db,
+    provider,
+    playbook,
+    config,
+    workspaceRoot: TMP_WS,
+    incoming: parsedReply,
+  });
+  assert.equal(closeOutcome.action, "handoff");
+  assert.equal(listHandoffs(db).length, 1);
+
+  const manualRes = await sendManualMessage({
+    db,
+    provider,
+    leadId: "barbearia-matheus-correia",
+    text: "Olá Matheus, segue o Pix!",
+  });
+  assert.equal(manualRes.ok, true);
+
+  const winRes = closeLeadOutcome({
+    db,
+    leadId: "barbearia-matheus-correia",
+    outcome: "venda_concluida",
+    valueBrl: 297,
+  });
+  assert.equal(winRes.lead.stage, "venda_concluida");
+
+  // 8. Opt-out adds to blocklist
+  updateLeadState(db, "don-joao-barbershop", { proposal_status: "aprovada" });
+  markContacted("don-joao-barbershop");
+  const optOutOutcome = await handleIncomingMessage({
+    db,
+    provider,
+    playbook,
+    config,
+    workspaceRoot: TMP_WS,
+    incoming: { phone: "5581995260274", text: "Não tenho interesse, pode parar", msgId: "MSG-OPTOUT-1" },
+  });
+  assert.equal(optOutOutcome.action, "opt_out");
+  assert.ok(listBlocklist(db).some((b) => b.slug === "don-joao-barbershop"));
+
+  // 9. Circuit breaker auto-pause after 3 errors
+  const failingProvider = {
+    mode: "mock",
+    healthCheck: async () => ({ ok: true, mode: "mock", state: "simulated" }),
+    sendText: async () => {
+      throw new Error("Simulated timeout");
+    },
+  };
+  updateLeadState(db, "sim-barbearia-imperial-abreu", { proposal_status: "aprovada" });
+  for (let i = 0; i < 3; i += 1) {
+    await startLeadOutreach({
+      db,
+      provider: failingProvider,
+      playbook,
+      workspaceRoot: TMP_WS,
+      leadId: "sim-barbearia-imperial-abreu",
+      force: true,
+      skipCooldown: true,
+    });
+  }
+  assert.equal(getAutomationSettings(db).globalPaused, true);
+  assert.ok(listAuditLogs(db).some((l) => l.category === "circuit_breaker"));
+
+  // 10. HTTP server + static demo preview + security block on dossie.md
+  assert.equal(isAggregatorOrMissingSite(null), true);
+  assert.equal(isAggregatorOrMissingSite("https://barbeariapropria.com.br"), false);
+
+  server = createAutomationServer({ config, db, provider, playbook });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  const homeRes = await fetch(`${baseUrl}/`);
+  assert.equal(homeRes.status, 200);
+  assert.match(await homeRes.text(), /btn-view-demo/);
+
+  const demoHttpRes = await fetch(`${baseUrl}/demos/demo-sim-barbearia-imperial-abreu/`);
+  assert.equal(demoHttpRes.status, 200);
+  assert.match(await demoHttpRes.text(), /DEMONSTRAÇÃO NÃO OFICIAL/);
+
+  const blockedDossieRes = await fetch(`${baseUrl}/demos/demo-sim-barbearia-imperial-abreu/dossie.md`);
+  assert.equal(blockedDossieRes.status, 404, "Internal dossie.md must not be served publicly");
+
+  await fetch(`${baseUrl}/api/automation/resume`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+
+  markContacted("sim-navalha-ouro-igarassu");
+  const whRes = await fetch(`${baseUrl}/webhook/evolution`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-webhook-secret": config.webhookSecret },
+    body: JSON.stringify({
+      event: "messages.upsert",
+      data: {
+        key: { remoteJid: "5581900001002@s.whatsapp.net", fromMe: false, id: "WH-HTTP-1" },
+        message: { conversation: "Tem mensalidade?" },
+      },
+    }),
+  });
+  assert.equal(whRes.status, 200);
+  const whJson = await whRes.json();
+  assert.equal(whJson.ok, true);
+  assert.equal(whJson.action, "reply");
+  assert.match(whJson.reply, /297/);
+  assert.ok(getMessages(db, "sim-navalha-ouro-igarassu").length >= 2);
+
+  // 11. Global 45s anti-blocking cooldown across leads
+  updateLeadState(db, "sim-barbearia-janga-paulista", { proposal_status: "aprovada" });
+  updateLeadState(db, "sim-dom-rafa-caetes", { proposal_status: "aprovada" });
+  const firstSend = await startLeadOutreach({
+    db,
+    provider,
+    playbook,
+    workspaceRoot: TMP_WS,
+    leadId: "sim-barbearia-janga-paulista",
+    force: true,
+    skipCooldown: true,
+  });
+  assert.equal(firstSend.ok, true);
+
+  const secondSendImmediate = await startLeadOutreach({
+    db,
+    provider,
+    playbook,
+    workspaceRoot: TMP_WS,
+    leadId: "sim-dom-rafa-caetes",
+    force: true,
+    skipCooldown: false,
+  });
+  assert.equal(secondSendImmediate.ok, false);
+  assert.equal(secondSendImmediate.error, "cooldown_active");
+
+  // 12. parseBaileysMessage & ALLOW_REAL_WHATSAPP_SEND=false safety lock on BaileysWhatsAppProvider
+  const directMsg = parseBaileysMessage({
+    key: { remoteJid: "5581986624671@s.whatsapp.net", fromMe: false, id: "B-1" },
+    message: { conversation: "Oi, gostei do site" },
+  });
+  assert.equal(directMsg.ignore, false);
+  assert.equal(directMsg.phone, "5581986624671");
+
+  const altJidMsg = parseBaileysMessage({
+    key: { remoteJid: "123456@lid", remoteJidAlt: "5581995260274@s.whatsapp.net", fromMe: false, id: "B-2" },
+    message: { extendedTextMessage: { text: "Quanto custa?" } },
+  });
+  assert.equal(altJidMsg.ignore, false);
+  assert.equal(altJidMsg.phone, "5581995260274");
+
+  assert.equal(
+    parseBaileysMessage({ key: { remoteJid: "5581986624671@s.whatsapp.net", fromMe: true }, message: { conversation: "x" } }).reason,
+    "from_me"
+  );
+  assert.equal(
+    parseBaileysMessage({ key: { remoteJid: "120363000@g.us", fromMe: false }, message: { conversation: "x" } }).reason,
+    "non_direct_chat"
+  );
+
+  const guardedBaileys = createWhatsAppProvider({
+    whatsappProvider: "baileys",
+    baileysAuthDir: path.join(TMP_DIR, "auth_info_test"),
+    allowRealSend: false,
+  });
+  assert.ok(guardedBaileys instanceof BaileysWhatsAppProvider);
+  const guardedRes = await guardedBaileys.sendText("5581900001003", "Teste travado");
+  assert.equal(guardedRes.ok, true);
+  assert.equal(guardedRes.simulatedGuard, true);
+
+  // 13. /health, /api/whatsapp/qr, /api/config/whatsapp (zero secret exposure), and optional DASHBOARD_AUTH_TOKEN
+  const healthRes = await fetch(`${baseUrl}/health`);
+  assert.equal(healthRes.status, 200);
+  const healthJson = await healthRes.json();
+  assert.equal(healthJson.ok, true);
+  assert.equal(healthJson.status, "healthy");
+
+  const qrStatusRes = await fetch(`${baseUrl}/api/whatsapp/qr`);
+  assert.equal(qrStatusRes.status, 200);
+  const qrStatusJson = await qrStatusRes.json();
+  assert.equal(qrStatusJson.ok, true);
+
+  config.geminiApiKey = "secret-key-test";
+  config.dashboardAuthToken = "dash-secret-999";
+  const unauthRes = await fetch(`${baseUrl}/api/config/whatsapp`);
+  assert.equal(unauthRes.status, 401);
+
+  const authCfgRes = await fetch(`${baseUrl}/api/config/whatsapp`, {
+    headers: { Authorization: "Bearer dash-secret-999" },
+  });
+  assert.equal(authCfgRes.status, 200);
+  const cfgText = await authCfgRes.text();
+  assert.equal(cfgText.includes("secret-key-test"), false, "Raw API keys must never be exposed");
+  assert.equal(cfgText.includes("dash-secret-999"), false, "Dashboard token must never be exposed");
+  const cfgJson = JSON.parse(cfgText);
+  assert.equal(cfgJson.ok, true);
+  assert.equal(cfgJson.allowRealSend, false);
+  assert.equal(cfgJson.geminiConfigured, true);
+
+  // 14. Modular agent skills in .agent/skills/
+  const skills = listAgentSkills(WORKSPACE_ROOT);
+  assert.equal(skills.length, 4);
+  assert.ok(skills.every((s) => s.loaded && s.bytes > 100), "All 4 skill files must be loaded");
+  assert.match(loadAgentSkill(WORKSPACE_ROOT, "closer"), /297/);
+
+  // 15. Chained Pipeline (Modo Seguro -> Piloto Automático Total) & 45s-90s delay
+  const randDelay = computeRandomAutoDelaySeconds(45, 90);
+  assert.ok(randDelay >= 45 && randDelay <= 90, "Auto delay must be between 45 and 90 seconds");
+
+  config.dashboardAuthToken = "";
+  config.geminiApiKey = "";
+  db.prepare("UPDATE automation_settings SET value = '' WHERE key = 'last_global_outbound_at'").run();
+
+  // In Modo Seguro, Construtor + Copywriter advance lead without auto-sending
+  const pipeTick1 = await runPipelineTick({
+    db,
+    provider,
+    playbook,
+    config,
+    forceBusinessHours: true,
+  });
+  assert.equal(pipeTick1.ok, true);
+  assert.equal(pipeTick1.operationMode, "modo_seguro");
+  assert.ok(pipeTick1.actions.some((a) => a.agent === "construtor"));
+  assert.ok(!pipeTick1.actions.some((a) => a.agent === "autopilot_dispatch"), "Modo Seguro must never auto-dispatch");
+
+  // Second tick runs Copywriter on the newly built site_pronto lead
+  const pipeTick2 = await runPipelineTick({
+    db,
+    provider,
+    playbook,
+    config,
+    forceBusinessHours: true,
+  });
+  assert.equal(pipeTick2.ok, true);
+  assert.ok(pipeTick2.actions.some((a) => a.agent === "copywriter"));
+
+  // Switch to Piloto Automático Total via HTTP and trigger tick
+  const modeRes = await fetch(`${baseUrl}/api/automation/mode`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode: "piloto_automatico" }),
+  });
+  assert.equal(modeRes.status, 200);
+  assert.equal((await modeRes.json()).operationMode, "piloto_automatico");
+
+  const tickHttpRes = await fetch(`${baseUrl}/api/pipeline/tick`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ forceBusinessHours: true }),
+  });
+  assert.equal(tickHttpRes.status, 200);
+  const tickHttpJson = await tickHttpRes.json();
+  assert.equal(tickHttpJson.operationMode, "piloto_automatico");
+  assert.ok(tickHttpJson.actions.some((a) => a.agent === "autopilot_dispatch" && a.delaySec >= 45));
+
+  // Immediate second tick must respect 45s-90s window and NOT dispatch another message
+  const tickHttpRes2 = await fetch(`${baseUrl}/api/pipeline/tick`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ forceBusinessHours: true }),
+  });
+  const tickHttpJson2 = await tickHttpRes2.json();
+  assert.ok(!tickHttpJson2.actions.some((a) => a.agent === "autopilot_dispatch"));
+
+  const pipeStatusRes = await fetch(`${baseUrl}/api/pipeline/status`);
+  assert.equal(pipeStatusRes.status, 200);
+  const pipeStatusJson = await pipeStatusRes.json();
+  assert.equal(pipeStatusJson.skills.length, 4);
+
+  // 16. Strict empty websiteUri filter, Cloudflare Pages dry-run staging, and 3-col UI elements
+  assert.equal(
+    evaluateProspectCandidate(
+      { nome: "Barber Real", subnicho: "Barbearia", whatsapp: "+5581999991111", websiteUri: "https://instagram.com/x", business_status: "OPERATIONAL" },
+      { niche: "barbearia", strictEmptyWebsite: true }
+    ).qualified,
+    false
+  );
+  assert.equal(
+    evaluateProspectCandidate(
+      { nome: "Barber Real", subnicho: "Barbearia", whatsapp: "+5581999991111", websiteUri: null, business_status: "OPERATIONAL" },
+      { niche: "barbearia", strictEmptyWebsite: true }
+    ).qualified,
+    true
+  );
+
+  const pagesDry = await publishDemoToCloudflarePages({
+    db,
+    workspaceRoot: TMP_WS,
+    leadId: "sim-barbearia-imperial-abreu",
+    dryRun: true,
+  });
+  assert.equal(pagesDry.ok, true);
+  assert.equal(pagesDry.dossieExcluded, true);
+  assert.equal(pagesDry.configExcluded, true);
+  assert.ok(pagesDry.stagedFiles.includes("index.html"));
+  assert.ok(pagesDry.stagedFiles.includes("_headers"));
+
+  const uiHtml = await (await fetch(`${baseUrl}/`)).text();
+  for (const elId of ["test-mode-drawer", "btn-win-297", "btn-win-397", "btn-view-demo", "btn-toggle-pause", "btn-run-batch"]) {
+    assert.ok(uiHtml.includes(elId), `Dashboard must include #${elId}`);
+  }
+
+  // 17. Free Playwright Google Maps Web scraper helpers, CAPTCHA guard, and batch runner
+  assert.equal(resolveChromiumExecutablePath({ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: "/custom/chrome" }, (p) => p === "/custom/chrome"), "/custom/chrome");
+  assert.equal(detectCaptchaOrBlock({ url: "https://www.google.com/sorry/index" }), true);
+  assert.equal(detectCaptchaOrBlock({ bodyText: "Detectamos tráfego incomum na sua rede" }), true);
+  assert.equal(detectCaptchaOrBlock({ url: "https://www.google.com/maps/search/barbearia", bodyText: "Barbearia Central" }), false);
+
+  const parsedAddr = parseBrazilAddress("Av. Duque de Caxias, 412 - Centro, Abreu e Lima - PE, 53510-000");
+  assert.equal(parsedAddr.bairro, "Centro");
+  assert.equal(parsedAddr.cidade, "Abreu e Lima");
+  assert.equal(parsedAddr.estado, "PE");
+
+  assert.equal(extractPlaceIdFromUrl("https://www.google.com/maps/place/Test/data=!4m6!3m5!1s0x7ab1:0x1234!8m2"), "gmaps-0x7ab1:0x1234");
+  assert.equal(isClosedStatusText("Permanentemente fechado"), "CLOSED_PERMANENTLY");
+  assert.equal(isClosedStatusText("Aberto agora"), "OPERATIONAL");
+
+  const parsedRating = parseRatingAndReviews("4,8 (64)");
+  assert.equal(parsedRating.rating, 4.8);
+  assert.equal(parsedRating.review_count, 64);
+
+  const qList = buildMapsQueries({ cities: ["Abreu e Lima", "Igarassu", "Paulista"] });
+  assert.deepEqual(qList, [
+    "barbearia em Abreu e Lima",
+    "barbearia em Igarassu",
+    "barbearia em Paulista PE",
+  ]);
+
+  // Reset daily prospect count for clean mocked google_maps_web test
+  db.prepare("DELETE FROM prospecting_runs").run();
+  db.prepare("DELETE FROM leads WHERE id LIKE 'gmaps-%' OR id LIKE 'barbearia-real-%'").run();
+
+  const mockScraper = async () => ({
+    ok: true,
+    blockedByCaptcha: false,
+    candidates: [
+      {
+        id: "barbearia-real-com-site",
+        place_id: "gmaps-0x1:0x1",
+        nome: "Barbearia Real Com Site",
+        cidade: "Abreu e Lima",
+        bairro: "Centro",
+        estado: "PE",
+        endereco: "Av. A, 10 - Centro, Abreu e Lima - PE",
+        subnicho: "Barbearia",
+        whatsapp: "+5581991112201",
+        whatsapp_formatado: "(81) 99111-2201",
+        websiteUri: "https://instagram.com/barbearia",
+        business_status: "OPERATIONAL",
+        fonte_dados: "Google Maps Web (Playwright)",
+        is_simulated: 0,
+      },
+      {
+        id: "barbearia-real-fechada",
+        place_id: "gmaps-0x1:0x2",
+        nome: "Barbearia Real Fechada",
+        cidade: "Igarassu",
+        bairro: "Centro",
+        estado: "PE",
+        endereco: "Rua B, 20 - Centro, Igarassu - PE",
+        subnicho: "Barbearia",
+        whatsapp: "+5581991112202",
+        whatsapp_formatado: "(81) 99111-2202",
+        websiteUri: null,
+        business_status: "CLOSED_PERMANENTLY",
+        fonte_dados: "Google Maps Web (Playwright)",
+        is_simulated: 0,
+      },
+      {
+        id: "barbearia-real-sem-site",
+        place_id: "gmaps-0x1:0x3",
+        nome: "Barbearia Real Sem Site",
+        cidade: "Paulista",
+        bairro: "Janga",
+        estado: "PE",
+        endereco: "Av. C, 30 - Janga, Paulista - PE",
+        subnicho: "Barbearia",
+        whatsapp: "+5581991112203",
+        whatsapp_formatado: "(81) 99111-2203",
+        websiteUri: null,
+        business_status: "OPERATIONAL",
+        rating: 4.9,
+        review_count: 35,
+        fonte_dados: "Google Maps Web (Playwright)",
+        is_simulated: 0,
+      },
+    ],
+  });
+
+  const batchRes = await runProspectBuildAndPublishBatch({
+    db,
+    playbook,
+    config,
+    mode: "google_maps_web",
+    limit: 5,
+    publishCloudflare: false,
+    mapsScraperFn: mockScraper,
+  });
+  assert.equal(batchRes.ok, true);
+  assert.equal(batchRes.qualifiedCount, 1);
+  assert.equal(batchRes.builtCount, 1);
+  assert.equal(batchRes.results[0].demoUrl, "/demos/demo-barbearia-real-sem-site/");
+  const realLead = getLeadById(db, "barbearia-real-sem-site");
+  assert.equal(realLead.proposal_status, "pendente_aprovacao");
+
+  const captchaRes = await runProspectingBatch({
+    db,
+    playbook,
+    mode: "google_maps_web",
+    limit: 5,
+    mapsScraperFn: async () => ({
+      ok: false,
+      blockedByCaptcha: true,
+      error: "captcha_detected",
+      message: "CAPTCHA detectado.",
+      candidates: [],
+    }),
+  });
+  assert.equal(captchaRes.ok, false);
+  assert.equal(captchaRes.blockedByCaptcha, true);
+
+  // 18. Copywriter rules: Denny singular persona, zero city/bairro/price, max 4 paragraphs, Gemini validation & refreshPendingProposals
+  const demoLead = {
+    id: "pai-filho-barbearia-cortes",
+    nome: "Pai & Filho Barbearia Cortes",
+    cidade: "Abreu e Lima",
+    bairro: "Centro",
+    demo_url: "https://demo-pai-filho.pages.dev",
+  };
+  const validCopy =
+    "Olá, tudo bem? Meu nome é Denny.\n\nVi no Google Maps que a Pai & Filho Barbearia Cortes tem excelentes avaliações, mas notei que ainda não há um site ou link próprio para agendamento.\n\nComo trabalho com criação de páginas web focadas em trazer mais clientes para barbearias, montei um rascunho gratuito já com botão direto para o WhatsApp.\n\nPosso te mandar o link aqui pra você dar uma olhada sem compromisso?";
+  assert.equal(validateCopywriterMessage(validCopy, demoLead).valid, true);
+  assert.equal(validateCopywriterMessage(`${validCopy} https://demo-pai-filho.pages.dev`, demoLead).valid, false);
+  assert.equal(validateCopywriterMessage(validCopy.replace("Meu nome é Denny", "Aqui é da equipe do Denny"), demoLead).valid, false);
+  assert.equal(validateCopywriterMessage(validCopy.replace("sem compromisso", "por apenas R$ 297"), demoLead).valid, false);
+  assert.equal(validateCopywriterMessage(validCopy.replace("no Google Maps", "em Abreu e Lima no Google Maps"), demoLead).valid, false);
+  assert.equal(validateCopywriterMessage(`${validCopy}\n\nQuinto parágrafo extra.`, demoLead).valid, false);
+
+  // Barbershop whose official name contains a city name must NOT be rejected
+  const cityInNameLead = {
+    id: "yatos",
+    nome: "Barbearia em Abreu e Lima-Yato's barbearia",
+    cidade: "Abreu e Lima",
+    bairro: "Centro",
+    demo_url: "/demos/demo-yatos/",
+  };
+  assert.equal(validateCopywriterMessage(buildPersonalizedProposal(cityInNameLead, "", playbook), cityInNameLead).valid, true);
+
+  // Mock Gemini returning city leakage -> must fall back to deterministic template
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("generativelanguage.googleapis.com")) {
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      message:
+                        "Olá pessoal da barbearia em Paulista! Aqui é o Denny de criação de páginas web: https://demo-pai-filho.pages.dev",
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    return originalFetch(url);
+  };
+  const guardedCopy = await generateCopywriterMessage({
+    db,
+    lead: demoLead,
+    playbook,
+    workspaceRoot: WORKSPACE_ROOT,
+    geminiApiKey: "fake-key",
+  });
+  assert.equal(guardedCopy.source, "template_local");
+  assert.match(guardedCopy.text, /^Olá, tudo bem\? Meu nome é Denny\./);
+  globalThis.fetch = originalFetch;
+
+  const refreshRes = await refreshPendingProposals({ db, playbook, config });
+  assert.equal(refreshRes.ok, true);
+  assert.ok(refreshRes.updatedCount >= 1);
+
+  // 19. Matheus Correia blueprint: smart service filter, brand accent color extraction, AI image bank & zero AppBarber
+  const baseServices = filterServicesForLead({ nome: "Barbearia Clássica", reviews_text: "Ótimo corte e barba" });
+  assert.equal(baseServices.length, 5, "Should only include the 5 base services when no extra clues exist");
+
+  const richServices = filterServicesForLead({
+    nome: "Pai & Filho Barbearia Cortes",
+    reviews_text: "Fazem platinado, limpeza facial com máscara black e depilação nasal.",
+  });
+  assert.ok(richServices.some((s) => s.id === "corte-infantil"));
+  assert.ok(richServices.some((s) => s.id === "platinado"));
+  assert.ok(richServices.some((s) => s.id === "limpeza-facial"));
+  assert.ok(richServices.some((s) => s.id === "depilacao"));
+
+  const orangePng = await sharp({
+    create: { width: 32, height: 32, channels: 3, background: { r: 230, g: 115, b: 20 } },
+  })
+    .png()
+    .toBuffer();
+  const extractedPalette = await extractBrandAccentFromBuffer(orangePng);
+  assert.ok(extractedPalette?.accent, "Should extract vibrant hue from brand image");
+
+  const monoPng = await sharp({
+    create: { width: 32, height: 32, channels: 3, background: { r: 24, g: 24, b: 24 } },
+  })
+    .png()
+    .toBuffer();
+  assert.equal(await extractBrandAccentFromBuffer(monoPng), null, "Monochrome dark image should return null so fallback palette is used");
+
+  const matheusDemoHtml = fs.readFileSync(path.join(demoRes.dir, "index.html"), "utf8");
+  assert.match(matheusDemoHtml, /MONTE SEU ATENDIMENTO/);
+  assert.match(matheusDemoHtml, /DEMONSTRAÇÃO NÃO OFICIAL/);
+  assert.doesNotMatch(matheusDemoHtml, /AppBarber/i);
+  assert.ok(fs.existsSync(path.join(demoRes.dir, "brand-theme.css")));
+  assert.match(fs.readFileSync(path.join(demoRes.dir, "brand-theme.css"), "utf8"), /--brand-accent:/);
+  assert.ok(fs.existsSync(path.join(demoRes.dir, "assets", "hero-bg.jpg")));
+
+  // 20. /api/demos/:slug/deploy, replaceDemoUrlInProposal, #btn-deploy-demo & upsertLead HTTPS protection
+  const replacedFromRel = replaceDemoUrlInProposal(
+    "Veja seu rascunho:\n👉 /demos/demo-pai-filho-barbearia-cortes/",
+    { projectName: "demo-pai-filho-barbearia-cortes", publicUrl: "https://demo-pai-filho-barbearia-cortes.pages.dev" }
+  );
+  assert.match(replacedFromRel, /https:\/\/demo-pai-filho-barbearia-cortes\.pages\.dev/);
+  assert.doesNotMatch(replacedFromRel, /\/demos\//);
+
+  const replacedFromHash = replaceDemoUrlInProposal(
+    "Veja: https://abc123.demo-x.pages.dev",
+    { projectName: "demo-x", publicUrl: "https://demo-x.pages.dev" }
+  );
+  assert.equal(replacedFromHash, "Veja: https://demo-x.pages.dev");
+
+  const deployDryRes = await fetch(`${baseUrl}/api/demos/demo-sim-barbearia-imperial-abreu/deploy`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ dryRun: true }),
+  });
+  assert.equal(deployDryRes.status, 200);
+  const deployDryJson = await deployDryRes.json();
+  assert.equal(deployDryJson.ok, true);
+  assert.equal(deployDryJson.projectName, "demo-sim-barbearia-imperial-abreu");
+
+  assert.ok(uiHtml.includes("btn-deploy-demo"), "Dashboard must include #btn-deploy-demo next to #btn-view-demo");
+
+  updateLeadState(db, "barbearia-matheus-correia", {
+    demo_status: "publicada",
+    demo_url: "https://demo-barbearia-matheus-correia.pages.dev",
+  });
+  syncLeadsFromJson(db, leadsJsonPath, TMP_WS, { playbook, buildProposalFn: buildPersonalizedProposal });
+  const preservedAfterSync = getLeadById(db, "barbearia-matheus-correia");
+  assert.equal(preservedAfterSync.demo_url, "https://demo-barbearia-matheus-correia.pages.dev");
+  assert.equal(preservedAfterSync.demo_status, "publicada");
+
+  // 21. Strict BR mobile validation, Baileys onWhatsApp verification & /api/leads/audit-whatsapp
+  assert.equal(isValidBrMobilePhone("5581986624671"), true);
+  assert.equal(isValidBrMobilePhone("(81) 98662-4671"), true);
+  assert.equal(isValidBrMobilePhone("(81) 3542-1234"), false, "PE landline 3xxx must be rejected");
+  assert.equal(isValidBrMobilePhone("(81) 2123-4567"), false, "PE landline 2xxx must be rejected");
+  assert.equal(isValidBrMobilePhone("8198662467"), false, "Short number must be rejected");
+
+  assert.equal(
+    evaluateProspectCandidate(
+      { nome: "Barbearia Fixo", subnicho: "Barbearia", whatsapp: "(81) 3542-1234", websiteUri: null, business_status: "OPERATIONAL" },
+      { niche: "barbearia", strictEmptyWebsite: true }
+    ).qualified,
+    false
+  );
+
+  assert.equal(
+    classifyWhatsAppAuditRisk({
+      lead: { nome: "Barbearia X", whatsapp_digits: "5581986624671" },
+      waCheck: { checked: true, exists: false },
+    }).risk,
+    "BLOQUEAR"
+  );
+  assert.equal(
+    classifyWhatsAppAuditRisk({
+      lead: { nome: "Barbearia X", whatsapp_digits: "5581986624671" },
+      waCheck: { checked: true, exists: true, isBusiness: true, businessCategory: "Barbearia", profileName: "WhatsApp Business · Barbearia" },
+    }).risk,
+    "SEGURO"
+  );
+  assert.equal(
+    classifyWhatsAppAuditRisk({
+      lead: { nome: "Barbearia X", whatsapp_digits: "5581986624671" },
+      waCheck: { checked: true, exists: true, isBusiness: false, profileName: "Conta comum" },
+    }).risk,
+    "REVISAR"
+  );
+  assert.equal(
+    classifyWhatsAppAuditRisk({
+      lead: { nome: "Barbearia X", whatsapp_digits: "5581986624671" },
+      waCheck: { checked: true, exists: true, isBusiness: true, businessCategory: "Hamburgueria", profileName: "WhatsApp Business · Hamburgueria" },
+    }).risk,
+    "BLOQUEAR"
+  );
+
+  provider.mockVerificationMap.set("5581991113301", { checked: true, exists: false, jid: null, isBusiness: false });
+  provider.mockVerificationMap.set("5581991113302", {
+    checked: true,
+    exists: true,
+    jid: "5581991113302@s.whatsapp.net",
+    isBusiness: true,
+    businessCategory: "Barbearia",
+    profileName: "WhatsApp Business · Barbearia",
+  });
+  db.prepare("DELETE FROM prospecting_runs").run();
+  const waGateRes = await runProspectingBatch({
+    db,
+    playbook,
+    mode: "google_maps_web",
+    limit: 5,
+    provider,
+    mapsScraperFn: async () => ({
+      ok: true,
+      blockedByCaptcha: false,
+      candidates: [
+        {
+          id: "barbearia-sem-wa",
+          place_id: "gmaps-wa-1",
+          nome: "Barbearia Sem WhatsApp",
+          cidade: "Paulista",
+          subnicho: "Barbearia",
+          whatsapp: "+5581991113301",
+          websiteUri: null,
+          business_status: "OPERATIONAL",
+        },
+        {
+          id: "barbearia-com-wa",
+          place_id: "gmaps-wa-2",
+          nome: "Barbearia Com WhatsApp",
+          cidade: "Paulista",
+          subnicho: "Barbearia",
+          whatsapp: "+5581991113302",
+          websiteUri: null,
+          business_status: "OPERATIONAL",
+        },
+      ],
+    }),
+  });
+  assert.equal(waGateRes.ok, true);
+  assert.equal(waGateRes.qualifiedCount, 1, "Candidate with exists:false on Baileys must be rejected");
+  assert.equal(waGateRes.added[0].whatsapp_verified, 1);
+  assert.equal(waGateRes.added[0].whatsapp_audit_risk, "SEGURO");
+
+  const auditHttpRes = await fetch(`${baseUrl}/api/leads/audit-whatsapp`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+  assert.equal(auditHttpRes.status, 200);
+  const auditHttpJson = await auditHttpRes.json();
+  assert.equal(auditHttpJson.ok, true);
+  assert.ok(auditHttpJson.auditedCount >= 1);
+  assert.ok(Array.isArray(auditHttpJson.leadsJsonAudit));
+
+  // 22. Baileys 9th-digit JID resolution without store.contacts & leads.json JID sync
+  assert.deepEqual(buildBrWhatsAppCandidates("5581986624671"), ["5581986624671", "558186624671"]);
+  assert.deepEqual(buildBrWhatsAppCandidates("(81) 8662-4671"), ["5581986624671", "558186624671"]);
+
+  const realBaileysMock = new BaileysWhatsAppProvider({
+    authDir: path.join(TMP_DIR, "auth_info_send_test"),
+    allowRealSend: true,
+  });
+  let sentTargetJid = "";
+  let sentPayload = null;
+  let onWhatsAppArgs = [];
+  realBaileysMock.state = "open";
+  realBaileysMock.sock = {
+    onWhatsApp: async (...nums) => {
+      onWhatsAppArgs = nums;
+      return nums.map((n) => ({
+        jid: `${n}@s.whatsapp.net`,
+        exists: n === "558186624671",
+      }));
+    },
+    sendMessage: async (jid, content) => {
+      sentTargetJid = jid;
+      sentPayload = content;
+      return { key: { id: "WA-REAL-MOCK-1" } };
+    },
+  };
+
+  const sendResolved = await realBaileysMock.sendText("5581986624671", "Olá Matheus!");
+  assert.deepEqual(onWhatsAppArgs, ["5581986624671", "558186624671"]);
+  assert.equal(sendResolved.ok, true);
+  assert.equal(sentTargetJid, "558186624671@s.whatsapp.net");
+  assert.equal(sentPayload.text, "Olá Matheus!");
+
+  realBaileysMock.sock.onWhatsApp = async (...nums) => nums.map((n) => ({ jid: `${n}@s.whatsapp.net`, exists: false }));
+  await assert.rejects(() => realBaileysMock.sendText("5581900009999", "Teste"), /Número não encontrado no WhatsApp/);
+
+  const syncedJson = syncResolvedWhatsAppToLeadsJson(TMP_WS, {
+    leadId: "barbearia-matheus-correia",
+    jid: "558186624671@s.whatsapp.net",
+    resolvedDigits: "558186624671",
+  });
+  assert.equal(syncedJson, true);
+  const reloadedJson = JSON.parse(fs.readFileSync(leadsJsonPath, "utf8"));
+  const matheusEntry = reloadedJson.leads.find((l) => l.id === "barbearia-matheus-correia");
+  assert.equal(matheusEntry.whatsapp_jid, "558186624671@s.whatsapp.net");
+  assert.equal(matheusEntry.whatsapp_resolved, "558186624671");
+
+  // 23. Multi-niche DB & API filters (barbearia + delivery)
+  assert.equal(isDeliveryLead({ nome: "Pizzaria Forno Sul", subnicho: "Pizzaria" }), true);
+  assert.equal(isDeliveryLead({ nome: "Barbearia Forno", subnicho: "Barbearia" }), false);
+  assert.equal(detectLeadNiche({ nome: "Brasa Prime Burger", subnicho: "Hamburgueria" }), "delivery");
+  assert.equal(pilot.niche, "barbearia", "Existing barbershop leads must have niche='barbearia'");
+
+  // 24. Delivery prospecting queries, iFood/aggregator acceptance & audit risk
+  const delQueries = buildMapsQueries({ cities: ["Abreu e Lima", "Paulista"], niche: "delivery" });
+  assert.deepEqual(delQueries, [
+    "pizzaria em Abreu e Lima",
+    "hamburgueria em Abreu e Lima",
+    "pizzaria em Paulista PE",
+    "hamburgueria em Paulista PE",
+  ]);
+  assert.equal(
+    evaluateProspectCandidate(
+      {
+        nome: "Pizzaria Top",
+        subnicho: "Pizzaria",
+        whatsapp: "+5581991114401",
+        websiteUri: "https://www.ifood.com.br/delivery/pizzaria-top",
+        business_status: "OPERATIONAL",
+        rating: 4.8,
+      },
+      { niche: "delivery", strictEmptyWebsite: false }
+    ).qualified,
+    true
+  );
+  assert.equal(
+    evaluateProspectCandidate(
+      {
+        nome: "Pizzaria Site Próprio",
+        subnicho: "Pizzaria",
+        whatsapp: "+5581991114402",
+        websiteUri: "https://pizzariasiteproprio.com.br",
+        business_status: "OPERATIONAL",
+        rating: 4.8,
+      },
+      { niche: "delivery", strictEmptyWebsite: false }
+    ).qualified,
+    false
+  );
+  assert.equal(
+    classifyWhatsAppAuditRisk({
+      lead: { nome: "Pizzaria Forno", niche: "delivery", whatsapp_digits: "5581991114401" },
+      waCheck: { checked: true, exists: true, isBusiness: true, businessCategory: "Pizzaria", profileName: "WhatsApp Business · Pizzaria" },
+    }).risk,
+    "SEGURO"
+  );
+
+  const delProspectRes = await runProspectingBatch({
+    db,
+    playbook,
+    mode: "simulacao",
+    niche: "delivery",
+    limit: 3,
+  });
+  assert.equal(delProspectRes.ok, true);
+  assert.equal(delProspectRes.niche, "delivery");
+  assert.equal(delProspectRes.qualifiedCount, 3);
+
+  const delLeadsApi = await (await fetch(`${baseUrl}/api/leads?niche=delivery`)).json();
+  assert.ok(delLeadsApi.leads.length >= 3);
+  assert.ok(delLeadsApi.leads.every((l) => l.niche === "delivery"));
+
+  const barberLeadsApi = await (await fetch(`${baseUrl}/api/leads?niche=barbearia`)).json();
+  assert.ok(barberLeadsApi.leads.length >= 10);
+  assert.ok(barberLeadsApi.leads.every((l) => l.niche === "barbearia"));
+
+  // 25. Delivery interactive menu demo generator
+  const delDemoRes = await buildDemoForLead({
+    db,
+    workspaceRoot: TMP_WS,
+    leadId: "sim-pizzaria-forno-norte-abreu",
+    playbook,
+  });
+  assert.equal(delDemoRes.ok, true);
+  assert.equal(delDemoRes.demoUrl, "/demos/demo-sim-pizzaria-forno-norte-abreu/");
+  const delHtml = fs.readFileSync(path.join(delDemoRes.dir, "index.html"), "utf8");
+  assert.match(delHtml, /PRÉVIA ILUSTRATIVA PERSONALIZÁVEL/);
+  assert.match(delHtml, /Finalizar Pedido no WhatsApp/);
+  assert.match(delHtml, /Entrega \(Delivery\)/);
+  assert.match(delHtml, /Retirada no Balcão/);
+  assert.match(delHtml, /Troco para quanto/);
+  const delCfg = JSON.parse(fs.readFileSync(path.join(delDemoRes.dir, "demo-config.json"), "utf8"));
+  assert.equal(delCfg.niche, "delivery");
+  assert.equal(delCfg.whatsappDigits, "5581900002001");
+  assert.ok(delCfg.items.length >= 6);
+
+  // 26. Delivery copywriter exact template (no link/city/price on 1st cold message), follow-up with URL + R$ 297, and handoff on alterations/deadline/payment
+  const delLeadAfterDemo = getLeadById(db, "sim-pizzaria-forno-norte-abreu");
+  const expectedDelProposal =
+    "Olá, tudo bem? Aqui é o Denny. Falo com o responsável pela Pizzaria Forno do Norte (Simulação)? Montei um modelo de cardápio digital exclusivo para vocês, onde o cliente escolhe os itens, preenche o endereço e o pedido já chega mastigado no seu WhatsApp sem pagar taxa de aplicativo. Posso te mandar o link para você testar sem compromisso?";
+  assert.equal(delLeadAfterDemo.proposal_text, expectedDelProposal);
+  assert.doesNotMatch(delLeadAfterDemo.proposal_text, /\/demos\/|https?:\/\//i);
+  assert.equal(validateCopywriterMessage(delLeadAfterDemo.proposal_text, delLeadAfterDemo).valid, true);
+
+  const delCopyWithKey = await generateCopywriterMessage({
+    db,
+    lead: delLeadAfterDemo,
+    playbook,
+    workspaceRoot: WORKSPACE_ROOT,
+    geminiApiKey: "fake-key-must-be-bypassed-for-delivery-template",
+  });
+  assert.equal(delCopyWithKey.text, expectedDelProposal);
+  assert.equal(delCopyWithKey.source, "template_delivery");
+
+  updateLeadState(db, "sim-pizzaria-forno-norte-abreu", {
+    proposal_status: "aprovada",
+    demo_url: "https://demo-sim-pizzaria-forno-norte-abreu.pages.dev",
+  });
+  markContacted("sim-pizzaria-forno-norte-abreu");
+  const delReplyOpen = await handleIncomingMessage({
+    db,
+    provider,
+    playbook,
+    config,
+    workspaceRoot: TMP_WS,
+    incoming: { phone: "5581900002001", text: "Pode mandar o link!", msgId: "DEL-IN-1" },
+  });
+  assert.equal(delReplyOpen.handled, true);
+  assert.equal(delReplyOpen.action, "reply");
+  assert.match(delReplyOpen.reply, /https:\/\/demo-sim-pizzaria-forno-norte-abreu\.pages\.dev/);
+  assert.match(delReplyOpen.reply, /297/);
+  assert.match(delReplyOpen.reply, /sem mensalidade/i);
+  assert.match(delReplyOpen.reply, /sem comissão por pedido/i);
+
+  const delReplyIfood = await handleIncomingMessage({
+    db,
+    provider,
+    playbook,
+    config,
+    workspaceRoot: TMP_WS,
+    incoming: { phone: "5581900002001", text: "Já uso iFood, por que teria cardápio próprio?", msgId: "DEL-IN-2" },
+  });
+  assert.equal(delReplyIfood.handled, true);
+  assert.match(delReplyIfood.reply, /297/);
+
+  const delReplyHandoff = await handleIncomingMessage({
+    db,
+    provider,
+    playbook,
+    config,
+    workspaceRoot: TMP_WS,
+    incoming: { phone: "5581900002001", text: "Qual o prazo de entrega e como funciona o pagamento?", msgId: "DEL-IN-3" },
+  });
+  assert.equal(delReplyHandoff.handled, true);
+  assert.equal(delReplyHandoff.action, "handoff");
+  assert.equal(getLeadById(db, "sim-pizzaria-forno-norte-abreu").bot_paused, 1);
+
+  console.log("ALL SMOKE TESTS PASSED (26/26 groups verified)");
+} finally {
+  globalThis.fetch = originalFetch;
+  if (server) {
+    await new Promise((resolve) => server.close(resolve));
+  }
+  if (db) {
+    db.close();
+  }
+  fs.rmSync(TMP_DIR, { recursive: true, force: true });
+}

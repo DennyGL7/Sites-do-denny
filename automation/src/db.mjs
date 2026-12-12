@@ -1,0 +1,1255 @@
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+
+/**
+ * Normalizes a Brazilian phone number or WhatsApp JID to E.164 digits without "+".
+ */
+export function normalizeBrPhone(raw) {
+  const beforeAt = String(raw ?? "").split("@")[0];
+  let digits = beforeAt.replace(/\D/g, "");
+  if (!digits) return "";
+  digits = digits.replace(/^0+/, "");
+  if (digits.length === 10 || digits.length === 11) {
+    digits = `55${digits}`;
+  }
+  return digits;
+}
+
+/**
+ * Strictly validates Brazilian mobile WhatsApp format: 55 + 2-digit DDD + 9 + 8 digits (13 digits total).
+ * Rejects landlines (e.g. 81 3xxx-xxxx / 81 2xxx-xxxx) and short numbers.
+ */
+export function isValidBrMobilePhone(raw) {
+  const digits = normalizeBrPhone(raw);
+  return /^55[1-9]{2}9\d{8}$/.test(digits);
+}
+
+/**
+ * Generates candidate Brazilian phone keys (with and without the mobile 9th digit).
+ */
+export function phoneMatchKeys(raw) {
+  const norm = normalizeBrPhone(raw);
+  if (!norm) return [];
+  const keys = new Set([norm]);
+  if (norm.startsWith("55") && norm.length === 13) {
+    keys.add(`${norm.slice(0, 4)}${norm.slice(5)}`);
+  } else if (norm.startsWith("55") && norm.length === 12) {
+    keys.add(`${norm.slice(0, 4)}9${norm.slice(4)}`);
+  }
+  return Array.from(keys);
+}
+
+export const VALID_NICHES = ["barbearia", "delivery"];
+
+/**
+ * Normalizes a niche string into 'barbearia' or 'delivery'.
+ */
+export function normalizeNiche(raw, fallback = "barbearia") {
+  const s = String(raw ?? "")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
+  if (!s) return fallback;
+  if (/(delivery|pizzaria|pizzeria|pizza|hamburgueria|hamburguer|burger|burguer|alimentacao|restaurante)/.test(s)) {
+    return "delivery";
+  }
+  if (/(barbearia|barber|barbeiro|barbershop|beleza)/.test(s)) {
+    return "barbearia";
+  }
+  return fallback;
+}
+
+const BARBERSHOP_INCLUDE_RE = /(barbearia|barber|barbeiro|barbershop)/i;
+const BARBERSHOP_EXCLUDE_RE = /(burger|hamburguer|hamb[úu]rguer|burguer|espetinho|doceria|doce|sobremesa|nail|unha|sobrancelha|maquiagem|lanchonete|pizzaria|pizzeria|restaurante|acai|açaí)/i;
+
+const DELIVERY_INCLUDE_RE = /(pizzaria|pizzeria|pizza|hamburgueria|hamburguer|hamb[úu]rguer|burger|burguer|smash)/i;
+const DELIVERY_EXCLUDE_RE = /(barbearia|barber|barbeiro|nail|unha|sobrancelha|maquiagem|sal[ãa]o|cabeleireiro|doceria|confeitaria|a[çc]a[íi]|sorveteria|farm[áa]cia|cl[íi]nica|oficina|supermercado|padaria)/i;
+
+/**
+ * Strictly accepts only barbershops and rejects other local business niches.
+ */
+export function isBarbershopLead(item) {
+  if (!item || typeof item !== "object") return false;
+  if (item.niche === "delivery") return false;
+  const text = [item.subnicho, item.nicho, item.primaryType, item.nome]
+    .filter(Boolean)
+    .join(" ");
+  if (BARBERSHOP_EXCLUDE_RE.test(text)) return false;
+  return BARBERSHOP_INCLUDE_RE.test(text);
+}
+
+/**
+ * Strictly accepts only pizzerias and burger delivery shops, rejecting unrelated niches.
+ */
+export function isDeliveryLead(item) {
+  if (!item || typeof item !== "object") return false;
+  if (item.niche === "barbearia") return false;
+  const text = [item.subnicho, item.nicho, item.primaryType, item.nome]
+    .filter(Boolean)
+    .join(" ");
+  if (DELIVERY_EXCLUDE_RE.test(text)) return false;
+  if (item.niche === "delivery") return true;
+  return DELIVERY_INCLUDE_RE.test(text);
+}
+
+/**
+ * Detects canonical niche ('barbearia' | 'delivery') for a lead or candidate, or null if unsupported.
+ */
+export function detectLeadNiche(item) {
+  if (!item || typeof item !== "object") return null;
+  if (item.niche === "delivery") return isDeliveryLead(item) ? "delivery" : null;
+  if (item.niche === "barbearia") return isBarbershopLead(item) ? "barbearia" : null;
+  if (isDeliveryLead(item)) return "delivery";
+  if (isBarbershopLead(item)) return "barbearia";
+  return null;
+}
+
+/**
+ * Returns true if the lead belongs to any supported niche ('barbearia' or 'delivery').
+ */
+export function isSupportedLead(item) {
+  return isBarbershopLead(item) || isDeliveryLead(item);
+}
+
+function ensureColumn(db, table, columnName, columnDef) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all();
+  if (!cols.some((c) => c.name === columnName)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${columnName} ${columnDef}`);
+  }
+}
+
+/**
+ * Opens and initializes the SQLite database schema for leads, messages, handoffs, and governance.
+ */
+export function initDb(dbPath) {
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  const db = new DatabaseSync(dbPath);
+  db.exec(`
+    PRAGMA journal_mode = WAL;
+    PRAGMA foreign_keys = ON;
+
+    CREATE TABLE IF NOT EXISTS leads (
+      id TEXT PRIMARY KEY,
+      place_id TEXT,
+      nome TEXT NOT NULL,
+      cidade TEXT,
+      bairro TEXT,
+      estado TEXT,
+      endereco TEXT,
+      nicho TEXT,
+      subnicho TEXT,
+      niche TEXT NOT NULL DEFAULT 'barbearia',
+      whatsapp TEXT,
+      whatsapp_digits TEXT,
+      instagram TEXT,
+      demo_url TEXT,
+      dossie_path TEXT,
+      stage TEXT NOT NULL DEFAULT 'qualificado',
+      opt_out INTEGER NOT NULL DEFAULT 0,
+      bot_paused INTEGER NOT NULL DEFAULT 0,
+      outreach_count INTEGER NOT NULL DEFAULT 0,
+      last_contact_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_leads_whatsapp_digits ON leads (whatsapp_digits);
+
+    CREATE TABLE IF NOT EXISTS messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      lead_id TEXT NOT NULL,
+      direction TEXT NOT NULL,
+      body TEXT NOT NULL,
+      provider_msg_id TEXT UNIQUE,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_messages_lead_id ON messages (lead_id, id);
+
+    CREATE TABLE IF NOT EXISTS handoffs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      lead_id TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      summary TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pendente',
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS blocklist (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      whatsapp_digits TEXT UNIQUE,
+      place_id TEXT,
+      slug TEXT,
+      nome TEXT,
+      reason TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS automation_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS audit_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      level TEXT NOT NULL,
+      category TEXT NOT NULL,
+      lead_id TEXT,
+      message TEXT NOT NULL,
+      details TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON audit_logs (id DESC);
+
+    CREATE TABLE IF NOT EXISTS prospecting_runs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      mode TEXT NOT NULL,
+      niche TEXT NOT NULL DEFAULT 'barbearia',
+      query TEXT,
+      city TEXT,
+      requested_limit INTEGER NOT NULL,
+      found_count INTEGER NOT NULL DEFAULT 0,
+      qualified_count INTEGER NOT NULL DEFAULT 0,
+      skipped_duplicates INTEGER NOT NULL DEFAULT 0,
+      skipped_blocklist INTEGER NOT NULL DEFAULT 0,
+      skipped_unqualified INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+  `);
+
+  // Idempotent migrations for existing databases
+  const leadColumns = [
+    ["fonte_dados", "TEXT"],
+    ["motivo_selecao", "TEXT"],
+    ["business_status", "TEXT DEFAULT 'OPERATIONAL'"],
+    ["rating", "REAL"],
+    ["review_count", "INTEGER DEFAULT 0"],
+    ["qualification_score", "INTEGER DEFAULT 0"],
+    ["qualified", "INTEGER NOT NULL DEFAULT 1"],
+    ["demo_status", "TEXT NOT NULL DEFAULT 'pendente'"],
+    ["proposal_status", "TEXT NOT NULL DEFAULT 'rascunho'"],
+    ["proposal_package", "TEXT NOT NULL DEFAULT 'site_profissional'"],
+    ["proposal_text", "TEXT"],
+    ["proposal_approved_at", "TEXT"],
+    ["followup_count", "INTEGER NOT NULL DEFAULT 0"],
+    ["negotiated_value_brl", "REAL"],
+    ["estimated_cost_brl", "REAL NOT NULL DEFAULT 0"],
+    ["closed_outcome", "TEXT"],
+    ["closed_at", "TEXT"],
+    ["notes", "TEXT"],
+    ["is_simulated", "INTEGER NOT NULL DEFAULT 0"],
+    ["last_outbound_at", "TEXT"],
+    ["copy_generated_at", "TEXT"],
+    ["photo_urls", "TEXT"],
+    ["reviews_text", "TEXT"],
+    ["brand_accent", "TEXT"],
+    ["whatsapp_verified", "INTEGER NOT NULL DEFAULT 0"],
+    ["whatsapp_jid", "TEXT"],
+    ["whatsapp_is_business", "INTEGER NOT NULL DEFAULT 0"],
+    ["whatsapp_profile_name", "TEXT"],
+    ["whatsapp_audit_risk", "TEXT"],
+    ["whatsapp_audit_notes", "TEXT"],
+    ["niche", "TEXT NOT NULL DEFAULT 'barbearia'"],
+  ];
+
+  for (const [col, def] of leadColumns) {
+    ensureColumn(db, "leads", col, def);
+  }
+
+  ensureColumn(db, "prospecting_runs", "niche", "TEXT NOT NULL DEFAULT 'barbearia'");
+  db.exec(`
+    UPDATE leads SET niche = 'barbearia' WHERE niche IS NULL OR niche = '';
+    UPDATE prospecting_runs SET niche = 'barbearia' WHERE niche IS NULL OR niche = '';
+  `);
+
+  ensureColumn(db, "messages", "author", "TEXT");
+  ensureColumn(db, "handoffs", "resolved_at", "TEXT");
+
+  // Default automation settings
+  const now = new Date().toISOString();
+  const defaults = [
+    ["global_paused", "false"],
+    ["paused_reason", ""],
+    ["consecutive_errors", "0"],
+    ["last_error_message", ""],
+    ["operation_mode", "modo_seguro"],
+    ["last_auto_prospect_day", ""],
+    ["next_allowed_outbound_at", ""],
+    ["last_pipeline_tick_at", ""],
+    ["last_pipeline_summary", ""],
+  ];
+  const insertSetting = db.prepare(
+    `INSERT OR IGNORE INTO automation_settings (key, value, updated_at) VALUES (?, ?, ?)`
+  );
+  for (const [k, v] of defaults) {
+    insertSetting.run(k, v, now);
+  }
+
+  return db;
+}
+
+export function getSetting(db, key, fallback = "") {
+  const row = db
+    .prepare("SELECT value FROM automation_settings WHERE key = ?")
+    .get(key);
+  return row ? row.value : fallback;
+}
+
+export function setSetting(db, key, value) {
+  const now = new Date().toISOString();
+  db.prepare(
+    `INSERT INTO automation_settings (key, value, updated_at)
+     VALUES (?, ?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
+  ).run(key, String(value ?? ""), now);
+  return String(value ?? "");
+}
+
+export function getAutomationSettings(db) {
+  const rows = db.prepare("SELECT key, value, updated_at FROM automation_settings").all();
+  const map = {};
+  for (const r of rows) {
+    map[r.key] = r.value;
+  }
+  return {
+    globalPaused: map.global_paused === "true",
+    pausedReason: map.paused_reason || "",
+    consecutiveErrors: Number.parseInt(map.consecutive_errors || "0", 10) || 0,
+    lastErrorMessage: map.last_error_message || "",
+    operationMode: map.operation_mode === "piloto_automatico" ? "piloto_automatico" : "modo_seguro",
+    lastAutoProspectDay: map.last_auto_prospect_day || "",
+    nextAllowedOutboundAt: map.next_allowed_outbound_at || "",
+    lastPipelineTickAt: map.last_pipeline_tick_at || "",
+    lastPipelineSummary: map.last_pipeline_summary || "",
+  };
+}
+
+export function addAuditLog(db, { level = "info", category = "system", lead_id = null, message, details = null }) {
+  const now = new Date().toISOString();
+  const detailsStr =
+    details === null || details === undefined
+      ? null
+      : typeof details === "string"
+        ? details
+        : JSON.stringify(details);
+  const info = db
+    .prepare(
+      `INSERT INTO audit_logs (level, category, lead_id, message, details, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .run(level, category, lead_id, String(message || ""), detailsStr, now);
+  return db.prepare("SELECT * FROM audit_logs WHERE id = ?").get(Number(info.lastInsertRowid));
+}
+
+export function listAuditLogs(db, limit = 80) {
+  return db
+    .prepare(
+      `SELECT a.*, l.nome AS lead_nome
+         FROM audit_logs a
+         LEFT JOIN leads l ON l.id = a.lead_id
+        ORDER BY a.id DESC
+        LIMIT ?`
+    )
+    .all(limit);
+}
+
+export function recordSystemError(db, { category = "system", lead_id = null, message, details = null, maxErrors = 3 }) {
+  addAuditLog(db, { level: "error", category, lead_id, message, details });
+  const prev = Number.parseInt(getSetting(db, "consecutive_errors", "0"), 10) || 0;
+  const next = prev + 1;
+  setSetting(db, "consecutive_errors", String(next));
+  setSetting(db, "last_error_message", String(message || "Erro desconhecido"));
+
+  let tripped = false;
+  if (next >= maxErrors) {
+    setSetting(db, "global_paused", "true");
+    setSetting(
+      db,
+      "paused_reason",
+      `Circuit breaker acionado automaticamente após ${next} falhas seguidas: ${message}`
+    );
+    addAuditLog(db, {
+      level: "warn",
+      category: "circuit_breaker",
+      lead_id,
+      message: `Automação pausada automaticamente após ${next} erros consecutivos.`,
+      details: { lastError: message },
+    });
+    tripped = true;
+  }
+  return { consecutiveErrors: next, tripped };
+}
+
+export function resetConsecutiveErrors(db) {
+  setSetting(db, "consecutive_errors", "0");
+  setSetting(db, "last_error_message", "");
+}
+
+export function addToBlocklist(db, { whatsapp_digits = null, place_id = null, slug = null, nome = null, reason = "opt_out" }) {
+  const norm = whatsapp_digits ? normalizeBrPhone(whatsapp_digits) : null;
+  const now = new Date().toISOString();
+
+  if (norm) {
+    const existing = db
+      .prepare("SELECT * FROM blocklist WHERE whatsapp_digits = ? LIMIT 1")
+      .get(norm);
+    if (existing) return existing;
+  } else if (place_id) {
+    const existing = db
+      .prepare("SELECT * FROM blocklist WHERE place_id = ? LIMIT 1")
+      .get(place_id);
+    if (existing) return existing;
+  } else if (slug) {
+    const existing = db
+      .prepare("SELECT * FROM blocklist WHERE slug = ? LIMIT 1")
+      .get(slug);
+    if (existing) return existing;
+  }
+
+  const info = db
+    .prepare(
+      `INSERT INTO blocklist (whatsapp_digits, place_id, slug, nome, reason, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .run(norm || null, place_id || null, slug || null, nome || null, reason, now);
+  return db.prepare("SELECT * FROM blocklist WHERE id = ?").get(Number(info.lastInsertRowid));
+}
+
+export function isBlocklisted(db, { phone = null, place_id = null, slug = null }) {
+  const keys = phone ? phoneMatchKeys(phone) : [];
+  if (keys.length > 0) {
+    const placeholders = keys.map(() => "?").join(", ");
+    const hit = db
+      .prepare(`SELECT * FROM blocklist WHERE whatsapp_digits IN (${placeholders}) LIMIT 1`)
+      .get(...keys);
+    if (hit) return hit;
+  }
+  if (place_id) {
+    const hit = db.prepare("SELECT * FROM blocklist WHERE place_id = ? LIMIT 1").get(place_id);
+    if (hit) return hit;
+  }
+  if (slug) {
+    const hit = db.prepare("SELECT * FROM blocklist WHERE slug = ? LIMIT 1").get(slug);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+export function listBlocklist(db) {
+  return db.prepare("SELECT * FROM blocklist ORDER BY id DESC").all();
+}
+
+export function removeFromBlocklist(db, id) {
+  return db.prepare("DELETE FROM blocklist WHERE id = ?").run(id);
+}
+
+export function recordProspectingRun(db, run) {
+  const now = new Date().toISOString();
+  const niche = normalizeNiche(run.niche, "barbearia");
+  const info = db
+    .prepare(
+      `INSERT INTO prospecting_runs (
+        mode, niche, query, city, requested_limit, found_count, qualified_count,
+        skipped_duplicates, skipped_blocklist, skipped_unqualified, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      run.mode || "simulacao",
+      niche,
+      run.query ?? null,
+      run.city ?? null,
+      Number(run.requested_limit ?? 0),
+      Number(run.found_count ?? 0),
+      Number(run.qualified_count ?? 0),
+      Number(run.skipped_duplicates ?? 0),
+      Number(run.skipped_blocklist ?? 0),
+      Number(run.skipped_unqualified ?? 0),
+      now
+    );
+  return db.prepare("SELECT * FROM prospecting_runs WHERE id = ?").get(Number(info.lastInsertRowid));
+}
+
+export function listProspectingRuns(db, limit = 25, { niche = "" } = {}) {
+  const filterNiche = niche && niche !== "todos" ? normalizeNiche(niche, "") : "";
+  if (filterNiche) {
+    return db
+      .prepare("SELECT * FROM prospecting_runs WHERE niche = ? ORDER BY id DESC LIMIT ?")
+      .all(filterNiche, limit);
+  }
+  return db
+    .prepare("SELECT * FROM prospecting_runs ORDER BY id DESC LIMIT ?")
+    .all(limit);
+}
+
+export function countProspectedToday(db, timeZone = "America/Recife", niche = "") {
+  const dayFmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const todayStr = dayFmt.format(new Date());
+  const filterNiche = niche && niche !== "todos" ? normalizeNiche(niche, "") : "";
+  const rows = filterNiche
+    ? db.prepare("SELECT qualified_count, created_at FROM prospecting_runs WHERE niche = ?").all(filterNiche)
+    : db.prepare("SELECT qualified_count, created_at FROM prospecting_runs").all();
+
+  let count = 0;
+  for (const row of rows) {
+    if (!row.created_at) continue;
+    const runDay = dayFmt.format(new Date(row.created_at));
+    if (runDay === todayStr) count += Number(row.qualified_count || 0);
+  }
+  return count;
+}
+
+export function listLeads(db, { niche = "" } = {}) {
+  const filterNiche = niche && niche !== "todos" ? normalizeNiche(niche, "") : "";
+  const whereClause = filterNiche ? "WHERE l.niche = ?" : "";
+  const sql = `SELECT l.*,
+              (SELECT COUNT(*) FROM messages m WHERE m.lead_id = l.id) AS message_count,
+              (SELECT COUNT(*) FROM messages m WHERE m.lead_id = l.id AND m.direction = 'in') AS inbound_count
+         FROM leads l
+         ${whereClause}
+        ORDER BY
+          CASE l.stage
+            WHEN 'handoff_fechamento' THEN 1
+            WHEN 'em_negociacao' THEN 2
+            WHEN 'aguardando_resposta' THEN 3
+            WHEN 'site_pronto' THEN 4
+            WHEN 'qualificado' THEN 5
+            WHEN 'venda_concluida' THEN 6
+            ELSE 7
+          END,
+          l.updated_at DESC`;
+  return filterNiche ? db.prepare(sql).all(filterNiche) : db.prepare(sql).all();
+}
+
+export function getLeadById(db, id) {
+  return db.prepare("SELECT * FROM leads WHERE id = ?").get(id) ?? null;
+}
+
+export function findLeadByPhone(db, phone) {
+  const keys = phoneMatchKeys(phone);
+  if (keys.length === 0) return null;
+  const placeholders = keys.map(() => "?").join(", ");
+  return (
+    db
+      .prepare(`SELECT * FROM leads WHERE whatsapp_digits IN (${placeholders}) LIMIT 1`)
+      .get(...keys) ?? null
+  );
+}
+
+export function findLeadByPlaceId(db, placeId) {
+  if (!placeId) return null;
+  return db.prepare("SELECT * FROM leads WHERE place_id = ? LIMIT 1").get(placeId) ?? null;
+}
+
+export function upsertLead(db, lead) {
+  const now = new Date().toISOString();
+  const existing = getLeadById(db, lead.id);
+  const digits = normalizeBrPhone(lead.whatsapp_digits ?? lead.whatsapp);
+  const resolvedNiche = lead.niche ? normalizeNiche(lead.niche, "barbearia") : detectLeadNiche(lead) || "barbearia";
+
+  if (!existing) {
+    db.prepare(
+      `INSERT INTO leads (
+        id, place_id, nome, cidade, bairro, estado, endereco,
+        nicho, subnicho, niche, whatsapp, whatsapp_digits, instagram,
+        demo_url, dossie_path, stage, opt_out, bot_paused,
+        outreach_count, last_contact_at, created_at, updated_at,
+        fonte_dados, motivo_selecao, business_status, rating, review_count,
+        qualification_score, qualified, demo_status, proposal_status,
+        proposal_package, proposal_text, proposal_approved_at,
+        followup_count, negotiated_value_brl, estimated_cost_brl,
+        closed_outcome, closed_at, notes, is_simulated, last_outbound_at,
+        photo_urls, reviews_text, brand_accent,
+        whatsapp_verified, whatsapp_jid, whatsapp_is_business,
+        whatsapp_profile_name, whatsapp_audit_risk, whatsapp_audit_notes
+      ) VALUES (
+        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+        ?, ?, ?, ?, ?, ?, ?, ?, ?
+      )`
+    ).run(
+      lead.id,
+      lead.place_id ?? null,
+      lead.nome,
+      lead.cidade ?? null,
+      lead.bairro ?? null,
+      lead.estado ?? null,
+      lead.endereco ?? null,
+      lead.nicho ?? (resolvedNiche === "delivery" ? "Alimentacao" : "Beleza"),
+      lead.subnicho ?? (resolvedNiche === "delivery" ? "Pizzaria / Hamburgueria" : "Barbearia"),
+      resolvedNiche,
+      lead.whatsapp ?? null,
+      digits || null,
+      lead.instagram ?? null,
+      lead.demo_url ?? null,
+      lead.dossie_path ?? null,
+      lead.stage ?? "qualificado",
+      lead.opt_out ? 1 : 0,
+      lead.bot_paused ? 1 : 0,
+      lead.outreach_count ?? 0,
+      lead.last_contact_at ?? null,
+      now,
+      now,
+      lead.fonte_dados ?? null,
+      lead.motivo_selecao ?? null,
+      lead.business_status ?? "OPERATIONAL",
+      lead.rating ?? null,
+      lead.review_count ?? 0,
+      lead.qualification_score ?? 0,
+      lead.qualified !== undefined ? (lead.qualified ? 1 : 0) : 1,
+      lead.demo_status ?? "pendente",
+      lead.proposal_status ?? "rascunho",
+      lead.proposal_package ?? "site_profissional",
+      lead.proposal_text ?? null,
+      lead.proposal_approved_at ?? null,
+      lead.followup_count ?? 0,
+      lead.negotiated_value_brl ?? null,
+      lead.estimated_cost_brl ?? 0,
+      lead.closed_outcome ?? null,
+      lead.closed_at ?? null,
+      lead.notes ?? null,
+      lead.is_simulated ? 1 : 0,
+      lead.last_outbound_at ?? null,
+      lead.photo_urls ?? null,
+      lead.reviews_text ?? null,
+      lead.brand_accent ?? null,
+      lead.whatsapp_verified ? 1 : 0,
+      lead.whatsapp_jid ?? null,
+      lead.whatsapp_is_business ? 1 : 0,
+      lead.whatsapp_profile_name ?? null,
+      lead.whatsapp_audit_risk ?? null,
+      lead.whatsapp_audit_notes ?? null
+    );
+    return { created: true, lead: getLeadById(db, lead.id) };
+  }
+
+  db.prepare(
+    `UPDATE leads
+        SET place_id = COALESCE(?, place_id),
+            nome = ?,
+            cidade = COALESCE(?, cidade),
+            bairro = COALESCE(?, bairro),
+            estado = COALESCE(?, estado),
+            endereco = COALESCE(?, endereco),
+            nicho = COALESCE(?, nicho),
+            subnicho = COALESCE(?, subnicho),
+            niche = COALESCE(?, niche),
+            whatsapp = COALESCE(?, whatsapp),
+            whatsapp_digits = COALESCE(?, whatsapp_digits),
+            instagram = COALESCE(?, instagram),
+            demo_url = CASE
+              WHEN demo_url LIKE 'https://%' AND ( ? IS NULL OR ? NOT LIKE 'https://%' ) THEN demo_url
+              ELSE COALESCE(?, demo_url)
+            END,
+            dossie_path = COALESCE(?, dossie_path),
+            fonte_dados = COALESCE(?, fonte_dados),
+            motivo_selecao = COALESCE(?, motivo_selecao),
+            business_status = COALESCE(?, business_status),
+            rating = COALESCE(?, rating),
+            review_count = COALESCE(?, review_count),
+            qualification_score = CASE WHEN ? > 0 THEN ? ELSE qualification_score END,
+            demo_status = CASE
+              WHEN demo_status = 'publicada' AND ( ? IS NULL OR ? != 'publicada' ) THEN 'publicada'
+              WHEN ? IS NOT NULL THEN ?
+              ELSE demo_status
+            END,
+            proposal_text = COALESCE(NULLIF(proposal_text, ''), ?),
+            photo_urls = COALESCE(?, photo_urls),
+            reviews_text = COALESCE(?, reviews_text),
+            brand_accent = COALESCE(?, brand_accent),
+            updated_at = ?
+      WHERE id = ?`
+  ).run(
+    lead.place_id ?? null,
+    lead.nome,
+    lead.cidade ?? null,
+    lead.bairro ?? null,
+    lead.estado ?? null,
+    lead.endereco ?? null,
+    lead.nicho ?? null,
+    lead.subnicho ?? null,
+    lead.niche ? normalizeNiche(lead.niche, "barbearia") : null,
+    lead.whatsapp ?? null,
+    digits || null,
+    lead.instagram ?? null,
+    lead.demo_url ?? null,
+    lead.demo_url ?? null,
+    lead.demo_url ?? null,
+    lead.dossie_path ?? null,
+    lead.fonte_dados ?? null,
+    lead.motivo_selecao ?? null,
+    lead.business_status ?? null,
+    lead.rating ?? null,
+    lead.review_count ?? null,
+    lead.qualification_score ?? 0,
+    lead.qualification_score ?? 0,
+    lead.demo_status ?? null,
+    lead.demo_status ?? null,
+    lead.demo_status ?? null,
+    lead.demo_status ?? null,
+    lead.proposal_text ?? null,
+    lead.photo_urls ?? null,
+    lead.reviews_text ?? null,
+    lead.brand_accent ?? null,
+    now,
+    lead.id
+  );
+  return { created: false, lead: getLeadById(db, lead.id) };
+}
+
+export function updateLeadState(db, id, patch) {
+  const existing = getLeadById(db, id);
+  if (!existing) return null;
+  const now = new Date().toISOString();
+
+  const next = {
+    stage: patch.stage ?? existing.stage,
+    niche: patch.niche !== undefined ? normalizeNiche(patch.niche, existing.niche || "barbearia") : (existing.niche || "barbearia"),
+    opt_out: patch.opt_out !== undefined ? (patch.opt_out ? 1 : 0) : existing.opt_out,
+    bot_paused: patch.bot_paused !== undefined ? (patch.bot_paused ? 1 : 0) : existing.bot_paused,
+    outreach_count: patch.outreach_count ?? existing.outreach_count,
+    last_contact_at: patch.last_contact_at !== undefined ? patch.last_contact_at : existing.last_contact_at,
+    last_outbound_at: patch.last_outbound_at !== undefined ? patch.last_outbound_at : existing.last_outbound_at,
+    demo_url: patch.demo_url !== undefined ? patch.demo_url : existing.demo_url,
+    demo_status: patch.demo_status ?? existing.demo_status,
+    proposal_status: patch.proposal_status ?? existing.proposal_status,
+    proposal_package: patch.proposal_package ?? existing.proposal_package,
+    proposal_text: patch.proposal_text !== undefined ? patch.proposal_text : existing.proposal_text,
+    proposal_approved_at:
+      patch.proposal_approved_at !== undefined ? patch.proposal_approved_at : existing.proposal_approved_at,
+    followup_count: patch.followup_count ?? existing.followup_count,
+    negotiated_value_brl:
+      patch.negotiated_value_brl !== undefined ? patch.negotiated_value_brl : existing.negotiated_value_brl,
+    estimated_cost_brl:
+      patch.estimated_cost_brl !== undefined ? patch.estimated_cost_brl : existing.estimated_cost_brl,
+    closed_outcome: patch.closed_outcome !== undefined ? patch.closed_outcome : existing.closed_outcome,
+    closed_at: patch.closed_at !== undefined ? patch.closed_at : existing.closed_at,
+    notes: patch.notes !== undefined ? patch.notes : existing.notes,
+    qualified: patch.qualified !== undefined ? (patch.qualified ? 1 : 0) : existing.qualified,
+    qualification_score: patch.qualification_score ?? existing.qualification_score,
+    copy_generated_at:
+      patch.copy_generated_at !== undefined ? patch.copy_generated_at : existing.copy_generated_at,
+    photo_urls: patch.photo_urls !== undefined ? patch.photo_urls : existing.photo_urls,
+    reviews_text: patch.reviews_text !== undefined ? patch.reviews_text : existing.reviews_text,
+    brand_accent: patch.brand_accent !== undefined ? patch.brand_accent : existing.brand_accent,
+    whatsapp_verified:
+      patch.whatsapp_verified !== undefined ? (patch.whatsapp_verified ? 1 : 0) : existing.whatsapp_verified,
+    whatsapp_jid: patch.whatsapp_jid !== undefined ? patch.whatsapp_jid : existing.whatsapp_jid,
+    whatsapp_is_business:
+      patch.whatsapp_is_business !== undefined
+        ? (patch.whatsapp_is_business ? 1 : 0)
+        : existing.whatsapp_is_business,
+    whatsapp_profile_name:
+      patch.whatsapp_profile_name !== undefined ? patch.whatsapp_profile_name : existing.whatsapp_profile_name,
+    whatsapp_audit_risk:
+      patch.whatsapp_audit_risk !== undefined ? patch.whatsapp_audit_risk : existing.whatsapp_audit_risk,
+    whatsapp_audit_notes:
+      patch.whatsapp_audit_notes !== undefined ? patch.whatsapp_audit_notes : existing.whatsapp_audit_notes,
+  };
+
+  db.prepare(
+    `UPDATE leads
+        SET stage = ?,
+            niche = ?,
+            opt_out = ?,
+            bot_paused = ?,
+            outreach_count = ?,
+            last_contact_at = ?,
+            last_outbound_at = ?,
+            demo_url = ?,
+            demo_status = ?,
+            proposal_status = ?,
+            proposal_package = ?,
+            proposal_text = ?,
+            proposal_approved_at = ?,
+            followup_count = ?,
+            negotiated_value_brl = ?,
+            estimated_cost_brl = ?,
+            closed_outcome = ?,
+            closed_at = ?,
+            notes = ?,
+            qualified = ?,
+            qualification_score = ?,
+            copy_generated_at = ?,
+            photo_urls = ?,
+            reviews_text = ?,
+            brand_accent = ?,
+            whatsapp_verified = ?,
+            whatsapp_jid = ?,
+            whatsapp_is_business = ?,
+            whatsapp_profile_name = ?,
+            whatsapp_audit_risk = ?,
+            whatsapp_audit_notes = ?,
+            updated_at = ?
+      WHERE id = ?`
+  ).run(
+    next.stage,
+    next.niche,
+    next.opt_out,
+    next.bot_paused,
+    next.outreach_count,
+    next.last_contact_at,
+    next.last_outbound_at,
+    next.demo_url,
+    next.demo_status,
+    next.proposal_status,
+    next.proposal_package,
+    next.proposal_text,
+    next.proposal_approved_at,
+    next.followup_count,
+    next.negotiated_value_brl,
+    next.estimated_cost_brl,
+    next.closed_outcome,
+    next.closed_at,
+    next.notes,
+    next.qualified,
+    next.qualification_score,
+    next.copy_generated_at,
+    next.photo_urls,
+    next.reviews_text,
+    next.brand_accent,
+    next.whatsapp_verified,
+    next.whatsapp_jid,
+    next.whatsapp_is_business,
+    next.whatsapp_profile_name,
+    next.whatsapp_audit_risk,
+    next.whatsapp_audit_notes,
+    now,
+    id
+  );
+
+  return getLeadById(db, id);
+}
+
+export function addMessage(db, { lead_id, direction, body, provider_msg_id = null, author = null }) {
+  if (provider_msg_id) {
+    const dup = db
+      .prepare("SELECT id FROM messages WHERE provider_msg_id = ? LIMIT 1")
+      .get(provider_msg_id);
+    if (dup) {
+      return { inserted: false, id: dup.id };
+    }
+  }
+  const now = new Date().toISOString();
+  const info = db
+    .prepare(
+      `INSERT INTO messages (lead_id, direction, body, provider_msg_id, author, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .run(lead_id, direction, body, provider_msg_id, author, now);
+  return { inserted: true, id: Number(info.lastInsertRowid) };
+}
+
+export function getMessages(db, leadId, limit = 50) {
+  return db
+    .prepare(
+      `SELECT id, lead_id, direction, body, provider_msg_id, author, created_at
+         FROM messages
+        WHERE lead_id = ?
+        ORDER BY id ASC
+        LIMIT ?`
+    )
+    .all(leadId, limit);
+}
+
+export function createHandoff(db, { lead_id, reason, summary }) {
+  const now = new Date().toISOString();
+  const info = db
+    .prepare(
+      `INSERT INTO handoffs (lead_id, reason, summary, status, created_at)
+       VALUES (?, ?, ?, 'pendente', ?)`
+    )
+    .run(lead_id, reason, summary, now);
+  return db.prepare("SELECT * FROM handoffs WHERE id = ?").get(Number(info.lastInsertRowid));
+}
+
+export function resolveHandoff(db, leadId, status = "resolvido") {
+  const now = new Date().toISOString();
+  db.prepare(
+    `UPDATE handoffs
+        SET status = ?, resolved_at = ?
+      WHERE lead_id = ? AND status = 'pendente'`
+  ).run(status, now, leadId);
+}
+
+export function listHandoffs(db, { niche = "" } = {}) {
+  const filterNiche = niche && niche !== "todos" ? normalizeNiche(niche, "") : "";
+  if (filterNiche) {
+    return db
+      .prepare(
+        `SELECT h.*, l.nome AS lead_nome, l.niche AS lead_niche, l.whatsapp, l.whatsapp_digits, l.demo_url, l.cidade, l.bairro, l.stage
+           FROM handoffs h
+           JOIN leads l ON l.id = h.lead_id
+          WHERE l.niche = ?
+          ORDER BY h.id DESC`
+      )
+      .all(filterNiche);
+  }
+  return db
+    .prepare(
+      `SELECT h.*, l.nome AS lead_nome, l.niche AS lead_niche, l.whatsapp, l.whatsapp_digits, l.demo_url, l.cidade, l.bairro, l.stage
+         FROM handoffs h
+         JOIN leads l ON l.id = h.lead_id
+        ORDER BY h.id DESC`
+    )
+    .all();
+}
+
+/**
+ * Counts distinct leads that received an initial outbound contact on the current Recife day.
+ */
+export function countOutreachToday(db, timeZone = "America/Recife") {
+  const dayFmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const todayStr = dayFmt.format(new Date());
+  const rows = db
+    .prepare(
+      `SELECT l.id, MIN(m.created_at) AS first_out_at
+         FROM leads l
+         JOIN messages m ON m.lead_id = l.id AND m.direction = 'out'
+        GROUP BY l.id`
+    )
+    .all();
+
+  let count = 0;
+  for (const row of rows) {
+    if (!row.first_out_at) continue;
+    const msgDay = dayFmt.format(new Date(row.first_out_at));
+    if (msgDay === todayStr) count += 1;
+  }
+  return count;
+}
+
+/**
+ * Computes full funnel KPIs and estimated financial results for the control panel.
+ */
+export function getDashboardMetrics(db, playbook = {}, { niche = "" } = {}) {
+  const filterNiche = niche && niche !== "todos" ? normalizeNiche(niche, "") : "";
+  const leads = filterNiche
+    ? db.prepare("SELECT * FROM leads WHERE niche = ?").all(filterNiche)
+    : db.prepare("SELECT * FROM leads").all();
+  const runsSummary = filterNiche
+    ? db
+        .prepare(
+          `SELECT COALESCE(SUM(found_count), 0) AS found_total,
+                  COALESCE(SUM(qualified_count), 0) AS qualified_total
+             FROM prospecting_runs
+            WHERE niche = ?`
+        )
+        .get(filterNiche)
+    : db
+        .prepare(
+          `SELECT COALESCE(SUM(found_count), 0) AS found_total,
+                  COALESCE(SUM(qualified_count), 0) AS qualified_total
+             FROM prospecting_runs`
+        )
+        .get();
+  const blocklistCount = db.prepare("SELECT COUNT(*) AS c FROM blocklist").get()?.c ?? 0;
+
+  const inboundLeads = new Set(
+    db.prepare("SELECT DISTINCT lead_id FROM messages WHERE direction = 'in'").all().map((r) => r.lead_id)
+  );
+  const outboundLeads = new Set(
+    db.prepare("SELECT DISTINCT lead_id FROM messages WHERE direction = 'out'").all().map((r) => r.lead_id)
+  );
+
+  let qualificadas = 0;
+  let demosCriadas = 0;
+  let demosPublicadas = 0;
+  let contatosRealizados = 0;
+  let respostasRecebidas = 0;
+  let negociacoesAndamento = 0;
+  let vendasConcluidas = 0;
+  let aguardandoAprovacao = 0;
+  let receitaFechada = 0;
+  let custoTotal = 0;
+
+  for (const l of leads) {
+    if (l.qualified) qualificadas += 1;
+    if (l.demo_status === "criada" || l.demo_status === "publicada" || l.stage === "site_pronto" || l.demo_url) {
+      demosCriadas += 1;
+    }
+    if (l.demo_status === "publicada" || (l.demo_url && String(l.demo_url).startsWith("http"))) {
+      demosPublicadas += 1;
+    }
+    if (l.outreach_count > 0 || outboundLeads.has(l.id)) {
+      contatosRealizados += 1;
+    }
+    if (inboundLeads.has(l.id)) {
+      respostasRecebidas += 1;
+    }
+    if (l.stage === "em_negociacao" || l.stage === "handoff_fechamento") {
+      negociacoesAndamento += 1;
+    }
+    if (l.closed_outcome === "venda_concluida" || l.stage === "venda_concluida") {
+      vendasConcluidas += 1;
+      const val = Number(l.negotiated_value_brl ?? playbook?.oferta?.preco_site_brl ?? 297);
+      if (Number.isFinite(val)) receitaFechada += val;
+    }
+    if (l.proposal_status === "pendente_aprovacao" || l.proposal_status === "rascunho") {
+      if (!l.opt_out && l.stage !== "encerrado_sem_acordo" && l.stage !== "venda_concluida") {
+        aguardandoAprovacao += 1;
+      }
+    }
+    custoTotal += Number(l.estimated_cost_brl || 0);
+  }
+
+  const encontradas = Math.max(leads.length, Number(runsSummary?.found_total || 0));
+  const taxaResposta =
+    contatosRealizados > 0 ? Math.round((respostasRecebidas / contatosRealizados) * 100) : 0;
+  const taxaConversao =
+    contatosRealizados > 0 ? Math.round((vendasConcluidas / contatosRealizados) * 100) : 0;
+  const ticketMedio = vendasConcluidas > 0 ? receitaFechada / vendasConcluidas : 0;
+
+  return {
+    empresas_encontradas: encontradas,
+    empresas_qualificadas: qualificadas,
+    demos_criadas: demosCriadas,
+    demos_publicadas: demosPublicadas,
+    contatos_realizados: contatosRealizados,
+    respostas_recebidas: respostasRecebidas,
+    negociacoes_andamento: negociacoesAndamento,
+    vendas_concluidas: vendasConcluidas,
+    aguardando_aprovacao_proposta: aguardandoAprovacao,
+    opt_outs_e_bloqueios: blocklistCount,
+    custo_estimado_total_brl: Number(custoTotal.toFixed(2)),
+    receita_fechada_brl: Number(receitaFechada.toFixed(2)),
+    lucro_estimado_brl: Number((receitaFechada - custoTotal).toFixed(2)),
+    ticket_medio_brl: Number(ticketMedio.toFixed(2)),
+    taxa_resposta_percent: taxaResposta,
+    taxa_conversao_percent: taxaConversao,
+  };
+}
+
+/**
+ * Imports/updates verified leads (barbearia + delivery) from prospects/leads.json while keeping local negotiation progress.
+ */
+export function syncLeadsFromJson(db, leadsJsonPath, workspaceRoot, { playbook = null, buildProposalFn = null } = {}) {
+  if (!fs.existsSync(leadsJsonPath)) {
+    return { total: 0, inserted: 0, updated: 0, skipped_unsupported: 0, skipped_non_barbershop: 0 };
+  }
+  const parsed = JSON.parse(fs.readFileSync(leadsJsonPath, "utf8"));
+  const items = Array.isArray(parsed?.leads) ? parsed.leads : [];
+  let inserted = 0;
+  let updated = 0;
+  let skippedUnsupported = 0;
+
+  // Prune previously synced unsupported-niche leads that have no outreach or outcome
+  const existingRows = db.prepare("SELECT * FROM leads WHERE outreach_count = 0 AND closed_outcome IS NULL").all();
+  for (const row of existingRows) {
+    if (!isSupportedLead(row)) {
+      db.prepare("DELETE FROM leads WHERE id = ?").run(row.id);
+    }
+  }
+
+  for (const item of items) {
+    if (!item?.id || !item?.nome) continue;
+
+    const detectedNiche = detectLeadNiche(item);
+    if (!detectedNiche) {
+      skippedUnsupported += 1;
+      continue;
+    }
+
+    // For delivery entries in leads.json, skip unverified legacy queue rows (no JID/demo and invalid/unverified phone)
+    if (detectedNiche === "delivery") {
+      const hasValidPhone = isValidBrMobilePhone(item.whatsapp) || isValidBrMobilePhone(item.whatsapp_resolved);
+      if (!hasValidPhone || (item.status === "fila" && !item.whatsapp_jid && !item.demo_url)) {
+        skippedUnsupported += 1;
+        continue;
+      }
+    }
+
+    const blocked = isBlocklisted(db, {
+      phone: item.whatsapp,
+      place_id: item.place_id,
+      slug: item.id,
+    });
+    if (blocked) {
+      continue;
+    }
+
+    const dossieRel = path.posix.join("sites", item.id, "dossie.md");
+    const dossieAbs = path.join(workspaceRoot, "sites", item.id, "dossie.md");
+    const hasDossie = fs.existsSync(dossieAbs);
+    const hasSite = fs.existsSync(path.join(workspaceRoot, "sites", item.id, "index.html"));
+    const demoSiteRel = `/demos/${item.id}/`;
+    const demoDirAbs = path.join(workspaceRoot, "sites", `demo-${item.id}`, "index.html");
+    const hasGeneratedDemo = fs.existsSync(demoDirAbs);
+
+    const effectiveDemoUrl = item.demo_url ?? (hasSite ? demoSiteRel : hasGeneratedDemo ? `/demos/demo-${item.id}/` : null);
+    const effectiveDemoStatus =
+      effectiveDemoUrl && String(effectiveDemoUrl).startsWith("https://")
+        ? "publicada"
+        : item.status === "piloto_pronto" || hasSite || hasGeneratedDemo
+          ? "criada"
+          : "pendente";
+
+    const initialStage =
+      item.status === "piloto_pronto" || item.status === "site_pronto" || hasSite || hasGeneratedDemo || Boolean(item.demo_url)
+        ? "site_pronto"
+        : "qualificado";
+    const signals = [];
+    if (item.site_proprio === false) signals.push("sem site próprio");
+    if (item.appbarber_agenda || item.appbarber_links) signals.push("usa AppBarber");
+    if (item.trinks) signals.push("usa Trinks");
+    if (item.instadelivery) signals.push("usa Instadelivery");
+    if (item.instagram) signals.push(`Instagram ${item.instagram}`);
+    if (item.nota) signals.push(`avaliação ${item.nota}★`);
+
+    const motivo =
+      item.motivo_selecao ||
+      (signals.length > 0
+        ? `Selecionado da base local: ${signals.join(", ")}.`
+        : "Selecionado na curadoria local sem site próprio.");
+
+    const pkg = detectedNiche === "delivery" ? "cardapio_digital" : "site_profissional";
+    const candidateObj = {
+      id: item.id,
+      place_id: item.place_id ?? null,
+      nome: item.nome,
+      cidade: item.cidade ?? null,
+      bairro: item.bairro ?? null,
+      estado: item.estado ?? null,
+      endereco: item.endereco ?? null,
+      nicho: item.nicho ?? (detectedNiche === "delivery" ? "Alimentacao" : "Beleza"),
+      subnicho: item.subnicho ?? (detectedNiche === "delivery" ? "Pizzaria / Hamburgueria" : "Barbearia"),
+      niche: detectedNiche,
+      whatsapp: item.whatsapp_formatado ?? item.whatsapp ?? null,
+      whatsapp_digits: item.whatsapp_resolved ?? item.whatsapp ?? null,
+      whatsapp_jid: item.whatsapp_jid ?? null,
+      whatsapp_verified: item.whatsapp_jid ? 1 : 0,
+      instagram: item.instagram ?? null,
+      demo_url: effectiveDemoUrl,
+      dossie_path: hasDossie ? dossieRel : null,
+      stage: initialStage,
+      fonte_dados: item.fonte_dados ?? "Curadoria manual (prospects/leads.json)",
+      motivo_selecao: motivo,
+      rating: item.nota ?? null,
+      review_count: item.avaliacoes ?? item.review_count ?? 0,
+      qualification_score: item.status === "piloto_pronto" ? 95 : 75,
+      demo_status: effectiveDemoStatus,
+      proposal_status: "pendente_aprovacao",
+      proposal_package: pkg,
+    };
+
+    const dossieText = hasDossie ? fs.readFileSync(dossieAbs, "utf8") : "";
+    candidateObj.proposal_text = item.proposal_text
+      ? item.proposal_text
+      : buildProposalFn
+        ? buildProposalFn(candidateObj, dossieText, playbook, pkg)
+        : `Olá, tudo bem? Meu nome é Denny.\n\nEstava pesquisando no Google Maps e vi que a ${item.nome} tem ótimas avaliações.\n\nMontei um rascunho gratuito de página própria para vocês.\n\nPosso te mandar o link aqui para você dar uma olhada sem compromisso?`;
+
+    const res = upsertLead(db, candidateObj);
+    if (res.created) inserted += 1;
+    else updated += 1;
+  }
+
+  return {
+    total: items.length,
+    inserted,
+    updated,
+    skipped_unsupported: skippedUnsupported,
+    skipped_non_barbershop: skippedUnsupported,
+  };
+}
+
+/**
+ * Inserts or updates a verified lead record inside prospects/leads.json.
+ */
+export function upsertLeadToLeadsJson(workspaceRoot, lead) {
+  if (!workspaceRoot || !lead?.id) return false;
+  const leadsJsonPath = path.join(workspaceRoot, "prospects", "leads.json");
+  if (!fs.existsSync(leadsJsonPath)) return false;
+
+  try {
+    const raw = JSON.parse(fs.readFileSync(leadsJsonPath, "utf8"));
+    if (!Array.isArray(raw.leads)) raw.leads = [];
+    const idx = raw.leads.findIndex((item) => item?.id === lead.id);
+    const resolvedDigits = lead.whatsapp_jid
+      ? String(lead.whatsapp_jid).split("@")[0]
+      : lead.whatsapp_digits || null;
+
+    const entry = {
+      ...(idx >= 0 ? raw.leads[idx] : {}),
+      id: lead.id,
+      place_id: lead.place_id ?? (idx >= 0 ? raw.leads[idx].place_id : undefined),
+      nome: lead.nome,
+      cidade: lead.cidade ?? null,
+      bairro: lead.bairro ?? null,
+      estado: lead.estado ?? "PE",
+      endereco: lead.endereco ?? null,
+      nicho: lead.nicho ?? (lead.niche === "delivery" ? "Alimentacao" : "Beleza"),
+      subnicho: lead.subnicho ?? (lead.niche === "delivery" ? "Pizzaria / Hamburgueria" : "Barbearia"),
+      niche: lead.niche || detectLeadNiche(lead) || "barbearia",
+      whatsapp: lead.whatsapp_digits ? `+${String(lead.whatsapp_digits).replace(/^\+/, "")}` : lead.whatsapp,
+      whatsapp_formatado: lead.whatsapp ?? null,
+      whatsapp_resolved: resolvedDigits,
+      whatsapp_jid: lead.whatsapp_jid ?? null,
+      instagram: lead.instagram ?? null,
+      site_proprio: false,
+      nota: lead.rating ?? null,
+      avaliacoes: lead.review_count ?? 0,
+      brand_accent: lead.brand_accent ?? null,
+      demo_url: lead.demo_url ?? null,
+      public_url: lead.demo_url && String(lead.demo_url).startsWith("https://") ? lead.demo_url : undefined,
+      proposal_text: lead.proposal_text ?? null,
+      status: lead.stage || "site_pronto",
+      caminho_site: lead.id.startsWith("demo-") ? `sites/${lead.id}` : `sites/demo-${lead.id}`,
+      fonte_dados: lead.fonte_dados ?? "Google Maps Web (Playwright)",
+      motivo_selecao: lead.motivo_selecao ?? null,
+    };
+
+    if (idx >= 0) {
+      raw.leads[idx] = entry;
+    } else {
+      raw.leads.push(entry);
+    }
+    raw.atualizado_em = new Date().toISOString().slice(0, 10);
+    fs.writeFileSync(leadsJsonPath, `${JSON.stringify(raw, null, 2)}\n`, "utf8");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Persists the canonical Meta WhatsApp JID and resolved digits into prospects/leads.json
+ * whenever a lead exists there (e.g., 12-digit vs 13-digit resolution from onWhatsApp).
+ */
+export function syncResolvedWhatsAppToLeadsJson(workspaceRoot, { leadId, jid, resolvedDigits = null }) {
+  if (!workspaceRoot || !leadId || !jid) return false;
+  const leadsJsonPath = path.join(workspaceRoot, "prospects", "leads.json");
+  if (!fs.existsSync(leadsJsonPath)) return false;
+
+  try {
+    const raw = JSON.parse(fs.readFileSync(leadsJsonPath, "utf8"));
+    const items = Array.isArray(raw?.leads) ? raw.leads : [];
+    const target = items.find((item) => item?.id === leadId);
+    if (!target) return false;
+
+    target.whatsapp_jid = jid;
+    if (resolvedDigits) {
+      target.whatsapp_resolved = resolvedDigits;
+    }
+    raw.atualizado_em = new Date().toISOString().slice(0, 10);
+    fs.writeFileSync(leadsJsonPath, `${JSON.stringify(raw, null, 2)}\n`, "utf8");
+    return true;
+  } catch {
+    return false;
+  }
+}

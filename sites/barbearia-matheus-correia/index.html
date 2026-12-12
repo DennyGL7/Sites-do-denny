@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barbearia Matheus Correia — Centro, Abreu e Lima/PE | Desde 2017</title>
+  <meta name="description" content="Barbearia Matheus Correia no Centro de Abreu e Lima/PE desde 2017. Cortes modernos, barboterapia, planos ilimitados a partir de R$ 59,99 e agendamento pelo WhatsApp ou AppBarber.">
+  <meta property="og:title" content="Barbearia Matheus Correia — Centro, Abreu e Lima/PE">
+  <meta property="og:description" content="Nota 5,0 ★ em Abreu e Lima. Corte, barboterapia, planos ilimitados e produtos selecionados. Agende em 1 toque pelo WhatsApp.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./assets/logo.jpg">
+  <meta name="theme-color" content="#0A0A0B">
+
+  <link rel="icon" type="image/jpeg" href="./assets/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Barbershop",
+    "name": "Barbearia Matheus Correia",
+    "foundingDate": "2017",
+    "telephone": "+55-81-98662-4671",
+    "priceRange": "$$",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Rua Capitão José Primo, 351",
+      "addressLocality": "Abreu e Lima",
+      "addressRegion": "PE",
+      "postalCode": "53510-040",
+      "addressCountry": "BR"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": -7.90535641,
+      "longitude": -34.9045639
+    },
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        "opens": "08:00",
+        "closes": "19:00"
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": "Sunday",
+        "opens": "08:00",
+        "closes": "12:00"
+      }
+    ],
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "5.0",
+      "reviewCount": "19"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="site-header" id="topo">
+    <div class="container header-inner">
+      <a href="#topo" class="brand-lockup" aria-label="Barbearia Matheus Correia - Início">
+        <span class="brand-emblem-wrap">
+          <img src="./assets/logo.jpg" alt="Logo oficial Barbearia Matheus Correia Since 2017" class="brand-logo" width="44" height="44">
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">MATHEUS CORREIA</span>
+          <span class="brand-sub">BARBEARIA · SINCE 2017</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegação principal">
+        <a href="#servicos">Serviços</a>
+        <a href="#planos">Planos VIP</a>
+        <a href="#equipe">Equipe</a>
+        <a href="#produtos">Produtos</a>
+        <a href="#localizacao">Localização</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="live-status" id="header-live-status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label">Verificando...</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-open-booking>
+          Agendar Agora
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Full-Bleed Editorial Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-backdrop" aria-hidden="true">
+        <img src="./assets/hero-barber.png" alt="" class="hero-bg-img">
+        <div class="hero-vignette"></div>
+        <div class="hero-glow"></div>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-eyebrow">
+            <span class="star-badge">★ 5,0</span>
+            <span>Centro, Abreu e Lima/PE · Desde 2017</span>
+          </div>
+
+          <h1 id="hero-title" class="hero-title">
+            CORTE DE <span class="text-yellow">RESPEITO</span>.<br>
+            BARBA NO <span class="text-gold-gradient">DETALHE</span>.
+          </h1>
+
+          <p class="hero-subtitle">
+            Tradição desde 2017 na Rua Capitão José Primo — degradê alinhado, barboterapia com toalha quente, planos ilimitados e atendimento de segunda a domingo.
+          </p>
+
+          <div class="hero-ctas">
+            <button type="button" class="btn btn-primary btn-lg" data-open-booking>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.81 13.47 3.81 11.91C3.81 7.37 7.5 3.67 12.05 3.67M8.53 7.33C8.37 7.33 8.1 7.39 7.87 7.64C7.65 7.89 7 8.5 7 9.71C7 10.93 7.89 12.1 8 12.27C8.14 12.44 9.76 14.94 12.25 16C12.84 16.27 13.3 16.42 13.66 16.53C14.25 16.72 14.79 16.69 15.22 16.63C15.7 16.56 16.68 16.03 16.89 15.45C17.1 14.87 17.1 14.38 17.04 14.27C16.97 14.17 16.81 14.11 16.56 14C16.31 13.86 15.09 13.26 14.87 13.18C14.64 13.1 14.5 13.06 14.31 13.3C14.15 13.55 13.67 14.11 13.53 14.27C13.38 14.44 13.24 14.46 13 14.34C12.74 14.21 11.94 13.95 11 13.11C10.26 12.45 9.77 11.64 9.62 11.39C9.5 11.15 9.61 11 9.73 10.89C9.84 10.78 10 10.6 10.1 10.45C10.23 10.31 10.27 10.2 10.35 10.04C10.43 9.87 10.39 9.73 10.33 9.61C10.27 9.5 9.77 8.26 9.56 7.77C9.36 7.29 9.16 7.35 9 7.34C8.86 7.34 8.7 7.33 8.53 7.33Z"/></svg>
+              Agendar pelo WhatsApp
+            </button>
+            <a href="https://sites.appbarber.com.br/barbeariamatheu-po85" target="_blank" rel="noopener noreferrer" class="btn btn-outline-gold btn-lg">
+              Agendar no AppBarber
+            </a>
+          </div>
+
+          <div class="hero-proof-strip" role="list" aria-label="Destaques da barbearia">
+            <div class="proof-item" role="listitem">
+              <span class="proof-strong">5.0 ★</span>
+              <span>Avaliação máxima</span>
+            </div>
+            <div class="proof-item" role="listitem">
+              <span class="proof-strong">Desde 2017</span>
+              <span>Centro, Abreu e Lima</span>
+            </div>
+            <div class="proof-item" role="listitem">
+              <span class="proof-strong">Seg a Dom</span>
+              <span>Inclusive domingo manhã</span>
+            </div>
+            <div class="proof-item" role="listitem">
+              <span class="proof-strong">4 Barbeiros</span>
+              <span>Wi-Fi &amp; Estacionamento</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-emblem-card">
+          <div class="emblem-frame">
+            <img src="./assets/logo.jpg" alt="Brasão oficial Barbearia Matheus Correia Since 2017" class="emblem-img">
+          </div>
+          <div class="emblem-caption">
+            <span class="caption-tag">IDENTIDADE ORIGINAL</span>
+            <p>Rua Capitão José Primo, 351 · Centro</p>
+            <a href="https://www.google.com/maps/search/?api=1&query=-7.90535641%2C-34.9045639" target="_blank" rel="noopener noreferrer" class="caption-link">
+              Ver rota no Google Maps →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Services Section -->
+    <section class="section" id="servicos" aria-labelledby="servicos-title">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">CARDÁPIO DE SERVIÇOS</span>
+            <h2 id="servicos-title" class="section-title">MONTE SEU ATENDIMENTO</h2>
+          </div>
+          <p class="section-lead">
+            Selecione um ou mais serviços abaixo para calcular valor, duração e enviar seu horário direto para a equipe no WhatsApp.
+          </p>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="Filtrar serviços por categoria">
+          <button type="button" class="filter-chip is-active" data-filter="todos" role="tab" aria-selected="true">Todos (16)</button>
+          <button type="button" class="filter-chip" data-filter="corte-barba" role="tab" aria-selected="false">Corte &amp; Barba</button>
+          <button type="button" class="filter-chip" data-filter="estetica-quimica" role="tab" aria-selected="false">Estética &amp; Química</button>
+          <button type="button" class="filter-chip" data-filter="cuidados-extras" role="tab" aria-selected="false">Cuidados Extras</button>
+        </div>
+
+        <div class="services-grid" id="services-grid">
+          <!-- Rendered by script.js -->
+        </div>
+
+        <!-- Inline Booking Summary Bar (Desktop & Tablet) -->
+        <div class="selection-summary-bar" id="selection-summary-bar" hidden>
+          <div class="summary-info">
+            <span class="summary-count" id="summary-count">0 serviços selecionados</span>
+            <span class="summary-names" id="summary-names"></span>
+          </div>
+          <div class="summary-metrics">
+            <div class="metric-box">
+              <span class="metric-label">Duração est.</span>
+              <strong id="summary-duration">0 min</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Total est.</span>
+              <strong class="text-yellow" id="summary-total">R$ 0,00</strong>
+            </div>
+            <button type="button" class="btn btn-outline-subtle btn-sm" id="clear-selection-btn">Limpar</button>
+            <button type="button" class="btn btn-primary" data-open-booking>Concluir Agendamento →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience & Amenities Highlight -->
+    <section class="section section-surface" aria-labelledby="ritual-title">
+      <div class="container ritual-grid">
+        <div class="ritual-media">
+          <img src="./assets/real-barboterapia.png" alt="Atendimento real de barboterapia com vaporizador e toalha quente na Barbearia Matheus Correia" class="ritual-img">
+          <div class="ritual-badge">
+            <span class="badge-num">100%</span>
+            <span class="badge-txt">Atendimento real na barbearia</span>
+          </div>
+        </div>
+
+        <div class="ritual-content">
+          <span class="section-kicker">ESTRUTURA COMPLETA</span>
+          <h2 id="ritual-title" class="section-title">MUITO ALÉM DA CADEIRA</h2>
+          <p class="ritual-desc">
+            Pensado para quem valoriza pontualidade, ambiente organizado no Centro de Abreu e Lima e acabamento impecável — do corte infantil à barboterapia completa com toalha quente.
+          </p>
+
+          <div class="amenities-grid">
+            <div class="amenity-card">
+              <span class="amenity-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+              </span>
+              <div>
+                <strong>Wi-Fi Liberado</strong>
+                <span>Conectado enquanto aguarda</span>
+              </div>
+            </div>
+            <div class="amenity-card">
+              <span class="amenity-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>
+              </span>
+              <div>
+                <strong>Estacionamento</strong>
+                <span>Praticidade no Centro</span>
+              </div>
+            </div>
+            <div class="amenity-card">
+              <span class="amenity-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="2"/><path d="M12 8v5l4 2v5"/><path d="M9 13a4 4 0 1 0 5.5 3.7"/><path d="M8 10h6"/></svg>
+              </span>
+              <div>
+                <strong>Acessibilidade</strong>
+                <span>Espaço preparado para todos</span>
+              </div>
+            </div>
+            <div class="amenity-card">
+              <span class="amenity-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/><path d="M12 3a3 3 0 0 1 2 2.5"/></svg>
+              </span>
+              <div>
+                <strong>Atende Crianças</strong>
+                <span>Corte infantil dedicado (0 a 8)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="payment-strip">
+            <span class="payment-label">Pagamentos aceitos:</span>
+            <div class="payment-pills">
+              <span>PIX</span>
+              <span>Dinheiro</span>
+              <span>Crédito &amp; Débito</span>
+              <span>Mastercard · Visa · Elo · Hipercard · Amex · Diners</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIP Unlimited Subscriptions -->
+    <section class="section" id="planos" aria-labelledby="planos-title">
+      <div class="container">
+        <div class="section-header centered">
+          <span class="section-kicker">CLUBE DE ASSINATURAS</span>
+          <h2 id="planos-title" class="section-title">SEMPRE NA RÉGUA O MÊS INTEIRO</h2>
+          <p class="section-lead">
+            Assinaturas mensais recorrentes válidas de <strong>Segunda a Sábado</strong>. Com apenas 2 visitas no mês o plano já se paga — o resto é vantagem pura.
+          </p>
+        </div>
+
+        <div class="plans-grid">
+          <!-- Plan 1 -->
+          <article class="plan-card">
+            <div class="plan-top">
+              <span class="plan-tag">PLANO MENSAL</span>
+              <h3 class="plan-name">Corte Ilimitado</h3>
+              <p class="plan-desc">Para quem não abre mão do degradê sempre zerado toda semana.</p>
+            </div>
+            <div class="plan-price">
+              <span class="currency">R$</span>
+              <span class="amount">59,99</span>
+              <span class="period">/mês</span>
+            </div>
+            <ul class="plan-features">
+              <li>Cortes ilimitados de Segunda a Sábado</li>
+              <li>Acabamento e alinhamento sempre em dia</li>
+              <li>Atendimento com os barbeiros da casa</li>
+              <li>Gestão prática via AppBarber ou WhatsApp</li>
+            </ul>
+            <a href="https://wa.me/5581986624671?text=Ol%C3%A1!%20Quero%20assinar%20o%20plano%20*Corte%20Ilimitado*%20(R%24%2059%2C99%2Fm%C3%AAs)%20na%20Barbearia%20Matheus%20Correia." target="_blank" rel="noopener noreferrer" class="btn btn-outline-gold btn-block">
+              Assinar pelo WhatsApp
+            </a>
+          </article>
+
+          <!-- Plan 2 (Featured) -->
+          <article class="plan-card is-featured">
+            <div class="featured-ribbon">MAIS ESCOLHIDO</div>
+            <div class="plan-top">
+              <span class="plan-tag">COMBO COMPLETO</span>
+              <h3 class="plan-name">Corte &amp; Barba Ilimitados</h3>
+              <p class="plan-desc">Visual 100% alinhado do cabelo à barba durante os 30 dias do mês.</p>
+            </div>
+            <div class="plan-price">
+              <span class="currency">R$</span>
+              <span class="amount">114,99</span>
+              <span class="period">/mês</span>
+            </div>
+            <ul class="plan-features">
+              <li>Cortes ilimitados de Segunda a Sábado</li>
+              <li>Barba ilimitada de Segunda a Sábado</li>
+              <li>Economia real frente aos valores avulsos</li>
+              <li>Prioridade prática no agendamento</li>
+            </ul>
+            <a href="https://wa.me/5581986624671?text=Ol%C3%A1!%20Quero%20assinar%20o%20plano%20*Corte%20e%20Barba%20Ilimitados*%20(R%24%20114%2C99%2Fm%C3%AAs)%20na%20Barbearia%20Matheus%20Correia." target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">
+              Quero o Plano Completo
+            </a>
+          </article>
+
+          <!-- Plan 3 -->
+          <article class="plan-card">
+            <div class="plan-top">
+              <span class="plan-tag">PLANO BARBA</span>
+              <h3 class="plan-name">Barba Ilimitada</h3>
+              <p class="plan-desc">Contorno limpo, hidratação e cuidado profissional contínuo.</p>
+            </div>
+            <div class="plan-price">
+              <span class="currency">R$</span>
+              <span class="amount">69,99</span>
+              <span class="period">/mês</span>
+            </div>
+            <ul class="plan-features">
+              <li>Barba ilimitada de Segunda a Sábado</li>
+              <li>Alinhamento preciso com navalha</li>
+              <li>Cuidado ideal para quem usa barba todo dia</li>
+              <li>Renovação mensal facilitada</li>
+            </ul>
+            <a href="https://wa.me/5581986624671?text=Ol%C3%A1!%20Quero%20assinar%20o%20plano%20*Barba%20Ilimitada*%20(R%24%2069%2C99%2Fm%C3%AAs)%20na%20Barbearia%20Matheus%20Correia." target="_blank" rel="noopener noreferrer" class="btn btn-outline-gold btn-block">
+              Assinar pelo WhatsApp
+            </a>
+          </article>
+        </div>
+
+        <p class="plans-footnote">
+          Também disponível para contratação e acompanhamento direto pelo <a href="https://sites.appbarber.com.br/barbeariamatheu-po85" target="_blank" rel="noopener noreferrer">AppBarber oficial</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Barbers Team -->
+    <section class="section section-surface" id="equipe" aria-labelledby="equipe-title">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">PROFISSIONAIS</span>
+            <h2 id="equipe-title" class="section-title">ESCOLHA SEU BARBEIRO</h2>
+          </div>
+          <p class="section-lead">
+            Time completo atendendo no Centro de Abreu e Lima com o padrão amarelo &amp; preto da casa. Clique para pré-selecionar seu profissional.
+          </p>
+        </div>
+
+        <div class="team-grid">
+          <article class="barber-card">
+            <div class="barber-avatar-wrap">
+              <img src="./assets/barber-matheus.jpg" alt="Barbeiro Matheus — Fundador da Barbearia Matheus Correia" class="barber-avatar" width="112" height="112">
+            </div>
+            <h3 class="barber-name">Matheus</h3>
+            <p class="barber-role">Fundador · Barbeiro</p>
+            <button type="button" class="btn btn-outline-gold btn-sm btn-block" data-select-barber="Matheus">
+              Agendar com Matheus
+            </button>
+          </article>
+
+          <article class="barber-card">
+            <div class="barber-avatar-wrap">
+              <img src="./assets/barber-abraao.jpg" alt="Barbeiro Abraão — Barbearia Matheus Correia" class="barber-avatar" width="112" height="112">
+            </div>
+            <h3 class="barber-name">Abraão</h3>
+            <p class="barber-role">Barbeiro Profissional</p>
+            <button type="button" class="btn btn-outline-gold btn-sm btn-block" data-select-barber="Abraão">
+              Agendar com Abraão
+            </button>
+          </article>
+
+          <article class="barber-card">
+            <div class="barber-avatar-wrap">
+              <img src="./assets/barber-esdras.jpg" alt="Barbeiro Esdras — Barbearia Matheus Correia" class="barber-avatar" width="112" height="112">
+            </div>
+            <h3 class="barber-name">Esdras</h3>
+            <p class="barber-role">Barbeiro Profissional</p>
+            <button type="button" class="btn btn-outline-gold btn-sm btn-block" data-select-barber="Esdras">
+              Agendar com Esdras
+            </button>
+          </article>
+
+          <article class="barber-card">
+            <div class="barber-avatar-wrap">
+              <img src="./assets/barber-pedro.jpg" alt="Barbeiro Pedro — Barbearia Matheus Correia" class="barber-avatar" width="112" height="112">
+            </div>
+            <h3 class="barber-name">Pedro</h3>
+            <p class="barber-role">Barbeiro Profissional</p>
+            <button type="button" class="btn btn-outline-gold btn-sm btn-block" data-select-barber="Pedro">
+              Agendar com Pedro
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Curated Products Shop -->
+    <section class="section" id="produtos" aria-labelledby="produtos-title">
+      <div class="container">
+        <div class="products-showcase">
+          <div class="products-intro">
+            <span class="section-kicker">LOJA DA BARBEARIA</span>
+            <h2 id="produtos-title" class="section-title">LEVE O PADRÃO PARA CASA</h2>
+            <p class="ritual-desc">
+              Linha selecionada para manter corte, alinhamento e hidratação da barba no dia a dia. Reserve pelo WhatsApp e retire na recepção ao chegar para o seu horário.
+            </p>
+            <div class="products-photo-wrap">
+              <img src="./assets/produtos-barba.png" alt="Produtos selecionados para cabelo e barba disponíveis na Barbearia Matheus Correia" class="products-photo">
+            </div>
+          </div>
+
+          <div class="products-list" id="products-list">
+            <!-- Rendered by script.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customer Reviews -->
+    <section class="section section-surface" id="avaliacoes" aria-labelledby="avaliacoes-title">
+      <div class="container">
+        <div class="reviews-layout">
+          <div class="rating-summary-card">
+            <span class="section-kicker">REPUTAÇÃO COMPROVADA</span>
+            <div class="big-score">5.0</div>
+            <div class="stars-row" aria-label="5 de 5 estrelas">★★★★★</div>
+            <p class="rating-caption">
+              Nota máxima entre os clientes da Barbearia Matheus Correia no AppBarber em Abreu e Lima.
+            </p>
+            <a href="https://sites.appbarber.com.br/barbeariamatheu-po85" target="_blank" rel="noopener noreferrer" class="caption-link">
+              Conferir avaliações no AppBarber →
+            </a>
+          </div>
+
+          <div class="reviews-cards">
+            <h2 id="avaliacoes-title" class="sr-only">Depoimentos de Clientes</h2>
+
+            <blockquote class="review-card">
+              <div class="review-stars" aria-hidden="true">★★★★★</div>
+              <p class="review-quote">“Melhor atendimento e melhores profissionais.”</p>
+              <footer class="review-author">
+                <strong>Matheus Carlos</strong>
+                <span>Cliente verificado · Maio/2025</span>
+              </footer>
+            </blockquote>
+
+            <blockquote class="review-card">
+              <div class="review-stars" aria-hidden="true">★★★★★</div>
+              <p class="review-quote">“A melhor barbearia que tá tendo em Pernambuco.”</p>
+              <footer class="review-author">
+                <strong>Deivison Gomes</strong>
+                <span>Cliente verificado</span>
+              </footer>
+            </blockquote>
+
+            <blockquote class="review-card">
+              <div class="review-stars" aria-hidden="true">★★★★★</div>
+              <p class="review-quote">“Ótima barbearia!”</p>
+              <footer class="review-author">
+                <strong>Matheus Trajano</strong>
+                <span>Cliente verificado</span>
+              </footer>
+            </blockquote>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Location, Hours & Map -->
+    <section class="section" id="localizacao" aria-labelledby="localizacao-title">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">ONDE ESTAMOS</span>
+            <h2 id="localizacao-title" class="section-title">CENTRO DE ABREU E LIMA</h2>
+          </div>
+          <p class="section-lead">
+            Fácil acesso no coração de Abreu e Lima, com atendimento todos os dias da semana.
+          </p>
+        </div>
+
+        <div class="location-grid">
+          <div class="location-info-card">
+            <div class="info-block">
+              <span class="info-label">ENDEREÇO OFICIAL</span>
+              <p class="info-value">Rua Capitão José Primo, 351</p>
+              <p class="info-sub">Centro · Abreu e Lima/PE · CEP 53510-040</p>
+            </div>
+
+            <div class="info-block">
+              <span class="info-label">TELEFONE / WHATSAPP</span>
+              <p class="info-value">
+                <a href="https://wa.me/5581986624671" target="_blank" rel="noopener noreferrer">(81) 98662-4671</a>
+              </p>
+            </div>
+
+            <div class="info-block">
+              <div class="hours-header">
+                <span class="info-label">HORÁRIO DE ATENDIMENTO</span>
+                <span class="live-status-inline" id="location-live-status"></span>
+              </div>
+              <ul class="hours-list" id="hours-list">
+                <li data-day="1"><span>Segunda-Feira</span><span>08:00 – 19:00</span></li>
+                <li data-day="2"><span>Terça-Feira</span><span>08:00 – 19:00</span></li>
+                <li data-day="3"><span>Quarta-Feira</span><span>08:00 – 19:00</span></li>
+                <li data-day="4"><span>Quinta-Feira</span><span>08:00 – 19:00</span></li>
+                <li data-day="5"><span>Sexta-Feira</span><span>08:00 – 19:00</span></li>
+                <li data-day="6"><span>Sábado</span><span>08:00 – 19:00</span></li>
+                <li data-day="0"><span>Domingo</span><span>08:00 – 12:00</span></li>
+              </ul>
+            </div>
+
+            <div class="location-actions">
+              <a href="https://www.google.com/maps/search/?api=1&query=-7.90535641%2C-34.9045639" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">
+                Traçar Rota no Google Maps
+              </a>
+              <a href="https://wa.me/5581986624671?text=Ol%C3%A1!%20Gostaria%20de%20agendar%20um%20hor%C3%A1rio%20na%20Barbearia%20Matheus%20Correia." target="_blank" rel="noopener noreferrer" class="btn btn-outline-gold btn-block">
+                Chamar no WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <div class="map-frame-wrap">
+            <iframe
+              title="Mapa de localização da Barbearia Matheus Correia no Centro de Abreu e Lima"
+              src="https://maps.google.com/maps?q=-7.90535641,-34.9045639&z=17&output=embed"
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./assets/logo.jpg" alt="Logo Barbearia Matheus Correia" width="40" height="40" class="brand-logo">
+        <div>
+          <strong>Barbearia Matheus Correia</strong>
+          <span>Rua Capitão José Primo, 351 · Centro, Abreu e Lima/PE · Desde 2017</span>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://wa.me/5581986624671" target="_blank" rel="noopener noreferrer">WhatsApp (81) 98662-4671</a>
+        <a href="https://sites.appbarber.com.br/barbeariamatheu-po85" target="_blank" rel="noopener noreferrer">AppBarber</a>
+        <a href="https://www.google.com/maps/search/?api=1&query=-7.90535641%2C-34.9045639" target="_blank" rel="noopener noreferrer">Google Maps</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Sticky Bottom Bar -->
+  <div class="mobile-sticky-bar" id="mobile-sticky-bar">
+    <div class="mobile-bar-info">
+      <span class="mobile-bar-count" id="mobile-bar-count">Agende em 1 toque</span>
+      <strong class="mobile-bar-total" id="mobile-bar-total">Seg–Dom · Abreu e Lima</strong>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" data-open-booking>
+      Agendar no Zap
+    </button>
+  </div>
+
+  <!-- Interactive Booking Modal / Drawer -->
+  <div class="modal-backdrop" id="booking-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="section-kicker">AGENDAMENTO RÁPIDO</span>
+          <h2 id="modal-title" class="modal-title">FINALIZAR NO WHATSAPP</h2>
+        </div>
+        <button type="button" class="modal-close" id="close-booking-modal" aria-label="Fechar janela">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-field">
+          <span class="field-label">Serviços selecionados</span>
+          <div id="modal-selected-services" class="modal-selected-list"></div>
+          <div class="quick-add-wrap">
+            <span class="quick-add-label">Adicionar rápido:</span>
+            <div class="quick-add-chips" id="quick-add-chips"></div>
+          </div>
+        </div>
+
+        <div class="modal-row-2">
+          <div class="modal-field">
+            <label class="field-label" for="booking-barber">Barbeiro de preferência</label>
+            <select id="booking-barber" class="field-control">
+              <option value="Qualquer barbeiro disponível">Qualquer barbeiro disponível</option>
+              <option value="Matheus">Matheus (Fundador)</option>
+              <option value="Abraão">Abraão</option>
+              <option value="Esdras">Esdras</option>
+              <option value="Pedro">Pedro</option>
+            </select>
+          </div>
+
+          <div class="modal-field">
+            <label class="field-label" for="booking-name">Seu nome (opcional)</label>
+            <input type="text" id="booking-name" class="field-control" placeholder="Ex.: Lucas Silva" autocomplete="name">
+          </div>
+        </div>
+
+        <div class="modal-field calendar-section">
+          <div class="picker-header">
+            <span class="field-label">Data desejada</span>
+            <span class="picker-meta" id="selected-date-label"></span>
+          </div>
+          <div class="calendar-box">
+            <div class="calendar-nav">
+              <button type="button" class="cal-nav-btn" id="cal-prev" aria-label="Mês anterior">‹</button>
+              <strong class="cal-month-label" id="cal-month-label"></strong>
+              <button type="button" class="cal-nav-btn" id="cal-next" aria-label="Próximo mês">›</button>
+            </div>
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>Dom</span>
+              <span>Seg</span>
+              <span>Ter</span>
+              <span>Qua</span>
+              <span>Qui</span>
+              <span>Sex</span>
+              <span>Sáb</span>
+            </div>
+            <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Calendário de agendamento"></div>
+          </div>
+        </div>
+
+        <div class="modal-field timeslots-section">
+          <div class="picker-header">
+            <span class="field-label">Horário desejado</span>
+            <span class="picker-meta" id="timeslots-meta"></span>
+          </div>
+          <div class="timeslots-grid" id="timeslots-grid"></div>
+        </div>
+
+        <div class="modal-summary-box">
+          <div>
+            <span>Resumo estimado</span>
+            <strong id="modal-duration-total">0 min</strong>
+          </div>
+          <div class="modal-price-box">
+            <span>Total</span>
+            <strong class="text-yellow" id="modal-price-total">A combinar</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <a id="confirm-whatsapp-link" href="https://wa.me/5581986624671" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg btn-block">
+          Confirmar pelo WhatsApp
+        </a>
+        <a href="https://sites.appbarber.com.br/barbeariamatheu-po85" target="_blank" rel="noopener noreferrer" class="modal-alt-link">
+          Ou escolher horário exato no AppBarber →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>

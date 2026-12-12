@@ -1,0 +1,40 @@
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: site-denny-agent
+    restart: unless-stopped
+    shm_size: "1gb"
+    ports:
+      - "127.0.0.1:${AGENT_HOST_PORT:-8790}:8790"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8790
+      - WHATSAPP_PROVIDER=${WHATSAPP_PROVIDER:-baileys}
+      - ALLOW_REAL_WHATSAPP_SEND=${ALLOW_REAL_WHATSAPP_SEND:-false}
+      - BAILEYS_AUTH_DIR=/app/auth_info
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      - PROSPECT_MODE=${PROSPECT_MODE:-google_maps_web}
+      - PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium
+      - CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN:-}
+      - CLOUDFLARE_ACCOUNT_ID=${CLOUDFLARE_ACCOUNT_ID:-}
+      - PROSPECT_DAILY_TARGET=${PROSPECT_DAILY_TARGET:-10}
+      - AUTO_PUBLISH_CLOUDFLARE=${AUTO_PUBLISH_CLOUDFLARE:-true}
+      - HANDOFF_WHATSAPP=${HANDOFF_WHATSAPP:-}
+      - DASHBOARD_AUTH_TOKEN=${DASHBOARD_AUTH_TOKEN:-}
+      - ENABLE_EVOLUTION_WEBHOOK=${ENABLE_EVOLUTION_WEBHOOK:-false}
+      - WEBHOOK_SECRET=${WEBHOOK_SECRET:-}
+      - PIPELINE_INTERVAL_MS=${PIPELINE_INTERVAL_MS:-30000}
+      - TZ=America/Recife
+    volumes:
+      - ./auth_info:/app/auth_info
+      - agent_data:/app/automation/data
+      - ./sites:/app/sites
+      - ./prospects:/app/prospects
+      - ./automation/config:/app/automation/config:ro
+      - ./.agent:/app/.agent:ro
+
+volumes:
+  agent_data:

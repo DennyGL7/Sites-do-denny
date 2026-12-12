@@ -1,0 +1,13 @@
+node_modules/
+.cloudflare/
+.env
+.env.*
+!.env.docker.example
+automation/.env
+automation/evolution/.env
+automation/data/
+auth_info/
+*.db
+*.db-wal
+*.db-shm
+.git/

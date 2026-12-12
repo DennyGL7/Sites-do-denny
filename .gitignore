@@ -1,0 +1,22 @@
+node_modules/
+.cloudflare/
+.wrangler/
+
+.env*
+!.env.example
+!.env.docker.example
+
+automation/data/
+auth_info/
+prospects/leads.json
+
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+
+# Dados e arquivos locais
+.DS_Store
+Thumbs.db

@@ -1,0 +1,85 @@
+{
+  "nota_edicao": "Configuracao comercial oficial: Site Profissional R$ 297 (hospedagem gratuita na Cloudflare inclusa + 2 alteracoes gratis na compra; dominio proprio .com.br opcional). Apos isso, R$ 30 por alteracao avulsa ou R$ 60/mes opcional para atualizacoes e manutencao.",
+  "vendedor": "Denny",
+  "regioes_permitidas": [
+    "Abreu e Lima",
+    "Igarassu",
+    "Paulista"
+  ],
+  "oferta": {
+    "modelo": "pagamento_unico_com_opcoes_de_alteracao",
+    "preco_site_brl": 297,
+    "dominio_incluso": false,
+    "hospedagem_inclusa": true,
+    "desconto_maximo_percent": 15,
+    "piso_minimo_pix_brl": 250,
+    "alteracoes_gratis_na_compra": 2,
+    "alteracao_avulsa_brl": 30,
+    "mensalidade_opcional_brl": 60,
+    "adicionais_avulsos": {
+      "alteracao_avulsa_brl": 30,
+      "mensalidade_manutencao_opcional_brl": 60,
+      "descricao_dominio": "Hospedagem gratuita na Cloudflare ja inclusa nos R$ 297. Dominio proprio (.com.br) e opcional (contratado a parte pelo cliente caso deseje).",
+      "descricao_alteracoes": "Inclui 2 alteracoes gratis no site no ato da compra. Apos as 2 gratis, voce escolhe: R$ 30 por alteracao avulsa ou R$ 60/mes opcional para atualizacoes e manutencao."
+    },
+    "prazo_entrega": "ate 48 horas apos aprovacao",
+    "formas_pagamento": "Pix ou cartao em ate 3x",
+    "o_que_inclui": [
+      "Site responsivo completo com hospedagem gratuita na Cloudflare inclusa",
+      "Dominio proprio (.com.br) opcional caso o cliente deseje contratar a parte",
+      "2 alteracoes gratis no site inclusas no ato da compra",
+      "Apos as 2 gratis: R$ 30 por alteracao avulsa ou R$ 60/mes opcional para atualizacoes e manutencao",
+      "Catalogo de servicos, precos e horarios atualizado",
+      "Localizacao com mapa interativo e botao de rota no Google Maps",
+      "Botao direto para agendamento em 1 toque no WhatsApp",
+      "Integracao complementar com plataformas existentes (AppBarber, Trinks, Instadelivery)"
+    ]
+  },
+  "guardrails": {
+    "timezone": "America/Recife",
+    "horario_inicio": 9,
+    "horario_fim": 18,
+    "limite_prospeccao_dia_min": 5,
+    "limite_prospeccao_dia_max": 10,
+    "limite_prospeccao_dia_padrao": 10,
+    "limite_novos_contatos_dia": 6,
+    "intervalo_minimo_segundos_envio": 45,
+    "aprovacao_humana_obrigatoria": true,
+    "followup_apos_horas": 48,
+    "max_followups": 1,
+    "circuit_breaker_max_erros": 3
+  },
+  "custos_estimados": {
+    "por_prospeccao_brl": 0.15,
+    "por_demo_brl": 0.5,
+    "por_conversa_ia_brl": 0.1
+  },
+  "objecoes": {
+    "ja_uso_instagram": "O Instagram e excelente para vitrine, mas quem pesquisa no Google nem sempre encontra voce primeiro. O site proprio aparece nas buscas locais, organiza servicos/precos e joga o cliente direto no seu WhatsApp em 1 toque — por R$ 297 em pagamento unico, ja com hospedagem gratuita na Cloudflare e 2 alteracoes gratis inclusas (dominio proprio opcional).",
+    "ja_uso_appbarber_ou_trinks": "O site nao substitui sua agenda, ele trabalha junto: preservamos o link oficial do seu sistema atual e damos destaque para seus servicos, mapa e avaliacoes no Google por R$ 297 em pagamento unico, com hospedagem gratuita na Cloudflare e 2 alteracoes gratis inclusas (dominio proprio opcional).",
+    "tem_mensalidade": "Nao tem mensalidade obrigatoria! Voce paga R$ 297 uma unica vez ja com hospedagem gratuita na Cloudflare e 2 alteracoes gratis na compra (dominio proprio .com.br e opcional). Depois disso, voce so paga se precisar: R$ 30 por alteracao avulsa ou R$ 60/mes opcional se quiser atualizacoes e manutencao continuas.",
+    "esta_caro": "O valor de R$ 297 ja inclui hospedagem gratuita na Cloudflare e 2 alteracoes gratis na compra (sem mensalidade obrigatoria e dominio proprio opcional), entao se paga com poucos cortes novos. Se fechar a vista no Pix, consigo aplicar ate 15% de desconto chegando ao piso de R$ 250.",
+    "vou_pensar": "Sem pressa! Fica a vontade para analisar a demonstracao com calma no celular. Se quiser usar uma das 2 alteracoes gratis da compra ou tirar alguma duvida, e so responder aqui."
+  },
+  "objecoes_delivery": {
+    "ja_uso_ifood_ou_app": "Os apps trazem visibilidade, mas cobram taxas altas por cada pedido. Com seu cardapio digital proprio, voce incentiva o cliente fiel a pedir direto no WhatsApp sem comissao por pedido — por R$ 297 pagamento unico (sem mensalidade obrigatoria).",
+    "ja_uso_instagram": "No Instagram o cliente ainda precisa ficar perguntando preco e mandando endereco solto. Com o cardapio digital proprio, ele escolhe os itens no carrinho, informa endereco e pagamento (Pix, cartao ou dinheiro/troco) e ja manda a comanda pronta no seu WhatsApp.",
+    "tem_mensalidade": "Zero mensalidade obrigatoria e zero comissao por pedido! Voce paga R$ 297 uma unica vez ja com hospedagem gratuita na Cloudflare e 2 alteracoes gratis na compra (dominio proprio .com.br e opcional).",
+    "esta_caro": "O cardapio proprio sai por R$ 297 pagamento unico — em poucos pedidos fora das taxas dos apps ele ja se paga. Se fechar a vista no Pix, consigo aplicar ate 15% de desconto chegando ao piso de R$ 250.",
+    "vou_pensar": "Sem pressa! Testa a previa no celular com calma simulando um pedido. Se quiser ajustar itens, precos ou tirar duvida, e so responder aqui."
+  },
+  "palavras_opt_out": [
+    "parar",
+    "nao tenho interesse",
+    "não tenho interesse",
+    "nao quero",
+    "não quero",
+    "sair",
+    "remover",
+    "pare",
+    "nao mande",
+    "não mande",
+    "descadastrar",
+    "bloquear"
+  ]
+}

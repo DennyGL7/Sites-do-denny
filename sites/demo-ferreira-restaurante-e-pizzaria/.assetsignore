@@ -1,0 +1,11 @@
+/dossie.md
+/demo-config.json
+/cloudflare.config.ts
+/.assetsignore
+/package.json
+/package-lock.json
+/tsconfig.json
+/node_modules
+/.cloudflare
+/.env*
+/.git*

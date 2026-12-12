@@ -1,0 +1,11 @@
+/dossie.md
+/cloudflare.config.ts
+/.assetsignore
+/assets/real-corte.png
+/package.json
+/package-lock.json
+/tsconfig.json
+/node_modules
+/.cloudflare
+/.env*
+/.git*
