@@ -1732,7 +1732,71 @@ try {
   const outboundAfter = db.prepare("SELECT COUNT(*) AS n FROM messages WHERE direction = 'out'").get().n;
   assert.equal(outboundAfter, outboundBefore, "Prospecting batch must not send any WhatsApp message");
 
-  console.log("ALL SMOKE TESTS PASSED (30/30 groups verified)");
+  // 31. Commercial template refinements: neutral hours/deliveryTime, OG tags, fallback & eager menu images (Fase 8B)
+  const tmpNoPhotosWs = path.join(TMP_DIR, "ws-no-photos");
+  fs.mkdirSync(path.join(tmpNoPhotosWs, "templates", "barbearia-padrao"), { recursive: true });
+  fs.copyFileSync(
+    path.join(WORKSPACE_ROOT, "templates", "barbearia-padrao", "styles.css"),
+    path.join(tmpNoPhotosWs, "templates", "barbearia-padrao", "styles.css")
+  );
+  fs.copyFileSync(
+    path.join(WORKSPACE_ROOT, "templates", "barbearia-padrao", "script.js"),
+    path.join(tmpNoPhotosWs, "templates", "barbearia-padrao", "script.js")
+  );
+  upsertLead(db, {
+    id: "barber-no-photos-8b",
+    nome: "Barbearia Sem Fotos 8B",
+    subnicho: "Barbearia",
+    niche: "barbearia",
+    whatsapp_digits: "5581999998888",
+  });
+  const builtBarber8b = await buildDemoForLead({
+    db,
+    workspaceRoot: tmpNoPhotosWs,
+    leadId: "barber-no-photos-8b",
+    playbook,
+  });
+  assert.equal(builtBarber8b.ok, true);
+  const barberHtml = fs.readFileSync(path.join(builtBarber8b.dir, "index.html"), "utf8");
+  assert.equal(barberHtml.includes('id="header-live-status"'), false, "Barbearia without real hours must omit live status");
+  assert.equal(barberHtml.includes("08:00 – 19:00"), false, "Barbearia without real hours must omit illustrative schedule");
+  assert.equal(barberHtml.includes("Consulte os horários de atendimento"), true);
+  assert.equal(barberHtml.includes("architectural-fallback"), true, "Barbearia without photos must use architectural fallback");
+  assert.match(barberHtml, /<meta property="og:title"/);
+  assert.match(barberHtml, /<meta property="og:description"/);
+  assert.match(barberHtml, /<meta property="og:type" content="website">/);
+
+  upsertLead(db, {
+    id: "delivery-no-hours-8b",
+    nome: "Pizzaria Sem Horário 8B",
+    subnicho: "Pizzaria",
+    niche: "delivery",
+    whatsapp_digits: "5581999997777",
+  });
+  const builtDelivery8b = await buildDemoForLead({
+    db,
+    workspaceRoot: TMP_WS,
+    leadId: "delivery-no-hours-8b",
+    playbook,
+  });
+  assert.equal(builtDelivery8b.ok, true);
+  const deliveryHtml = fs.readFileSync(path.join(builtDelivery8b.dir, "index.html"), "utf8");
+  assert.equal(deliveryHtml.includes("30–45 min"), false, "Delivery without real delivery_time must omit 30-45 min");
+  assert.equal(deliveryHtml.includes("Terça a Domingo · 18:00 às 23:30"), false, "Delivery without real hours must omit illustrative schedule");
+  assert.equal(deliveryHtml.includes("Consulte no pedido"), true);
+  assert.equal(deliveryHtml.includes("Consulte os horários de atendimento"), true);
+  assert.match(deliveryHtml, /<meta property="og:title"/);
+  assert.match(deliveryHtml, /<meta property="og:description"/);
+  assert.match(deliveryHtml, /<meta property="og:type" content="website">/);
+  const deliveryJs = fs.readFileSync(path.join(TMP_WS, "templates", "delivery-padrao", "script.js"), "utf8");
+  assert.equal(deliveryJs.includes('loading = "lazy"'), false, "Delivery menu images must not lazy-load");
+
+  assert.match(xssHtml, /<meta property="og:title"/);
+  assert.match(xssHtml, /<meta property="og:description"/);
+  assert.match(xssHtml, /<meta property="og:type" content="website">/);
+  assert.match(xssHtml, /<meta property="og:image" content="https:\/\/example\.com\/foto-real-1\.jpg">/);
+
+  console.log("ALL SMOKE TESTS PASSED (31/31 groups verified)");
 } finally {
   globalThis.fetch = originalFetch;
   if (server) {

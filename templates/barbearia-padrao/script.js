@@ -128,6 +128,15 @@ const state = {
 };
 
 function updateLiveOpenStatus() {
+  const days = cfg?.hours?.days;
+  const headerBadge = document.getElementById('header-live-status');
+  const inlineStatus = document.getElementById('location-live-status');
+  if (!Array.isArray(days) || days.length === 0) {
+    if (headerBadge) headerBadge.hidden = true;
+    if (inlineStatus) inlineStatus.hidden = true;
+    return;
+  }
+
   const { dayIndex, hour, minute } = getRecifeNow();
   const totalMinutes = hour * 60 + minute;
   const openMinutes = 8 * 60;
@@ -135,8 +144,8 @@ function updateLiveOpenStatus() {
   const isOpen = totalMinutes >= openMinutes && totalMinutes < closeMinutes;
   const closeLabel = dayIndex === 0 ? '12:00' : '19:00';
 
-  const headerBadge = document.getElementById('header-live-status');
   if (headerBadge) {
+    headerBadge.hidden = false;
     headerBadge.classList.toggle('is-closed', !isOpen);
     const label = headerBadge.querySelector('.status-label');
     if (label) {
@@ -144,8 +153,8 @@ function updateLiveOpenStatus() {
     }
   }
 
-  const inlineStatus = document.getElementById('location-live-status');
   if (inlineStatus) {
+    inlineStatus.hidden = false;
     inlineStatus.classList.toggle('is-closed', !isOpen);
     inlineStatus.textContent = isOpen ? `● Aberto agora até ${closeLabel}` : '● Fechado no momento';
   }
@@ -163,6 +172,7 @@ function renderServices() {
     ? SERVICES
     : SERVICES.filter((s) => s.category === state.filter);
 
+  grid.dataset.count = String(list.length);
   grid.innerHTML = '';
   for (const service of list) {
     const selected = state.selectedIds.has(service.id);
@@ -284,9 +294,12 @@ function renderTimeSlots() {
   const { slots, dow } = getSlotsForDate(state.selectedDate, duration);
 
   if (meta) {
-    meta.textContent = dow === 0
-      ? 'Domingo 08:00–12:00 · a cada 30 min'
-      : 'Seg–Sáb 08:00–19:00 · a cada 30 min';
+    const hasHours = Array.isArray(cfg?.hours?.days) && cfg.hours.days.length > 0;
+    meta.textContent = !hasHours
+      ? 'Sugestão de horário (a confirmar no WhatsApp)'
+      : dow === 0
+        ? 'Domingo 08:00–12:00 · a cada 30 min'
+        : 'Seg–Sáb 08:00–19:00 · a cada 30 min';
   }
 
   const enabledSlots = slots.filter((s) => !s.disabled);

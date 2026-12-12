@@ -553,6 +553,77 @@ button {
   gap: 16px;
 }
 
+@media (min-width: 1025px) {
+  .services-grid[data-count="5"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .services-grid[data-count="5"] .service-card {
+    grid-column: span 2;
+  }
+  .services-grid[data-count="5"] .service-card:nth-child(4),
+  .services-grid[data-count="5"] .service-card:nth-child(5) {
+    grid-column: span 3;
+  }
+}
+
+.architectural-fallback {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-height: 260px;
+  padding: 28px;
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(circle at 85% 15%, rgba(var(--brand-accent-rgb), 0.16), transparent 55%),
+    linear-gradient(145deg, #16161b 0%, #0b0b0e 100%);
+  border: 1px solid rgba(var(--brand-accent-rgb), 0.28);
+}
+
+.architectural-fallback-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand-yellow);
+}
+
+.architectural-fallback-title {
+  margin: 0;
+  font-family: "Oswald", sans-serif;
+  font-size: 28px;
+  line-height: 1.15;
+  color: #fff;
+}
+
+.architectural-fallback-sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted, #a1a1aa);
+}
+
+.barber-badge-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: #121216;
+  border: 2px solid var(--brand-yellow);
+  color: var(--brand-yellow);
+  font-family: "Oswald", sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.hours-neutral {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--text-muted, #a1a1aa);
+}
+
 .service-card {
   display: flex;
   flex-direction: column;

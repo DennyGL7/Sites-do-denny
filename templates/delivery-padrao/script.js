@@ -139,7 +139,13 @@ function renderMenu() {
       const img = document.createElement("img");
       img.src = item.image;
       img.alt = item.name;
-      img.loading = "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", () => {
+        if (!img.dataset.fallbackApplied) {
+          img.dataset.fallbackApplied = "1";
+          img.src = "./assets/emblem.svg";
+        }
+      });
       media.appendChild(img);
 
       if (item.badge) {

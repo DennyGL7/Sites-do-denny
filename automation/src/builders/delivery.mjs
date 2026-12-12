@@ -222,7 +222,22 @@ function buildDeliveryDemoHtml({
   const hasRating = lead.rating !== null && lead.rating !== undefined && Number(lead.rating) > 0;
   const ratingValue = hasRating ? Number(lead.rating).toFixed(1) : "4.8";
   const reviewCount = Number(lead.review_count || 0);
-  const deliveryTime = "30–45 min";
+  const rawDeliveryTime = lead?.delivery_time ? String(lead.delivery_time).trim() : "";
+  const deliveryTime = rawDeliveryTime || "Consulte no pedido";
+  const hasHours = Boolean(Array.isArray(lead?.hours?.days) && lead.hours.days.length > 0);
+  const hoursLabel = hasHours && typeof lead?.hours_text === "string" && lead.hours_text.trim()
+    ? lead.hours_text.trim()
+    : "Consulte os horários de atendimento";
+  const ogDescription = `Peça direto no WhatsApp da ${lead.nome}${lead.cidade ? ` em ${lead.cidade}` : ""} sem taxas de aplicativo.`;
+  const ogImageUrl = (() => {
+    try {
+      const parsed = typeof lead?.photo_urls === "string" ? JSON.parse(lead.photo_urls) : lead?.photo_urls;
+      const first = Array.isArray(parsed) ? parsed.find((u) => typeof u === "string" && /^https?:\/\//i.test(u)) : "";
+      return first || "";
+    } catch {
+      return "";
+    }
+  })();
 
   const ldJson = {
     "@context": "https://schema.org",
@@ -254,7 +269,11 @@ function buildDeliveryDemoHtml({
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${nome} — Cardápio Digital (Prévia)</title>
-  <meta name="description" content="Peça direto no WhatsApp da ${nome}${lead.cidade ? ` em ${escapeHtml(lead.cidade)}` : ""} sem taxas de aplicativo.">
+  <meta name="description" content="${escapeHtml(ogDescription)}">
+  <meta property="og:title" content="${nome} — Cardápio Digital">
+  <meta property="og:description" content="${escapeHtml(ogDescription)}">
+  <meta property="og:type" content="website">
+  ${ogImageUrl ? `<meta property="og:image" content="${escapeHtml(ogImageUrl)}">` : ""}
   <meta name="theme-color" content="#0E0B0A">
 
   <link rel="icon" href="${escapeHtml(assets.logo)}">
@@ -282,10 +301,17 @@ function buildDeliveryDemoHtml({
       </a>
 
       <div class="header-meta">
-        <span class="status-pill hide-mobile">
+        ${
+          rawDeliveryTime
+            ? `<span class="status-pill hide-mobile">
           <span class="status-dot" aria-hidden="true"></span>
-          Entrega ${deliveryTime}
-        </span>
+          Entrega ${escapeHtml(rawDeliveryTime)}
+        </span>`
+            : `<span class="status-pill hide-mobile">
+          <span class="status-dot" aria-hidden="true"></span>
+          Pedido direto no WhatsApp
+        </span>`
+        }
         <span class="status-pill hide-mobile">★ ${ratingValue}</span>
         <button type="button" class="btn btn-primary btn-sm" id="header-cart-btn">
           Carrinho
@@ -305,7 +331,7 @@ function buildDeliveryDemoHtml({
         <div>
           <div class="hero-badges">
             <span class="hero-badge accent">★ ${ratingValue}${reviewCount > 0 ? ` (${reviewCount} avaliações no Google)` : ""}</span>
-            <span class="hero-badge">🛵 Entrega estimada: ${deliveryTime}</span>
+            ${rawDeliveryTime ? `<span class="hero-badge">🛵 Entrega estimada: ${escapeHtml(rawDeliveryTime)}</span>` : ""}
             <span class="hero-badge">⚡ Pedido direto no WhatsApp · Sem taxas de app</span>
           </div>
           <h1 class="hero-title">
@@ -326,8 +352,8 @@ function buildDeliveryDemoHtml({
             <span>Avaliação Google</span>
           </div>
           <div class="info-stat">
-            <strong>${deliveryTime}</strong>
-            <span>Tempo médio</span>
+            <strong>${escapeHtml(deliveryTime)}</strong>
+            <span>${rawDeliveryTime ? "Tempo médio" : "Tempo estimado"}</span>
           </div>
           <div class="info-stat">
             <strong>Pix / Cartão</strong>
@@ -361,8 +387,8 @@ function buildDeliveryDemoHtml({
             <p style="margin:0; color:var(--muted); font-size:14px;">${endereco}</p>
           </div>
           <div>
-            <span class="field-label">HORÁRIO ILUSTRATIVO DE ATENDIMENTO</span>
-            <p style="margin:4px 0 0; font-size:14px;">Terça a Domingo · 18:00 às 23:30</p>
+            <span class="field-label">HORÁRIOS DE ATENDIMENTO</span>
+            <p style="margin:4px 0 0; font-size:14px;">${escapeHtml(hoursLabel)}</p>
           </div>
           <div>
             <span class="field-label">WHATSAPP OFICIAL</span>
@@ -549,7 +575,7 @@ export async function buildDeliveryDemoForLead({ db, workspaceRoot, lead, playbo
     bairro: lead.bairro || "",
     localShort,
     whatsappDigits: digits,
-    deliveryTime: "30–45 min",
+    deliveryTime: lead?.delivery_time ? String(lead.delivery_time).trim() : "Consulte no pedido",
     neighborhoods: getNeighborhoodSuggestions(lead.cidade),
     palette,
     categories: menu.categories,

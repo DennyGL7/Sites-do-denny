@@ -165,12 +165,24 @@ function buildDemoHtml({
       ? lead.instagram
       : `https://instagram.com/${String(lead.instagram).replace(/^@/, "")}`
     : null;
+  const hasHours = Boolean(Array.isArray(lead?.hours?.days) && lead.hours.days.length > 0);
+  const ogDescription = `${lead.nome}${lead.cidade ? ` em ${lead.cidade}` : ""}. Veja serviços, localização e agende direto pelo WhatsApp.`;
+  const ogImageUrl = (() => {
+    try {
+      const parsed = typeof lead?.photo_urls === "string" ? JSON.parse(lead.photo_urls) : lead?.photo_urls;
+      const first = Array.isArray(parsed) ? parsed.find((u) => typeof u === "string" && /^https?:\/\//i.test(u)) : "";
+      return first || "";
+    } catch {
+      return "";
+    }
+  })();
 
   const teamCards = [
-    { title: "Corte & Degradê", role: "Acabamento na régua", img: assets.team[0] },
-    { title: "Barba & Navalha", role: "Alinhamento & Toalha Quente", img: assets.team[1] },
-    { title: "Atendimento Geral", role: "Horário marcado no WhatsApp", img: assets.team[2] },
+    { num: "01", title: "Corte & Degradê", role: "Acabamento na régua", img: assets.team[0] },
+    { num: "02", title: "Barba & Navalha", role: "Alinhamento & Toalha Quente", img: assets.team[1] },
+    { num: "03", title: "Atendimento Geral", role: "Horário marcado no WhatsApp", img: assets.team[2] },
   ];
+  const isEmblemAsset = (src) => !src || String(src).endsWith("emblem.svg");
 
   return `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -178,7 +190,11 @@ function buildDemoHtml({
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${nome} — Agendamento Online (Prévia)</title>
-  <meta name="description" content="${nome}${lead.cidade ? ` em ${escapeHtml(lead.cidade)}` : ""}. Veja serviços, localização e agende direto pelo WhatsApp.">
+  <meta name="description" content="${escapeHtml(ogDescription)}">
+  <meta property="og:title" content="${nome} — Agendamento Online">
+  <meta property="og:description" content="${escapeHtml(ogDescription)}">
+  <meta property="og:type" content="website">
+  ${ogImageUrl ? `<meta property="og:image" content="${escapeHtml(ogImageUrl)}">` : ""}
   <meta name="theme-color" content="#0A0A0B">
 
   <link rel="icon" href="${escapeHtml(assets.logo)}">
@@ -215,10 +231,14 @@ function buildDemoHtml({
       </nav>
 
       <div class="header-actions">
-        <div class="live-status" id="header-live-status" aria-live="polite">
+        ${
+          hasHours
+            ? `<div class="live-status" id="header-live-status" aria-live="polite">
           <span class="status-dot" aria-hidden="true"></span>
           <span class="status-label">Verificando...</span>
-        </div>
+        </div>`
+            : ""
+        }
         <button type="button" class="btn btn-primary btn-sm" data-open-booking>
           Agendar Agora
         </button>
@@ -339,7 +359,15 @@ function buildDemoHtml({
     <section class="section section-surface" id="estrutura" aria-labelledby="ritual-title">
       <div class="container ritual-grid">
         <div class="ritual-media">
-          <img src="${escapeHtml(assets.ritual)}" alt="Ambiente e atendimento na ${nome}" class="ritual-img">
+          ${
+            isEmblemAsset(assets.ritual)
+              ? `<div class="architectural-fallback">
+                  <span class="architectural-fallback-kicker">ESTILO &amp; PRECISÃO</span>
+                  <h3 class="architectural-fallback-title">${nome}</h3>
+                  <p class="architectural-fallback-sub">${local} · Atendimento organizado e direto pelo WhatsApp.</p>
+                </div>`
+              : `<img src="${escapeHtml(assets.ritual)}" alt="Ambiente e atendimento na ${nome}" class="ritual-img">`
+          }
           <div class="ritual-badge">
             <span class="badge-num">${ratingValue} ★</span>
             <span class="badge-txt">Experiência &amp; Cuidado</span>
@@ -414,7 +442,11 @@ function buildDemoHtml({
               (c) => `
           <article class="barber-card">
             <div class="barber-avatar-wrap">
-              <img src="${escapeHtml(c.img)}" alt="${escapeHtml(c.title)} - ${nome}" class="barber-avatar" width="112" height="112">
+              ${
+                isEmblemAsset(c.img)
+                  ? `<span class="barber-badge-fallback" aria-hidden="true">${c.num}</span>`
+                  : `<img src="${escapeHtml(c.img)}" alt="${escapeHtml(c.title)} - ${nome}" class="barber-avatar" width="112" height="112">`
+              }
             </div>
             <h3 class="barber-name">${escapeHtml(c.title)}</h3>
             <p class="barber-role">${escapeHtml(c.role)}</p>
@@ -446,7 +478,15 @@ function buildDemoHtml({
           <div class="reviews-cards">
             <h2 id="avaliacoes-title" class="sr-only">Destaques da Barbearia</h2>
             <div class="products-photo-wrap">
-              <img src="${escapeHtml(assets.shop)}" alt="Espaço interno e cadeiras da ${nome}" class="products-photo">
+              ${
+                isEmblemAsset(assets.shop)
+                  ? `<div class="architectural-fallback">
+                      <span class="architectural-fallback-kicker">ATENDIMENTO DIRETO</span>
+                      <h3 class="architectural-fallback-title">Agendamento em 1 toque no WhatsApp</h3>
+                      <p class="architectural-fallback-sub">${local} · Selecione os serviços desejados e envie sua solicitação diretamente.</p>
+                    </div>`
+                  : `<img src="${escapeHtml(assets.shop)}" alt="Espaço interno e cadeiras da ${nome}" class="products-photo">`
+              }
             </div>
           </div>
         </div>
@@ -481,10 +521,12 @@ function buildDemoHtml({
 
             <div class="info-block">
               <div class="hours-header">
-                <span class="info-label">HORÁRIO ILUSTRATIVO</span>
-                <span class="live-status-inline" id="location-live-status"></span>
+                <span class="info-label">${hasHours ? "HORÁRIO DE ATENDIMENTO" : "HORÁRIOS DE ATENDIMENTO"}</span>
+                ${hasHours ? '<span class="live-status-inline" id="location-live-status"></span>' : ""}
               </div>
-              <ul class="hours-list" id="hours-list">
+              ${
+                hasHours
+                  ? `<ul class="hours-list" id="hours-list">
                 <li data-day="1"><span>Segunda-Feira</span><span>08:00 – 19:00</span></li>
                 <li data-day="2"><span>Terça-Feira</span><span>08:00 – 19:00</span></li>
                 <li data-day="3"><span>Quarta-Feira</span><span>08:00 – 19:00</span></li>
@@ -492,7 +534,9 @@ function buildDemoHtml({
                 <li data-day="5"><span>Sexta-Feira</span><span>08:00 – 19:00</span></li>
                 <li data-day="6"><span>Sábado</span><span>08:00 – 19:00</span></li>
                 <li data-day="0"><span>Domingo</span><span>08:00 – 12:00</span></li>
-              </ul>
+              </ul>`
+                  : `<p class="hours-neutral">Consulte os horários de atendimento</p>`
+              }
             </div>
 
             <div class="location-actions">
@@ -537,7 +581,7 @@ function buildDemoHtml({
   <div class="mobile-sticky-bar" id="mobile-sticky-bar">
     <div class="mobile-bar-info">
       <span class="mobile-bar-count" id="mobile-bar-count">Agende em 1 toque</span>
-      <strong class="mobile-bar-total" id="mobile-bar-total">Seg–Dom · ${local}</strong>
+      <strong class="mobile-bar-total" id="mobile-bar-total">${hasHours ? `Seg–Dom · ${local}` : local}</strong>
     </div>
     <button type="button" class="btn btn-primary btn-sm" data-open-booking>
       Agendar no Zap

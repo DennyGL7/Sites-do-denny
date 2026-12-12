@@ -513,6 +513,15 @@ export function buildLandingDemoHtml({
   const hasHours = Boolean(hoursData && Array.isArray(hoursData.days) && hoursData.days.length > 0);
 
   const instagramHref = isSafeHttpUrl(lead?.instagram) ? lead.instagram : "";
+  const ogImageUrl = (() => {
+    try {
+      const parsed = typeof lead?.photo_urls === "string" ? JSON.parse(lead.photo_urls) : lead?.photo_urls;
+      const first = Array.isArray(parsed) ? parsed.find((u) => typeof u === "string" && isSafeHttpUrl(u)) : "";
+      return first || "";
+    } catch {
+      return "";
+    }
+  })();
 
   const ldJson = {
     "@context": "https://schema.org",
@@ -728,6 +737,10 @@ export function buildLandingDemoHtml({
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${nome} — ${segmentLabel}</title>
   <meta name="description" content="${escapeHtml(content.subtitle)}">
+  <meta property="og:title" content="${nome} — ${segmentLabel}">
+  <meta property="og:description" content="${escapeHtml(content.subtitle)}">
+  <meta property="og:type" content="website">
+  ${ogImageUrl ? `<meta property="og:image" content="${escapeHtml(ogImageUrl)}">` : ""}
   <meta name="theme-color" content="#F8FAFC">
 
   <link rel="icon" href="${escapeHtml(assets.logo)}">
