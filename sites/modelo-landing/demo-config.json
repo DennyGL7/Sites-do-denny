@@ -1,0 +1,71 @@
+{
+  "nome": "NorteVolt Elétrica & Manutenção — Modelo Demonstrativo",
+  "niche": "landing",
+  "segment": "eletricista",
+  "segmentLabel": "Serviços Elétricos",
+  "cidade": "Igarassu",
+  "bairro": "Centro",
+  "whatsappDigits": "",
+  "demoMode": true,
+  "hours": {
+    "days": [
+      {
+        "day": 0,
+        "closed": true
+      },
+      {
+        "day": 1,
+        "open": "08:00",
+        "close": "18:00",
+        "closed": false
+      },
+      {
+        "day": 2,
+        "open": "08:00",
+        "close": "18:00",
+        "closed": false
+      },
+      {
+        "day": 3,
+        "open": "08:00",
+        "close": "18:00",
+        "closed": false
+      },
+      {
+        "day": 4,
+        "open": "08:00",
+        "close": "18:00",
+        "closed": false
+      },
+      {
+        "day": 5,
+        "open": "08:00",
+        "close": "18:00",
+        "closed": false
+      },
+      {
+        "day": 6,
+        "open": "08:00",
+        "close": "13:00",
+        "closed": false
+      }
+    ]
+  },
+  "palette": {
+    "name": "Paleta Salva",
+    "accent": "#2563EB",
+    "hover": "#4179F3",
+    "soft": "#1747B2",
+    "light": "#D5E1FB",
+    "rgb": "37, 99, 235",
+    "accentInk": "#1453DD",
+    "onAccent": "#FFFFFF"
+  },
+  "services": [
+    "Instalação de Tomadas e Interruptores",
+    "Quadro de Distribuição e Disjuntores",
+    "Instalação de Chuveiros e Iluminação",
+    "Identificação de Curto e Queda de Energia",
+    "Revisão Elétrica Preventiva"
+  ]
+}

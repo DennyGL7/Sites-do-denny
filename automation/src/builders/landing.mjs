@@ -7,6 +7,7 @@ import {
   buildBrandThemeCss,
   escapeHtml,
   generateMonogramSvg,
+  resolveDemoFolderName,
   sanitizeWorkerName,
   serializeJsonLd,
   writeCommonDemoInfraFiles,
@@ -492,12 +493,13 @@ export function buildLandingDemoHtml({
 }) {
   const rawNome = String(lead?.nome || "Prestador Local").trim();
   const nome = escapeHtml(rawNome);
+  const demoMode = Boolean(lead?.demo_mode);
   const segmentLabel = escapeHtml(content.segmentLabel);
   const localLabel = [lead?.bairro, lead?.cidade, lead?.estado].filter(Boolean).join(", ");
   const localEsc = escapeHtml(localLabel || content.segmentLabel);
   const enderecoEsc = lead?.endereco ? escapeHtml(lead.endereco) : "";
-  const digits = normalizeWhatsAppDigits(lead);
-  const hasWhatsApp = Boolean(digits && waDirectUrl);
+  const digits = demoMode ? "" : normalizeWhatsAppDigits(lead);
+  const hasWhatsApp = Boolean(digits && waDirectUrl && !demoMode);
   const ctaPrimaryHref = hasWhatsApp ? escapeHtml(waDirectUrl) : "#orcamento";
   const ctaPrimaryAttrs = hasWhatsApp
     ? 'target="_blank" rel="noopener noreferrer" data-wa-context="Olá! Gostaria de solicitar um orçamento."'
@@ -754,7 +756,11 @@ export function buildLandingDemoHtml({
 </head>
 <body${hasWhatsApp ? ` data-whatsapp="${escapeHtml(digits)}"` : ""}>
   <div class="demo-preview-bar">
-    <strong>PRÉVIA DEMONSTRATIVA PERSONALIZÁVEL</strong> · Página adaptável com os serviços, fotos reais e contatos da ${nome}.
+    ${
+      demoMode
+        ? `<strong>MODELO DEMONSTRATIVO (PORTFÓLIO)</strong> · Página de serviços ilustrativa da ${nome} — simulação local sem envio externo.`
+        : `<strong>PRÉVIA DEMONSTRATIVA PERSONALIZÁVEL</strong> · Página adaptável com os serviços, fotos reais e contatos da ${nome}.`
+    }
   </div>
 
   <header class="lp-header" id="topo">
@@ -1018,7 +1024,7 @@ export async function buildLandingDemoForLead({ db, workspaceRoot, lead, playboo
     return { ok: false, error: "template_missing", message: "Template templates/landing-padrao não encontrado." };
   }
 
-  const demoFolderName = lead.id.startsWith("demo-") ? lead.id : `demo-${lead.id}`;
+  const demoFolderName = resolveDemoFolderName(lead);
   const demoDir = path.join(workspaceRoot, "sites", demoFolderName);
   const assetsDir = path.join(demoDir, "assets");
   const aiBankDir = path.join(workspaceRoot, "automation", "assets", "ai-landing");
@@ -1032,8 +1038,9 @@ export async function buildLandingDemoForLead({ db, workspaceRoot, lead, playboo
     fetchFn,
   });
 
+  const demoMode = Boolean(lead?.demo_mode);
   const palette = visual.palette;
-  const workerName = sanitizeWorkerName(lead.id);
+  const workerName = sanitizeWorkerName(demoFolderName);
   const content = buildLandingContentForLead(lead);
   const hoursData = normalizeHours(lead?.hours);
 
@@ -1041,8 +1048,8 @@ export async function buildLandingDemoForLead({ db, workspaceRoot, lead, playboo
   const mapsQueryUrl = lead.endereco ? `https://www.google.com/maps/search/?api=1&query=${queryAddr}` : "";
   const mapsEmbedUrl = lead.endereco ? `https://maps.google.com/maps?q=${queryAddr}&z=16&output=embed` : "";
 
-  const digits = normalizeWhatsAppDigits(lead);
-  const waDirectUrl = digits
+  const digits = demoMode ? "" : normalizeWhatsAppDigits(lead);
+  const waDirectUrl = !demoMode && digits
     ? `https://wa.me/${digits}?text=${encodeURIComponent(`Olá! Gostaria de solicitar um orçamento com ${lead.nome}.`)}`
     : "";
 
@@ -1054,6 +1061,7 @@ export async function buildLandingDemoForLead({ db, workspaceRoot, lead, playboo
     cidade: lead.cidade || "",
     bairro: lead.bairro || "",
     whatsappDigits: digits,
+    demoMode,
     hours: hoursData,
     palette,
     services: content.services.map((s) => s.name),

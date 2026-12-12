@@ -462,6 +462,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (errEl) errEl.textContent = "";
     const msg = buildWhatsAppOrderMessage();
+    if (cfg.demoMode) {
+      const box = document.getElementById("delivery-demo-confirmation");
+      if (box) {
+        box.textContent = `Pedido simulado localmente (sem envio externo):\n${msg.replace(/\*/g, "")}`;
+        box.hidden = false;
+      }
+      return;
+    }
     const targetUrl = WHATSAPP_NUMBER
       ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`
       : `#`;

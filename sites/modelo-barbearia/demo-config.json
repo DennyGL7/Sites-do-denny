@@ -1,0 +1,113 @@
+{
+  "nome": "Barbearia Navalha do Norte — Modelo Demonstrativo",
+  "cidade": "Paulista",
+  "bairro": "Janga",
+  "localShort": "Janga, Paulista",
+  "whatsappDigits": "",
+  "demoMode": true,
+  "hours": {
+    "days": [
+      {
+        "day": 0,
+        "closed": true
+      },
+      {
+        "day": 1,
+        "open": "09:00",
+        "close": "19:00"
+      },
+      {
+        "day": 2,
+        "open": "09:00",
+        "close": "19:00"
+      },
+      {
+        "day": 3,
+        "open": "09:00",
+        "close": "19:00"
+      },
+      {
+        "day": 4,
+        "open": "09:00",
+        "close": "19:00"
+      },
+      {
+        "day": 5,
+        "open": "09:00",
+        "close": "19:00"
+      },
+      {
+        "day": 6,
+        "open": "09:00",
+        "close": "19:00"
+      }
+    ]
+  },
+  "palette": {
+    "name": "Paleta Salva",
+    "accent": "#D9A438",
+    "hover": "#E4B351",
+    "soft": "#A37A26",
+    "light": "#EACC90",
+    "rgb": "217, 164, 56",
+    "accentInk": "#D9A438",
+    "onAccent": "#0A0A0B"
+  },
+  "services": [
+    {
+      "id": "corte",
+      "name": "Corte Masculino",
+      "category": "corte-barba",
+      "categoryLabel": "Corte & Barba",
+      "price": 35,
+      "priceLabel": "R$ 35,00",
+      "duration": 30,
+      "featured": true,
+      "fromPrice": false
+    },
+    {
+      "id": "barboterapia",
+      "name": "Barba / Barboterapia",
+      "category": "corte-barba",
+      "categoryLabel": "Corte & Barba",
+      "price": 30,
+      "priceLabel": "R$ 30,00",
+      "duration": 30,
+      "featured": true,
+      "fromPrice": false
+    },
+    {
+      "id": "corte-barba",
+      "name": "Corte + Barba",
+      "category": "corte-barba",
+      "categoryLabel": "Corte & Barba",
+      "price": 55,
+      "priceLabel": "R$ 55,00",
+      "duration": 60,
+      "featured": true,
+      "fromPrice": false
+    },
+    {
+      "id": "acabamento",
+      "name": "Acabamento (Pezinho)",
+      "category": "corte-barba",
+      "categoryLabel": "Corte & Barba",
+      "price": 15,
+      "priceLabel": "R$ 15,00",
+      "duration": 15,
+      "featured": false,
+      "fromPrice": false
+    },
+    {
+      "id": "sobrancelha",
+      "name": "Sobrancelha",
+      "category": "corte-barba",
+      "categoryLabel": "Corte & Barba",
+      "price": 15,
+      "priceLabel": "R$ 15,00",
+      "duration": 15,
+      "featured": false,
+      "fromPrice": false
+    }
+  ]
+}

@@ -35,6 +35,9 @@ import {
   extractBrandAccentFromBuffer,
 } from "../src/brand-assets.mjs";
 import { buildBrandThemeCss } from "../src/builders/shared.mjs";
+import { buildBarbeariaDemoForLead } from "../src/builders/barbearia.mjs";
+import { buildDeliveryDemoForLead } from "../src/builders/delivery.mjs";
+import { buildLandingDemoForLead } from "../src/builders/landing.mjs";
 import {
   buildDemoForLead,
   detectLandingSegment,
@@ -1874,7 +1877,215 @@ try {
     );
   }
 
-  console.log("ALL SMOKE TESTS PASSED (32/32 groups verified)");
+  // ── 33. Fase 10C: modo portfólio (demoMode, demo_folder, overrides e ausência de wa.me) ──
+  const pfBarber = await buildBarbeariaDemoForLead({
+    db,
+    workspaceRoot: TMP_WS,
+    lead: {
+      id: "pf-barber",
+      demo_folder: "modelo-barbearia-test",
+      demo_mode: true,
+      nome: "Barbearia Teste Portfólio",
+      niche: "barbearia",
+      cidade: "Paulista",
+      bairro: "Janga",
+      estado: "PE",
+      brand_accent: "#D9A438",
+      hours: { days: [{ day: 0, closed: true }, { day: 1, open: "09:00", close: "19:00" }] },
+      services: [{ id: "corte", name: "Corte", category: "corte-barba", categoryLabel: "Corte & Barba", price: 35, priceLabel: "R$ 35,00", duration: 30, featured: true }],
+    },
+    playbook,
+  });
+  assert.equal(pfBarber.ok, true);
+  assert.equal(pfBarber.demoFolderName, "modelo-barbearia-test");
+  const pfBarberHtml = fs.readFileSync(path.join(pfBarber.dir, "index.html"), "utf8");
+  const pfBarberCfg = JSON.parse(fs.readFileSync(path.join(pfBarber.dir, "demo-config.json"), "utf8"));
+  assert.equal(pfBarberCfg.demoMode, true);
+  assert.equal(pfBarberCfg.whatsappDigits, "");
+  assert.equal(pfBarberCfg.services[0].price, 35);
+  assert.equal(/wa\.me|api\.whatsapp\.com/i.test(pfBarberHtml), false, "Portfolio barbearia HTML must not contain wa.me");
+
+  const pfDelivery = await buildDeliveryDemoForLead({
+    db,
+    workspaceRoot: TMP_WS,
+    lead: {
+      id: "pf-delivery",
+      demo_folder: "modelo-delivery-test",
+      demo_mode: true,
+      nome: "Delivery Teste Portfólio",
+      niche: "delivery",
+      cidade: "Abreu e Lima",
+      bairro: "Centro",
+      estado: "PE",
+      brand_accent: "#EA580C",
+      menu_override: {
+        subtype: "burger",
+        categories: [{ id: "artesanais", label: "Artesanais" }],
+        items: [{ id: "b1", category: "artesanais", name: "Burger Teste", description: "Desc", price: 24.9, imageFile: "burger-classic.jpg" }],
+      },
+    },
+    playbook,
+  });
+  assert.equal(pfDelivery.ok, true);
+  const pfDeliveryHtml = fs.readFileSync(path.join(pfDelivery.dir, "index.html"), "utf8");
+  const pfDeliveryCfg = JSON.parse(fs.readFileSync(path.join(pfDelivery.dir, "demo-config.json"), "utf8"));
+  assert.equal(pfDeliveryCfg.demoMode, true);
+  assert.equal(pfDeliveryCfg.categories[0].label, "Artesanais");
+  assert.equal(/wa\.me|api\.whatsapp\.com/i.test(pfDeliveryHtml), false, "Portfolio delivery HTML must not contain wa.me");
+
+  const pfLanding = await buildLandingDemoForLead({
+    db,
+    workspaceRoot: TMP_WS,
+    lead: {
+      id: "pf-landing",
+      demo_folder: "modelo-landing-test",
+      demo_mode: true,
+      nome: "Landing Teste Portfólio",
+      segment: "eletricista",
+      niche: "landing",
+      cidade: "Igarassu",
+      bairro: "Centro",
+      estado: "PE",
+      brand_accent: "#2563EB",
+    },
+    playbook,
+  });
+  assert.equal(pfLanding.ok, true);
+  const pfLandingHtml = fs.readFileSync(path.join(pfLanding.dir, "index.html"), "utf8");
+  const pfLandingCfg = JSON.parse(fs.readFileSync(path.join(pfLanding.dir, "demo-config.json"), "utf8"));
+  assert.equal(pfLandingCfg.demoMode, true);
+  assert.equal(pfLandingCfg.whatsappDigits, "");
+  assert.equal(/wa\.me|api\.whatsapp\.com/i.test(pfLandingHtml), false, "Portfolio landing HTML must not contain wa.me");
+
+  // ── 34. Fase 11: 1-click demo endpoint (3 nichos), proteção anti-sobrescrita e 6 objeções ──
+  // 34.1 Validação de dados mínimos
+  upsertLead(db, {
+    id: "missing-name-11",
+    nome: "   ",
+    niche: "barbearia",
+    qualified: 1,
+  });
+  const missingRes = await fetch(`${baseUrl}/api/leads/missing-name-11/demo/generate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+  assert.equal(missingRes.status, 400);
+  const missingJson = await missingRes.json();
+  assert.equal(missingJson.error, "missing_required_fields");
+
+  // 34.2 Proteção contra sobrescrita de sites/modelo-* e sites/barbearia-matheus-correia/
+  upsertLead(db, {
+    id: "modelo-barbearia",
+    nome: "Tentativa Sobrescrita Modelo",
+    niche: "barbearia",
+    qualified: 1,
+  });
+  const protModelRes = await fetch(`${baseUrl}/api/leads/modelo-barbearia/demo/generate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+  assert.equal(protModelRes.status, 400);
+  const protModelJson = await protModelRes.json();
+  assert.equal(protModelJson.error, "protected_site_folder");
+
+  const pilotDir = path.join(TMP_WS, "sites", "barbearia-matheus-correia");
+  fs.mkdirSync(pilotDir, { recursive: true });
+  const pilotSentinel = "<!-- SENTINEL MATHEUS CORREIA -->";
+  fs.writeFileSync(path.join(pilotDir, "index.html"), pilotSentinel, "utf8");
+  upsertLead(db, {
+    id: "barbearia-matheus-correia",
+    nome: "Barbearia Matheus Correia",
+    niche: "barbearia",
+    qualified: 1,
+  });
+  const protPilotRes = await fetch(`${baseUrl}/api/leads/barbearia-matheus-correia/demo/generate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+  assert.equal(protPilotRes.status, 200);
+  const protPilotJson = await protPilotRes.json();
+  assert.equal(protPilotJson.preservedExisting, true);
+  assert.equal(fs.readFileSync(path.join(pilotDir, "index.html"), "utf8"), pilotSentinel);
+
+  // 34.2b Bloqueio de path traversal (../) no lead.id
+  upsertLead(db, {
+    id: "../../escape-11",
+    nome: "Teste Traversal",
+    niche: "barbearia",
+    qualified: 1,
+  });
+  const travRes = await fetch(`${baseUrl}/api/leads/${encodeURIComponent("../../escape-11")}/demo/generate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+  assert.equal(travRes.status, 400);
+  const travJson = await travRes.json();
+  assert.equal(travJson.error, "invalid_demo_path");
+  assert.equal(fs.existsSync(path.join(TMP_WS, "escape-11")), false);
+
+  // 34.3 Geração com 1 clique via HTTP nos 3 nichos
+  for (const spec of [
+    { id: "oneclick-barber-11", nome: "Barbearia 1-Clique 11", subnicho: "Barbearia", niche: "barbearia" },
+    { id: "oneclick-delivery-11", nome: "Burger 1-Clique 11", subnicho: "Hamburgueria", niche: "delivery" },
+    { id: "oneclick-landing-11", nome: "Eletrica 1-Clique 11", subnicho: "Eletricista", niche: "landing" },
+  ]) {
+    upsertLead(db, {
+      ...spec,
+      cidade: "Paulista",
+      bairro: "Centro",
+      estado: "PE",
+      whatsapp_digits: "5581999990011",
+      qualified: 1,
+    });
+    const genRes = await fetch(`${baseUrl}/api/leads/${spec.id}/demo/generate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    assert.equal(genRes.status, 200, `1-click demo generate must succeed for ${spec.niche}`);
+    const genJson = await genRes.json();
+    assert.equal(genJson.ok, true);
+    assert.match(genJson.demoUrl, new RegExp(`/demos/demo-${spec.id}/`));
+    assert.equal(fs.existsSync(path.join(TMP_WS, "sites", `demo-${spec.id}`, "index.html")), true);
+  }
+
+  // 34.4 Negociador nos 3 nichos cobrindo as 6 objeções principais
+  const sixObjections = [
+    { text: "Já tenho Instagram.", expect: /instagram|google/i },
+    { text: "Não preciso de site.", expect: /297|sem problema|reforco|alternativa|cartao de visitas/i },
+    { text: "Está caro.", expect: /250|pix/i },
+    { text: "Vou pensar.", expect: /pressa|calma|vontade/i },
+    { text: "Já tenho alguém que faz isso.", expect: /parceria|atendido|disposicao|cuidando/i },
+    { text: "Não quero pagar mensalidade.", expect: /mensalidade|297/i },
+  ];
+  for (const niche of ["barbearia", "delivery", "landing"]) {
+    const sampleLead = {
+      id: `neg-obj-${niche}`,
+      nome: `Empresa Teste ${niche}`,
+      niche,
+      cidade: "Paulista",
+      whatsapp_digits: "5581999990022",
+      demo_url: `https://demo-neg-${niche}.pages.dev`,
+    };
+    for (const objCase of sixObjections) {
+      const dec = await generateNegotiationDecision({
+        lead: sampleLead,
+        dossie: "",
+        playbook,
+        history: [{ direction: "out", body: `Prévia: ${sampleLead.demo_url}` }],
+        incomingText: objCase.text,
+      });
+      assert.equal(dec.action, "reply", `Objection "${objCase.text}" (${niche}) must reply`);
+      const normReply = dec.reply.normalize("NFD").replace(/\p{Diacritic}/gu, "");
+      assert.match(normReply, objCase.expect, `Objection "${objCase.text}" (${niche}) reply mismatch: ${dec.reply}`);
+    }
+  }
+
+  console.log("ALL SMOKE TESTS PASSED (34/34 groups verified)");
 } finally {
   globalThis.fetch = originalFetch;
   if (server) {

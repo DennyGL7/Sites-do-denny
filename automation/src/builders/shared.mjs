@@ -45,6 +45,25 @@ export function sanitizeWorkerName(slug) {
   return `demo-${clean}`.slice(0, 60).replace(/-+$/g, "");
 }
 
+export function isSafeDemoSegment(segment) {
+  const s = String(segment || "").trim();
+  return Boolean(s) && /^[a-z0-9][a-z0-9._-]*$/i.test(s) && !s.includes("..");
+}
+
+export function resolveDemoFolderName(lead, fallbackPrefix = "demo-") {
+  const custom = String(lead?.demo_folder || "").trim().toLowerCase();
+  if (custom && /^[a-z0-9-]+$/.test(custom)) {
+    return custom;
+  }
+  const id = String(lead?.id || "site").trim();
+  return id.startsWith("demo-") ? id : `${fallbackPrefix}${id}`;
+}
+
+export function isProtectedSiteFolder(folderName) {
+  const clean = String(folderName || "").trim().toLowerCase();
+  return clean === "barbearia-matheus-correia" || clean === "portfolio" || clean.startsWith("modelo-");
+}
+
 export function buildBrandThemeCss(palette) {
   return `:root {
   --brand-accent: ${palette.accent};

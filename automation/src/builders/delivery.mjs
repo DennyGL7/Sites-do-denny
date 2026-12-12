@@ -7,6 +7,7 @@ import {
   buildBrandThemeCss,
   escapeHtml,
   generateMonogramSvg,
+  resolveDemoFolderName,
   sanitizeWorkerName,
   serializeJsonLd,
   writeCommonDemoInfraFiles,
@@ -41,8 +42,24 @@ function getNeighborhoodSuggestions(cidade) {
 }
 
 export function buildDeliveryMenuForLead(lead, menuImages = {}) {
-  const subtype = detectDeliverySubtype(lead);
   const img = (name, fallback) => menuImages[name] || fallback || "./assets/hero-pizza.jpg";
+  if (
+    lead?.menu_override &&
+    Array.isArray(lead.menu_override.categories) &&
+    lead.menu_override.categories.length > 0 &&
+    Array.isArray(lead.menu_override.items) &&
+    lead.menu_override.items.length > 0
+  ) {
+    return {
+      subtype: lead.menu_override.subtype || "burger",
+      categories: lead.menu_override.categories,
+      items: lead.menu_override.items.map((item) => ({
+        ...item,
+        image: item.image || img(item.imageFile),
+      })),
+    };
+  }
+  const subtype = detectDeliverySubtype(lead);
 
   const categories = [
     { id: "combos", label: "Mais Pedidos & Combos" },
@@ -216,6 +233,7 @@ function buildDeliveryDemoHtml({
   mapsEmbedUrl,
   waDirectUrl,
 }) {
+  const demoMode = Boolean(lead?.demo_mode);
   const nome = escapeHtml(lead.nome);
   const local = escapeHtml([lead.bairro, lead.cidade, lead.estado].filter(Boolean).join(", ") || "Delivery Local");
   const endereco = escapeHtml(lead.endereco || local);
@@ -287,7 +305,11 @@ function buildDeliveryDemoHtml({
 </head>
 <body>
   <div class="demo-preview-bar">
-    <strong>PRÉVIA ILUSTRATIVA PERSONALIZÁVEL</strong> · Cardápio demonstrativo adaptável com os itens, fotos e preços reais da ${nome}.
+    ${
+      demoMode
+        ? `<strong>MODELO DEMONSTRATIVO (PORTFÓLIO)</strong> · Cardápio digital ilustrativo da ${nome} — simulação local sem envio externo.`
+        : `<strong>PRÉVIA ILUSTRATIVA PERSONALIZÁVEL</strong> · Cardápio demonstrativo adaptável com os itens, fotos e preços reais da ${nome}.`
+    }
   </div>
 
   <header class="site-header" id="topo">
@@ -342,7 +364,11 @@ function buildDeliveryDemoHtml({
           </p>
           <div class="hero-ctas">
             <a href="#cardapio" class="btn btn-primary btn-lg">Ver Cardápio Completo</a>
-            <a href="${escapeHtml(waDirectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-lg">Falar no WhatsApp</a>
+            ${
+              demoMode
+                ? ""
+                : `<a href="${escapeHtml(waDirectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-lg">Falar no WhatsApp</a>`
+            }
           </div>
         </div>
 
@@ -396,7 +422,11 @@ function buildDeliveryDemoHtml({
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;">
             <a href="${escapeHtml(mapsQueryUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Ver no Google Maps</a>
-            <a href="${escapeHtml(waDirectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Abrir WhatsApp</a>
+            ${
+              demoMode
+                ? `<a href="#cardapio" class="btn btn-primary btn-sm">Simular Pedido (Demo)</a>`
+                : `<a href="${escapeHtml(waDirectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Abrir WhatsApp</a>`
+            }
           </div>
         </div>
 
@@ -517,8 +547,9 @@ function buildDeliveryDemoHtml({
           <strong id="checkout-total-value">R$ 0,00</strong>
         </div>
         <button type="button" class="btn btn-primary btn-lg btn-block" id="finish-whatsapp-btn">
-          Finalizar Pedido no WhatsApp →
+          ${demoMode ? "Simular Pedido (Demo) →" : "Finalizar Pedido no WhatsApp →"}
         </button>
+        ${demoMode ? '<div id="delivery-demo-confirmation" class="demo-confirm-box" hidden aria-live="polite"></div>' : ""}
       </div>
     </div>
   </div>
@@ -538,7 +569,7 @@ export async function buildDeliveryDemoForLead({ db, workspaceRoot, lead, playbo
     return { ok: false, error: "template_missing", message: "Template templates/delivery-padrao não encontrado." };
   }
 
-  const demoFolderName = lead.id.startsWith("demo-") ? lead.id : `demo-${lead.id}`;
+  const demoFolderName = resolveDemoFolderName(lead);
   const demoDir = path.join(workspaceRoot, "sites", demoFolderName);
   const assetsDir = path.join(demoDir, "assets");
   const aiBankDir = path.join(workspaceRoot, "automation", "assets", "ai-delivery");
@@ -552,17 +583,22 @@ export async function buildDeliveryDemoForLead({ db, workspaceRoot, lead, playbo
     fetchFn,
   });
 
+  const demoMode = Boolean(lead?.demo_mode);
   const palette = visual.palette;
-  const workerName = sanitizeWorkerName(lead.id);
+  const workerName = sanitizeWorkerName(demoFolderName);
   const queryAddr = encodeURIComponent(lead.endereco || `${lead.nome}, ${lead.cidade || "PE"}`);
   const mapsQueryUrl = `https://www.google.com/maps/search/?api=1&query=${queryAddr}`;
   const mapsEmbedUrl = `https://maps.google.com/maps?q=${queryAddr}&z=16&output=embed`;
-  const digits = lead.whatsapp_jid
-    ? String(lead.whatsapp_jid).split("@")[0].replace(/\D/g, "")
-    : String(lead.whatsapp_digits || "").replace(/\D/g, "");
-  const waDirectUrl = digits
-    ? `https://wa.me/${digits}?text=${encodeURIComponent(`Olá! Quero fazer um pedido na ${lead.nome}.`)}`
-    : "#";
+  const digits = demoMode
+    ? ""
+    : lead.whatsapp_jid
+      ? String(lead.whatsapp_jid).split("@")[0].replace(/\D/g, "")
+      : String(lead.whatsapp_digits || "").replace(/\D/g, "");
+  const waDirectUrl = demoMode
+    ? "#cardapio"
+    : digits
+      ? `https://wa.me/${digits}?text=${encodeURIComponent(`Olá! Quero fazer um pedido na ${lead.nome}.`)}`
+      : "#";
 
   const menu = buildDeliveryMenuForLead(lead, visual.assets.menuImages);
   const localShort = [lead.bairro, lead.cidade].filter(Boolean).join(", ") || "Delivery Local";
@@ -575,6 +611,7 @@ export async function buildDeliveryDemoForLead({ db, workspaceRoot, lead, playbo
     bairro: lead.bairro || "",
     localShort,
     whatsappDigits: digits,
+    demoMode,
     deliveryTime: lead?.delivery_time ? String(lead.delivery_time).trim() : "Consulte no pedido",
     neighborhoods: getNeighborhoodSuggestions(lead.cidade),
     palette,

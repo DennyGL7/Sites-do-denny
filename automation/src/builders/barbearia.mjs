@@ -7,6 +7,7 @@ import {
   buildBrandThemeCss,
   escapeHtml,
   generateMonogramSvg,
+  resolveDemoFolderName,
   sanitizeWorkerName,
   serializeJsonLd,
   writeCommonDemoInfraFiles,
@@ -125,7 +126,9 @@ function buildDemoHtml({
   mapsQueryUrl,
   mapsEmbedUrl,
   waDirectUrl,
+  hoursData = null,
 }) {
+  const demoMode = Boolean(lead?.demo_mode);
   const nome = escapeHtml(lead.nome);
   const local = escapeHtml([lead.bairro, lead.cidade, lead.estado].filter(Boolean).join(", ") || "Atendimento Local");
   const endereco = escapeHtml(lead.endereco || local);
@@ -208,7 +211,11 @@ function buildDemoHtml({
 </head>
 <body>
   <div class="demo-preview-bar">
-    <strong>PRÉVIA PERSONALIZÁVEL · DEMONSTRAÇÃO NÃO OFICIAL</strong> — Layout ilustrativo para ${nome}; textos, fotos e valores podem ser ajustados antes de ir ao ar.
+    ${
+      demoMode
+        ? `<strong>MODELO DEMONSTRATIVO (PORTFÓLIO)</strong> · Demonstração comercial ilustrativa para ${nome} — simulação local sem envio externo.`
+        : `<strong>PRÉVIA PERSONALIZÁVEL · DEMONSTRAÇÃO NÃO OFICIAL</strong> — Layout ilustrativo para ${nome}; textos, fotos e valores podem ser ajustados antes de ir ao ar.`
+    }
   </div>
 
   <header class="site-header" id="topo">
@@ -513,9 +520,13 @@ function buildDemoHtml({
             </div>
 
             <div class="info-block">
-              <span class="info-label">TELEFONE / WHATSAPP</span>
+              <span class="info-label">${demoMode ? "ATENDIMENTO (DEMO)" : "TELEFONE / WHATSAPP"}</span>
               <p class="info-value">
-                <a href="${escapeHtml(waDirectUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lead.whatsapp || "Falar no WhatsApp")}</a>
+                ${
+                  demoMode
+                    ? `<button type="button" class="link-inline-btn" data-open-booking>Simular agendamento local</button>`
+                    : `<a href="${escapeHtml(waDirectUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lead.whatsapp || "Falar no WhatsApp")}</a>`
+                }
               </p>
             </div>
 
@@ -527,13 +538,14 @@ function buildDemoHtml({
               ${
                 hasHours
                   ? `<ul class="hours-list" id="hours-list">
-                <li data-day="1"><span>Segunda-Feira</span><span>08:00 – 19:00</span></li>
-                <li data-day="2"><span>Terça-Feira</span><span>08:00 – 19:00</span></li>
-                <li data-day="3"><span>Quarta-Feira</span><span>08:00 – 19:00</span></li>
-                <li data-day="4"><span>Quinta-Feira</span><span>08:00 – 19:00</span></li>
-                <li data-day="5"><span>Sexta-Feira</span><span>08:00 – 19:00</span></li>
-                <li data-day="6"><span>Sábado</span><span>08:00 – 19:00</span></li>
-                <li data-day="0"><span>Domingo</span><span>08:00 – 12:00</span></li>
+                ${[1, 2, 3, 4, 5, 6, 0]
+                  .map((dayNum) => {
+                    const dayNames = ["Domingo", "Segunda-Feira", "Terça-Feira", "Quarta-Feira", "Quinta-Feira", "Sexta-Feira", "Sábado"];
+                    const rule = lead.hours.days.find((d) => Number(d.day) === dayNum);
+                    const label = !rule || rule.closed ? "Fechado" : `${escapeHtml(rule.open)} – ${escapeHtml(rule.close)}`;
+                    return `<li data-day="${dayNum}"><span>${dayNames[dayNum]}</span><span>${label}</span></li>`;
+                  })
+                  .join("\n                ")}
               </ul>`
                   : `<p class="hours-neutral">Consulte os horários de atendimento</p>`
               }
@@ -543,8 +555,8 @@ function buildDemoHtml({
               <a href="${escapeHtml(mapsQueryUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">
                 Traçar Rota no Google Maps
               </a>
-              <a href="${escapeHtml(waDirectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-gold btn-block">
-                Chamar no WhatsApp
+              <a href="${escapeHtml(waDirectUrl)}" ${demoMode ? 'data-open-booking' : 'target="_blank" rel="noopener noreferrer"'} class="btn btn-outline-gold btn-block">
+                ${demoMode ? "Simular Agendamento (Demo)" : "Chamar no WhatsApp"}
               </a>
             </div>
           </div>
@@ -571,7 +583,7 @@ function buildDemoHtml({
         </div>
       </div>
       <div class="footer-links">
-        <a href="${escapeHtml(waDirectUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        ${demoMode ? '<a href="#servicos">Serviços</a>' : `<a href="${escapeHtml(waDirectUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`}
         ${igHref ? `<a href="${escapeHtml(igHref)}" target="_blank" rel="noopener noreferrer">Instagram</a>` : ""}
         <a href="${escapeHtml(mapsQueryUrl)}" target="_blank" rel="noopener noreferrer">Google Maps</a>
       </div>
@@ -670,10 +682,18 @@ function buildDemoHtml({
       </div>
 
       <div class="modal-footer">
-        <a id="confirm-whatsapp-link" href="${escapeHtml(waDirectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg btn-block">
+        ${
+          demoMode
+            ? `<button type="button" id="confirm-whatsapp-link" class="btn btn-primary btn-lg btn-block">
+          Simular Confirmação (Demo)
+        </button>
+        <div id="demo-booking-confirmation" class="demo-confirm-box" hidden aria-live="polite"></div>
+        <p class="modal-alt-note">Modo demonstrativo de portfólio: simulação local sem envio de mensagens.</p>`
+            : `<a id="confirm-whatsapp-link" href="${escapeHtml(waDirectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg btn-block">
           Confirmar pelo WhatsApp
         </a>
-        <p class="modal-alt-note">Seu horário é confirmado diretamente no WhatsApp oficial da barbearia.</p>
+        <p class="modal-alt-note">Seu horário é confirmado diretamente no WhatsApp oficial da barbearia.</p>`
+        }
       </div>
     </div>
   </div>
@@ -693,7 +713,7 @@ export async function buildBarbeariaDemoForLead({ db, workspaceRoot, lead, playb
     return { ok: false, error: "template_missing", message: "Template templates/barbearia-padrao não encontrado." };
   }
 
-  const demoFolderName = lead.id.startsWith("demo-") ? lead.id : `demo-${lead.id}`;
+  const demoFolderName = resolveDemoFolderName(lead);
   const demoDir = path.join(workspaceRoot, "sites", demoFolderName);
   const assetsDir = path.join(demoDir, "assets");
   const aiBankDir = path.join(workspaceRoot, "automation", "assets", "ai-barber");
@@ -706,18 +726,24 @@ export async function buildBarbeariaDemoForLead({ db, workspaceRoot, lead, playb
     fetchFn,
   });
 
+  const demoMode = Boolean(lead?.demo_mode);
   const palette = visual.palette;
-  const workerName = sanitizeWorkerName(lead.id);
+  const workerName = sanitizeWorkerName(demoFolderName);
   const queryAddr = encodeURIComponent(lead.endereco || `${lead.nome}, ${lead.cidade || "PE"}`);
   const mapsQueryUrl = `https://www.google.com/maps/search/?api=1&query=${queryAddr}`;
   const mapsEmbedUrl = `https://maps.google.com/maps?q=${queryAddr}&z=16&output=embed`;
-  const digits = String(lead.whatsapp_digits || "").replace(/\D/g, "");
-  const waDirectUrl = digits
-    ? `https://wa.me/${digits}?text=${encodeURIComponent(`Olá! Gostaria de agendar um horário na ${lead.nome}.`)}`
-    : "#";
+  const digits = demoMode ? "" : String(lead.whatsapp_digits || "").replace(/\D/g, "");
+  const waDirectUrl = demoMode
+    ? "#servicos"
+    : digits
+      ? `https://wa.me/${digits}?text=${encodeURIComponent(`Olá! Gostaria de agendar um horário na ${lead.nome}.`)}`
+      : "#";
 
   const dossieDraft = [lead.motivo_selecao, lead.reviews_text].filter(Boolean).join("\n");
-  const services = filterServicesForLead(lead, dossieDraft);
+  const services = Array.isArray(lead?.services) && lead.services.length > 0
+    ? lead.services
+    : filterServicesForLead(lead, dossieDraft);
+  const hoursData = lead?.hours && Array.isArray(lead.hours.days) && lead.hours.days.length > 0 ? lead.hours : null;
   const localShort = [lead.bairro, lead.cidade].filter(Boolean).join(", ") || "Atendimento Local";
 
   const demoConfig = {
@@ -726,6 +752,8 @@ export async function buildBarbeariaDemoForLead({ db, workspaceRoot, lead, playb
     bairro: lead.bairro || "",
     localShort,
     whatsappDigits: digits,
+    demoMode,
+    hours: hoursData,
     palette,
     services,
   };

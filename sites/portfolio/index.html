@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SITE-DENNY — Portfólio Comercial de Sites Locais</title>
+  <meta name="description" content="Portfólio demonstrativo dos três produtos comerciais do SITE-DENNY: Barbearia, Delivery e Landing Page para prestadores de serviços locais.">
+  <meta name="theme-color" content="#F8FAFC">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --accent: #2563EB;
+      --accent-dark: #1E40AF;
+      --accent-soft: #DBEAFE;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .preview-bar {
+      background: #0F172A;
+      color: #E2E8F0;
+      text-align: center;
+      font-size: 12px;
+      padding: 8px 14px;
+      border-bottom: 2px solid var(--accent);
+    }
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+    }
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand span { color: var(--accent-dark); }
+    .nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .nav a:hover { color: var(--accent-dark); }
+    .hero {
+      padding: 52px 0 36px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16.5px;
+      max-width: 66ch;
+    }
+    section {
+      padding: 36px 0;
+    }
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+    .section-sub {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    }
+    .tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: #334155;
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 19px;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text);
+      font-size: 14px;
+      display: grid;
+      gap: 6px;
+    }
+    .btn {
+      margin-top: auto;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      padding: 11px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      background: var(--accent);
+      color: #FFFFFF;
+      border: 1px solid var(--accent);
+    }
+    .btn:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    .offer-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+    .price {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      margin: 6px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .step-num {
+      display: inline-flex;
+      width: 28px;
+      height: 28px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .step h4 { margin: 0 0 6px; font-size: 15.5px; }
+    .step p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 36px;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <strong>PORTFÓLIO DEMONSTRATIVO LOCAL</strong> · Modelos ilustrativos do projeto SITE-DENNY (simulações locais sem envio externo).
+  </div>
+
+  <header>
+    <div class="container header-inner">
+      <a href="#topo" class="brand">SITE-<span>DENNY</span> · Portfólio Comercial</a>
+      <nav class="nav" aria-label="Navegação do portfólio">
+        <a href="#modelos">Modelos</a>
+        <a href="#oferta">Oferta</a>
+        <a href="#processo">Aprovação e Entrega</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="topo">
+    <section class="hero">
+      <div class="container">
+        <span class="badge">Sites Profissionais para Negócios Locais</span>
+        <h1>Três soluções prontas para apresentar seu negócio com clareza no celular</h1>
+        <p class="lead">
+          Explore os três modelos demonstrativos do portfólio SITE-DENNY. Cada projeto é personalizado com o nome, identidade visual, serviços, fotos reais e canais de atendimento do estabelecimento antes da publicação.
+        </p>
+      </div>
+    </section>
+
+    <section id="modelos">
+      <div class="container">
+        <h2 class="section-title">Modelos Demonstrativos</h2>
+        <p class="section-sub">Todos os modelos funcionam em celular e computador e possuem simulação interativa local.</p>
+        <div class="grid-3">
+          <article class="card">
+            <span class="tag">Barbearia</span>
+            <h3>Barbearia Navalha do Norte</h3>
+            <p>Visual escuro moderno focado em catálogo de serviços, escolha de horários e agendamento em 1 toque.</p>
+            <ul>
+              <li>Grade interativa de serviços com preços e durações</li>
+              <li>Modal de agendamento com calendário e horários</li>
+              <li>Localização com mapa e horários de atendimento</li>
+            </ul>
+            <a href="../modelo-barbearia/index.html" class="btn">Abrir Modelo Barbearia</a>
+          </article>
+
+          <article class="card">
+            <span class="tag">Delivery</span>
+            <h3>Brava Burger &amp; Grill</h3>
+            <p>Cardápio digital próprio para hamburguerias e pizzarias receberem pedidos organizados sem comissão por pedido.</p>
+            <ul>
+              <li>Categorias, busca e carrinho com subtotal automático</li>
+              <li>Escolha entre Entrega ou Retirada no balcão</li>
+              <li>Seleção de pagamento (Pix, cartão ou dinheiro/troco)</li>
+            </ul>
+            <a href="../modelo-delivery/index.html" class="btn">Abrir Modelo Delivery</a>
+          </article>
+
+          <article class="card">
+            <span class="tag">Serviços Locais</span>
+            <h3>NorteVolt Elétrica &amp; Manutenção</h3>
+            <p>Landing page clara e objetiva para prestadores de serviços apresentarem especialidades e receberem orçamentos.</p>
+            <ul>
+              <li>Apresentação direta de serviços e diferenciais</li>
+              <li>Perguntas frequentes (FAQ) para agilizar o contato</li>
+              <li>Formulário rápido de solicitação de orçamento</li>
+            </ul>
+            <a href="../modelo-landing/index.html" class="btn">Abrir Modelo Landing Page</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="oferta">
+      <div class="container">
+        <h2 class="section-title">Oferta Comercial (Modelo Padrão)</h2>
+        <p class="section-sub">Condições transparentes, sem mensalidade obrigatória e sem taxas ocultas.</p>
+        <div class="offer-box">
+          <div>
+            <span class="tag">Pagamento Único</span>
+            <div class="price">R$ 297</div>
+            <p style="margin:0;color:var(--muted);font-size:14px;">
+              Pagamento via Pix ou cartão em até 3x. Sem mensalidade obrigatória e sem comissão por pedido ou agendamento.
+            </p>
+          </div>
+          <div>
+            <h3 style="margin:0 0 10px;font-size:16px;">O que está incluído</h3>
+            <ul style="margin:0;padding-left:18px;font-size:14px;display:grid;gap:6px;">
+              <li>Site responsivo personalizado com dados e fotos reais do negócio</li>
+              <li>Hospedagem gratuita na Cloudflare Pages (<code>.pages.dev</code>, sujeita às condições gratuitas da plataforma)</li>
+              <li>2 revisões incluídas no ato da compra</li>
+              <li>SEO local básico, mapa e integração com WhatsApp ou agenda existente</li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="margin:0 0 10px;font-size:16px;">Opcionais sob demanda</h3>
+            <ul style="margin:0;padding-left:18px;font-size:14px;display:grid;gap:6px;">
+              <li>Domínio próprio (<code>.com.br</code>): opcional, contratado à parte pelo cliente</li>
+              <li>Revisões extras após as 2 incluídas: R$ 30 por alteração avulsa</li>
+              <li>Suporte e manutenção contínua (opcional): R$ 60/mês</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="processo">
+      <div class="container">
+        <h2 class="section-title">Como funciona a aprovação e entrega</h2>
+        <p class="section-sub">Processo simples em 4 etapas, com entrega prevista em até 48 horas após a aprovação.</p>
+        <div class="steps">
+          <div class="step">
+            <span class="step-num">1</span>
+            <h4>Prévia Personalizada</h4>
+            <p>Você visualiza a demonstração no celular antes de decidir, sem compromisso.</p>
+          </div>
+          <div class="step">
+            <span class="step-num">2</span>
+            <h4>Envio de Dados e Fotos</h4>
+            <p>Após aprovação, coletamos logo, fotos reais, serviços, preços e horários oficiais.</p>
+          </div>
+          <div class="step">
+            <span class="step-num">3</span>
+            <h4>Revisões Incluídas</h4>
+            <p>Aplicamos até 2 rodadas de ajustes incluídas para deixar o site exatamente como você precisa.</p>
+          </div>
+          <div class="step">
+            <span class="step-num">4</span>
+            <h4>Publicação e Entrega</h4>
+            <p>Publicamos o site no ar e entregamos o link oficial pronto para divulgar no Google e Instagram.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <strong>SITE-DENNY</strong> · Portfólio demonstrativo local. Os três modelos utilizam cenários fictícios ilustrativos, sem vínculo com empresas reais.
+    </div>
+  </footer>
+</body>
+</html>

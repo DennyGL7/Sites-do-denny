@@ -143,6 +143,9 @@ export function listAgentSkills(workspaceRoot) {
 export function isOptOutMessage(text, playbook) {
   const normalized = stripAccents(text);
   if (!normalized) return false;
+  if (/(?:nao quero|n quero)\s+(?:pagar\s+)?(?:mensalidade|taxa mensal|comissao|todo mes|por mes)/.test(normalized)) {
+    return false;
+  }
   const words = Array.isArray(playbook?.palavras_opt_out) ? playbook.palavras_opt_out : [];
   return words.some((phrase) => {
     const p = stripAccents(phrase);
@@ -239,7 +242,7 @@ export function validateAgentReply(reply, playbook = {}, incomingText = "") {
   }
 
   const norm = stripAccents(text);
-  if (/(mensalidade obrigatoria|taxa mensal obrigatoria)/.test(norm)) {
+  if (/(?<!\b(?:sem|zero|nao tem|nao possui|nenhuma)\s+)(mensalidade obrigatoria|taxa mensal obrigatoria)/.test(norm)) {
     return {
       valid: false,
       reason: "Resposta mencionou mensalidade obrigatória inexistente no modelo comercial.",
@@ -296,6 +299,9 @@ function isDeliveryAcceptToSee(text) {
 
 function isDeliveryHandoffTrigger(text) {
   const t = stripAccents(text);
+  if (/(?:nao quero|n quero|sem|tem)\s+(?:pagar\s+)?(?:mensalidade|taxa mensal|comissao|todo mes)/.test(t)) {
+    return false;
+  }
   return /(alterar|alteracao|alteracoes|mudar|trocar|editar|personalizar|meu cardapio|meus precos|minhas fotos|prazo|quanto tempo|demora|quando fica pronto|quantos dias|pagamento|como pago|pagar|pix|cartao|parcela|parcelar|boleto|link de pagamento|fechar|contratar|aceito|quero sim|vamos fechar)/.test(
     t
   );
@@ -492,6 +498,28 @@ function runDeterministicSimulator({ lead, dossie, playbook, history = [], incom
       action: "reply",
       reply: `${obj.ja_uso_instagram || "O site complementa o Instagram trazendo quem pesquisa no Google Maps da sua cidade."} Quer ver os detalhes do pagamento único?`,
       summary: "Respondeu objeção sobre presença apenas no Instagram.",
+    };
+  }
+
+  if (/(nao preciso de site|nao preciso|dispenso site|nao vejo necessidade|sem necessidade de site)/.test(t)) {
+    return {
+      aiSource: "simulador_local",
+      action: "reply",
+      reply:
+        obj.nao_preciso_de_site ||
+        `Entendo totalmente! O site entra apenas como um reforço prático para organizar seus serviços e facilitar o contato direto (R$ ${preco} pagamento único, sem mensalidade obrigatória). Se não fizer sentido agora, sem problema algum.`,
+      summary: "Respondeu objeção 'não preciso de site' de forma respeitosa e sem pressão.",
+    };
+  }
+
+  if (/(ja tenho alguem|tenho quem faca|ja tenho desenvolvedor|ja tenho agencia|meu sobrinho|amigo faz|ja tenho equipe)/.test(t)) {
+    return {
+      aiSource: "simulador_local",
+      action: "reply",
+      reply:
+        obj.ja_tenho_alguem ||
+        "Excelente saber que você já conta com alguém cuidando disso! Respeito totalmente sua parceria atual. Se no futuro precisar de uma segunda opção ou página rápida sem mensalidade, fico à disposição.",
+      summary: "Respondeu objeção 'já tenho alguém que faz isso' sem pressão.",
     };
   }
 

@@ -82,13 +82,29 @@ function formatMinutes(mins) {
   return `${pad2(Math.floor(mins / 60))}:${pad2(mins % 60)}`;
 }
 
+function getHoursRuleForDay(dow) {
+  const days = cfg?.hours?.days;
+  if (!Array.isArray(days) || days.length === 0) return null;
+  return days.find((d) => Number(d.day) === Number(dow)) || null;
+}
+
+function parseHHMM(str, fallbackMins) {
+  const m = String(str || "").match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return fallbackMins;
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+
 function getSlotsForDate(dateObj, durationMinutes) {
   const recife = getRecifeNow();
   const todayObj = { year: recife.year, month: recife.month, day: recife.day };
   const isToday = compareDates(dateObj, todayObj) === 0;
   const dow = new Date(dateObj.year, dateObj.month, dateObj.day).getDay();
-  const openMinutes = 8 * 60;
-  const closeMinutes = dow === 0 ? 12 * 60 : 19 * 60;
+  const rule = getHoursRuleForDay(dow);
+  if (rule && rule.closed) {
+    return { slots: [], dow, closeMinutes: 0, closed: true };
+  }
+  const openMinutes = rule ? parseHHMM(rule.open, 8 * 60) : 8 * 60;
+  const closeMinutes = rule ? parseHHMM(rule.close, dow === 0 ? 12 * 60 : 19 * 60) : (dow === 0 ? 12 * 60 : 19 * 60);
   const effectiveDuration = Math.max(durationMinutes || 0, 30);
   const nowMinutes = recife.hour * 60 + recife.minute;
 
@@ -97,7 +113,7 @@ function getSlotsForDate(dateObj, durationMinutes) {
     const disabled = isToday && m <= nowMinutes + 15;
     slots.push({ time: formatMinutes(m), minutes: m, disabled });
   }
-  return { slots, dow, closeMinutes };
+  return { slots, dow, closeMinutes, closed: false };
 }
 
 function getInitialDateAndTime() {
@@ -139,24 +155,35 @@ function updateLiveOpenStatus() {
 
   const { dayIndex, hour, minute } = getRecifeNow();
   const totalMinutes = hour * 60 + minute;
-  const openMinutes = 8 * 60;
-  const closeMinutes = dayIndex === 0 ? 12 * 60 : 19 * 60;
-  const isOpen = totalMinutes >= openMinutes && totalMinutes < closeMinutes;
-  const closeLabel = dayIndex === 0 ? '12:00' : '19:00';
+  const todayRule = getHoursRuleForDay(dayIndex);
+  const isClosedDay = Boolean(todayRule && todayRule.closed);
+  const openMinutes = todayRule && !isClosedDay ? parseHHMM(todayRule.open, 8 * 60) : 8 * 60;
+  const closeMinutes = todayRule && !isClosedDay ? parseHHMM(todayRule.close, dayIndex === 0 ? 12 * 60 : 19 * 60) : (dayIndex === 0 ? 12 * 60 : 19 * 60);
+  const isOpen = !isClosedDay && totalMinutes >= openMinutes && totalMinutes < closeMinutes;
+  const openLabel = todayRule && !isClosedDay && todayRule.open ? todayRule.open : '08:00';
+  const closeLabel = todayRule && !isClosedDay && todayRule.close ? todayRule.close : (dayIndex === 0 ? '12:00' : '19:00');
 
   if (headerBadge) {
     headerBadge.hidden = false;
     headerBadge.classList.toggle('is-closed', !isOpen);
     const label = headerBadge.querySelector('.status-label');
     if (label) {
-      label.textContent = isOpen ? `Aberto agora · até ${closeLabel}` : 'Fechado · Abre às 08:00';
+      label.textContent = isClosedDay
+        ? 'Fechado hoje'
+        : isOpen
+          ? `Aberto agora · até ${closeLabel}`
+          : `Fechado · Abre às ${openLabel}`;
     }
   }
 
   if (inlineStatus) {
     inlineStatus.hidden = false;
     inlineStatus.classList.toggle('is-closed', !isOpen);
-    inlineStatus.textContent = isOpen ? `● Aberto agora até ${closeLabel}` : '● Fechado no momento';
+    inlineStatus.textContent = isClosedDay
+      ? '● Fechado hoje'
+      : isOpen
+        ? `● Aberto agora até ${closeLabel}`
+        : '● Fechado no momento';
   }
 
   document.querySelectorAll('#hours-list li').forEach((li) => {
@@ -332,8 +359,7 @@ function renderTimeSlots() {
   }
 }
 
-function buildWhatsAppUrl() {
-  if (!WHATSAPP_NUMBER) return '#';
+function buildBookingSummaryText() {
   const selected = getSelectedServices();
   const hasAnyPrice = selected.some((s) => Number(s.price) > 0);
   const total = selected.reduce((sum, s) => sum + Number(s.price || 0), 0);
@@ -357,7 +383,12 @@ function buildWhatsAppUrl() {
   lines.push(`• *Data:* ${formatDateFullPT(state.selectedDate)}`);
   lines.push(`• *Horário:* ${state.selectedTime || 'A combinar'}`);
 
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+  return lines.join('\n');
+}
+
+function buildWhatsAppUrl() {
+  if (!WHATSAPP_NUMBER || cfg.demoMode) return '#';
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildBookingSummaryText())}`;
 }
 
 function syncSelectionUI() {
@@ -448,7 +479,12 @@ function syncSelectionUI() {
   if (modalPrice) modalPrice.textContent = priceText;
 
   const waLink = document.getElementById('confirm-whatsapp-link');
-  if (waLink) waLink.href = buildWhatsAppUrl();
+  if (waLink && waLink.tagName === 'A') waLink.href = buildWhatsAppUrl();
+  const demoConfirmBox = document.getElementById('demo-booking-confirmation');
+  if (demoConfirmBox) {
+    demoConfirmBox.hidden = true;
+    demoConfirmBox.textContent = '';
+  }
 }
 
 function toggleService(id) {
@@ -560,6 +596,17 @@ function bindEvents() {
       state.selectedIds.clear();
       renderServices();
       syncSelectionUI();
+      return;
+    }
+
+    if (event.target.id === 'confirm-whatsapp-link' && cfg.demoMode) {
+      event.preventDefault();
+      const box = document.getElementById('demo-booking-confirmation');
+      if (box) {
+        const summary = buildBookingSummaryText().replace(/\*/g, '');
+        box.textContent = `Agendamento simulado localmente (sem envio externo):\n${summary}`;
+        box.hidden = false;
+      }
       return;
     }
 

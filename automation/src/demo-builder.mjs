@@ -13,7 +13,13 @@ import {
   buildLandingDemoHtml,
   detectLandingSegment,
 } from "./builders/landing.mjs";
-import { generateMonogramSvg, sanitizeWorkerName } from "./builders/shared.mjs";
+import {
+  generateMonogramSvg,
+  isProtectedSiteFolder,
+  isSafeDemoSegment,
+  resolveDemoFolderName,
+  sanitizeWorkerName,
+} from "./builders/shared.mjs";
 
 const execFileAsync = promisify(execFile);
 
@@ -33,7 +39,14 @@ export {
 export async function buildDemoForLead({ db, workspaceRoot, leadId, playbook = {}, fetchFn = fetch }) {
   const lead = getLeadById(db, leadId);
   if (!lead) {
-    return { ok: false, error: "lead_not_found" };
+    return { ok: false, error: "lead_not_found", message: "Lead não encontrado." };
+  }
+  if (!String(lead.nome || "").trim()) {
+    return {
+      ok: false,
+      error: "missing_required_fields",
+      message: "Dados mínimos insuficientes para gerar demonstração: informe o nome do negócio.",
+    };
   }
   if (!lead.qualified || lead.opt_out || !isSupportedLead(lead)) {
     return {
@@ -43,9 +56,39 @@ export async function buildDemoForLead({ db, workspaceRoot, leadId, playbook = {
     };
   }
 
+  // Validate path safety (reject traversal ../ or separators) and protect portfolio/manual pilot folders
+  const requestedFolder = resolveDemoFolderName(lead);
+  const sitesRoot = path.resolve(workspaceRoot, "sites");
+  const resolvedTargetDir = path.resolve(sitesRoot, requestedFolder);
+  const relTarget = path.relative(sitesRoot, resolvedTargetDir);
+  if (
+    !isSafeDemoSegment(lead.id) ||
+    !isSafeDemoSegment(requestedFolder) ||
+    !relTarget ||
+    relTarget.startsWith("..") ||
+    path.isAbsolute(relTarget)
+  ) {
+    return {
+      ok: false,
+      error: "invalid_demo_path",
+      message: "Identificador de lead inválido para geração de diretório.",
+    };
+  }
+  if (
+    isProtectedSiteFolder(lead.demo_folder) ||
+    isProtectedSiteFolder(requestedFolder) ||
+    (isProtectedSiteFolder(lead.id) && lead.id !== "barbearia-matheus-correia")
+  ) {
+    return {
+      ok: false,
+      error: "protected_site_folder",
+      message: "Operação bloqueada: diretórios de portfólio (sites/modelo-* e sites/portfolio) não podem ser sobrescritos pelo gerador de leads.",
+    };
+  }
+
   // Preserve existing hand-crafted pilot site (e.g. barbearia-matheus-correia) untouched
   const directSiteDir = path.join(workspaceRoot, "sites", lead.id);
-  if (fs.existsSync(path.join(directSiteDir, "index.html"))) {
+  if (!lead.id.startsWith("demo-") && fs.existsSync(path.join(directSiteDir, "index.html"))) {
     const previewUrl = `/demos/${lead.id}/`;
     const updated = updateLeadState(db, lead.id, {
       demo_status: lead.demo_status === "publicada" ? "publicada" : "criada",

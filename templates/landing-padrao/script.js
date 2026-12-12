@@ -63,6 +63,7 @@
   }
 
   function initContextualWhatsAppLinks() {
+    if (cfg.demoMode) return;
     const digits = getWhatsAppDigits();
     const waLinks = document.querySelectorAll("[data-wa-context]");
     for (const el of waLinks) {
@@ -300,6 +301,16 @@
           locationField.focus();
         }
         setFormStatus(statusEl, "Informe seu bairro ou cidade para verificarmos o atendimento.", "error");
+        return;
+      }
+
+      if (cfg.demoMode) {
+        const extra = details ? ` · Detalhes: ${details}` : "";
+        setFormStatus(
+          statusEl,
+          `Solicitação demonstrativa registrada localmente para ${name} (${service} · ${location}${extra}) — sem envio externo.`,
+          "ok"
+        );
         return;
       }
 
