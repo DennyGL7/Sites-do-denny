@@ -386,12 +386,13 @@ function syncSelectionUI() {
   const mobileCount = document.getElementById('mobile-bar-count');
   const mobileTotal = document.getElementById('mobile-bar-total');
   if (mobileCount && mobileTotal) {
+    const hasHours = Array.isArray(cfg?.hours?.days) && cfg.hours.days.length > 0;
     if (count > 0) {
       mobileCount.textContent = `${count} ${count === 1 ? 'serviço' : 'serviços'} · ${duration} min`;
       mobileTotal.textContent = priceText;
     } else {
       mobileCount.textContent = 'Agende em 1 toque';
-      mobileTotal.textContent = `Seg–Dom · ${LOCAL_SHORT}`;
+      mobileTotal.textContent = hasHours ? `Seg–Dom · ${LOCAL_SHORT}` : (LOCAL_SHORT || 'Agendamento online');
     }
   }
 
@@ -472,6 +473,7 @@ function openBookingModal(preselectedBarber) {
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
   }
+  updateMobileStickyVisibility();
 }
 
 function closeBookingModal() {
@@ -480,6 +482,7 @@ function closeBookingModal() {
     modal.hidden = true;
     document.body.style.overflow = '';
   }
+  updateMobileStickyVisibility();
 }
 
 function shiftViewMonth(delta) {
@@ -588,10 +591,35 @@ function bindEvents() {
   }
 }
 
+function updateMobileStickyVisibility() {
+  const sticky = document.getElementById('mobile-sticky-bar');
+  if (!sticky) return;
+  const modal = document.getElementById('booking-modal');
+  if (modal && !modal.hasAttribute('hidden')) {
+    sticky.setAttribute('hidden', '');
+    return;
+  }
+  const heroActions = document.querySelector('.hero-ctas');
+  const hero = document.querySelector('.hero');
+  const pastHero = heroActions
+    ? heroActions.getBoundingClientRect().bottom < 0
+    : hero
+      ? hero.getBoundingClientRect().bottom < 120
+      : window.scrollY > 320;
+  if (pastHero) {
+    sticky.removeAttribute('hidden');
+  } else {
+    sticky.setAttribute('hidden', '');
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   updateLiveOpenStatus();
   renderServices();
   syncSelectionUI();
   bindEvents();
+  updateMobileStickyVisibility();
+  window.addEventListener('scroll', updateMobileStickyVisibility, { passive: true });
+  window.addEventListener('resize', updateMobileStickyVisibility, { passive: true });
   setInterval(updateLiveOpenStatus, 60000);
 });

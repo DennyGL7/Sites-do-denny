@@ -63,6 +63,10 @@ button {
   cursor: pointer;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -246,7 +250,7 @@ button {
 
 .btn-primary {
   background: var(--brand-yellow);
-  color: #0A0A0B;
+  color: var(--brand-on-accent, #0A0A0B);
   box-shadow: 0 10px 26px rgba(var(--brand-accent-rgb), 0.22);
 }
 
@@ -1931,6 +1935,19 @@ button {
 .demo-preview-bar strong {
   color: var(--brand-accent);
   font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .demo-preview-bar {
+    font-size: 10.5px;
+    line-height: 1.25;
+    letter-spacing: 0;
+    padding: 4px 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 }
 
 .team-grid-3 {

@@ -578,7 +578,7 @@ function buildDemoHtml({
     </div>
   </footer>
 
-  <div class="mobile-sticky-bar" id="mobile-sticky-bar">
+  <div class="mobile-sticky-bar" id="mobile-sticky-bar" hidden>
     <div class="mobile-bar-info">
       <span class="mobile-bar-count" id="mobile-bar-count">Agende em 1 toque</span>
       <strong class="mobile-bar-total" id="mobile-bar-total">${hasHours ? `Seg–Dom · ${local}` : local}</strong>

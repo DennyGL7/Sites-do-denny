@@ -64,6 +64,8 @@ export const FALLBACK_LANDING_PALETTES = [
     soft: "#1E40AF",
     light: "#DBEAFE",
     rgb: "37, 99, 235",
+    accentInk: "#1E40AF",
+    onAccent: "#FFFFFF",
   },
   {
     name: "Esmeralda Técnico",
@@ -72,6 +74,8 @@ export const FALLBACK_LANDING_PALETTES = [
     soft: "#065F46",
     light: "#D1FAE5",
     rgb: "5, 150, 105",
+    accentInk: "#065F46",
+    onAccent: "#0A0A0B",
   },
   {
     name: "Índigo Profissional",
@@ -80,6 +84,8 @@ export const FALLBACK_LANDING_PALETTES = [
     soft: "#3730A3",
     light: "#E0E7FF",
     rgb: "79, 70, 229",
+    accentInk: "#3730A3",
+    onAccent: "#FFFFFF",
   },
 ];
 
@@ -166,21 +172,74 @@ function hexToRgb(hex) {
   };
 }
 
+function srgbChannelToLinear(v) {
+  const c = v / 255;
+  return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+export function relativeLuminance(rgb) {
+  if (!rgb) return 0;
+  return (
+    0.2126 * srgbChannelToLinear(rgb.r) +
+    0.7152 * srgbChannelToLinear(rgb.g) +
+    0.0722 * srgbChannelToLinear(rgb.b)
+  );
+}
+
+export function contrastRatio(rgbA, rgbB) {
+  const l1 = relativeLuminance(rgbA);
+  const l2 = relativeLuminance(rgbB);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+export function pickAccessibleButtonText(rgb) {
+  const darkText = { r: 10, g: 10, b: 11 };
+  const lightText = { r: 255, g: 255, b: 255 };
+  const cDark = contrastRatio(rgb, darkText);
+  const cLight = contrastRatio(rgb, lightText);
+  return cDark >= cLight ? "#0A0A0B" : "#FFFFFF";
+}
+
 /**
- * Computes harmonious dark-mode CSS accent tokens from a hex color.
+ * Computes harmonious CSS accent tokens from a hex color, ensuring >= 4.5:1 contrast on dark themes.
  */
-export function buildAccentPaletteFromHex(hex, name = "Cor da Marca") {
+export function buildAccentPaletteFromHex(hex, name = "Cor da Marca", options = {}) {
+  const theme = options?.theme === "light" ? "light" : "dark";
   const rgb = hexToRgb(hex);
-  if (!rgb) return selectFallbackAccentPalette(name);
+  if (!rgb) return selectFallbackAccentPalette(name, theme === "light" ? "landing" : "barbearia");
 
   const { h, s, l } = rgbToHsl(rgb.r, rgb.g, rgb.b);
   const safeS = clamp(s, 0.52, 0.92);
-  const safeL = clamp(l, 0.52, 0.66);
+  let safeL = clamp(l, 0.52, 0.66);
 
-  const mainRgb = hslToRgb(h, safeS, safeL);
-  const hoverRgb = hslToRgb(h, clamp(safeS + 0.05, 0.55, 0.96), clamp(safeL + 0.08, 0.6, 0.75));
-  const softRgb = hslToRgb(h, clamp(safeS - 0.06, 0.45, 0.85), clamp(safeL - 0.14, 0.36, 0.5));
-  const lightRgb = hslToRgb(h, clamp(safeS, 0.5, 0.9), clamp(safeL + 0.18, 0.74, 0.86));
+  let mainRgb = hslToRgb(h, safeS, safeL);
+  if (theme === "dark") {
+    const darkBg = { r: 14, g: 11, b: 10 };
+    while (contrastRatio(mainRgb, darkBg) < 4.7 && safeL < 0.88) {
+      safeL = Math.min(0.88, safeL + 0.03);
+      mainRgb = hslToRgb(h, safeS, safeL);
+    }
+  }
+
+  const hoverRgb = hslToRgb(h, clamp(safeS + 0.05, 0.55, 0.96), clamp(safeL + 0.07, 0.56, 0.92));
+  const softRgb = hslToRgb(h, clamp(safeS - 0.06, 0.45, 0.85), clamp(safeL - 0.14, 0.36, 0.62));
+  const lightRgb = theme === "light"
+    ? hslToRgb(h, clamp(safeS, 0.45, 0.88), clamp(safeL + 0.28, 0.91, 0.96))
+    : hslToRgb(h, clamp(safeS, 0.5, 0.9), clamp(safeL + 0.16, 0.74, 0.92));
+
+  let accentInkRgb = mainRgb;
+  if (theme === "light") {
+    const whiteBg = { r: 255, g: 255, b: 255 };
+    let inkL = safeL;
+    accentInkRgb = hslToRgb(h, safeS, inkL);
+    while (
+      (contrastRatio(accentInkRgb, whiteBg) < 5.2 || contrastRatio(accentInkRgb, lightRgb) < 4.7) &&
+      inkL > 0.1
+    ) {
+      inkL = Math.max(0.1, inkL - 0.03);
+      accentInkRgb = hslToRgb(h, safeS, inkL);
+    }
+  }
 
   return {
     name,
@@ -189,6 +248,8 @@ export function buildAccentPaletteFromHex(hex, name = "Cor da Marca") {
     soft: rgbToHex(softRgb.r, softRgb.g, softRgb.b),
     light: rgbToHex(lightRgb.r, lightRgb.g, lightRgb.b),
     rgb: `${mainRgb.r}, ${mainRgb.g}, ${mainRgb.b}`,
+    accentInk: rgbToHex(accentInkRgb.r, accentInkRgb.g, accentInkRgb.b),
+    onAccent: pickAccessibleButtonText(mainRgb),
   };
 }
 
@@ -196,7 +257,7 @@ export function buildAccentPaletteFromHex(hex, name = "Cor da Marca") {
  * Extracts a vibrant brand accent color from an image Buffer using Sharp + HSL hue bucketing.
  * Returns null if the image has no clear vibrant hue (e.g., monochrome/greyscale).
  */
-export async function extractBrandAccentFromBuffer(buffer) {
+export async function extractBrandAccentFromBuffer(buffer, options = {}) {
   if (!buffer || buffer.length < 32) return null;
   try {
     const raw = await sharp(buffer)
@@ -229,7 +290,7 @@ export async function extractBrandAccentFromBuffer(buffer) {
     const avgS = clamp(best.sSum / best.weight, 0.58, 0.92);
     const avgL = clamp(best.lSum / best.weight, 0.54, 0.66);
     const outRgb = hslToRgb(avgH, avgS, avgL);
-    return buildAccentPaletteFromHex(rgbToHex(outRgb.r, outRgb.g, outRgb.b), "Paleta da Marca");
+    return buildAccentPaletteFromHex(rgbToHex(outRgb.r, outRgb.g, outRgb.b), "Paleta da Marca", options);
   } catch {
     return null;
   }
@@ -356,15 +417,16 @@ export async function prepareLeadVisualAssets({
   }
 
   // Brand accent priority: IG avatar -> first real Maps photo -> existing hex -> deterministic fallback
+  const paletteTheme = niche === "landing" ? "light" : "dark";
   let palette = null;
   if (igAvatar?.buffer) {
-    palette = await extractBrandAccentFromBuffer(igAvatar.buffer);
+    palette = await extractBrandAccentFromBuffer(igAvatar.buffer, { theme: paletteTheme });
   }
   if (!palette && realPhotos[0]?.buffer) {
-    palette = await extractBrandAccentFromBuffer(realPhotos[0].buffer);
+    palette = await extractBrandAccentFromBuffer(realPhotos[0].buffer, { theme: paletteTheme });
   }
   if (!palette && lead?.brand_accent && /^#[0-9a-f]{6}$/i.test(lead.brand_accent)) {
-    palette = buildAccentPaletteFromHex(lead.brand_accent, "Paleta Salva");
+    palette = buildAccentPaletteFromHex(lead.brand_accent, "Paleta Salva", { theme: paletteTheme });
   }
   if (!palette) {
     palette = selectFallbackAccentPalette(lead?.id || lead?.nome, niche);

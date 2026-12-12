@@ -283,3 +283,23 @@ Status: ✅ implementado e validado (sem alterar `db.mjs`, `pipeline.js`, `prosp
 - **Delivery (`delivery-padrao/script.js`):** removida carga preguiçosa (`loading="lazy"`) das imagens do cardápio e adicionado fallback seguro para `./assets/emblem.svg` em caso de erro de carregamento.
 - **Open Graph (`barbearia.mjs`, `delivery.mjs`, `landing.mjs`):** adicionadas tags `og:title`, `og:description`, `og:type` (`website`) e `og:image` condicional (apenas quando há URL `http(s)` válida), com `escapeHtml()`.
 - **Testes:** `node --check` ✅, `git diff --check` ✅, `security.test.mjs` ✅, `smoke.test.mjs` ✅ (`31/31`, grupo 31) e Playwright nos 3 nichos × 5 viewports (`1440×900`, `1366×768`, `768×1024`, `390×844`, `320×640`) com `0` overflow, `0` erros JS, `brokenImgs=0` e `og >= 3`.
+
+## 30. Fase 9B — Refinamento dos Atritos Comerciais Mobile (concluída em 2026-12-12)
+Status: ✅ implementado e validado (sem alterar `db.mjs`, `pipeline.js`, `prospector.mjs`, `negotiator.mjs`, `dashboard/index.html`, `.env`, `auth_info/`, bancos ou Docker).
+- **Contraste automático WCAG (`brand-assets.mjs`, `builders/shared.mjs`, `barbearia-padrao/styles.css`, `delivery-padrao/styles.css`):**
+  - Adicionados `relativeLuminance`, `contrastRatio` e `pickAccessibleButtonText` em `brand-assets.mjs`.
+  - `buildAccentPaletteFromHex(hex, name, { theme })` eleva progressivamente a luminosidade HSL em temas dark (`barbearia` e `delivery`) até atingir contraste `>= 4.7:1` contra `#0E0B0A` e calcula `onAccent` (`#0A0A0B` ou `#FFFFFF`) para botões primários, preservando o comportamento de tema claro (`landing`).
+  - `buildBrandThemeCss()` emite `--brand-on-accent`, aplicado em `.btn-primary` de `barbearia-padrao` e `delivery-padrao`.
+- **Barra fixa mobile da Barbearia (`builders/barbearia.mjs`, `barbearia-padrao/styles.css`, `barbearia-padrao/script.js`):**
+  - `#mobile-sticky-bar` passa a iniciar com `hidden` (com regra `[hidden] { display: none !important; }` no CSS) e só aparece após rolar além de `.hero-ctas` (`getBoundingClientRect().bottom < 0`), mantendo-se oculta quando `#booking-modal` está aberto.
+  - Removido o texto fixo `"Seg–Dom"` quando `cfg.hours?.days` não existe, usando fallback seguro (`LOCAL_SHORT || 'Agendamento online'`).
+- **Barra de prévia compacta (`styles.css` dos 3 templates):** `@media (max-width: 640px)` limita `.demo-preview-bar` a no máximo 2 linhas (`10.5px`, `line-height: 1.25`, `padding: 4px 10px`, `-webkit-line-clamp: 2`).
+- **Testes:** `node --check` ✅, `git diff --check` ✅, `security.test.mjs` ✅, `smoke.test.mjs` ✅ (`32/32`, grupo 32) e Playwright nos 3 nichos × 3 viewports (`390×844`, `320×640`, `1440×900`) com `0` overflow, `0` erros JS, `.demo-preview-bar <= 38px` (`35px–36px` em `390×844`), `#mobile-sticky-bar` oculta na 1ª dobra e visível ao rolar, e contraste `5.01` (`#567CE1` sobre `#0E0B0A`) / `5.06` (`#0A0A0B` sobre `#567CE1`).
+
+## 31. Fase 9B.2 — Correção dos Achados da Auditoria 9B.1 (concluída em 2026-12-12)
+Status: ✅ implementado e validado (sem commit, sem push e sem alterar `.env`, `auth_info/`, bancos ou Docker).
+- **Barra fixa mobile da Barbearia (`templates/barbearia-padrao/script.js`):** `openBookingModal()` e `closeBookingModal()` agora chamam `updateMobileStickyVisibility()`, ocultando `#mobile-sticky-bar` imediatamente ao abrir o modal (seja pelo hero ou pela própria barra fixa) e restaurando-a ao fechar quando o scroll estiver além de `.hero-ctas`.
+- **Contraste WCAG no tema light da Landing (`brand-assets.mjs`, `builders/shared.mjs`, `templates/landing-padrao/styles.css`):**
+  - `buildAccentPaletteFromHex(..., { theme: "light" })` gera `light` pastel (`0.91–0.96` de luminosidade) e calcula `accentInk` escurecido até atingir `>= 5.2:1` contra `#FFFFFF` e `>= 4.7:1` contra `--brand-accent-light`, preservando `--brand-accent` em elementos decorativos (`.lp-diff-accent`, `.lp-check-dot`, borda da barra de prévia).
+  - `FALLBACK_LANDING_PALETTES` e `buildBrandThemeCss()` passaram a incluir `--brand-accent-ink`; `templates/landing-padrao/styles.css` consome `--brand-on-accent` em `.lp-btn-primary` e `--brand-accent-ink` em textos/ícones/badges sobre fundo claro (`.lp-nav a:hover`, `.lp-badge`, `.lp-hero-card-eyebrow`, `.lp-hero-step-num`, `.lp-eyebrow`, `.lp-faq-item summary::after`, `.lp-footer-links a:hover`).
+- **Testes:** `smoke.test.mjs` (`32/32`), `security.test.mjs` e Playwright (`390×844` e `1440×900` nos 3 nichos + `getComputedStyle` nas 10 cores da landing com razão computada `>= 4.70:1` em botões, eyebrow e badges).

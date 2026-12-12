@@ -29,7 +29,12 @@ import {
   VALID_NICHES,
 } from "../src/db.mjs";
 import sharp from "sharp";
-import { extractBrandAccentFromBuffer } from "../src/brand-assets.mjs";
+import {
+  buildAccentPaletteFromHex,
+  contrastRatio,
+  extractBrandAccentFromBuffer,
+} from "../src/brand-assets.mjs";
+import { buildBrandThemeCss } from "../src/builders/shared.mjs";
 import {
   buildDemoForLead,
   detectLandingSegment,
@@ -1796,7 +1801,80 @@ try {
   assert.match(xssHtml, /<meta property="og:type" content="website">/);
   assert.match(xssHtml, /<meta property="og:image" content="https:\/\/example\.com\/foto-real-1\.jpg">/);
 
-  console.log("ALL SMOKE TESTS PASSED (31/31 groups verified)");
+  // ── 32. Fase 9B: contraste WCAG em tema dark, mobile-sticky-bar e barra de prévia compacta ──
+  const darkBg = { r: 14, g: 11, b: 10 };
+  const parsePaletteRgb = (rgbStr) => {
+    const [r, g, b] = String(rgbStr || "").split(",").map((v) => Number(v.trim()));
+    return { r, g, b };
+  };
+  for (const hex of ["#224EC3", "#1B2A4A", "#3B1224", "#C87D20", "#D94E28", "#F2C94C", "#48D1CC"]) {
+    const darkPalette = buildAccentPaletteFromHex(hex, "Teste", { theme: "dark" });
+    assert.ok(darkPalette && darkPalette.rgb, `Dark palette must be built for ${hex}`);
+    const accentRgb = parsePaletteRgb(darkPalette.rgb);
+    const bgRatio = contrastRatio(accentRgb, darkBg);
+    assert.ok(bgRatio >= 4.5, `Expected dark-theme contrast >= 4.5 for ${hex}, got ${bgRatio.toFixed(2)}`);
+    const btnTextRgb = darkPalette.onAccent === "#FFFFFF"
+      ? { r: 255, g: 255, b: 255 }
+      : { r: 10, g: 10, b: 11 };
+    const btnRatio = contrastRatio(accentRgb, btnTextRgb);
+    assert.ok(btnRatio >= 4.5, `Expected button text contrast >= 4.5 for ${hex} (${darkPalette.onAccent}), got ${btnRatio.toFixed(2)}`);
+    const themeCss = buildBrandThemeCss(darkPalette);
+    assert.match(themeCss, /--brand-on-accent:/);
+  }
+  const lightPalette = buildAccentPaletteFromHex("#224EC3", "Teste Light", { theme: "light" });
+  const darkBluePalette = buildAccentPaletteFromHex("#224EC3", "Teste Dark", { theme: "dark" });
+  assert.match(lightPalette.accent, /^#[0-9A-F]{6}$/);
+  assert.notEqual(lightPalette.accent, darkBluePalette.accent, "Dark theme must lift #224EC3 lightness above light theme");
+
+  const hexToRgbObj = (hexStr) => {
+    const clean = String(hexStr || "").replace("#", "");
+    const n = Number.parseInt(clean, 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  };
+  const whiteBg = { r: 255, g: 255, b: 255 };
+  for (const hex of ["#000000", "#FFFFFF", "#808080", "#224EC3", "#C87D20", "#F2C94C", "#48D1CC", "#00FF00", "#FF0000", "#800080"]) {
+    const lp = buildAccentPaletteFromHex(hex, "Teste Landing", { theme: "light" });
+    assert.ok(lp && lp.accentInk, `Light palette must compute accentInk for ${hex}`);
+    const inkRgb = hexToRgbObj(lp.accentInk);
+    const lightBgRgb = hexToRgbObj(lp.light);
+    assert.ok(contrastRatio(inkRgb, whiteBg) >= 4.5, `Light accentInk contrast vs white must be >= 4.5 for ${hex}`);
+    assert.ok(contrastRatio(inkRgb, lightBgRgb) >= 4.5, `Light accentInk contrast vs badge bg must be >= 4.5 for ${hex}`);
+    const btnTextRgb = lp.onAccent === "#FFFFFF" ? { r: 255, g: 255, b: 255 } : { r: 10, g: 10, b: 11 };
+    const accentRgb = parsePaletteRgb(lp.rgb);
+    assert.ok(contrastRatio(accentRgb, btnTextRgb) >= 4.3, `Light button text contrast must be accessible for ${hex}`);
+    assert.match(buildBrandThemeCss(lp), /--brand-accent-ink:/);
+  }
+  const landingCss = fs.readFileSync(path.join(TMP_WS, "templates", "landing-padrao", "styles.css"), "utf8");
+  assert.match(landingCss, /color:\s*var\(--brand-on-accent/, "Landing primary buttons must consume --brand-on-accent");
+  assert.match(landingCss, /var\(--brand-accent-ink/, "Landing text/badges on light surfaces must consume --brand-accent-ink");
+
+  assert.match(barberHtml, /id="mobile-sticky-bar"[^>]*\bhidden\b/, "Barbearia mobile-sticky-bar must start hidden");
+  const barber8bJs = fs.readFileSync(path.join(TMP_WS, "templates", "barbearia-padrao", "script.js"), "utf8");
+  assert.match(
+    barber8bJs,
+    /hasHours\s*\?\s*`Seg–Dom/,
+    "Barbearia script.js must gate Seg-Dom on hasHours (cfg?.hours?.days)"
+  );
+  assert.match(
+    barber8bJs,
+    /function openBookingModal[\s\S]*?updateMobileStickyVisibility\(\)/,
+    "openBookingModal must call updateMobileStickyVisibility()"
+  );
+  assert.match(
+    barber8bJs,
+    /function closeBookingModal[\s\S]*?updateMobileStickyVisibility\(\)/,
+    "closeBookingModal must call updateMobileStickyVisibility()"
+  );
+  for (const nicheDir of ["barbearia-padrao", "delivery-padrao", "landing-padrao"]) {
+    const cssText = fs.readFileSync(path.join(TMP_WS, "templates", nicheDir, "styles.css"), "utf8");
+    assert.match(
+      cssText,
+      /@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*\.demo-preview-bar/,
+      `${nicheDir}/styles.css must compact .demo-preview-bar on max-width: 640px`
+    );
+  }
+
+  console.log("ALL SMOKE TESTS PASSED (32/32 groups verified)");
 } finally {
   globalThis.fetch = originalFetch;
   if (server) {
