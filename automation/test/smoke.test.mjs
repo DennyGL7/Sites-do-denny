@@ -1681,7 +1681,58 @@ try {
     assert.equal(forbiddenLandingTerms.test(addedLead.proposal_text), false, "Simulated landing proposal must not leak barbearia/delivery terms");
   }
 
-  console.log("ALL SMOKE TESTS PASSED (29/29 groups verified)");
+  // 30. Dashboard multi-niche prospecting integration + simulated E2E for landing (Fase 7C)
+  const dashHtmlRes = await fetch(`${baseUrl}/`);
+  assert.equal(dashHtmlRes.status, 200);
+  const dashHtml = await dashHtmlRes.text();
+  const selectMatch = dashHtml.match(/<select id="prospect-niche">([\s\S]*?)<\/select>/);
+  assert.ok(selectMatch, "#prospect-niche selector must exist");
+  assert.match(selectMatch[1], /value="barbearia"/);
+  assert.match(selectMatch[1], /value="delivery"/);
+  assert.match(selectMatch[1], /<option value="landing">Prestadores de Serviços \(Landing\)<\/option>/);
+
+  const dashIds = [...dashHtml.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(dashIds.length, 119, "Dashboard must keep exactly 119 IDs");
+  assert.equal(new Set(dashIds).size, dashIds.length, "Dashboard IDs must be unique");
+
+  // Isolated temp DB only: clear group-29 simulated landing leads and make sure automation is not paused
+  db.prepare("DELETE FROM leads WHERE id LIKE 'sim-landing-%'").run();
+  await fetch(`${baseUrl}/api/automation/resume`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+  assert.equal(getAutomationSettings(db).globalPaused, false);
+
+  const outboundBefore = db.prepare("SELECT COUNT(*) AS n FROM messages WHERE direction = 'out'").get().n;
+  const batchHttp = await fetch(`${baseUrl}/api/pipeline/run-batch`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode: "simulacao", niche: "landing", limit: 10, publishCloudflare: false }),
+  });
+  const batchJson = await batchHttp.json();
+  assert.equal(batchHttp.status, 200, JSON.stringify(batchJson));
+  assert.equal(batchJson.ok, true);
+  assert.equal(batchJson.niche, "landing");
+  assert.equal(batchJson.qualifiedCount, 5);
+  assert.equal(batchJson.builtCount, 5);
+  assert.equal(batchJson.publishedCount, 0);
+  for (const item of batchJson.results) {
+    assert.equal(item.built, true);
+    const builtLead = getLeadById(db, item.id);
+    assert.equal(builtLead.niche, "landing");
+    assert.equal(builtLead.proposal_status, "pendente_aprovacao");
+    assert.equal(forbiddenLandingTerms.test(builtLead.proposal_text), false, "Landing proposal must not leak barbearia/delivery terms");
+    assert.equal(
+      fs.existsSync(path.join(TMP_WS, "sites", `demo-${item.id}`, "index.html")),
+      true,
+      "Landing demo must be built"
+    );
+  }
+  const outboundAfter = db.prepare("SELECT COUNT(*) AS n FROM messages WHERE direction = 'out'").get().n;
+  assert.equal(outboundAfter, outboundBefore, "Prospecting batch must not send any WhatsApp message");
+
+  console.log("ALL SMOKE TESTS PASSED (30/30 groups verified)");
 } finally {
   globalThis.fetch = originalFetch;
   if (server) {

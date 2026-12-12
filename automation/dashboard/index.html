@@ -991,6 +991,7 @@
                   <select id="prospect-niche">
                     <option value="barbearia">Barbearias</option>
                     <option value="delivery">Pizzarias &amp; Hamburguerias (Delivery)</option>
+                    <option value="landing">Prestadores de Serviços (Landing)</option>
                   </select>
                 </label>
                 <label class="field">
@@ -1919,7 +1920,7 @@
       };
       $("leads-panel-title").textContent = titleMap[state.niche] || "Leads";
       $("niche-context-label").textContent = ctxMap[state.niche] || "";
-      if (state.niche === "barbearia" || state.niche === "delivery") {
+      if (state.niche === "barbearia" || state.niche === "delivery" || state.niche === "landing") {
         const pn = $("prospect-niche");
         if (pn) pn.value = state.niche;
       }
@@ -2159,12 +2160,18 @@
       await refreshAll();
     });
 
+    function nicheProspectLabel(niche) {
+      if (niche === "delivery") return "pizzarias/hamburguerias";
+      if (niche === "landing") return "prestadores de serviços";
+      return "barbearias";
+    }
+
     $("btn-run-prospect").addEventListener("click", async () => {
       const niche = $("prospect-niche")?.value || "barbearia";
       const mode = $("prospect-mode")?.value || "google_maps_web";
       const city = $("prospect-city").value;
       const limit = Number($("prospect-limit").value || 10);
-      $("prospect-notice").textContent = `Pesquisando ${niche === "delivery" ? "pizzarias/hamburguerias" : "barbearias"}...`;
+      $("prospect-notice").textContent = `Pesquisando ${nicheProspectLabel(niche)}...`;
       const res = await api("/api/prospect/run", {
         method: "POST",
         body: JSON.stringify({ mode, niche, city, limit }),
@@ -2183,7 +2190,7 @@
       const mode = $("prospect-mode")?.value || "google_maps_web";
       const city = $("prospect-city").value;
       const limit = Number($("prospect-limit").value || 10);
-      $("prospect-notice").textContent = `Buscando ${limit} ${niche === "delivery" ? "pizzarias/hamburguerias" : "barbearias"} no Google Maps Web, gerando demos e publicando na Cloudflare...`;
+      $("prospect-notice").textContent = `Buscando ${limit} ${nicheProspectLabel(niche)} no Google Maps Web, gerando demos e publicando na Cloudflare...`;
       const res = await api("/api/pipeline/run-batch", {
         method: "POST",
         body: JSON.stringify({ mode, niche, city, limit, publishCloudflare: true }),
