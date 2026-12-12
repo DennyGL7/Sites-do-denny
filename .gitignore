@@ -20,3 +20,4 @@ prospects/leads.json
 # Dados e arquivos locais
 .DS_Store
 Thumbs.db
+sites/demo-*/
