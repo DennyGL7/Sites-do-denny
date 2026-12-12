@@ -175,3 +175,12 @@ Status: ✅ implementado e validado com capturas antes/depois em `automation/das
 - **Cabeçalho:** `.header-top` ajustado para manter título à esquerda, controles operacionais e `.header-utils` discretos alinhados na mesma linha em `1440×900`; `.telemetry-bar` em linha 2 compacta.
 - **Hierarquia dos 8 KPIs:** `.kpi-grid` compactado para 1 linha de 8 cards no desktop (`>= 1320px`), 4 colunas em tablet e 2 colunas no mobile, com valores em `#211D2B` e rótulos/subtítulos em `#777181`.
 - **Contratos & Testes:** `113/113` IDs originais preservados; `security.test.mjs` ✅, `smoke.test.mjs` ✅ (26/26), `kpiRows: 1`, `overflowX: false` e `pageErrors: 0` em `1440×900` e `390×844`.
+
+## 18. Fase 2A — Modularização Segura de `demo-builder.mjs` (concluída em 2026-12-11)
+Status: ✅ implementado e validado (byte-a-byte idêntico).
+- **Nova estrutura em `automation/src/builders/`:**
+  - `shared.mjs`: `escapeHtml`, `serializeJsonLd`, `getInitials`, `generateMonogramSvg`, `sanitizeWorkerName`, `buildBrandThemeCss`, `writeCommonDemoInfraFiles`.
+  - `barbearia.mjs`: `filterServicesForLead`, `buildDemoHtml`, `buildBarbeariaDemoForLead`.
+  - `delivery.mjs`: `detectDeliverySubtype`, `getNeighborhoodSuggestions`, `buildDeliveryMenuForLead`, `buildDeliveryDemoHtml`, `buildDeliveryDemoForLead`.
+- **Compatibilidade (`automation/src/demo-builder.mjs`):** mantida toda a interface pública (`buildDemoForLead`, re-exports de `generateMonogramSvg`, `filterServicesForLead`, `detectDeliverySubtype`, `buildDeliveryMenuForLead`, e helpers de staging/deploy na Cloudflare Pages). Zero dependências circulares (`builders/*` não importam `demo-builder.mjs`).
+- **Validação:** `security.test.mjs` ✅ e `smoke.test.mjs` ✅ (26/26) antes e depois; comparação byte-a-byte em `$env:TEMP` de 40 arquivos gerados (`demo-diff-barber` e `demo-diff-delivery`) com `0` diferenças (`diffs=0`). Landing page ainda não implementada (próxima etapa).
