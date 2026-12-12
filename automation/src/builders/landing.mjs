@@ -422,12 +422,29 @@ const SEGMENT_CATALOG = {
 /**
  * Builds grounded content for the landing page without inventing credentials or reviews.
  */
-export function buildLandingContentForLead(lead) {
+function adaptCopyWithoutWhatsApp(text) {
+  return String(text || "")
+    .replace(/direto (?:pelo|no) WhatsApp/gi, "de forma prática pelo formulário")
+    .replace(/e a conversa já abre no WhatsApp com os dados prontos/gi, "para organizar os dados da sua solicitação")
+    .replace(/para abrir o atendimento no WhatsApp/gi, "para organizar os dados da sua solicitação")
+    .replace(/para receber orientação inicial no WhatsApp/gi, "para detalhar sua solicitação")
+    .replace(/para abrir a conversa no WhatsApp/gi, "para registrar sua solicitação")
+    .replace(/pelo WhatsApp\?/gi, "por aqui?")
+    .replace(/(?:pelo|no|via) WhatsApp/gi, "de forma direta")
+    .replace(/combinarmos o melhor horário/gi, "organizar os detalhes do atendimento")
+    .replace(/enviar direto para combinarmos/gi, "organizar sua solicitação");
+}
+
+export function buildLandingContentForLead(lead, options = {}) {
   const segment = detectLandingSegment(lead);
   const base = SEGMENT_CATALOG[segment] || SEGMENT_CATALOG.geral;
   const nome = String(lead?.nome || "Prestador de Serviços").trim();
   const localParts = [lead?.bairro, lead?.cidade].filter(Boolean);
   const localLabel = localParts.join(", ");
+  const hasWhatsApp =
+    options.hasWhatsApp !== undefined ? Boolean(options.hasWhatsApp) : Boolean(normalizeWhatsAppDigits(lead));
+
+  const adapt = (str) => (hasWhatsApp ? str : adaptCopyWithoutWhatsApp(str));
 
   const serviceAreas = [];
   if (lead?.bairro) serviceAreas.push(String(lead.bairro).trim());
@@ -437,18 +454,26 @@ export function buildLandingContentForLead(lead) {
 
   const aboutText = localLabel
     ? `${nome} atua com ${base.segmentLabel.toLowerCase()} atendendo clientes em ${localLabel} e região, com foco em atendimento direto e alinhamento claro antes de cada serviço.`
-    : `${nome} atua com ${base.segmentLabel.toLowerCase()}, oferecendo atendimento direto pelo WhatsApp e alinhamento claro antes de cada serviço.`;
+    : hasWhatsApp
+      ? `${nome} atua com ${base.segmentLabel.toLowerCase()}, oferecendo atendimento direto pelo WhatsApp e alinhamento claro antes de cada serviço.`
+      : `${nome} atua com ${base.segmentLabel.toLowerCase()}, oferecendo atendimento organizado e alinhamento claro antes de cada serviço.`;
 
   return {
     segment,
     segmentLabel: base.segmentLabel,
-    headline: base.headline,
-    subtitle: base.subtitle,
+    headline: adapt(base.headline),
+    subtitle: adapt(base.subtitle),
     aboutText,
-    aboutBullets: base.aboutBullets,
+    aboutBullets: base.aboutBullets.map(adapt),
     services: base.services,
-    differentials: base.differentials,
-    faqs: base.faqs,
+    differentials: base.differentials.map((d) => ({
+      title: d.title,
+      description: adapt(d.description),
+    })),
+    faqs: base.faqs.map((f) => ({
+      question: adapt(f.question),
+      answer: adapt(f.answer),
+    })),
     serviceAreas,
   };
 }
@@ -606,6 +631,9 @@ export function buildLandingDemoHtml({
     .map((area) => `<span class="lp-area-chip">${escapeHtml(area)}</span>`)
     .join("\n");
 
+  const hasMapEmbed = Boolean(lead?.endereco && isSafeHttpUrl(mapsEmbedUrl));
+  const areaGridClass = hasMapEmbed ? "lp-area-grid" : "lp-area-grid lp-area-grid--single";
+
   const locationSectionHtml = hasLocationSection
     ? `
     <section class="lp-section" id="regiao">
@@ -614,7 +642,7 @@ export function buildLandingDemoHtml({
           <span class="lp-eyebrow">Região e Contato</span>
           <h2 class="lp-section-title">Onde atendemos</h2>
         </div>
-        <div class="lp-area-grid">
+        <div class="${areaGridClass}">
           <div class="lp-area-card">
             ${
               content.serviceAreas.length > 0
@@ -653,8 +681,8 @@ export function buildLandingDemoHtml({
             }
           </div>
           ${
-            lead?.endereco && isSafeHttpUrl(mapsEmbedUrl)
-              ? `<div class="lp-area-card">
+            hasMapEmbed
+              ? `<div class="lp-area-card lp-area-card--map">
                   <iframe
                     class="lp-map-frame"
                     title="Mapa de ${nome}"
@@ -784,7 +812,37 @@ export function buildLandingDemoHtml({
           ${
             assets.hero
               ? `<img src="${escapeHtml(assets.hero)}" alt="${nome}" class="lp-hero-photo">`
-              : ""
+              : `<div class="lp-hero-card-head">
+                  <span class="lp-hero-card-eyebrow">Atendimento Organizado</span>
+                  <h2 class="lp-hero-card-title">Como solicitar seu orçamento</h2>
+                </div>
+                <ol class="lp-hero-steps">
+                  <li class="lp-hero-step">
+                    <span class="lp-hero-step-num" aria-hidden="true">1</span>
+                    <div class="lp-hero-step-body">
+                      <strong>Escolha o serviço</strong>
+                      <span>Selecione a opção mais próxima da sua necessidade.</span>
+                    </div>
+                  </li>
+                  <li class="lp-hero-step">
+                    <span class="lp-hero-step-num" aria-hidden="true">2</span>
+                    <div class="lp-hero-step-body">
+                      <strong>Informe seu bairro</strong>
+                      <span>Descreva o local e os detalhes principais do atendimento.</span>
+                    </div>
+                  </li>
+                  <li class="lp-hero-step">
+                    <span class="lp-hero-step-num" aria-hidden="true">3</span>
+                    <div class="lp-hero-step-body">
+                      <strong>${hasWhatsApp ? "Envie no WhatsApp" : "Valide sua solicitação"}</strong>
+                      <span>${
+                        hasWhatsApp
+                          ? "A mensagem já abre pronta para alinhamento direto."
+                          : "Confira os dados preenchidos no formulário abaixo."
+                      }</span>
+                    </div>
+                  </li>
+                </ol>`
           }
           <div class="lp-hero-facts">
             ${heroFacts}
@@ -800,7 +858,7 @@ export function buildLandingDemoHtml({
           <h2 class="lp-section-title">Como podemos ajudar</h2>
           <p class="lp-section-desc">Escolha o serviço desejado para preencher seu pedido de orçamento em segundos.</p>
         </div>
-        <div class="lp-services-grid">
+        <div class="lp-services-grid" data-count="${content.services.length}">
           ${servicesHtml}
         </div>
       </div>
@@ -858,7 +916,11 @@ export function buildLandingDemoHtml({
             <span class="lp-eyebrow">Orçamento Rápido</span>
             <h2 class="lp-section-title">Solicite atendimento para o seu serviço</h2>
             <p class="lp-section-desc">
-              Preencha os campos ao lado para montar sua solicitação organizada e enviar direto para o WhatsApp da ${nome}.
+              ${
+                hasWhatsApp
+                  ? `Preencha os campos ao lado para montar sua solicitação organizada e enviar direto para o WhatsApp da ${nome}.`
+                  : `Preencha os campos ao lado para organizar os detalhes do serviço solicitado para a ${nome}.`
+              }
             </p>
           </div>
         </div>
@@ -919,7 +981,7 @@ export function buildLandingDemoHtml({
     </div>
   </footer>
 
-  <div class="lp-mobile-sticky">
+  <div class="lp-mobile-sticky" hidden>
     <a href="${ctaPrimaryHref}" ${ctaPrimaryAttrs} class="lp-btn lp-btn-primary lp-btn-block">
       ${hasWhatsApp ? "Solicitar Orçamento no WhatsApp" : "Solicitar Orçamento"}
     </a>

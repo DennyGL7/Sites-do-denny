@@ -79,6 +79,40 @@
     }
   }
 
+  function updateMobileStickyVisibility() {
+    const sticky = document.querySelector(".lp-mobile-sticky");
+    const toggle = document.querySelector("[data-menu-toggle]");
+    if (!sticky) return;
+
+    const menuOpen = toggle && toggle.getAttribute("aria-expanded") === "true";
+    if (menuOpen) {
+      sticky.setAttribute("hidden", "");
+      return;
+    }
+
+    const heroCtas = document.querySelector(".lp-hero-ctas");
+    const hero = document.querySelector(".lp-hero");
+    const threshold = heroCtas
+      ? Math.max(220, heroCtas.offsetTop + heroCtas.offsetHeight - 40)
+      : hero
+        ? Math.max(260, hero.offsetTop + hero.offsetHeight - 120)
+        : 320;
+    if (window.scrollY > threshold) {
+      sticky.removeAttribute("hidden");
+    } else {
+      sticky.setAttribute("hidden", "");
+    }
+  }
+
+  function initMobileStickyBar() {
+    const sticky = document.querySelector(".lp-mobile-sticky");
+    if (!sticky) return;
+    sticky.setAttribute("hidden", "");
+    updateMobileStickyVisibility();
+    window.addEventListener("scroll", updateMobileStickyVisibility, { passive: true });
+    window.addEventListener("resize", updateMobileStickyVisibility, { passive: true });
+  }
+
   function initMobileMenu() {
     const toggle = document.querySelector("[data-menu-toggle]");
     const drawer = document.querySelector("[data-mobile-nav]");
@@ -91,6 +125,7 @@
       } else {
         drawer.setAttribute("hidden", "");
       }
+      updateMobileStickyVisibility();
     };
 
     toggle.addEventListener("click", () => {
@@ -309,6 +344,7 @@
     hardenExternalLinks();
     initContextualWhatsAppLinks();
     initMobileMenu();
+    initMobileStickyBar();
     initLiveStatus();
     initServiceSelectionAndQuoteForm();
   }

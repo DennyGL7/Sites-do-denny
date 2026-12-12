@@ -1458,6 +1458,9 @@ try {
   assert.equal(minimalHtml.includes('id="regiao"'), false, "Region/map must be omitted when address/city absent");
   assert.equal(minimalHtml.includes("data-live-status"), false, "Live status must be omitted when hours absent");
   assert.equal(minimalHtml.includes("https://wa.me/5581999997777"), true, "Valid WhatsApp link expected");
+  assert.equal(minimalHtml.includes('class="lp-services-grid" data-count="5"'), true, "5-service grid count attribute expected");
+  assert.equal(minimalHtml.includes('class="lp-hero-steps"'), true, "Editorial hero steps expected when no hero photo");
+  assert.equal(minimalHtml.includes('<div class="lp-mobile-sticky" hidden>'), true, "Mobile sticky bar must start hidden");
 
   // Stage public demo files: dossie.md and demo-config.json must be excluded
   const landingStage = await publishDemoToCloudflarePages({
@@ -1503,6 +1506,8 @@ try {
   assert.equal(xssHtml.includes("<script>alert(1)</script>"), false, "Raw XSS payload must be escaped");
   assert.equal(xssHtml.includes("<script>alert(2)</script>"), false, "Raw address XSS payload must be escaped");
   assert.equal(xssHtml.includes("https://wa.me/"), false, "Invalid WhatsApp must not generate wa.me links");
+  const xssMainMatch = xssHtml.match(/<main>[\s\S]*?<\/main>/);
+  assert.ok(xssMainMatch && !/WhatsApp/i.test(xssMainMatch[0]), "Invalid WhatsApp must not promise WhatsApp in main copy");
   assert.equal(xssHtml.includes('id="galeria"'), true, "Gallery must render when real photo exists");
   assert.equal(xssHtml.includes("./assets/real-photo-1.jpg"), true);
   const ldMatch = xssHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
