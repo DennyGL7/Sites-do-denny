@@ -13,15 +13,20 @@ import {
   initDb,
   isBarbershopLead,
   isDeliveryLead,
+  isLandingLead,
+  isSupportedLead,
   isValidBrMobilePhone,
   listAuditLogs,
   listBlocklist,
   listHandoffs,
   listLeads,
+  normalizeNiche,
   recordProspectingRun,
   syncLeadsFromJson,
   syncResolvedWhatsAppToLeadsJson,
   updateLeadState,
+  upsertLead,
+  VALID_NICHES,
 } from "../src/db.mjs";
 import sharp from "sharp";
 import { extractBrandAccentFromBuffer } from "../src/brand-assets.mjs";
@@ -1203,7 +1208,82 @@ try {
   assert.equal(delReplyHandoff.action, "handoff");
   assert.equal(getLeadById(db, "sim-pizzaria-forno-norte-abreu").bot_paused, 1);
 
-  console.log("ALL SMOKE TESTS PASSED (26/26 groups verified)");
+  // 27. Landing niche domain classification & backwards compatibility (Fase 2B-1)
+  assert.deepEqual(VALID_NICHES, ["barbearia", "delivery", "landing"]);
+  for (const [nome, subnicho] of [
+    ["João Silva Eletricista 24h", "Eletricista"],
+    ["Hidráulica Norte Encanador", "Encanador"],
+    ["TechFix Assistência Técnica", "Assistência Técnica"],
+    ["Oficina Mecânica Paulista", "Oficina"],
+    ["Brilho Total Serviços de Limpeza", "Serviço de Limpeza"],
+  ]) {
+    const item = { nome, subnicho };
+    assert.equal(isLandingLead(item), true, `${subnicho} must be classified as landing`);
+    assert.equal(detectLeadNiche(item), "landing", `${subnicho} detectLeadNiche must be landing`);
+    assert.equal(isSupportedLead(item), true);
+    assert.equal(isBarbershopLead(item), false);
+    assert.equal(isDeliveryLead(item), false);
+  }
+
+  // Barbearias and delivery must never be classified as landing
+  assert.equal(isLandingLead({ nome: "Don João BarberShop", subnicho: "Barbearia" }), false);
+  assert.equal(detectLeadNiche({ nome: "Don João BarberShop", subnicho: "Barbearia" }), "barbearia");
+  assert.equal(isLandingLead({ nome: "Pizzaria Forno Sul", subnicho: "Pizzaria" }), false);
+  assert.equal(detectLeadNiche({ nome: "Pizzaria Forno Sul", subnicho: "Pizzaria" }), "delivery");
+
+  // Unsupported categories stay rejected
+  for (const unsup of [
+    { nome: "Fernanda Gleice Nails", subnicho: "Unhas" },
+    { nome: "Padaria Pão Quente", subnicho: "Padaria" },
+    { nome: "Farmácia Central", subnicho: "Farmácia" },
+  ]) {
+    assert.equal(isLandingLead(unsup), false);
+    assert.equal(detectLeadNiche(unsup), null);
+    assert.equal(isSupportedLead(unsup), false);
+  }
+
+  // Explicit niche === "landing" works for generic providers, but never overrides barbershop/delivery
+  assert.equal(isLandingLead({ nome: "Silva Serviços Gerais", niche: "landing" }), true);
+  assert.equal(detectLeadNiche({ nome: "Silva Serviços Gerais", niche: "landing" }), "landing");
+  assert.equal(isLandingLead({ nome: "Barbearia do Zé", niche: "landing" }), false);
+  assert.equal(isLandingLead({ nome: "Pizzaria do Zé", niche: "landing" }), false);
+
+  // Backwards compatibility for legacy leads without explicit niche
+  assert.equal(normalizeNiche("", "barbearia"), "barbearia");
+  assert.equal(normalizeNiche("servicos"), "landing");
+  const legacySaved = upsertLead(db, {
+    id: "legacy-barber-no-niche",
+    nome: "Barbearia Legada",
+    whatsapp_digits: "5581999998888",
+  });
+  assert.equal(legacySaved.lead.niche, "barbearia");
+  const landingSaved = upsertLead(db, {
+    id: "landing-eletricista-1",
+    nome: "Carlos Eletricista",
+    subnicho: "Eletricista",
+    niche: "landing",
+    whatsapp_digits: "5581999997777",
+  });
+  assert.equal(landingSaved.lead.niche, "landing");
+
+  // Temporary guard: landing lead must fail explicitly and NOT generate a barbershop demo
+  await assert.rejects(
+    () =>
+      buildDemoForLead({
+        db,
+        workspaceRoot: TMP_WS,
+        leadId: "landing-eletricista-1",
+        playbook,
+      }),
+    /Builder 'landing' ainda não está disponível/
+  );
+  assert.equal(
+    fs.existsSync(path.join(TMP_WS, "sites", "demo-landing-eletricista-1", "index.html")),
+    false,
+    "Landing lead must NOT generate a barbershop demo directory"
+  );
+
+  console.log("ALL SMOKE TESTS PASSED (27/27 groups verified)");
 } finally {
   globalThis.fetch = originalFetch;
   if (server) {

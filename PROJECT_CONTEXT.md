@@ -184,3 +184,13 @@ Status: ✅ implementado e validado (byte-a-byte idêntico).
   - `delivery.mjs`: `detectDeliverySubtype`, `getNeighborhoodSuggestions`, `buildDeliveryMenuForLead`, `buildDeliveryDemoHtml`, `buildDeliveryDemoForLead`.
 - **Compatibilidade (`automation/src/demo-builder.mjs`):** mantida toda a interface pública (`buildDemoForLead`, re-exports de `generateMonogramSvg`, `filterServicesForLead`, `detectDeliverySubtype`, `buildDeliveryMenuForLead`, e helpers de staging/deploy na Cloudflare Pages). Zero dependências circulares (`builders/*` não importam `demo-builder.mjs`).
 - **Validação:** `security.test.mjs` ✅ e `smoke.test.mjs` ✅ (26/26) antes e depois; comparação byte-a-byte em `$env:TEMP` de 40 arquivos gerados (`demo-diff-barber` e `demo-diff-delivery`) com `0` diferenças (`diffs=0`). Landing page ainda não implementada (próxima etapa).
+
+## 19. Fase 2B-1 — Suporte ao Nicho `landing` no Domínio (concluída em 2026-12-11)
+Status: ✅ implementado e validado (sem builder/templates ainda).
+- **Domínio (`automation/src/db.mjs`):**
+  - `VALID_NICHES = ["barbearia", "delivery", "landing"]`.
+  - `normalizeNiche()` reconhece `landing`, `servicos`, `prestador`, `eletricista`, `encanador`, `assistencia`, `oficina`, `limpeza`, mantendo fallback `"barbearia"` para valores vazios/desconhecidos.
+  - `isLandingLead(item)` aceita estritamente prestadores de serviços (eletricista, encanador, assistência técnica, oficina/mecânica, limpeza/higienização) ou `item.niche === "landing"` explícito, bloqueando qualquer lead de barbearia, delivery ou categorias não suportadas (`unhas`, `padaria`, `farmácia`, etc.).
+  - `detectLeadNiche()` e `isSupportedLead()` atualizados para reconhecer `"landing"`; `upsertLead()` e `syncLeadsFromJson()` mantêm compatibilidade com leads legados sem `niche`.
+- **Testes:** grupo 27 adicionado em `automation/test/smoke.test.mjs`; `security.test.mjs` ✅ e `smoke.test.mjs` ✅ (`27/27`).
+- **Proteção temporária (`automation/src/demo-builder.mjs`):** `buildDemoForLead()` verifica `niche === "landing"` antes do roteamento e lança `Error("Builder 'landing' ainda não está disponível (aguardando Fase 2B-2).")`, impedindo que leads `landing` sejam encaminhados ao gerador de barbearia. Validado em `smoke.test.mjs`. Builder `landing.mjs`, templates e dashboard ficam para a Fase 2B-2.

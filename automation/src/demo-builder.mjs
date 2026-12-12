@@ -41,7 +41,15 @@ export async function buildDemoForLead({ db, workspaceRoot, leadId, playbook = {
     return { ok: true, preservedExisting: true, dir: directSiteDir, demoUrl: updated.demo_url, lead: updated };
   }
 
-  const niche = lead.niche === "delivery" ? "delivery" : detectLeadNiche(lead) || "barbearia";
+  const niche =
+    lead.niche === "delivery"
+      ? "delivery"
+      : lead.niche === "landing"
+        ? "landing"
+        : detectLeadNiche(lead) || "barbearia";
+  if (niche === "landing") {
+    throw new Error("Builder 'landing' ainda não está disponível (aguardando Fase 2B-2).");
+  }
   if (niche === "delivery") {
     return buildDeliveryDemoForLead({ db, workspaceRoot, lead, playbook, fetchFn });
   }

@@ -40,10 +40,10 @@ export function phoneMatchKeys(raw) {
   return Array.from(keys);
 }
 
-export const VALID_NICHES = ["barbearia", "delivery"];
+export const VALID_NICHES = ["barbearia", "delivery", "landing"];
 
 /**
- * Normalizes a niche string into 'barbearia' or 'delivery'.
+ * Normalizes a niche string into 'barbearia', 'delivery' or 'landing'.
  */
 export function normalizeNiche(raw, fallback = "barbearia") {
   const s = String(raw ?? "")
@@ -58,6 +58,9 @@ export function normalizeNiche(raw, fallback = "barbearia") {
   if (/(barbearia|barber|barbeiro|barbershop|beleza)/.test(s)) {
     return "barbearia";
   }
+  if (/(landing|servicos|prestador|eletricista|encanador|assistencia|oficina|limpeza|manutencao)/.test(s)) {
+    return "landing";
+  }
   return fallback;
 }
 
@@ -67,12 +70,15 @@ const BARBERSHOP_EXCLUDE_RE = /(burger|hamburguer|hamb[úu]rguer|burguer|espetin
 const DELIVERY_INCLUDE_RE = /(pizzaria|pizzeria|pizza|hamburgueria|hamburguer|hamb[úu]rguer|burger|burguer|smash)/i;
 const DELIVERY_EXCLUDE_RE = /(barbearia|barber|barbeiro|nail|unha|sobrancelha|maquiagem|sal[ãa]o|cabeleireiro|doceria|confeitaria|a[çc]a[íi]|sorveteria|farm[áa]cia|cl[íi]nica|oficina|supermercado|padaria)/i;
 
+const LANDING_INCLUDE_RE = /(eletricista|el[ée]trica|instala[çc][ãa]o el[ée]trica|encanador|hidr[áa]ulic[ao]|desentupidora|ca[çc]a vazamento|assist[êe]ncia t[ée]cnica|conserto|manuten[çc][ãa]o|reparo|refrigera[çc][ãa]o|ar[- ]condicionado|oficina|mec[âa]nic[ao]|auto center|funilaria|borracharia|limpeza|diarista|faxina|higieniza[çc][ãa]o|lavagem a seco|dedetiza[çc][ãa]o)/i;
+const LANDING_EXCLUDE_RE = /(nail|unha|sobrancelha|maquiagem|sal[ãa]o|cabeleireiro|doceria|confeitaria|a[çc]a[íi]|sorveteria|farm[áa]cia|supermercado|padaria)/i;
+
 /**
  * Strictly accepts only barbershops and rejects other local business niches.
  */
 export function isBarbershopLead(item) {
   if (!item || typeof item !== "object") return false;
-  if (item.niche === "delivery") return false;
+  if (item.niche === "delivery" || item.niche === "landing") return false;
   const text = [item.subnicho, item.nicho, item.primaryType, item.nome]
     .filter(Boolean)
     .join(" ");
@@ -85,7 +91,7 @@ export function isBarbershopLead(item) {
  */
 export function isDeliveryLead(item) {
   if (!item || typeof item !== "object") return false;
-  if (item.niche === "barbearia") return false;
+  if (item.niche === "barbearia" || item.niche === "landing") return false;
   const text = [item.subnicho, item.nicho, item.primaryType, item.nome]
     .filter(Boolean)
     .join(" ");
@@ -95,22 +101,40 @@ export function isDeliveryLead(item) {
 }
 
 /**
- * Detects canonical niche ('barbearia' | 'delivery') for a lead or candidate, or null if unsupported.
+ * Strictly accepts local service providers for the 'landing' niche,
+ * ensuring barbershops and delivery leads are never classified as landing.
+ */
+export function isLandingLead(item) {
+  if (!item || typeof item !== "object") return false;
+  if (item.niche === "barbearia" || item.niche === "delivery") return false;
+  const text = [item.subnicho, item.nicho, item.primaryType, item.nome]
+    .filter(Boolean)
+    .join(" ");
+  if (BARBERSHOP_INCLUDE_RE.test(text) || DELIVERY_INCLUDE_RE.test(text)) return false;
+  if (LANDING_EXCLUDE_RE.test(text)) return false;
+  if (item.niche === "landing") return true;
+  return LANDING_INCLUDE_RE.test(text);
+}
+
+/**
+ * Detects canonical niche ('barbearia' | 'delivery' | 'landing') for a lead or candidate, or null if unsupported.
  */
 export function detectLeadNiche(item) {
   if (!item || typeof item !== "object") return null;
   if (item.niche === "delivery") return isDeliveryLead(item) ? "delivery" : null;
   if (item.niche === "barbearia") return isBarbershopLead(item) ? "barbearia" : null;
+  if (item.niche === "landing") return isLandingLead(item) ? "landing" : null;
   if (isDeliveryLead(item)) return "delivery";
   if (isBarbershopLead(item)) return "barbearia";
+  if (isLandingLead(item)) return "landing";
   return null;
 }
 
 /**
- * Returns true if the lead belongs to any supported niche ('barbearia' or 'delivery').
+ * Returns true if the lead belongs to any supported niche ('barbearia', 'delivery' or 'landing').
  */
 export function isSupportedLead(item) {
-  return isBarbershopLead(item) || isDeliveryLead(item);
+  return isBarbershopLead(item) || isDeliveryLead(item) || isLandingLead(item);
 }
 
 function ensureColumn(db, table, columnName, columnDef) {
@@ -585,8 +609,8 @@ export function upsertLead(db, lead) {
       lead.bairro ?? null,
       lead.estado ?? null,
       lead.endereco ?? null,
-      lead.nicho ?? (resolvedNiche === "delivery" ? "Alimentacao" : "Beleza"),
-      lead.subnicho ?? (resolvedNiche === "delivery" ? "Pizzaria / Hamburgueria" : "Barbearia"),
+      lead.nicho ?? (resolvedNiche === "delivery" ? "Alimentacao" : resolvedNiche === "landing" ? "Servicos" : "Beleza"),
+      lead.subnicho ?? (resolvedNiche === "delivery" ? "Pizzaria / Hamburgueria" : resolvedNiche === "landing" ? "Prestador de Servicos" : "Barbearia"),
       resolvedNiche,
       lead.whatsapp ?? null,
       digits || null,
@@ -1126,8 +1150,8 @@ export function syncLeadsFromJson(db, leadsJsonPath, workspaceRoot, { playbook =
       bairro: item.bairro ?? null,
       estado: item.estado ?? null,
       endereco: item.endereco ?? null,
-      nicho: item.nicho ?? (detectedNiche === "delivery" ? "Alimentacao" : "Beleza"),
-      subnicho: item.subnicho ?? (detectedNiche === "delivery" ? "Pizzaria / Hamburgueria" : "Barbearia"),
+      nicho: item.nicho ?? (detectedNiche === "delivery" ? "Alimentacao" : detectedNiche === "landing" ? "Servicos" : "Beleza"),
+      subnicho: item.subnicho ?? (detectedNiche === "delivery" ? "Pizzaria / Hamburgueria" : detectedNiche === "landing" ? "Prestador de Servicos" : "Barbearia"),
       niche: detectedNiche,
       whatsapp: item.whatsapp_formatado ?? item.whatsapp ?? null,
       whatsapp_digits: item.whatsapp_resolved ?? item.whatsapp ?? null,
