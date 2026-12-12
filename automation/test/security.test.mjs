@@ -7,11 +7,11 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { initDb, listAuditLogs, syncLeadsFromJson, updateLeadState, upsertLead } from "../src/db.mjs";
+import { addMessage, addToBlocklist, initDb, listAuditLogs, listHandoffs, setSetting, syncLeadsFromJson, updateLeadState, upsertLead } from "../src/db.mjs";
 import { buildDemoForLead } from "../src/demo-builder.mjs";
 import { chromium } from "playwright-core";
-import { loadPlaybook, startLeadOutreach, buildPersonalizedProposal } from "../src/negotiator.mjs";
-import { MockWhatsAppProvider } from "../src/whatsapp-provider.mjs";
+import { handleIncomingMessage, loadPlaybook, sendManualMessage, startLeadOutreach, buildPersonalizedProposal } from "../src/negotiator.mjs";
+import { BaileysWhatsAppProvider, MockWhatsAppProvider } from "../src/whatsapp-provider.mjs";
 import { assertSafeStartup, createAutomationServer, MIN_DASHBOARD_TOKEN_LENGTH, MIN_WEBHOOK_SECRET_LENGTH } from "../src/server.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -21,17 +21,79 @@ const TOKEN = "t".repeat(MIN_DASHBOARD_TOKEN_LENGTH + 8);
 const servers = [];
 const dbs = [];
 
+const FIXTURE_LEADS = {
+  projeto: "Fabrica de Sites Locais - Fixture Isolada",
+  regioes_permitidas: ["Abreu e Lima", "Igarassu", "Paulista"],
+  atualizado_em: "2026-12-11",
+  leads: [
+    {
+      id: "sec-barbearia-alfa",
+      place_id: "sec-place-1",
+      nome: "Barbearia Alfa Fixture",
+      cidade: "Paulista",
+      bairro: "Janga",
+      estado: "PE",
+      endereco: "Av. Cláudio José Gueiros Leite, 100 - Janga, Paulista - PE",
+      nicho: "Beleza",
+      subnicho: "Barbearia",
+      niche: "barbearia",
+      whatsapp: "+5581991110001",
+      site_proprio: false,
+      status: "site_pronto",
+    },
+    {
+      id: "sec-barbearia-beta",
+      place_id: "sec-place-2",
+      nome: "Barbearia Beta Fixture",
+      cidade: "Abreu e Lima",
+      bairro: "Centro",
+      estado: "PE",
+      endereco: "Rua Principal, 200 - Centro, Abreu e Lima - PE",
+      nicho: "Beleza",
+      subnicho: "Barbearia",
+      niche: "barbearia",
+      whatsapp: "+5581991110002",
+      site_proprio: false,
+      status: "site_pronto",
+    },
+    {
+      id: "sec-pizzaria-gama",
+      place_id: "sec-place-3",
+      nome: "Pizzaria Gama Fixture",
+      cidade: "Igarassu",
+      bairro: "Centro",
+      estado: "PE",
+      endereco: "Av. Duarte Coelho, 300 - Centro, Igarassu - PE",
+      nicho: "Alimentacao",
+      subnicho: "Pizzaria",
+      niche: "delivery",
+      whatsapp: "+5581991110003",
+      site_proprio: false,
+      status: "site_pronto",
+    },
+    {
+      id: "sec-barbearia-delta",
+      place_id: "sec-place-4",
+      nome: "Barbearia Delta Fixture",
+      cidade: "Paulista",
+      bairro: "Centro",
+      estado: "PE",
+      endereco: "Av. Marechal Floriano Peixoto, 400 - Centro, Paulista - PE",
+      nicho: "Beleza",
+      subnicho: "Barbearia",
+      niche: "barbearia",
+      whatsapp: "+5581991110004",
+      site_proprio: false,
+      status: "site_pronto",
+    },
+  ],
+};
+
 function makeWorkspace(name) {
   const ws = path.join(TMP, name);
   fs.mkdirSync(path.join(ws, "prospects"), { recursive: true });
-  const raw = JSON.parse(fs.readFileSync(path.join(ROOT, "prospects", "leads.json"), "utf8"));
-  for (const l of raw.leads || []) {
-    delete l.demo_url;
-    delete l.public_url;
-    delete l.proposal_text;
-  }
   const leadsJsonPath = path.join(ws, "prospects", "leads.json");
-  fs.writeFileSync(leadsJsonPath, JSON.stringify(raw, null, 2), "utf8");
+  fs.writeFileSync(leadsJsonPath, JSON.stringify(structuredClone(FIXTURE_LEADS), null, 2), "utf8");
   const db = initDb(path.join(ws, "test.db"));
   dbs.push(db);
   const playbook = loadPlaybook(path.join(ROOT, "automation", "config", "playbook.json"));
@@ -450,6 +512,123 @@ try {
   } finally {
     await browser.close();
   }
+
+  // ===== Round 5: Manual route governance, global pause, real-send guard & handoff safety =====
+  const F = makeWorkspace("wsFase5");
+  const [f1, f2] = F.ids;
+  let sockSendCalls = 0;
+  const baileysGuarded = new BaileysWhatsAppProvider({ authDir: path.join(TMP, "noauth"), allowRealSend: false });
+  baileysGuarded.state = "open";
+  baileysGuarded.sock = {
+    sendMessage: async () => {
+      sockSendCalls += 1;
+      return { key: { id: "NEVER" } };
+    },
+  };
+  const baseF = await startServer(F, {
+    token: TOKEN,
+    provider: baileysGuarded,
+    extra: { autoPublishCloudflare: false, handoffWhatsApp: "5581999990000" },
+  });
+
+  // 1-3, 11) Global pause blocks /api/prospect/run, /api/pipeline/run-batch, /api/leads/:id/manual-reply with 423, while read routes work
+  setSetting(F.db, "global_paused", "true");
+  setSetting(F.db, "paused_reason", "Pausa de teste Fase 5");
+  for (const [ep, body] of [
+    ["/api/prospect/run", { mode: "simulacao", limit: 2 }],
+    ["/api/pipeline/run-batch", { mode: "simulacao", limit: 2 }],
+    [`/api/leads/${f1}/manual-reply`, { text: "Oi" }],
+  ]) {
+    const r = await post(baseF, ep, body, TOKEN);
+    assert.equal(r.status, 423, `${ep} must return 423 when globally paused`);
+    assert.equal((await r.json()).error, "automation_paused");
+  }
+  assert.equal((await fetch(`${baseF}/`)).status, 200);
+  assert.equal((await fetch(`${baseF}/health`)).status, 200);
+  assert.equal((await fetch(`${baseF}/api/status`, { headers: { Authorization: `Bearer ${TOKEN}` } })).status, 200);
+  assert.equal((await fetch(`${baseF}/api/leads`, { headers: { Authorization: `Bearer ${TOKEN}` } })).status, 200);
+  assert.equal(sockSendCalls, 0, "sock.sendMessage must never be called when paused");
+  console.log("OK (r5-1..3,11) global_paused blocks prospect/run-batch/manual-reply (423) while read endpoints work");
+
+  // 4-5) Unpaused but ALLOW_REAL_WHATSAPP_SEND=false on Baileys -> 403 real_send_disabled, no fake message recorded, 0 sock calls
+  setSetting(F.db, "global_paused", "false");
+  const blockedReal = await post(baseF, `/api/leads/${f1}/manual-reply`, { text: "Teste manual" }, TOKEN);
+  assert.equal(blockedReal.status, 403);
+  assert.equal((await blockedReal.json()).error, "real_send_disabled");
+  assert.equal(F.db.prepare("SELECT COUNT(*) c FROM messages WHERE lead_id=? AND direction='out'").get(f1).c, 0, "blocked manual reply must NOT record fake outbound message");
+  assert.equal(sockSendCalls, 0, "sock.sendMessage must never be called when ALLOW_REAL_WHATSAPP_SEND=false");
+  console.log("OK (r5-4..5) ALLOW_REAL_WHATSAPP_SEND=false blocks manual-reply (403), 0 DB messages, 0 sock.sendMessage calls");
+
+  // 6-8) Approval governance, blocklist & opt-out on sendManualMessage (with MockWhatsAppProvider)
+  const F2 = makeWorkspace("wsFase5Mock");
+  const [m1, m2, m3] = F2.ids;
+  const mockF2 = new MockWhatsAppProvider();
+  updateLeadState(F2.db, m1, { proposal_status: "pendente_aprovacao" });
+  const unapprovedManual = await sendManualMessage({ db: F2.db, provider: mockF2, playbook: F2.playbook, leadId: m1, text: "Oi" });
+  assert.equal(unapprovedManual.ok, false);
+  assert.equal(unapprovedManual.error, "proposal_not_approved", "1st contact via manual-reply requires approved proposal");
+
+  // Initiated conversation allows human takeover even if proposal_status is not re-checked
+  addMessage(F2.db, { lead_id: m1, direction: "out", body: "1o contato previo", author: "Denny" });
+  const legitTakeover = await sendManualMessage({ db: F2.db, provider: mockF2, playbook: F2.playbook, leadId: m1, text: "Seguindo atendimento" });
+  assert.equal(legitTakeover.ok, true, "legitimate human reply to initiated conversation must succeed");
+
+  // Blocklist & opt-out
+  const m2Dig = F2.db.prepare("SELECT whatsapp_digits d FROM leads WHERE id=?").get(m2).d;
+  addToBlocklist(F2.db, { whatsapp_digits: m2Dig, nome: "Bloqueado", reason: "teste" });
+  const blRes = await sendManualMessage({ db: F2.db, provider: mockF2, playbook: F2.playbook, leadId: m2, text: "Oi" });
+  assert.equal(blRes.ok, false);
+  assert.equal(blRes.error, "lead_blocklisted");
+
+  updateLeadState(F2.db, m3, { opt_out: 1 });
+  const optRes = await sendManualMessage({ db: F2.db, provider: mockF2, playbook: F2.playbook, leadId: m3, text: "Oi" });
+  assert.equal(optRes.ok, false);
+  assert.equal(optRes.error, "lead_opted_out");
+  console.log("OK (r5-6..8) approval governance, legitimate takeover, blocklist & opt-out enforced on manual-reply");
+
+  // 9-10) Handoff preserved even if notification fails, and alert respects ALLOW_REAL_WHATSAPP_SEND=false
+  addMessage(F2.db, { lead_id: m1, direction: "out", body: "contato", author: "Denny" });
+  updateLeadState(F2.db, m1, { bot_paused: 0 });
+  const failingAlertProv = {
+    mode: "mock",
+    allowRealSend: false,
+    sendText: async (phone) => {
+      if (phone === "5581999990000") throw new Error("handoff_alert_network_fail");
+      return { ok: true, id: "mock-reply-1", simulated: true };
+    },
+  };
+  const hRes = await handleIncomingMessage({
+    db: F2.db,
+    provider: failingAlertProv,
+    playbook: F2.playbook,
+    config: { geminiApiKey: "", handoffWhatsApp: "5581999990000", rootDir: F2.ws },
+    workspaceRoot: F2.ws,
+    incoming: { phone: F2.db.prepare("SELECT whatsapp_digits d FROM leads WHERE id=?").get(m1).d, text: "Quero fechar, manda o Pix", msgId: "H-FAIL-1" },
+  });
+  assert.equal(hRes.action, "handoff");
+  assert.ok(listHandoffs(F2.db).some((h) => h.lead_id === m1), "handoff must remain persisted when notification fails");
+
+  // Guarded Baileys provider must skip handoff alert without calling sock.sendMessage()
+  updateLeadState(F.db, f2, { proposal_status: "aprovada" });
+  addMessage(F.db, { lead_id: f2, direction: "out", body: "contato previo", author: "Denny" });
+  const hGuarded = await handleIncomingMessage({
+    db: F.db,
+    provider: baileysGuarded,
+    playbook: F.playbook,
+    config: { geminiApiKey: "", handoffWhatsApp: "5581999990000", rootDir: F.ws },
+    workspaceRoot: F.ws,
+    incoming: { phone: F.db.prepare("SELECT whatsapp_digits d FROM leads WHERE id=?").get(f2).d, text: "Quero fechar, manda o Pix", msgId: "H-GUARD-1" },
+  });
+  assert.equal(hGuarded.action, "handoff");
+  assert.ok(listHandoffs(F.db).some((h) => h.lead_id === f2), "handoff persisted even with guarded provider");
+  assert.equal(sockSendCalls, 0, "handoff alert must never call sock.sendMessage when allowRealSend=false");
+  console.log("OK (r5-9..10) handoff preserved on notify failure & alert respects ALLOW_REAL_WHATSAPP_SEND=false");
+
+  // AUTO_PUBLISH_CLOUDFLARE=false blocks non-dryRun deploy while allowing dryRun
+  const pubBlocked = await post(baseF, `/api/demos/qualquer-slug/deploy`, { dryRun: false }, TOKEN);
+  assert.equal(pubBlocked.status, 403);
+  assert.equal((await pubBlocked.json()).error, "auto_publish_disabled");
+  console.log("OK (r5-D) AUTO_PUBLISH_CLOUDFLARE=false blocks non-dryRun deploy (403)");
 
   console.log("ALL SECURITY TESTS PASSED");
 } finally {

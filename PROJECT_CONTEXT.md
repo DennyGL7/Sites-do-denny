@@ -194,3 +194,41 @@ Status: ✅ implementado e validado (sem builder/templates ainda).
   - `detectLeadNiche()` e `isSupportedLead()` atualizados para reconhecer `"landing"`; `upsertLead()` e `syncLeadsFromJson()` mantêm compatibilidade com leads legados sem `niche`.
 - **Testes:** grupo 27 adicionado em `automation/test/smoke.test.mjs`; `security.test.mjs` ✅ e `smoke.test.mjs` ✅ (`27/27`).
 - **Proteção temporária (`automation/src/demo-builder.mjs`):** `buildDemoForLead()` verifica `niche === "landing"` antes do roteamento e lança `Error("Builder 'landing' ainda não está disponível (aguardando Fase 2B-2).")`, impedindo que leads `landing` sejam encaminhados ao gerador de barbearia. Validado em `smoke.test.mjs`. Builder `landing.mjs`, templates e dashboard ficam para a Fase 2B-2.
+
+## 20. Desacoplamento dos Testes de `prospects/leads.json` (concluída em 2026-12-11)
+Status: ✅ implementado e validado (incluindo simulação com `leads.json` vazio).
+- **`automation/test/security.test.mjs`:** `makeWorkspace()` passou a gerar uma fixture inline em memória (`FIXTURE_LEADS` com 4 leads válidos: 3 barbearias + 1 delivery) dentro do workspace temporário em `$env:TEMP`, sem ler `ROOT/prospects/leads.json`.
+- **`automation/test/smoke.test.mjs`:** substituída a leitura de `WORKSPACE_ROOT/prospects/leads.json` por `FIXTURE_LEADS` inline gravado em `TMP_WS/prospects/leads.json` (preservando os 10 casos: `barbearia-matheus-correia`, `don-joao-barbershop`, delivery, e os 4 rejeitados/ignorados no sync), além dos testes de `landing` do grupo 27.
+- **Dependência remanescente documentada:** `smoke.test.mjs` ainda copia `sites/barbearia-matheus-correia/{index.html,dossie.md}` de `WORKSPACE_ROOT`, que será preservado no reset futuro.
+- **Validação:** `security.test.mjs` ✅ e `smoke.test.mjs` ✅ (`27/27`) tanto no repo quanto em workspace isolado em `$env:TEMP` com `leads.json` contendo `"leads": []`. Nenhum reset foi executado nesta etapa.
+
+## 21. Fase 3 — Reset Controlado de Leads e Demonstrações (concluída em 2026-12-12)
+Status: ✅ executado e validado com backup prévio em `C:\Users\Denny - PC\Documents\Antigravity\site-denny-backups\reset-leads-2026-12-12`.
+- **Banco Docker (`site-denny_agent_data:/app/automation/data/automation.db`):**
+  - Container `site-denny-agent` parado antes da operação e reiniciado ao final (`running|healthy`).
+  - Limpeza transacional (`PRAGMA foreign_keys = ON; BEGIN IMMEDIATE ... COMMIT` + `PRAGMA wal_checkpoint(TRUNCATE)`): `leads=0`, `messages=0`, `handoffs=0`, `prospecting_runs=0`; `audit_logs` reduzida de `98` para `8` preservando integralmente `governance` (6) e `auditoria_whatsapp` (2); `sqlite_sequence` zerada apenas para `messages`, `handoffs`, `prospecting_runs` (preservando `audit_logs` em 98 e `blocklist`).
+  - `automation_settings`: preservados `operation_mode="modo_seguro"`, `global_paused="false"`, `paused_reason=""`; zerados os 7 estados transitórios (`consecutive_errors="0"`, `last_auto_prospect_day`, `next_allowed_outbound_at`, `last_global_outbound_at`, `last_pipeline_tick_at`, `last_pipeline_summary`, `last_error_message`).
+  - `PRAGMA integrity_check` = `ok`, `PRAGMA foreign_key_check` = `0`.
+- **Banco host (`automation/data/automation.db`):** preservado intacto (`leads=2`, `messages=6`, `blocklist=1`, `automation_settings=4`, `audit_logs=3`).
+- **`prospects/leads.json`:** esvaziado para `leads: []`, `atualizado_em: "2026-12-12"`, preservando `projeto` e `regioes_permitidas`.
+- **`sites/`:** removidas exclusivamente as 14 pastas `sites/demo-*`; `sites/barbearia-matheus-correia/` preservada intacta.
+- **Testes pós-reset:** `security.test.mjs` ✅ e `smoke.test.mjs` ✅ (`27/27`).
+
+## 22. Fase 4 — Contenção Operacional do Ambiente Docker (concluída em 2026-12-12)
+Status: ✅ ambiente em estado operacional seguro (parado operacionalmente, dashboard acessível em `http://127.0.0.1:8790`).
+- **`.env` (somente flags operacionais ajustadas):** `ALLOW_REAL_WHATSAPP_SEND=false`, `AUTO_PUBLISH_CLOUDFLARE=false` (`ENABLE_EVOLUTION_WEBHOOK=false` e `WHATSAPP_PROVIDER=baileys` preservados).
+- **Banco Docker (`site-denny_agent_data:/app/automation/data/automation.db`):** com `site-denny-agent` parado, atualizadas via transação SQLite `global_paused = "true"` e `paused_reason = "Desenvolvimento e testes — operação temporariamente suspensa"`; `operation_mode = "modo_seguro"`, `blocklist`, `audit_logs` e banco do host preservados intactos. `PRAGMA integrity_check` = `ok`.
+- **Container recriado (`docker compose up -d --force-recreate`):** `running|healthy`; `GET /health` retorna `{"ok":true,"status":"healthy","provider":"baileys","allowRealSend":false,"globalPaused":true}`; `leads=0`, `messages=0`, `handoffs=0`, `prospecting_runs=0`. Nenhuma mensagem real, prospecção ou publicação ocorreu.
+
+## 23. Fase 5 — Proteção das Rotas Manuais e Governança de Envios (concluída em 2026-12-12)
+Status: ✅ implementado e validado (sem alterar `.env`, banco persistente ou estado pausado do container).
+- **Pausa global (`automation/src/server.mjs` e `negotiator.mjs`):**
+  - `POST /api/prospect/run`, `POST /api/pipeline/run-batch` e `POST /api/leads/:id/manual-reply` (`sendManualMessage`) agora verificam `settings.globalPaused` e retornam **423 Locked** (`automation_paused`) sem efeitos colaterais.
+  - Endpoints de leitura (`/`, `/health`, `/api/status`, `/api/leads`, etc.) continuam funcionando normalmente.
+- **`sendManualMessage()` (`automation/src/negotiator.mjs`):**
+  - Passou a exigir: `globalPaused === false`, lead válido, não `opt_out` e fora da `blocklist` (`isBlocklisted` → `lead_blocklisted`).
+  - **Governança de aprovação:** se o lead nunca recebeu mensagem de saída (`!hadOutbound`), exige `proposal_status === "aprovada"` (`proposal_not_approved`); se a conversa já foi iniciada (`hadOutbound`), permite resposta humana legítima.
+  - **Bloqueio de envio real:** quando `provider.mode !== "mock"` e `!provider.allowRealSend` (ou `simulatedGuard`), bloqueia **antes** de gravar mensagem `out` no banco ou chamar `sock.sendMessage()`, retornando **403 `real_send_disabled`** (`blocked: true, simulated: true`).
+- **Alertas de handoff (`handleIncomingMessage`):** criação do registro em `handoffs` ocorre antes do alerta; notificação só dispara quando `!globalPaused && (provider.mode === "mock" || provider.allowRealSend)`. Falhas ou bloqueios de notificação não revertem o handoff e são registrados em `audit_logs` (`handoff_notify` / `handoff_notify_skipped`).
+- **Publicação Cloudflare (`automation/src/server.mjs`):** `/api/pipeline/run-batch`, `/api/demos/regenerate-all`, `/api/demos/:slug/deploy` e `/api/leads/:id/demo/publish` agora respeitam `config.autoPublishCloudflare` (deploy real bloqueado com **403 `auto_publish_disabled`** quando `AUTO_PUBLISH_CLOUDFLARE=false`, mantendo `dryRun: true`).
+- **Testes:** `node --check` em todos os módulos alterados, `security.test.mjs` ✅ (incluindo Round 5) e `smoke.test.mjs` ✅ (`27/27`). Nota: o container `site-denny-agent` em execução ainda usa o código anterior até que seja reconstruído (`docker compose up -d --build`) quando desejado.

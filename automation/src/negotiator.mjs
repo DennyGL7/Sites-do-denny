@@ -12,6 +12,7 @@ import {
   getLeadById,
   getMessages,
   getSetting,
+  isBlocklisted,
   normalizeBrPhone,
   normalizeNiche,
   recordSystemError,
@@ -1195,7 +1196,9 @@ export async function handleIncomingMessage({
     });
 
     const handoffDigits = normalizeBrPhone(config?.handoffWhatsApp || "");
-    if (handoffDigits) {
+    const canSendHandoffAlert =
+      !settings.globalPaused && (provider.mode === "mock" || Boolean(provider.allowRealSend));
+    if (handoffDigits && canSendHandoffAlert) {
       const alertLines = [
         `[HANDOFF SITE-DENNY] ${lead.nome}`,
         `WhatsApp do lead: https://wa.me/${lead.whatsapp_digits}`,
@@ -1213,6 +1216,13 @@ export async function handleIncomingMessage({
           message: `Falha ao notificar handoff: ${err.message}`,
         });
       }
+    } else if (handoffDigits) {
+      addAuditLog(db, {
+        level: "info",
+        category: "handoff_notify_skipped",
+        lead_id: lead.id,
+        message: "Alerta de handoff nao enviado (pausa global ou ALLOW_REAL_WHATSAPP_SEND=false); handoff preservado.",
+      });
     }
 
     addAuditLog(db, {
@@ -1249,16 +1259,75 @@ export async function handleIncomingMessage({
 /**
  * Allows the human operator to take over a conversation, pausing AI and sending a manual reply.
  */
-export async function sendManualMessage({ db, provider, leadId, text, author = "Denny", workspaceRoot = "" }) {
+export async function sendManualMessage({
+  db,
+  provider,
+  playbook = {},
+  leadId,
+  text,
+  author = "Denny",
+  workspaceRoot = "",
+}) {
+  const settings = getAutomationSettings(db);
+  if (settings.globalPaused) {
+    return {
+      ok: false,
+      statusCode: 423,
+      error: "automation_paused",
+      message: settings.pausedReason || "Automação pausada globalmente.",
+    };
+  }
+
   const lead = getLeadById(db, leadId);
   if (!lead) return { ok: false, error: "lead_not_found" };
   if (!lead.whatsapp_digits) return { ok: false, error: "missing_whatsapp" };
   if (lead.opt_out) return { ok: false, error: "lead_opted_out" };
+  if (isBlocklisted(db, { phone: lead.whatsapp_digits, place_id: lead.place_id, slug: lead.id })) {
+    return { ok: false, error: "lead_blocklisted", message: "Lead está na blocklist permanente." };
+  }
+
+  // Differentiate human reply to an initiated conversation vs. 1st commercial contact
+  const hadOutbound = Boolean(
+    db.prepare("SELECT 1 AS ok FROM messages WHERE lead_id = ? AND direction = 'out' LIMIT 1").get(lead.id)
+  );
+  const requireApproval = playbook?.guardrails?.aprovacao_humana_obrigatoria !== false;
+  if (!hadOutbound && requireApproval && lead.proposal_status !== "aprovada") {
+    return {
+      ok: false,
+      error: "proposal_not_approved",
+      message: "Aprove a proposta deste estabelecimento antes de iniciar o primeiro contato manual.",
+    };
+  }
 
   const cleanText = String(text ?? "").trim();
   if (!cleanText) return { ok: false, error: "missing_text" };
 
+  if (provider?.mode !== "mock" && !provider?.allowRealSend) {
+    addAuditLog(db, {
+      level: "warn",
+      category: "manual_reply_blocked",
+      lead_id: lead.id,
+      message: "Envio manual bloqueado: ALLOW_REAL_WHATSAPP_SEND=false.",
+    });
+    return {
+      ok: false,
+      blocked: true,
+      simulated: true,
+      error: "real_send_disabled",
+      message: "Envio real bloqueado (ALLOW_REAL_WHATSAPP_SEND=false). Nenhuma mensagem enviada.",
+    };
+  }
+
   const sendRes = await provider.sendText(lead.whatsapp_digits, cleanText);
+  if (sendRes?.simulatedGuard) {
+    return {
+      ok: false,
+      blocked: true,
+      simulated: true,
+      error: "real_send_disabled",
+      message: sendRes.message || "Envio real bloqueado (ALLOW_REAL_WHATSAPP_SEND=false).",
+    };
+  }
   addMessage(db, {
     lead_id: lead.id,
     direction: "out",

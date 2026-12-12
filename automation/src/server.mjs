@@ -445,6 +445,15 @@ export function createAutomationServer({
       }
 
       if (method === "POST" && pathname === "/api/prospect/run") {
+        const settings = getAutomationSettings(db);
+        if (settings.globalPaused) {
+          sendJson(res, 423, {
+            ok: false,
+            error: "automation_paused",
+            message: settings.pausedReason || "Automação pausada globalmente.",
+          });
+          return;
+        }
         const body = await readJsonBody(req);
         const mode =
           body?.mode === "simulacao"
@@ -472,6 +481,15 @@ export function createAutomationServer({
       }
 
       if (method === "POST" && pathname === "/api/pipeline/run-batch") {
+        const settings = getAutomationSettings(db);
+        if (settings.globalPaused) {
+          sendJson(res, 423, {
+            ok: false,
+            error: "automation_paused",
+            message: settings.pausedReason || "Automação pausada globalmente.",
+          });
+          return;
+        }
         const body = await readJsonBody(req);
         const mode = body?.mode === "simulacao" ? "simulacao" : "google_maps_web";
         const result = await runProspectBuildAndPublishBatch({
@@ -483,7 +501,7 @@ export function createAutomationServer({
           niche: String(body?.niche || "barbearia").trim(),
           city: String(body?.city || "").trim(),
           limit: Number(body?.limit ?? config.prospectDailyTarget ?? playbook?.guardrails?.limite_prospeccao_dia_max ?? 10),
-          publishCloudflare: body?.publishCloudflare !== false,
+          publishCloudflare: Boolean(config.autoPublishCloudflare) && body?.publishCloudflare !== false,
           dryRun: Boolean(body?.dryRun),
         });
         sendJson(res, result.ok ? 200 : 400, result);
@@ -744,7 +762,7 @@ export function createAutomationServer({
           db,
           playbook,
           config,
-          publishCloudflare: body?.publishCloudflare !== false,
+          publishCloudflare: Boolean(config.autoPublishCloudflare) && body?.publishCloudflare !== false,
         });
         sendJson(res, 200, result);
         return;
@@ -754,13 +772,22 @@ export function createAutomationServer({
       if (method === "POST" && slugDeployMatch) {
         const slug = decodeURIComponent(slugDeployMatch[1]);
         const body = await readJsonBody(req);
+        const dryRun = Boolean(body?.dryRun);
+        if (!dryRun && !config.autoPublishCloudflare) {
+          sendJson(res, 403, {
+            ok: false,
+            error: "auto_publish_disabled",
+            message: "Publicação na Cloudflare desabilitada (AUTO_PUBLISH_CLOUDFLARE=false).",
+          });
+          return;
+        }
         const result = await publishDemoToCloudflarePages({
           db,
           workspaceRoot: config.rootDir,
           slug,
           apiToken: config.cloudflareApiToken || "",
           accountId: config.cloudflareAccountId || "",
-          dryRun: Boolean(body?.dryRun),
+          dryRun,
         });
         sendJson(res, result.ok ? 200 : 400, result);
         return;
@@ -784,6 +811,14 @@ export function createAutomationServer({
         const leadId = decodeURIComponent(demoPubMatch[1]);
         const body = await readJsonBody(req);
         const dryRun = body?.dryRun !== false;
+        if (!dryRun && !config.autoPublishCloudflare) {
+          sendJson(res, 403, {
+            ok: false,
+            error: "auto_publish_disabled",
+            message: "Publicação na Cloudflare desabilitada (AUTO_PUBLISH_CLOUDFLARE=false).",
+          });
+          return;
+        }
         const result = await publishDemoToCloudflarePages({
           db,
           workspaceRoot: config.rootDir,
@@ -867,12 +902,14 @@ export function createAutomationServer({
         const result = await sendManualMessage({
           db,
           provider,
+          playbook,
           leadId,
           text: body?.text,
           author: playbook?.vendedor || "Denny",
           workspaceRoot: config.rootDir,
         });
-        sendJson(res, result.ok ? 200 : 400, {
+        const status = result.ok ? 200 : result.statusCode || (result.error === "real_send_disabled" ? 403 : 400);
+        sendJson(res, status, {
           ...result,
           messages: result.ok ? getMessages(db, leadId, 100) : undefined,
         });
