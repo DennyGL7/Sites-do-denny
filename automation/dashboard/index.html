@@ -491,6 +491,7 @@
     }
     .badge.niche-barbearia { border-color: #CBBDF2; color: #5636B8; background: var(--accent-soft); }
     .badge.niche-delivery { border-color: #FED7AA; color: #9A3412; background: #FFF7ED; }
+    .badge.niche-landing { border-color: #DDD6FE; color: #5B21B6; background: #F5F3FF; }
     .badge.stage-handoff_fechamento { border-color: #A7F3D0; color: var(--green-text); background: var(--green-soft); }
     .badge.stage-venda_concluida { border-color: #6EE7B7; color: var(--green-text); background: var(--green-soft); }
     .badge.stage-em_negociacao { border-color: #BFDBFE; color: #1E40AF; background: var(--blue-soft); }
@@ -793,6 +794,7 @@
             <button type="button" class="niche-btn active" data-niche="todos">Todos os Nichos</button>
             <button type="button" class="niche-btn" data-niche="barbearia">Barbearias</button>
             <button type="button" class="niche-btn" data-niche="delivery">Pizzarias &amp; Hamburguerias</button>
+            <button type="button" class="niche-btn" data-niche="landing">Landing / Serviços</button>
           </div>
           <span id="niche-context-label" style="font-size:12px; color:var(--muted);">Visão consolidada · Teto global de 6 contatos/dia</span>
         </section>
@@ -1355,8 +1357,9 @@
 
         const nicheBadge = document.createElement("span");
         const isDel = lead.niche === "delivery";
-        nicheBadge.className = `badge ${isDel ? "niche-delivery" : "niche-barbearia"}`;
-        nicheBadge.textContent = isDel ? "Delivery" : "Barbearia";
+        const isLand = lead.niche === "landing";
+        nicheBadge.className = `badge ${isDel ? "niche-delivery" : isLand ? "niche-landing" : "niche-barbearia"}`;
+        nicheBadge.textContent = isDel ? "Delivery" : isLand ? "Landing / Serviços" : "Barbearia";
         badges.appendChild(nicheBadge);
 
         const st = document.createElement("span");
@@ -1392,6 +1395,7 @@
       const box = $("quick-chips");
       if (!box) return;
       const isDel = lead?.niche === "delivery";
+      const isLand = lead?.niche === "landing";
       const chips = isDel
         ? [
             ["Pode mandar o link da prévia!", "Pode mandar o link!"],
@@ -1402,7 +1406,17 @@
             ["Gostei! Quero fechar, pode mandar o Pix", "Quero fechar (Handoff)"],
             ["Não tenho interesse, pode parar", "Não tenho interesse (Opt-out)"],
           ]
-        : [
+        : isLand
+          ? [
+              ["Pode mandar o link!", "Pode mandar o link!"],
+              ["Quanto custa essa página?", "Quanto custa?"],
+              ["Tem mensalidade todo mês?", "Tem mensalidade?"],
+              ["Consigo clientes por indicação e Instagram", "Já uso indicação/Insta"],
+              ["Achei caro, consegue desconto à vista no Pix?", "Pedir desconto (Piso R$ 250)"],
+              ["Gostei! Quero fechar, pode mandar o Pix", "Quero fechar (Handoff)"],
+              ["Não tenho interesse, pode parar", "Não tenho interesse (Opt-out)"],
+            ]
+          : [
             ["Pode mandar o link!", "Pode mandar o link!"],
             ["Quanto custa esse site?", "Quanto custa?"],
             ["Tem mensalidade todo mês?", "Tem mensalidade?"],
@@ -1424,7 +1438,12 @@
 
     function renderLeadDetail(lead, messages) {
       $("chat-lead-name").textContent = lead ? lead.nome : "Selecione um lead";
-      const nicheLabel = lead?.niche === "delivery" ? "Delivery" : "Barbearia";
+      const nicheLabel =
+        lead?.niche === "delivery"
+          ? "Delivery"
+          : lead?.niche === "landing"
+            ? "Landing / Serviços"
+            : "Barbearia";
       $("chat-lead-meta").textContent = lead
         ? `${nicheLabel} · ${lead.whatsapp || "Sem telefone"} · Estágio: ${lead.stage} · ${lead.bot_paused ? "IA pausada" : "IA ativa"}`
         : "";
@@ -1558,7 +1577,7 @@
         const tr = document.createElement("tr");
         const cols = [
           new Date(r.created_at).toLocaleString("pt-BR"),
-          r.niche === "delivery" ? "Delivery" : "Barbearia",
+          r.niche === "delivery" ? "Delivery" : r.niche === "landing" ? "Landing / Serviços" : "Barbearia",
           r.mode,
           r.city || r.query || "-",
           String(r.found_count),
@@ -1890,11 +1909,13 @@
         todos: "Leads",
         barbearia: "Barbearias",
         delivery: "Pizzarias & Hamburguerias",
+        landing: "Landing / Serviços",
       };
       const ctxMap = {
         todos: "Visão consolidada · Teto global de 6 contatos/dia",
         barbearia: "Contexto: Barbearias · Site Profissional R$ 297",
         delivery: "Contexto: Pizzarias & Hamburguerias · Cardápio Digital R$ 297 (sem taxas de app)",
+        landing: "Contexto: Landing / Serviços · Landing Page Profissional R$ 297",
       };
       $("leads-panel-title").textContent = titleMap[state.niche] || "Leads";
       $("niche-context-label").textContent = ctxMap[state.niche] || "";

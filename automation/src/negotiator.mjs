@@ -31,6 +31,72 @@ function stripAccents(str) {
     .trim();
 }
 
+function hasValidLeadWhatsApp(lead) {
+  const raw = lead?.whatsapp_jid
+    ? String(lead.whatsapp_jid).split("@")[0].replace(/\D/g, "")
+    : String(lead?.whatsapp_digits || lead?.whatsapp || "").replace(/\D/g, "");
+  return raw.length >= 10 && raw.length <= 15;
+}
+
+function detectLandingSegmentLocal(lead) {
+  const blob = stripAccents(
+    [lead?.segment, lead?.subnicho, lead?.nome, lead?.reviews_text, lead?.motivo_selecao]
+      .filter(Boolean)
+      .join(" ")
+  );
+  if (/\b(eletricista|eletrica|eletrico|fiacao|disjuntor|quadro eletrico|instalacao eletrica)\b/.test(blob)) {
+    return "eletricista";
+  }
+  if (/\b(encanador|hidraulica|hidraulico|vazamento|desentupimento|desentupidora|encanamento|caixa d.?agua)\b/.test(blob)) {
+    return "encanador";
+  }
+  if (
+    /\b(assistencia tecnica|conserto|reparo|celular|smartphone|notebook|computador|informatica|eletrodomestico|geladeira|maquina de lavar|refrigeracao|ar condicionado)\b/.test(
+      blob
+    )
+  ) {
+    return "assistencia";
+  }
+  if (
+    /\b(oficina|mecanica|mecanico|auto eletrica|funilaria|martelinho|troca de oleo|alinhamento|balanceamento|centro automotivo)\b/.test(
+      blob
+    )
+  ) {
+    return "oficina";
+  }
+  if (/\b(limpeza|higienizacao|faxina|diarista|lavagem de estofados|limpeza de sofa|pos obra|dedetizacao)\b/.test(blob)) {
+    return "limpeza";
+  }
+  return "geral";
+}
+
+const LANDING_SEGMENT_COPY = {
+  eletricista: {
+    label: "Serviços Elétricos",
+    focus: "apresentação dos serviços elétricos e solicitação de orçamento",
+  },
+  encanador: {
+    label: "Serviços Hidráulicos",
+    focus: "apresentação dos serviços hidráulicos e da região atendida",
+  },
+  assistencia: {
+    label: "Assistência Técnica",
+    focus: "diagnóstico, reparo de equipamentos e solicitação de orçamento",
+  },
+  oficina: {
+    label: "Oficina Mecânica",
+    focus: "apresentação dos serviços automotivos e solicitação de orçamento",
+  },
+  limpeza: {
+    label: "Limpeza e Higienização",
+    focus: "apresentação dos serviços de limpeza e higienização",
+  },
+  geral: {
+    label: "Serviços Locais",
+    focus: "apresentação profissional dos serviços e captação de contatos",
+  },
+};
+
 export function loadPlaybook(playbookPath) {
   return JSON.parse(fs.readFileSync(playbookPath, "utf8"));
 }
@@ -103,10 +169,28 @@ export function isWithinBusinessHours(playbook, date = new Date()) {
  */
 export function buildPersonalizedProposal(lead, dossie = "", playbook = {}, pkg = "site_profissional") {
   const niche = lead?.niche ? normalizeNiche(lead.niche, "barbearia") : detectLeadNiche(lead) || "barbearia";
-  const nomeEstabelecimento = String(lead?.nome || (niche === "delivery" ? "seu delivery" : "sua barbearia")).trim();
+  const nomeEstabelecimento = String(
+    lead?.nome || (niche === "delivery" ? "seu delivery" : niche === "landing" ? "sua empresa" : "sua barbearia")
+  ).trim();
 
   if (niche === "delivery") {
     return `Olá, tudo bem? Aqui é o Denny. Falo com o responsável pela ${nomeEstabelecimento}? Montei um modelo de cardápio digital exclusivo para vocês, onde o cliente escolhe os itens, preenche o endereço e o pedido já chega mastigado no seu WhatsApp sem pagar taxa de aplicativo. Posso te mandar o link para você testar sem compromisso?`;
+  }
+
+  if (niche === "landing") {
+    const segment = detectLandingSegmentLocal(lead);
+    const segInfo = LANDING_SEGMENT_COPY[segment] || LANDING_SEGMENT_COPY.geral;
+    const hasWa = hasValidLeadWhatsApp(lead);
+    const ctaLine = hasWa
+      ? `Como trabalho com criação de páginas web para negócios locais, montei um rascunho gratuito para a ${nomeEstabelecimento} com ${segInfo.focus} e botão direto para contato no WhatsApp.`
+      : `Como trabalho com criação de páginas web para negócios locais, montei um rascunho gratuito para a ${nomeEstabelecimento} com ${segInfo.focus} e captação organizada de contatos.`;
+
+    return [
+      "Olá, tudo bem? Meu nome é Denny.",
+      `Estava pesquisando prestadores de serviços no Google Maps e vi o perfil da ${nomeEstabelecimento}, mas notei que ainda não há uma página profissional própria apresentando seus serviços.`,
+      ctaLine,
+      "Posso te mandar o link dessa prévia aqui pra você dar uma olhada sem compromisso?",
+    ].join("\n\n");
   }
 
   return [
@@ -242,8 +326,14 @@ function runDeterministicSimulator({ lead, dossie, playbook, history = [], incom
   const t = stripAccents(incomingText);
   const niche = lead?.niche ? normalizeNiche(lead.niche, "barbearia") : detectLeadNiche(lead) || "barbearia";
   const isDelivery = niche === "delivery";
+  const isLanding = niche === "landing";
+  const hasWa = hasValidLeadWhatsApp(lead);
   const oferta = playbook?.oferta ?? {};
-  const obj = isDelivery ? (playbook?.objecoes_delivery ?? playbook?.objecoes ?? {}) : (playbook?.objecoes ?? {});
+  const obj = isDelivery
+    ? (playbook?.objecoes_delivery ?? playbook?.objecoes ?? {})
+    : isLanding
+      ? (playbook?.objecoes_landing ?? playbook?.objecoes ?? {})
+      : (playbook?.objecoes ?? {});
   const vendedor = playbook?.vendedor || "Denny";
   const preco = Number(oferta.preco_site_brl ?? 297);
   const piso = Number(oferta.piso_minimo_pix_brl ?? 250);
@@ -323,7 +413,9 @@ function runDeterministicSimulator({ lead, dossie, playbook, history = [], incom
       action: "reply",
       reply: isDelivery
         ? `Show! Aqui está a prévia do cardápio digital da ${lead.nome} para você testar no celular:\n👉 ${demoUrl}\n\nVocê pode adicionar itens no carrinho e simular o pedido chegando pronto no WhatsApp (sem taxas de app). O que achou?`
-        : `Show! Aqui está o rascunho da página da ${lead.nome} para você ver no celular:\n👉 ${demoUrl}\n\nDá uma olhada sem compromisso e me diz o que achou!`,
+        : isLanding
+          ? `Show! Aqui está a prévia da página profissional da ${lead.nome} para você ver no celular:\n👉 ${demoUrl}\n\nDá uma olhada sem compromisso e me diz o que achou!`
+          : `Show! Aqui está o rascunho da página da ${lead.nome} para você ver no celular:\n👉 ${demoUrl}\n\nDá uma olhada sem compromisso e me diz o que achou!`,
       summary: "Enviou o link da demonstração após abertura do proprietário.",
     };
   }
@@ -358,7 +450,9 @@ function runDeterministicSimulator({ lead, dossie, playbook, history = [], incom
       action: "reply",
       reply: isDelivery
         ? `O Cardápio Digital Próprio da ${lead.nome} sai por R$ ${preco} (pagamento único, sem comissão por pedido, com hospedagem gratuita na Cloudflare e ${gratis} alterações grátis na compra; domínio próprio .com.br é opcional), entregue em ${prazo}. Pagamento via ${oferta.formas_pagamento || "Pix ou cartão em até 3x"}.${demoUrl && !demoAlreadySent ? ` Quer dar uma olhada na prévia? 👉 ${demoUrl}` : " Vamos colocar no ar?"}`
-        : `O Site Profissional da ${lead.nome} sai por R$ ${preco} (pagamento único, já com hospedagem gratuita na Cloudflare e ${gratis} alterações grátis na compra; domínio próprio .com.br é opcional), entregue em ${prazo}. Após as ${gratis} alterações grátis, você só paga se precisar: R$ ${altAvulsa} por alteração avulsa ou R$ ${mensalOpcional}/mês opcional para atualizações e manutenção. Pagamento via ${oferta.formas_pagamento || "Pix ou cartão em até 3x"}. Vamos colocar no ar?`,
+        : isLanding
+          ? `A Landing Page Profissional da ${lead.nome} sai por R$ ${preco} (pagamento único, já com hospedagem gratuita na Cloudflare e ${gratis} alterações grátis na compra; domínio próprio .com.br é opcional), entregue em ${prazo}. Após as ${gratis} alterações grátis, você só paga se precisar: R$ ${altAvulsa} por alteração avulsa ou R$ ${mensalOpcional}/mês opcional para atualizações e manutenção. Pagamento via ${oferta.formas_pagamento || "Pix ou cartão em até 3x"}. Vamos colocar no ar?`
+          : `O Site Profissional da ${lead.nome} sai por R$ ${preco} (pagamento único, já com hospedagem gratuita na Cloudflare e ${gratis} alterações grátis na compra; domínio próprio .com.br é opcional), entregue em ${prazo}. Após as ${gratis} alterações grátis, você só paga se precisar: R$ ${altAvulsa} por alteração avulsa ou R$ ${mensalOpcional}/mês opcional para atualizações e manutenção. Pagamento via ${oferta.formas_pagamento || "Pix ou cartão em até 3x"}. Vamos colocar no ar?`,
       summary: "Apresentou valor oficial (R$ 297 único com hospedagem Cloudflare + 2 alterações grátis).",
     };
   }
@@ -372,7 +466,18 @@ function runDeterministicSimulator({ lead, dossie, playbook, history = [], incom
     };
   }
 
-  if (!isDelivery && (/(appbarber|trinks|instadelivery|anota ai|agenda|sistema)/.test(t) || (/ja uso/.test(t) && /appbarber/i.test(dossie)))) {
+  if (isLanding && /(indicacao|indicacoes|boca a boca)/.test(t)) {
+    return {
+      aiSource: "simulador_local",
+      action: "reply",
+      reply:
+        obj.ja_uso_indicacao ||
+        `Indicação é ótima, e a página profissional soma com ela: quem recebe seu contato ou pesquisa pelo seu serviço encontra seus atendimentos organizados e pede orçamento facilmente — por R$ ${preco} pagamento único, sem mensalidade obrigatória.`,
+      summary: "Respondeu objeção sobre captação apenas por indicação.",
+    };
+  }
+
+  if (!isDelivery && !isLanding && (/(appbarber|trinks|instadelivery|anota ai|agenda|sistema)/.test(t) || (/ja uso/.test(t) && /appbarber/i.test(dossie)))) {
     return {
       aiSource: "simulador_local",
       action: "reply",
@@ -405,7 +510,11 @@ function runDeterministicSimulator({ lead, dossie, playbook, history = [], incom
     action: "reply",
     reply: isDelivery
       ? `Que bom falar com você! O cardápio digital próprio da ${lead.nome} organiza pedidos com carrinho, endereço e pagamento direto no WhatsApp — sem taxas de app e por R$ ${preco} em pagamento único (hospedagem gratuita na Cloudflare e ${gratis} alterações grátis).${demoNote} O que achou?`
-      : `Que bom falar com você! O site próprio da ${lead.nome} inclui visual nas cores da marca, catálogo de serviços, mapa e botão direto pro WhatsApp — tudo por R$ ${preco} em pagamento único (hospedagem gratuita na Cloudflare, ${gratis} alterações grátis na compra e domínio próprio opcional).${demoNote} Quer conhecer os detalhes?`,
+      : isLanding
+        ? hasWa
+          ? `Que bom falar com você! A página profissional da ${lead.nome} apresenta seus serviços com clareza, destaca sua região de atendimento e direciona pedidos de orçamento direto para o seu WhatsApp — tudo por R$ ${preco} em pagamento único (hospedagem gratuita na Cloudflare, ${gratis} alterações grátis na compra e domínio próprio opcional).${demoNote} Quer conhecer os detalhes?`
+          : `Que bom falar com você! A página profissional da ${lead.nome} apresenta seus serviços com clareza e organiza a captação de contatos e orçamentos — tudo por R$ ${preco} em pagamento único (hospedagem gratuita na Cloudflare, ${gratis} alterações grátis na compra e domínio próprio opcional).${demoNote} Quer conhecer os detalhes?`
+        : `Que bom falar com você! O site próprio da ${lead.nome} inclui visual nas cores da marca, catálogo de serviços, mapa e botão direto pro WhatsApp — tudo por R$ ${preco} em pagamento único (hospedagem gratuita na Cloudflare, ${gratis} alterações grátis na compra e domínio próprio opcional).${demoNote} Quer conhecer os detalhes?`,
     summary: "Conversa inicial de qualificação em andamento.",
   };
 }
@@ -431,21 +540,33 @@ async function callGeminiNegotiator({
 
   const niche = lead?.niche ? normalizeNiche(lead.niche, "barbearia") : detectLeadNiche(lead) || "barbearia";
   const isDelivery = niche === "delivery";
+  const isLanding = niche === "landing";
+  const hasWa = hasValidLeadWhatsApp(lead);
+  const landingSeg = isLanding ? LANDING_SEGMENT_COPY[detectLandingSegmentLocal(lead)] || LANDING_SEGMENT_COPY.geral : null;
   const demoUrl = isDelivery ? resolvePublicDemoUrl(lead) : String(lead?.demo_url || "").trim();
   const demoAlreadySent = wasDemoUrlSent(history, demoUrl);
 
   const systemPrompt = [
     `Você é o assistente comercial da agência local do ${playbook?.vendedor || "Denny"} no WhatsApp (PT-BR natural, educado, direto, mensagens curtas de 2 a 4 frases).`,
-    `NICHO DO LEAD: ${isDelivery ? "Pizzaria / Hamburgueria (Cardápio Digital Próprio sem comissão por pedido)" : "Barbearia (Site Profissional de Agendamento)"}`,
+    `NICHO DO LEAD: ${
+      isDelivery
+        ? "Pizzaria / Hamburgueria (Cardápio Digital Próprio sem comissão por pedido)"
+        : isLanding
+          ? `Prestador de Serviços Locais — ${landingSeg.label} (Landing Page Profissional para apresentação de serviços e captação de orçamentos)`
+          : "Barbearia (Site Profissional de Agendamento)"
+    }`,
     demoUrl && !demoAlreadySent
-      ? `LINK DA PRÉVIA AINDA NÃO ENVIADO: ${demoUrl} — Se o cliente responder aceitando ver, envie este link agora explicando o valor único de R$ ${preco} sem mensalidade e sem comissão por pedido.`
+      ? `LINK DA PRÉVIA AINDA NÃO ENVIADO: ${demoUrl} — Se o cliente responder aceitando ver, envie este link agora explicando o valor único de R$ ${preco} sem mensalidade${isDelivery ? " e sem comissão por pedido" : ""}.`
       : "",
     isDelivery
       ? "REGRA DE HANDOFF DELIVERY: Se o cliente perguntar sobre alterações, prazo ou pagamento, retorne action='handoff' imediatamente."
       : "",
+    isLanding
+      ? `REGRA DE ESCOPO LANDING: Nunca mencione barbearia, cortes, AppBarber, Trinks, cardápio, delivery ou agendamento. ${hasWa ? "" : "Não prometa atendimento pelo WhatsApp pois este lead não possui WhatsApp válido."}`.trim()
+      : "",
     "REGRAS INVIOLÁVEIS:",
     "1. Nunca invente preços, prazos, recursos ou dados do negócio além do PLAYBOOK e do DOSSIÊ.",
-    `2. Oferta única: ${niche === "delivery" ? "Cardápio Digital Próprio" : "Site Profissional"} por R$ ${preco} (pagamento único com hospedagem gratuita na Cloudflare inclusa + ${gratis} alterações grátis na compra; domínio próprio .com.br é opcional e NÃO está incluso nos R$ ${preco}; sem mensalidade obrigatória e sem comissão por pedido). Após as ${gratis} alterações grátis: R$ ${altAvulsa} por alteração avulsa ou R$ ${mensalOpcional}/mês opcional para atualizações e manutenção.`,
+    `2. Oferta única: ${isDelivery ? "Cardápio Digital Próprio" : isLanding ? "Landing Page Profissional" : "Site Profissional"} por R$ ${preco} (pagamento único com hospedagem gratuita na Cloudflare inclusa + ${gratis} alterações grátis na compra; domínio próprio .com.br é opcional e NÃO está incluso nos R$ ${preco}; sem mensalidade obrigatória e sem comissão por pedido). Após as ${gratis} alterações grátis: R$ ${altAvulsa} por alteração avulsa ou R$ ${mensalOpcional}/mês opcional para atualizações e manutenção.`,
     `3. Só ofereça desconto (até ${desc}%, piso mínimo R$ ${piso} à vista no Pix) SE o cliente pedir desconto ou reclamar do preço.`,
     "4. Se o cliente recusar ou pedir para parar, retorne action='opt_out' e agradeça educadamente.",
     "5. Se o cliente quiser fechar, pedir Pix/contrato, pedir ajustes fora do padrão ou exigir falar com o responsável, retorne action='handoff'.",
@@ -677,6 +798,19 @@ export function validateCopywriterMessage(message, lead = {}) {
     if (/r\$\s*\d|\b(297|250|397)\b|desconto/i.test(norm)) {
       return { valid: false, reason: "Preço ou valor não pode ser citado na 1ª mensagem de delivery." };
     }
+  } else if (niche === "landing") {
+    if (!/(paginas?\s+web|pagina\s+profissional|landing\s+page)/.test(norm)) {
+      return { valid: false, reason: "Mensagem de landing precisa mencionar criação de páginas web ou página profissional." };
+    }
+    if (/r\$\s*\d|\b(297|250|397)\b|mensalidade|desconto|pagamento unico|no pix/i.test(norm)) {
+      return { valid: false, reason: "Preço ou valor não pode ser citado na 1ª mensagem de landing." };
+    }
+    if (/\b(barbearia|barbeiro|cortes|appbarber|trinks|cardapio|delivery|agendamento)\b/.test(norm)) {
+      return { valid: false, reason: "Mensagem de landing não pode mencionar termos de barbearia, delivery ou agendamento." };
+    }
+    if (!hasValidLeadWhatsApp(lead) && /\bwhatsapp\b/.test(norm)) {
+      return { valid: false, reason: "Mensagem de landing sem WhatsApp válido não pode prometer contato via WhatsApp." };
+    }
   } else {
     if (!/paginas?\s+web/.test(norm)) {
       return { valid: false, reason: "Mensagem precisa mencionar criação de páginas web." };
@@ -741,18 +875,21 @@ export async function generateCopywriterMessage({
     return { text: fallback, source: "template_local" };
   }
 
-  const isDelivery = false;
+  const isLanding = niche === "landing";
+  const hasWa = hasValidLeadWhatsApp(lead);
+  const landingSeg = isLanding ? LANDING_SEGMENT_COPY[detectLandingSegmentLocal(lead)] || LANDING_SEGMENT_COPY.geral : null;
   const copySkill = loadAgentSkill(workspaceRoot, "copywriter");
-  const systemPrompt = isDelivery
+  const systemPrompt = isLanding
     ? [
-        "Você é o Denny, especialista em criação de cardápios digitais próprios para pizzarias e hamburguerias, escrevendo a mensagem de primeiro contato no WhatsApp.",
+        `Você é o Denny, especialista em criação de páginas web para prestadores de serviços locais (${landingSeg.label}), escrevendo a mensagem de primeiro contato.`,
         "REGRAS OBRIGATÓRIAS:",
-        "1. Escreva sempre na 1ª pessoa do singular como Denny ('Olá, tudo bem? Meu nome é Denny.').",
+        "1. Escreva sempre na 1ª pessoa do singular como Denny ('Olá, tudo bem? Meu nome é Denny.') e mencione criação de páginas web para negócios locais.",
         "2. PROIBIDO enviar qualquer link/URL na primeira mensagem fria.",
         "3. PROIBIDO citar nome de cidade, estado ou bairro na mensagem.",
         "4. PROIBIDO usar saudações no plural ou em nome de equipe como 'pessoal da', 'equipe da', 'equipe do Denny' ou 'galera'.",
-        "5. Foque na dor real: fugir das taxas altas dos apps de delivery e receber pedidos organizados direto no WhatsApp com um cardápio digital próprio por R$ 297 pagamento único (sem mensalidade e sem comissão por pedido).",
-        "6. Avise que montou uma prévia gratuita e feche pedindo permissão para enviar o link ('Posso te mandar o link dessa prévia aqui pra você testar no celular sem compromisso?'). Máximo 4 parágrafos curtos.",
+        `5. Foque em ${landingSeg.focus} e captação de contatos/orçamentos. ${hasWa ? "" : "Não mencione nem prometa WhatsApp pois este lead não possui número válido."}`.trim(),
+        "6. PROIBIDO mencionar barbearia, cortes, AppBarber, Trinks, cardápio, delivery ou agendamento.",
+        "7. NUNCA mencione preços, valores (como R$ 297), descontos ou mensalidade na primeira mensagem. Máximo 4 parágrafos curtos.",
         copySkill ? `SKILL MODULAR (copywriter.md):\n${copySkill}` : "",
         'Responda EXCLUSIVAMENTE um JSON válido no formato: { "message": "..." }.',
       ]
@@ -776,8 +913,8 @@ export async function generateCopywriterMessage({
 
   const ratingInfo = lead?.rating ? `${lead.rating} estrelas (${lead.review_count || 0} avaliações)` : "ótimas avaliações públicas";
   const userPrompt = [
-    `Nome do estabelecimento: ${lead?.nome || (isDelivery ? "Delivery" : "Barbearia")}`,
-    `Nicho: ${isDelivery ? "Pizzaria / Hamburgueria (Delivery)" : "Barbearia"}`,
+    `Nome do estabelecimento: ${lead?.nome || (isLanding ? "Empresa de Serviços" : "Barbearia")}`,
+    `Nicho: ${isLanding ? `Prestador de Serviços (${landingSeg.label})` : "Barbearia"}`,
     `Avaliações no Google Maps: ${ratingInfo}`,
     "Lembrete: NÃO envie link/URL e NÃO cite cidade, bairro ou estado.",
   ].join("\n");

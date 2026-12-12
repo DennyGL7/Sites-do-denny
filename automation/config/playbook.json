@@ -68,6 +68,13 @@
     "esta_caro": "O cardapio proprio sai por R$ 297 pagamento unico — em poucos pedidos fora das taxas dos apps ele ja se paga. Se fechar a vista no Pix, consigo aplicar ate 15% de desconto chegando ao piso de R$ 250.",
     "vou_pensar": "Sem pressa! Testa a previa no celular com calma simulando um pedido. Se quiser ajustar itens, precos ou tirar duvida, e so responder aqui."
   },
+  "objecoes_landing": {
+    "ja_uso_instagram": "O Instagram ajuda a mostrar seu trabalho, mas quem pesquisa pelo servico no Google Maps nem sempre encontra voce primeiro. A landing page profissional organiza seus servicos, facilita a solicitacao de orcamento e direciona o cliente para o seu contato — por R$ 297 em pagamento unico, com hospedagem gratuita na Cloudflare e 2 alteracoes gratis na compra (dominio proprio opcional).",
+    "tem_mensalidade": "Nao tem mensalidade obrigatoria! Voce paga R$ 297 uma unica vez ja com hospedagem gratuita na Cloudflare e 2 alteracoes gratis na compra (dominio proprio .com.br e opcional). Depois disso, voce so paga se precisar: R$ 30 por alteracao avulsa ou R$ 60/mes opcional para atualizacoes e manutencao.",
+    "esta_caro": "O valor de R$ 297 ja inclui hospedagem gratuita na Cloudflare e 2 alteracoes gratis na compra, sem mensalidade obrigatoria e com dominio proprio opcional. Se fechar a vista no Pix, consigo aplicar ate 15% de desconto chegando ao piso de R$ 250.",
+    "vou_pensar": "Sem pressa! Fica a vontade para olhar a previa no celular com calma. Se quiser usar uma das 2 alteracoes gratis da compra ou tirar alguma duvida, e so responder aqui.",
+    "ja_uso_indicacao": "Indicacao e otima, e a pagina profissional soma com ela: quando alguem recebe seu contato ou pesquisa pelo seu servico, encontra uma apresentacao clara dos atendimentos e solicita orcamento com muito mais facilidade — por R$ 297 pagamento unico, sem mensalidade obrigatoria."
+  },
   "palavras_opt_out": [
     "parar",
     "nao tenho interesse",

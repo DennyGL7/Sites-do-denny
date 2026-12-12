@@ -1519,7 +1519,94 @@ try {
   );
   assert.equal(xssCfg.whatsappDigits, "");
 
-  console.log("ALL SMOKE TESTS PASSED (27/27 groups verified)");
+  // 28. Commercial negotiation & copywriter integration for landing niche (Fase 6D.2)
+  assert.ok(playbook.objecoes_landing && playbook.objecoes_landing.ja_uso_indicacao);
+  assert.ok(playbook.objecoes && playbook.objecoes.ja_uso_appbarber_ou_trinks);
+  assert.ok(playbook.objecoes_delivery && playbook.objecoes_delivery.ja_uso_ifood_ou_app);
+
+  const forbiddenLandingTerms = /\b(barbearia|barbeiro|cortes|appbarber|trinks|cardápio|cardapio|delivery|agendamento)\b/i;
+  for (const sampleLead of [
+    { id: "l-elec", nome: "EletroNorte Teste", subnicho: "Eletricista", niche: "landing", whatsapp_digits: "5581999990001" },
+    { id: "l-enc", nome: "Hidráulica Teste", subnicho: "Encanador", niche: "landing", whatsapp_digits: "5581999990002" },
+    { id: "l-ofic", nome: "Oficina Teste", subnicho: "Oficina Mecânica", niche: "landing", whatsapp_digits: "5581999990003" },
+    { id: "l-limp", nome: "Brilho Limpeza Teste", subnicho: "Serviço de Limpeza", niche: "landing", whatsapp_digits: "5581999990004" },
+  ]) {
+    const prop = buildPersonalizedProposal(sampleLead, "", playbook);
+    assert.equal(forbiddenLandingTerms.test(prop), false, `Proposal for ${sampleLead.subnicho} leaked barbearia/delivery term`);
+    assert.equal(/297|250|R\$\s*\d/i.test(prop), false, `Cold 1st message for ${sampleLead.subnicho} must not mention price`);
+    const cwCheck = validateCopywriterMessage(prop, sampleLead);
+    assert.equal(cwCheck.valid, true, `validateCopywriterMessage failed for ${sampleLead.subnicho}: ${cwCheck.reason}`);
+    const cwGen = await generateCopywriterMessage({ lead: sampleLead, playbook });
+    assert.equal(cwGen.source, "template_local");
+    assert.equal(validateCopywriterMessage(cwGen.text, sampleLead).valid, true);
+  }
+
+  // Incomplete lead & missing WhatsApp must not promise WhatsApp or invent details
+  const incompleteLanding = { id: "l-inc", nome: "Serviços Gerais Teste", niche: "landing" };
+  const incompleteProp = buildPersonalizedProposal(incompleteLanding, "", playbook);
+  assert.equal(/whatsapp/i.test(incompleteProp), false, "Landing without WhatsApp must not promise WhatsApp");
+  assert.equal(forbiddenLandingTerms.test(incompleteProp), false);
+  assert.equal(validateCopywriterMessage(incompleteProp, incompleteLanding).valid, true);
+  assert.equal(
+    validateCopywriterMessage(
+      "Olá, tudo bem? Meu nome é Denny.\n\nTrabalho com páginas web e posso falar no WhatsApp.",
+      incompleteLanding
+    ).valid,
+    false,
+    "Copywriter validator must reject WhatsApp promise when lead has no valid WhatsApp"
+  );
+
+  // Simulator objections & closing handoff for landing
+  const simLandingLead = {
+    id: "l-sim",
+    nome: "EletroNorte Teste",
+    subnicho: "Eletricista",
+    niche: "landing",
+    whatsapp_digits: "5581999990001",
+    demo_url: "https://demo-l-sim.pages.dev",
+  };
+  const priceDec = await generateNegotiationDecision({
+    lead: simLandingLead,
+    dossie: "",
+    playbook,
+    history: [{ direction: "out", body: "Olá" }],
+    incomingText: "Achei caro, tem desconto?",
+  });
+  assert.equal(priceDec.action, "reply");
+  assert.equal(priceDec.reply.includes("250"), true);
+  assert.equal(forbiddenLandingTerms.test(priceDec.reply), false);
+
+  const monthDec = await generateNegotiationDecision({
+    lead: simLandingLead,
+    dossie: "",
+    playbook,
+    history: [{ direction: "out", body: "Olá" }],
+    incomingText: "Tem mensalidade todo mês?",
+  });
+  assert.equal(monthDec.action, "reply");
+  assert.equal(monthDec.reply.includes("297"), true);
+  assert.equal(forbiddenLandingTerms.test(monthDec.reply), false);
+
+  const instaDec = await generateNegotiationDecision({
+    lead: simLandingLead,
+    dossie: "",
+    playbook,
+    history: [{ direction: "out", body: "Olá" }],
+    incomingText: "Já uso Instagram",
+  });
+  assert.equal(instaDec.action, "reply");
+  assert.equal(forbiddenLandingTerms.test(instaDec.reply), false);
+
+  const closeDec = await generateNegotiationDecision({
+    lead: simLandingLead,
+    dossie: "",
+    playbook,
+    history: [{ direction: "out", body: "Olá" }],
+    incomingText: "Gostei, quero fechar, manda o pix",
+  });
+  assert.equal(closeDec.action, "handoff");
+
+  console.log("ALL SMOKE TESTS PASSED (28/28 groups verified)");
 } finally {
   globalThis.fetch = originalFetch;
   if (server) {
