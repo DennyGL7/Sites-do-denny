@@ -1606,7 +1606,82 @@ try {
   });
   assert.equal(closeDec.action, "handoff");
 
-  console.log("ALL SMOKE TESTS PASSED (28/28 groups verified)");
+  // 29. Multi-niche prospecting discovery, qualification, audit & simulation for landing (Fase 7B)
+  const landingQueriesAll = buildMapsQueries({ cities: ["Abreu e Lima", "Paulista"], niche: "landing" });
+  assert.equal(landingQueriesAll.length, 10);
+  assert.equal(landingQueriesAll.some((q) => /barbearia/i.test(q)), false, "Landing queries must never contain barbearia");
+  assert.equal(landingQueriesAll.some((q) => /eletricista em Abreu e Lima/i.test(q)), true);
+  assert.equal(landingQueriesAll.some((q) => /oficina mecânica em Paulista PE/i.test(q)), true);
+  const landingQueriesElec = buildMapsQueries({ cities: ["Paulista"], niche: "landing", segment: "eletricista" });
+  assert.deepEqual(landingQueriesElec, ["eletricista em Paulista PE"]);
+
+  // Preserve barbearia & delivery queries
+  assert.deepEqual(buildMapsQueries({ cities: ["Paulista"], niche: "barbearia" }), ["barbearia em Paulista PE"]);
+  assert.deepEqual(buildMapsQueries({ cities: ["Paulista"], niche: "delivery" }), [
+    "pizzaria em Paulista PE",
+    "hamburgueria em Paulista PE",
+  ]);
+
+  // Qualification: accept 5 landing segments
+  for (const [nome, categoria] of [
+    ["EletroTeste", "Eletricista"],
+    ["HidroTeste", "Encanador"],
+    ["TechTeste", "Assistência Técnica"],
+    ["AutoTeste", "Oficina Mecânica"],
+    ["LimpaTeste", "Serviço de Limpeza"],
+  ]) {
+    const res = evaluateProspectCandidate(
+      { nome, categoria, whatsapp: "(81) 99999-1111", websiteUri: null, business_status: "OPERATIONAL" },
+      { niche: "landing" }
+    );
+    assert.equal(res.qualified, true, `${categoria} must qualify for landing`);
+  }
+
+  // Qualification: reject incompatible categories, own website, landline/invalid phone
+  for (const bad of [
+    { nome: "Barber X", categoria: "Barbearia", whatsapp: "(81) 99999-1111" },
+    { nome: "Pizza Y", categoria: "Pizzaria", whatsapp: "(81) 99999-1111" },
+    { nome: "Farmacia Z", categoria: "Farmácia", whatsapp: "(81) 99999-1111" },
+    { nome: "Padaria W", categoria: "Padaria", whatsapp: "(81) 99999-1111" },
+    { nome: "Studio Unhas", categoria: "Unhas", whatsapp: "(81) 99999-1111" },
+    { nome: "Eletricista Com Site", categoria: "Eletricista", whatsapp: "(81) 99999-1111", websiteUri: "https://eletricateste.com.br" },
+    { nome: "Eletricista Fixo", categoria: "Eletricista", whatsapp: "(81) 3542-1111" },
+  ]) {
+    const res = evaluateProspectCandidate(
+      { ...bad, business_status: "OPERATIONAL" },
+      { niche: "landing" }
+    );
+    assert.equal(res.qualified, false, `${bad.nome} must be rejected for landing`);
+  }
+
+  // WhatsApp audit must NOT false-block oficina mecanica in landing niche
+  const oficinaAudit = classifyWhatsAppAuditRisk({
+    lead: { nome: "Oficina Mecânica Norte", subnicho: "Oficina Mecânica", niche: "landing", whatsapp_digits: "5581999992222" },
+    waCheck: { checked: true, exists: true, isBusiness: true, businessCategory: "Oficina mecânica", profileName: "Oficina Norte" },
+  });
+  assert.equal(oficinaAudit.risk, "SEGURO");
+
+  // Simulation batch for landing uses SIMULATED_LANDING_PE, rejects negative cases, and generates landing proposals
+  const simLandingBatch = await runProspectingBatch({
+    db,
+    playbook,
+    mode: "simulacao",
+    niche: "landing",
+    limit: 10,
+    workspaceRoot: TMP_WS,
+  });
+  assert.equal(simLandingBatch.ok, true);
+  assert.equal(simLandingBatch.niche, "landing");
+  assert.equal(simLandingBatch.qualifiedCount, 5, "5 valid simulated landing leads expected");
+  assert.equal(simLandingBatch.skippedUnqualified >= 3, true, "Negative simulated cases must be rejected");
+  for (const addedLead of simLandingBatch.added) {
+    assert.equal(addedLead.niche, "landing");
+    assert.equal(addedLead.nicho, "Servicos");
+    assert.equal(addedLead.proposal_package, "site_profissional");
+    assert.equal(forbiddenLandingTerms.test(addedLead.proposal_text), false, "Simulated landing proposal must not leak barbearia/delivery terms");
+  }
+
+  console.log("ALL SMOKE TESTS PASSED (29/29 groups verified)");
 } finally {
   globalThis.fetch = originalFetch;
   if (server) {

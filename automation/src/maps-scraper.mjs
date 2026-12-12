@@ -142,30 +142,55 @@ export function parseRatingAndReviews(text) {
 /**
  * Builds Google Maps search queries for target PE cities and niche ('barbearia' | 'delivery').
  */
-export function buildMapsQueries({ cities = [], query = "", niche = "barbearia" } = {}) {
+export function buildMapsQueries({ cities = [], query = "", niche = "barbearia", segment = "" } = {}) {
   const trimmedQuery = String(query || "").trim();
   if (trimmedQuery) return [trimmedQuery];
 
   const list = Array.isArray(cities) && cities.length > 0 ? cities : ["Abreu e Lima", "Igarassu", "Paulista"];
-  const isDelivery = String(niche || "").toLowerCase() === "delivery";
+  const normalizedNiche = String(niche || "").toLowerCase().trim();
 
-  if (!isDelivery) {
-    return list.map((city) => {
+  if (normalizedNiche === "delivery") {
+    const queries = [];
+    for (const city of list) {
       const c = String(city || "").trim();
-      if (/^paulista$/i.test(c)) return "barbearia em Paulista PE";
-      if (/^(abreu e lima|igarassu)$/i.test(c)) return `barbearia em ${c}`;
-      return `barbearia em ${c} PE`;
-    });
+      const loc = /^paulista$/i.test(c) || !/^(abreu e lima|igarassu)$/i.test(c) ? `${c} PE` : c;
+      queries.push(`pizzaria em ${loc}`);
+      queries.push(`hamburgueria em ${loc}`);
+    }
+    return queries;
   }
 
-  const queries = [];
-  for (const city of list) {
-    const c = String(city || "").trim();
-    const loc = /^paulista$/i.test(c) || !/^(abreu e lima|igarassu)$/i.test(c) ? `${c} PE` : c;
-    queries.push(`pizzaria em ${loc}`);
-    queries.push(`hamburgueria em ${loc}`);
+  if (normalizedNiche === "landing") {
+    const segmentMap = {
+      eletricista: "eletricista",
+      encanador: "encanador",
+      assistencia: "assistência técnica",
+      oficina: "oficina mecânica",
+      limpeza: "serviço de limpeza",
+    };
+    const segKey = String(segment || "")
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .toLowerCase()
+      .trim();
+    const terms = segmentMap[segKey] ? [segmentMap[segKey]] : Object.values(segmentMap);
+    const queries = [];
+    for (const city of list) {
+      const c = String(city || "").trim();
+      const loc = /^paulista$/i.test(c) || !/^(abreu e lima|igarassu)$/i.test(c) ? `${c} PE` : c;
+      for (const term of terms) {
+        queries.push(`${term} em ${loc}`);
+      }
+    }
+    return queries;
   }
-  return queries;
+
+  return list.map((city) => {
+    const c = String(city || "").trim();
+    if (/^paulista$/i.test(c)) return "barbearia em Paulista PE";
+    if (/^(abreu e lima|igarassu)$/i.test(c)) return `barbearia em ${c}`;
+    return `barbearia em ${c} PE`;
+  });
 }
 
 function slugifyLocal(name) {

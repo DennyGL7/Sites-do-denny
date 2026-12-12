@@ -11,6 +11,7 @@ import {
   isBarbershopLead,
   isBlocklisted,
   isDeliveryLead,
+  isLandingLead,
   isSupportedLead,
   isValidBrMobilePhone,
   listLeads,
@@ -514,6 +515,141 @@ export const SIMULATED_DELIVERY_PE = [
   },
 ];
 
+export const SIMULATED_LANDING_PE = [
+  {
+    id: "sim-landing-eletricista-abreu",
+    place_id: "sim-landing-001",
+    nome: "EletroNorte Serviços Elétricos (Simulação)",
+    cidade: "Abreu e Lima",
+    bairro: "Centro",
+    estado: "PE",
+    endereco: "Av. Duque de Caxias, 110 - Centro, Abreu e Lima - PE",
+    nicho: "Servicos",
+    subnicho: "Eletricista",
+    whatsapp: "+5581900003001",
+    whatsapp_formatado: "(81) 90000-3001",
+    websiteUri: null,
+    instagram: "@eletronorte.sim",
+    business_status: "OPERATIONAL",
+    rating: 4.8,
+    review_count: 34,
+    fonte_dados: "Simulação local (dados fictícios de teste)",
+    is_simulated: 1,
+  },
+  {
+    id: "sim-landing-encanador-igarassu",
+    place_id: "sim-landing-002",
+    nome: "Hidráulica Segura Encanador (Simulação)",
+    cidade: "Igarassu",
+    bairro: "Cruz de Rebouças",
+    estado: "PE",
+    endereco: "Rua São João, 45 - Cruz de Rebouças, Igarassu - PE",
+    nicho: "Servicos",
+    subnicho: "Encanador",
+    whatsapp: "+5581900003002",
+    whatsapp_formatado: "(81) 90000-3002",
+    websiteUri: "https://instagram.com/hidraulicasegura.sim",
+    business_status: "OPERATIONAL",
+    rating: 4.7,
+    review_count: 22,
+    fonte_dados: "Simulação local (dados fictícios de teste)",
+    is_simulated: 1,
+  },
+  {
+    id: "sim-landing-assistencia-paulista",
+    place_id: "sim-landing-003",
+    nome: "TechFix Assistência Técnica (Simulação)",
+    cidade: "Paulista",
+    bairro: "Janga",
+    estado: "PE",
+    endereco: "Av. Cláudio José Gueiros Leite, 520 - Janga, Paulista - PE",
+    nicho: "Servicos",
+    subnicho: "Assistência Técnica",
+    whatsapp: "+5581900003003",
+    whatsapp_formatado: "(81) 90000-3003",
+    websiteUri: null,
+    business_status: "OPERATIONAL",
+    rating: 4.9,
+    review_count: 48,
+    fonte_dados: "Simulação local (dados fictícios de teste)",
+    is_simulated: 1,
+  },
+  {
+    id: "sim-landing-oficina-paulista",
+    place_id: "sim-landing-004",
+    nome: "Oficina Mecânica Norte (Simulação)",
+    cidade: "Paulista",
+    bairro: "Centro",
+    estado: "PE",
+    endereco: "Rua do Nobre, 88 - Centro, Paulista - PE",
+    nicho: "Servicos",
+    subnicho: "Oficina Mecânica",
+    whatsapp: "+5581900003004",
+    whatsapp_formatado: "(81) 90000-3004",
+    websiteUri: null,
+    business_status: "OPERATIONAL",
+    rating: 4.6,
+    review_count: 19,
+    fonte_dados: "Simulação local (dados fictícios de teste)",
+    is_simulated: 1,
+  },
+  {
+    id: "sim-landing-limpeza-abreu",
+    place_id: "sim-landing-005",
+    nome: "Brilho Total Serviços de Limpeza (Simulação)",
+    cidade: "Abreu e Lima",
+    bairro: "Caetés I",
+    estado: "PE",
+    endereco: "Rua Principal, 204 - Caetés I, Abreu e Lima - PE",
+    nicho: "Servicos",
+    subnicho: "Serviço de Limpeza",
+    whatsapp: "+5581900003005",
+    whatsapp_formatado: "(81) 90000-3005",
+    websiteUri: null,
+    business_status: "OPERATIONAL",
+    rating: 4.8,
+    review_count: 27,
+    fonte_dados: "Simulação local (dados fictícios de teste)",
+    is_simulated: 1,
+  },
+  {
+    id: "sim-landing-neg-barbearia",
+    place_id: "sim-landing-neg-1",
+    nome: "Barbearia Negativa (Simulação)",
+    cidade: "Paulista",
+    nicho: "Beleza",
+    subnicho: "Barbearia",
+    whatsapp: "+5581900003091",
+    websiteUri: null,
+    business_status: "OPERATIONAL",
+    is_simulated: 1,
+  },
+  {
+    id: "sim-landing-neg-site-proprio",
+    place_id: "sim-landing-neg-2",
+    nome: "Oficina Com Site Próprio (Simulação)",
+    cidade: "Paulista",
+    nicho: "Servicos",
+    subnicho: "Oficina Mecânica",
+    whatsapp: "+5581900003092",
+    websiteUri: "https://oficinapropria.com.br",
+    business_status: "OPERATIONAL",
+    is_simulated: 1,
+  },
+  {
+    id: "sim-landing-neg-fixo",
+    place_id: "sim-landing-neg-3",
+    nome: "Encanador Telefone Fixo (Simulação)",
+    cidade: "Igarassu",
+    nicho: "Servicos",
+    subnicho: "Encanador",
+    whatsapp: "(81) 3542-8800",
+    websiteUri: null,
+    business_status: "OPERATIONAL",
+    is_simulated: 1,
+  },
+];
+
 /**
  * Evaluates whether a business candidate is active, lacks an own website, and represents a real commercial opportunity.
  */
@@ -576,6 +712,24 @@ export function evaluateProspectCandidate(
       motivo_selecao: "",
     };
   }
+  if (targetNiche === "landing") {
+    const landingCandidate = {
+      nome: candidate.nome || "",
+      subnicho: candidate.subnicho || candidate.categoria || "",
+      nicho: candidate.nicho || "",
+      primaryType: candidate.primaryType || candidate.categoria || "",
+      reviews_text: candidate.reviews_text || "",
+      descricao: candidate.descricao || "",
+    };
+    if (!isLandingLead(landingCandidate)) {
+      return {
+        qualified: false,
+        score: 0,
+        rejection_reason: `Fora do nicho alvo (${targetNiche}).`,
+        motivo_selecao: "",
+      };
+    }
+  }
   if (targetNiche === "delivery" && candidate.rating && Number(candidate.rating) > 0 && Number(candidate.rating) < 3.8) {
     return {
       qualified: false,
@@ -590,7 +744,13 @@ export function evaluateProspectCandidate(
 
   if (!candidate.websiteUri) {
     score += 20;
-    reasons.push(targetNiche === "delivery" ? "sem cardápio digital próprio no Google" : "sem site próprio no Google");
+    reasons.push(
+      targetNiche === "delivery"
+        ? "sem cardápio digital próprio no Google"
+        : targetNiche === "landing"
+          ? "sem página de apresentação e orçamento no Google"
+          : "sem site próprio no Google"
+    );
   } else {
     score += 15;
     reasons.push(
@@ -651,6 +811,7 @@ export function classifyWhatsAppAuditRisk({ lead, waCheck = null, isDuplicate = 
   const digits = normalizeBrPhone(lead?.whatsapp_digits ?? lead?.whatsapp);
   const leadNiche = lead?.niche ? normalizeNiche(lead.niche, "barbearia") : detectLeadNiche(lead) || "barbearia";
   const isDelivery = leadNiche === "delivery";
+  const isLanding = leadNiche === "landing";
 
   if (!isValidBrMobilePhone(digits)) {
     return {
@@ -706,23 +867,33 @@ export function classifyWhatsAppAuditRisk({ lead, waCheck = null, isDuplicate = 
     ? /(pizzaria|pizza|hamburguer|burger|burguer|smash|delivery|lanchonete|lanche|restaurante|food|cardapio|cozinha|forno|brasa)/.test(
         profileBlob
       ) || shopTokens.some((t) => profileBlob.includes(t))
-    : /(barbear|barber|barbeiro|corte|navalha|degrade|barba|fade)/.test(profileBlob) ||
-      shopTokens.some((t) => profileBlob.includes(t));
+    : isLanding
+      ? /(eletric|hidraul|encanador|assistencia|tecnic|oficina|mecanica|auto|limpeza|higieniz|servicos|reparo|manutencao)/.test(
+          profileBlob
+        ) || shopTokens.some((t) => profileBlob.includes(t))
+      : /(barbear|barber|barbeiro|corte|navalha|degrade|barba|fade)/.test(profileBlob) ||
+        shopTokens.some((t) => profileBlob.includes(t));
 
   const unrelatedNiche = isDelivery
     ? /(barbearia|barber|barbeiro|advocacia|clinica medica|odontologia|imobiliaria|oficina mecanica|farmacia|supermercado|igreja|escola|contabilidade|manicure)/.test(
         profileBlob
       )
-    : /(hamburgueria|pizzaria|restaurante|advocacia|clinica medica|odontologia|imobiliaria|oficina mecanica|farmacia|supermercado|igreja|escola|contabilidade|manicure|doceria)/.test(
-        profileBlob
-      );
+    : isLanding
+      ? /(barbearia|barber|barbeiro|hamburgueria|pizzaria|restaurante|advocacia|clinica medica|odontologia|imobiliaria|farmacia|supermercado|igreja|escola|contabilidade|manicure|doceria)/.test(
+          profileBlob
+        )
+      : /(hamburgueria|pizzaria|restaurante|advocacia|clinica medica|odontologia|imobiliaria|oficina mecanica|farmacia|supermercado|igreja|escola|contabilidade|manicure|doceria)/.test(
+          profileBlob
+        );
 
   if (unrelatedNiche && !matchesNicheOrName) {
     return {
       risk: "BLOQUEAR",
       reason: isDelivery
         ? "Perfil WhatsApp indica outro ramo/empresa não relacionado a pizzaria/hamburgueria."
-        : "Perfil WhatsApp indica outro ramo/empresa não relacionado à barbearia.",
+        : isLanding
+          ? "Perfil WhatsApp indica outro ramo/empresa não relacionado a prestadores de serviços."
+          : "Perfil WhatsApp indica outro ramo/empresa não relacionado à barbearia.",
     };
   }
 
@@ -731,7 +902,9 @@ export function classifyWhatsAppAuditRisk({ lead, waCheck = null, isDuplicate = 
       risk: "SEGURO",
       reason: isDelivery
         ? "Celular móvel válido + WhatsApp Business ativo compatível com delivery/alimentação."
-        : "Celular móvel válido + WhatsApp Business ativo compatível com barbearia.",
+        : isLanding
+          ? "Celular móvel válido + WhatsApp Business ativo compatível com prestador de serviços."
+          : "Celular móvel válido + WhatsApp Business ativo compatível com barbearia.",
     };
   }
 
@@ -740,7 +913,9 @@ export function classifyWhatsAppAuditRisk({ lead, waCheck = null, isDuplicate = 
       risk: "REVISAR",
       reason: isDelivery
         ? "WhatsApp Business ativo, mas sem descrição/categoria explícita de pizzaria/hamburgueria."
-        : "WhatsApp Business ativo, mas sem descrição/categoria explícita de barbearia.",
+        : isLanding
+          ? "WhatsApp Business ativo, mas sem descrição/categoria explícita de prestação de serviços."
+          : "WhatsApp Business ativo, mas sem descrição/categoria explícita de barbearia.",
     };
   }
 
@@ -808,7 +983,12 @@ export async function runProspectingBatch({
 
   const targetCount = dryRun ? clampedLimit : Math.min(clampedLimit, remainingToday);
   const targetCities = city ? [city] : playbook?.regioes_permitidas || ["Abreu e Lima", "Igarassu", "Paulista"];
-  const nicheLabel = resolvedNiche === "delivery" ? "pizzaria / hamburgueria" : "barbearia";
+  const nicheLabel =
+    resolvedNiche === "delivery"
+      ? "pizzaria / hamburgueria"
+      : resolvedNiche === "landing"
+        ? "prestador de serviços"
+        : "barbearia";
   const effectiveQuery =
     query || (city ? `${nicheLabel} em ${city} PE` : `${nicheLabel} em ${targetCities.join(", ")} PE`);
 
@@ -885,7 +1065,12 @@ export async function runProspectingBatch({
     rawCandidates = Array.isArray(scraperRes?.candidates) ? scraperRes.candidates : [];
   } else {
     const cityNorm = String(city || "").trim().toLowerCase();
-    const pool = resolvedNiche === "delivery" ? SIMULATED_DELIVERY_PE : SIMULATED_BARBERSHOPS_PE;
+    const pool =
+      resolvedNiche === "delivery"
+        ? SIMULATED_DELIVERY_PE
+        : resolvedNiche === "landing"
+          ? SIMULATED_LANDING_PE
+          : SIMULATED_BARBERSHOPS_PE;
     rawCandidates = pool.filter(
       (c) => !cityNorm || String(c.cidade || "").toLowerCase() === cityNorm
     );
@@ -999,8 +1184,14 @@ export async function runProspectingBatch({
       bairro: cand.bairro ?? null,
       estado: cand.estado ?? null,
       endereco: cand.endereco ?? null,
-      nicho: cand.nicho ?? (resolvedNiche === "delivery" ? "Alimentacao" : "Beleza"),
-      subnicho: cand.subnicho ?? (resolvedNiche === "delivery" ? "Pizzaria / Hamburgueria" : "Barbearia"),
+      nicho: cand.nicho ?? (resolvedNiche === "delivery" ? "Alimentacao" : resolvedNiche === "landing" ? "Servicos" : "Beleza"),
+      subnicho:
+        cand.subnicho ??
+        (resolvedNiche === "delivery"
+          ? "Pizzaria / Hamburgueria"
+          : resolvedNiche === "landing"
+            ? "Prestador de Servicos"
+            : "Barbearia"),
       niche: resolvedNiche,
       whatsapp: cand.whatsapp_formatado ?? cand.whatsapp ?? null,
       whatsapp_digits: digits,
