@@ -32,6 +32,7 @@ import sharp from "sharp";
 import { extractBrandAccentFromBuffer } from "../src/brand-assets.mjs";
 import {
   buildDemoForLead,
+  detectLandingSegment,
   filterServicesForLead,
   publishDemoToCloudflarePages,
   replaceDemoUrlInProposal,
@@ -86,6 +87,7 @@ const DB_PATH = path.join(TMP_DIR, "test.db");
 const TMP_WS = path.join(TMP_DIR, "ws");
 fs.mkdirSync(path.join(TMP_WS, "templates", "barbearia-padrao"), { recursive: true });
 fs.mkdirSync(path.join(TMP_WS, "templates", "delivery-padrao"), { recursive: true });
+fs.mkdirSync(path.join(TMP_WS, "templates", "landing-padrao"), { recursive: true });
 fs.mkdirSync(path.join(TMP_WS, "sites", "barbearia-matheus-correia"), { recursive: true });
 fs.copyFileSync(
   path.join(WORKSPACE_ROOT, "templates", "barbearia-padrao", "styles.css"),
@@ -102,6 +104,14 @@ fs.copyFileSync(
 fs.copyFileSync(
   path.join(WORKSPACE_ROOT, "templates", "delivery-padrao", "script.js"),
   path.join(TMP_WS, "templates", "delivery-padrao", "script.js")
+);
+fs.copyFileSync(
+  path.join(WORKSPACE_ROOT, "templates", "landing-padrao", "styles.css"),
+  path.join(TMP_WS, "templates", "landing-padrao", "styles.css")
+);
+fs.copyFileSync(
+  path.join(WORKSPACE_ROOT, "templates", "landing-padrao", "script.js"),
+  path.join(TMP_WS, "templates", "landing-padrao", "script.js")
 );
 fs.mkdirSync(path.join(TMP_WS, "automation", "assets", "ai-delivery"), { recursive: true });
 for (const imgName of fs.readdirSync(path.join(WORKSPACE_ROOT, "automation", "assets", "ai-delivery"))) {
@@ -1396,22 +1406,113 @@ try {
   });
   assert.equal(landingSaved.lead.niche, "landing");
 
-  // Temporary guard: landing lead must fail explicitly and NOT generate a barbershop demo
-  await assert.rejects(
-    () =>
-      buildDemoForLead({
-        db,
-        workspaceRoot: TMP_WS,
-        leadId: "landing-eletricista-1",
-        playbook,
-      }),
-    /Builder 'landing' ainda não está disponível/
+  // Generate landing demos for all 5 segments + validate optional data, XSS, WhatsApp & staging (Fase 6C)
+  const landingSegments = [
+    { id: "landing-eletricista-1", expectedSegment: "eletricista", nome: "Carlos Eletricista", subnicho: "Eletricista" },
+    { id: "landing-encanador-1", expectedSegment: "encanador", nome: "Hidráulica Norte", subnicho: "Encanador" },
+    { id: "landing-assistencia-1", expectedSegment: "assistencia", nome: "TechFix Assistência", subnicho: "Assistência Técnica" },
+    { id: "landing-oficina-1", expectedSegment: "oficina", nome: "Oficina Paulista", subnicho: "Oficina Mecânica" },
+    { id: "landing-limpeza-1", expectedSegment: "limpeza", nome: "Brilho Limpeza", subnicho: "Serviço de Limpeza" },
+  ];
+
+  for (const seg of landingSegments) {
+    if (seg.id !== "landing-eletricista-1") {
+      upsertLead(db, {
+        id: seg.id,
+        nome: seg.nome,
+        subnicho: seg.subnicho,
+        niche: "landing",
+        whatsapp_digits: "5581999997777",
+      });
+    }
+    assert.equal(detectLandingSegment({ nome: seg.nome, subnicho: seg.subnicho }), seg.expectedSegment);
+    const built = await buildDemoForLead({
+      db,
+      workspaceRoot: TMP_WS,
+      leadId: seg.id,
+      playbook,
+    });
+    assert.equal(built.ok, true, `Landing build failed for ${seg.expectedSegment}`);
+    assert.equal(built.segment, seg.expectedSegment);
+    const demoDir = path.join(TMP_WS, "sites", `demo-${seg.id}`);
+    assert.equal(fs.existsSync(path.join(demoDir, "index.html")), true);
+    assert.equal(fs.existsSync(path.join(demoDir, "styles.css")), true);
+    assert.equal(fs.existsSync(path.join(demoDir, "script.js")), true);
+    assert.equal(fs.existsSync(path.join(demoDir, "brand-theme.css")), true);
+    assert.equal(fs.existsSync(path.join(demoDir, "demo-config.json")), true);
+    assert.equal(fs.existsSync(path.join(demoDir, "demo-config.js")), true);
+    assert.equal(fs.existsSync(path.join(demoDir, "assets", "emblem.svg")), true);
+    assert.equal(fs.existsSync(path.join(demoDir, "_headers")), true);
+    assert.equal(fs.existsSync(path.join(demoDir, ".assetsignore")), true);
+    assert.equal(fs.existsSync(path.join(demoDir, "cloudflare.config.ts")), true);
+    assert.equal(fs.existsSync(path.join(demoDir, "dossie.md")), true);
+  }
+
+  // Optional data absent: gallery, testimonials, location/map, live-status must be omitted
+  const minimalHtml = fs.readFileSync(
+    path.join(TMP_WS, "sites", "demo-landing-eletricista-1", "index.html"),
+    "utf8"
   );
-  assert.equal(
-    fs.existsSync(path.join(TMP_WS, "sites", "demo-landing-eletricista-1", "index.html")),
-    false,
-    "Landing lead must NOT generate a barbershop demo directory"
+  assert.equal(minimalHtml.includes('id="galeria"'), false, "Gallery must be omitted when no real photos");
+  assert.equal(minimalHtml.includes('id="depoimentos"'), false, "Testimonials must be omitted when absent");
+  assert.equal(minimalHtml.includes('id="regiao"'), false, "Region/map must be omitted when address/city absent");
+  assert.equal(minimalHtml.includes("data-live-status"), false, "Live status must be omitted when hours absent");
+  assert.equal(minimalHtml.includes("https://wa.me/5581999997777"), true, "Valid WhatsApp link expected");
+
+  // Stage public demo files: dossie.md and demo-config.json must be excluded
+  const landingStage = await publishDemoToCloudflarePages({
+    db,
+    workspaceRoot: TMP_WS,
+    leadId: "landing-eletricista-1",
+    dryRun: true,
+  });
+  assert.equal(landingStage.ok, true);
+  assert.equal(landingStage.dossieExcluded, true);
+  assert.equal(landingStage.configExcluded, true);
+  assert.equal(landingStage.stagedFiles.includes("index.html"), true);
+  assert.equal(landingStage.stagedFiles.includes("assets/emblem.svg"), true);
+
+  // Missing/invalid WhatsApp + XSS payload + real photo gallery
+  const xssName = 'Eletricista </script><script>alert(1)</script> Norte';
+  const validJpeg = await sharp({
+    create: { width: 640, height: 480, channels: 3, background: { r: 37, g: 99, b: 235 } },
+  })
+    .jpeg()
+    .toBuffer();
+  upsertLead(db, {
+    id: "landing-xss-nowa",
+    nome: xssName,
+    subnicho: "Eletricista",
+    niche: "landing",
+    whatsapp_digits: "123",
+    cidade: "Paulista",
+    bairro: "Centro",
+    endereco: "Rua Teste, 10 </script><script>alert(2)</script>",
+    photo_urls: JSON.stringify(["https://example.com/foto-real-1.jpg"]),
+  });
+  const xssBuilt = await buildDemoForLead({
+    db,
+    workspaceRoot: TMP_WS,
+    leadId: "landing-xss-nowa",
+    playbook,
+    fetchFn: async () => new Response(validJpeg, { status: 200, headers: { "content-type": "image/jpeg" } }),
+  });
+  assert.equal(xssBuilt.ok, true);
+  assert.equal(xssBuilt.realPhotoCount, 1);
+  const xssHtml = fs.readFileSync(path.join(TMP_WS, "sites", "demo-landing-xss-nowa", "index.html"), "utf8");
+  assert.equal(xssHtml.includes("<script>alert(1)</script>"), false, "Raw XSS payload must be escaped");
+  assert.equal(xssHtml.includes("<script>alert(2)</script>"), false, "Raw address XSS payload must be escaped");
+  assert.equal(xssHtml.includes("https://wa.me/"), false, "Invalid WhatsApp must not generate wa.me links");
+  assert.equal(xssHtml.includes('id="galeria"'), true, "Gallery must render when real photo exists");
+  assert.equal(xssHtml.includes("./assets/real-photo-1.jpg"), true);
+  const ldMatch = xssHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ldMatch, "JSON-LD block must exist");
+  const parsedLd = JSON.parse(ldMatch[1]);
+  assert.equal(parsedLd.name, xssName, "JSON-LD must preserve original name after parsing");
+  const xssCfg = JSON.parse(
+    fs.readFileSync(path.join(TMP_WS, "sites", "demo-landing-xss-nowa", "demo-config.json"), "utf8")
   );
+  assert.equal(xssCfg.whatsappDigits, "");
 
   console.log("ALL SMOKE TESTS PASSED (27/27 groups verified)");
 } finally {

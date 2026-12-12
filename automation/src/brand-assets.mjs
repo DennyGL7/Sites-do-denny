@@ -56,8 +56,40 @@ export const FALLBACK_DELIVERY_PALETTES = [
   },
 ];
 
+export const FALLBACK_LANDING_PALETTES = [
+  {
+    name: "Azul Confiança",
+    accent: "#2563EB",
+    hover: "#1D4ED8",
+    soft: "#1E40AF",
+    light: "#DBEAFE",
+    rgb: "37, 99, 235",
+  },
+  {
+    name: "Esmeralda Técnico",
+    accent: "#059669",
+    hover: "#047857",
+    soft: "#065F46",
+    light: "#D1FAE5",
+    rgb: "5, 150, 105",
+  },
+  {
+    name: "Índigo Profissional",
+    accent: "#4F46E5",
+    hover: "#4338CA",
+    soft: "#3730A3",
+    light: "#E0E7FF",
+    rgb: "79, 70, 229",
+  },
+];
+
 export function selectFallbackAccentPalette(slug, niche = "barbearia") {
-  const list = niche === "delivery" ? FALLBACK_DELIVERY_PALETTES : FALLBACK_ACCENT_PALETTES;
+  const list =
+    niche === "delivery"
+      ? FALLBACK_DELIVERY_PALETTES
+      : niche === "landing"
+        ? FALLBACK_LANDING_PALETTES
+        : FALLBACK_ACCENT_PALETTES;
   let hash = 0;
   for (const ch of String(slug || niche || "barbearia")) {
     hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
@@ -340,6 +372,20 @@ export async function prepareLeadVisualAssets({
 
   const seed = hashSlug(lead?.id || lead?.nome);
   const logo = igAvatar ? "./assets/brand-logo.jpg" : "./assets/emblem.svg";
+
+  if (niche === "landing") {
+    const gallery = realPhotos.map((p) => p.file);
+    return {
+      palette,
+      assets: {
+        hero: gallery[0] || null,
+        logo,
+        gallery,
+      },
+      realPhotoCount: realPhotos.length,
+      usedAiFallback: false,
+    };
+  }
 
   if (niche === "delivery") {
     const deliveryFiles = [

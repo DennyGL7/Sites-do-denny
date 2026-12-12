@@ -7,11 +7,25 @@ import { addAuditLog, detectLeadNiche, getLeadById, isSupportedLead, updateLeadS
 import { buildPersonalizedProposal } from "./negotiator.mjs";
 import { buildBarbeariaDemoForLead, filterServicesForLead } from "./builders/barbearia.mjs";
 import { buildDeliveryDemoForLead, buildDeliveryMenuForLead, detectDeliverySubtype } from "./builders/delivery.mjs";
+import {
+  buildLandingContentForLead,
+  buildLandingDemoForLead,
+  buildLandingDemoHtml,
+  detectLandingSegment,
+} from "./builders/landing.mjs";
 import { generateMonogramSvg, sanitizeWorkerName } from "./builders/shared.mjs";
 
 const execFileAsync = promisify(execFile);
 
-export { generateMonogramSvg, filterServicesForLead, detectDeliverySubtype, buildDeliveryMenuForLead };
+export {
+  generateMonogramSvg,
+  filterServicesForLead,
+  detectDeliverySubtype,
+  buildDeliveryMenuForLead,
+  detectLandingSegment,
+  buildLandingContentForLead,
+  buildLandingDemoHtml,
+};
 
 /**
  * Generates a responsive, non-official demo site in sites/demo-<slug>/ for barbershop or delivery leads.
@@ -48,7 +62,7 @@ export async function buildDemoForLead({ db, workspaceRoot, leadId, playbook = {
         ? "landing"
         : detectLeadNiche(lead) || "barbearia";
   if (niche === "landing") {
-    throw new Error("Builder 'landing' ainda não está disponível (aguardando Fase 2B-2).");
+    return buildLandingDemoForLead({ db, workspaceRoot, lead, playbook, fetchFn });
   }
   if (niche === "delivery") {
     return buildDeliveryDemoForLead({ db, workspaceRoot, lead, playbook, fetchFn });
