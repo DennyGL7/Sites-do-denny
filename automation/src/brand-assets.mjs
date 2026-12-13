@@ -504,7 +504,15 @@ export async function prepareLeadVisualAssets({
 
   return {
     palette,
-    assets: { hero, ritual, shop, products, team, logo },
+    assets: {
+      hero,
+      ritual,
+      shop,
+      products,
+      team,
+      logo,
+      realPhotos: realPhotos.map((p) => p.file),
+    },
     realPhotoCount: realPhotos.length,
     usedAiFallback: realPhotos.length < 3,
   };
