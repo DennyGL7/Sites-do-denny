@@ -146,7 +146,7 @@ export function buildMapsQueries({ cities = [], query = "", niche = "barbearia",
   const trimmedQuery = String(query || "").trim();
   if (trimmedQuery) return [trimmedQuery];
 
-  const list = Array.isArray(cities) && cities.length > 0 ? cities : ["Abreu e Lima", "Igarassu", "Paulista"];
+  const list = Array.isArray(cities) && cities.length > 0 ? cities : ["Abreu e Lima", "Igarassu", "Paulista", "Recife", "Olinda"];
   const normalizedNiche = String(niche || "").toLowerCase().trim();
 
   if (normalizedNiche === "delivery") {
@@ -356,7 +356,7 @@ function inferCityFromQuery(q, cities = []) {
  * until `targetCount` qualified leads are collected or queries are exhausted.
  */
 export async function scrapeGoogleMapsLeads({
-  cities = ["Abreu e Lima", "Igarassu", "Paulista"],
+  cities = ["Abreu e Lima", "Igarassu", "Paulista", "Recife", "Olinda"],
   query = "",
   niche = "barbearia",
   targetCount = 10,

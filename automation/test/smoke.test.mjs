@@ -2085,7 +2085,136 @@ try {
     }
   }
 
-  console.log("ALL SMOKE TESTS PASSED (34/34 groups verified)");
+  // ── 35. Prospecção: Recife, Olinda, Todas (5 cidades), deduplicação e isolamento de cidade ──
+  assert.deepEqual(buildMapsQueries({ cities: ["Recife"], niche: "barbearia" }), ["barbearia em Recife PE"]);
+  assert.deepEqual(buildMapsQueries({ cities: ["Olinda"], niche: "barbearia" }), ["barbearia em Olinda PE"]);
+  assert.deepEqual(buildMapsQueries({ cities: ["Abreu e Lima", "Igarassu", "Paulista"], niche: "barbearia" }), [
+    "barbearia em Abreu e Lima",
+    "barbearia em Igarassu",
+    "barbearia em Paulista PE",
+  ]);
+  const allCitiesQueries = buildMapsQueries({ cities: [], niche: "barbearia" });
+  assert.deepEqual(allCitiesQueries, [
+    "barbearia em Abreu e Lima",
+    "barbearia em Igarassu",
+    "barbearia em Paulista PE",
+    "barbearia em Recife PE",
+    "barbearia em Olinda PE",
+  ]);
+
+  const realPlaybook = JSON.parse(fs.readFileSync(path.join(WORKSPACE_ROOT, "automation", "config", "playbook.json"), "utf8"));
+  assert.deepEqual(realPlaybook.regioes_permitidas, ["Abreu e Lima", "Igarassu", "Paulista", "Recife", "Olinda"]);
+
+  const dashCityHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, "automation", "dashboard", "index.html"), "utf8");
+  assert.match(dashCityHtml, /<option value="Recife">Recife<\/option>/);
+  assert.match(dashCityHtml, /<option value="Olinda">Olinda<\/option>/);
+  assert.match(dashCityHtml, /Todas \(Abreu e Lima, Igarassu, Paulista, Recife, Olinda\)/);
+
+  // Isolamento de cidade + deduplicação em Recife e Olinda via mock google_maps_web
+  let capturedAllCities = null;
+  const recifeProspect = await runProspectingBatch({
+    db,
+    playbook: realPlaybook,
+    mode: "google_maps_web",
+    niche: "barbearia",
+    city: "Recife",
+    limit: 5,
+    dryRun: true,
+    mapsScraperFn: async ({ cities }) => ({
+      ok: true,
+      queries: buildMapsQueries({ cities, niche: "barbearia" }),
+      candidates: [
+        {
+          id: "recife-barber-1",
+          place_id: "place-recife-1",
+          nome: "Barbearia Boa Viagem Teste",
+          cidade: "Recife",
+          bairro: "Boa Viagem",
+          estado: "PE",
+          endereco: "Av. Conselheiro Aguiar, 100 - Boa Viagem, Recife - PE",
+          subnicho: "Barbearia",
+          whatsapp: "5581999997101",
+          whatsapp_digits: "5581999997101",
+          rating: 4.8,
+          review_count: 50,
+          site_proprio: false,
+        },
+        {
+          id: "recife-barber-dup",
+          place_id: "place-recife-1",
+          nome: "Barbearia Boa Viagem Teste Dup",
+          cidade: "Recife",
+          bairro: "Boa Viagem",
+          estado: "PE",
+          endereco: "Av. Conselheiro Aguiar, 100 - Boa Viagem, Recife - PE",
+          subnicho: "Barbearia",
+          whatsapp: "5581999997101",
+          whatsapp_digits: "5581999997101",
+          rating: 4.8,
+          review_count: 50,
+          site_proprio: false,
+        },
+        {
+          id: "jaboatao-wrong-city",
+          place_id: "place-jaboatao-1",
+          nome: "Barbearia Jaboatão Fora do Filtro",
+          cidade: "Jaboatão dos Guararapes",
+          bairro: "Piedade",
+          estado: "PE",
+          endereco: "Av. Bernardo Vieira de Melo, 500 - Piedade, Jaboatão dos Guararapes - PE",
+          subnicho: "Barbearia",
+          whatsapp: "5581999997102",
+          whatsapp_digits: "5581999997102",
+          rating: 4.7,
+          review_count: 30,
+          site_proprio: false,
+        },
+      ],
+    }),
+  });
+  assert.equal(recifeProspect.ok, true);
+  assert.equal(recifeProspect.added.length, 1, "Only the valid Recife lead should be added (dup and other city excluded)");
+  assert.equal(recifeProspect.added[0].cidade, "Recife");
+  assert.equal(recifeProspect.skippedDuplicates, 1);
+
+  const olindaProspect = await runProspectingBatch({
+    db,
+    playbook: realPlaybook,
+    mode: "google_maps_web",
+    niche: "barbearia",
+    city: "",
+    limit: 5,
+    dryRun: true,
+    mapsScraperFn: async ({ cities }) => {
+      capturedAllCities = cities;
+      return {
+        ok: true,
+        queries: buildMapsQueries({ cities, niche: "barbearia" }),
+        candidates: [
+          {
+            id: "olinda-barber-1",
+            place_id: "place-olinda-1",
+            nome: "Barbearia Casa Caiada Teste",
+            cidade: "Olinda",
+            bairro: "Casa Caiada",
+            estado: "PE",
+            endereco: "Av. Gov. Carlos de Lima Cavalcanti, 200 - Casa Caiada, Olinda - PE",
+            subnicho: "Barbearia",
+            whatsapp: "5581999997103",
+            whatsapp_digits: "5581999997103",
+            rating: 4.9,
+            review_count: 42,
+            site_proprio: false,
+          },
+        ],
+      };
+    },
+  });
+  assert.equal(olindaProspect.ok, true);
+  assert.deepEqual(capturedAllCities, ["Abreu e Lima", "Igarassu", "Paulista", "Recife", "Olinda"]);
+  assert.equal(olindaProspect.added[0].cidade, "Olinda");
+
+  console.log("ALL SMOKE TESTS PASSED (35/35 groups verified)");
 } finally {
   globalThis.fetch = originalFetch;
   if (server) {

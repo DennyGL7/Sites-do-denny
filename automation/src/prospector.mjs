@@ -858,7 +858,7 @@ export function classifyWhatsAppAuditRisk({ lead, waCheck = null, isDuplicate = 
     .filter(
       (t) =>
         t.length >= 4 &&
-        !/^(barbearia|barbershop|barber|cortes|pizzaria|pizza|hamburgueria|burger|burguer|delivery|abreu|lima|igarassu|paulista)$/.test(
+        !/^(barbearia|barbershop|barber|cortes|pizzaria|pizza|hamburgueria|burger|burguer|delivery|abreu|lima|igarassu|paulista|recife|olinda)$/.test(
           t
         )
     );
@@ -982,7 +982,21 @@ export async function runProspectingBatch({
   }
 
   const targetCount = dryRun ? clampedLimit : Math.min(clampedLimit, remainingToday);
-  const targetCities = city ? [city] : playbook?.regioes_permitidas || ["Abreu e Lima", "Igarassu", "Paulista"];
+  const cityNorm = String(city || "")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
+  const matchesRequestedCity = (cand) => {
+    if (!cityNorm) return true;
+    const candCity = String(cand?.cidade || "")
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .toLowerCase()
+      .trim();
+    return !candCity || candCity === cityNorm;
+  };
+  const targetCities = city ? [city] : playbook?.regioes_permitidas || ["Abreu e Lima", "Igarassu", "Paulista", "Recife", "Olinda"];
   const nicheLabel =
     resolvedNiche === "delivery"
       ? "pizzaria / hamburgueria"
@@ -1006,6 +1020,7 @@ export async function runProspectingBatch({
       targetCount,
       executablePath: chromiumExecutablePath,
       shouldAcceptCandidate: async (cand) => {
+        if (!matchesRequestedCity(cand)) return false;
         const evalRes = evaluateProspectCandidate(cand, {
           niche: resolvedNiche,
           strictEmptyWebsite,
@@ -1086,6 +1101,11 @@ export async function runProspectingBatch({
 
   for (const cand of rawCandidates) {
     if (added.length >= targetCount) break;
+    if (!matchesRequestedCity(cand)) {
+      skippedUnqualified += 1;
+      rejected.push({ nome: cand.nome, reason: `Cidade fora do filtro (${cand.cidade || "-"}).` });
+      continue;
+    }
 
     const evaluation = evaluateProspectCandidate(cand, {
       niche: resolvedNiche,

@@ -4,7 +4,9 @@
   "regioes_permitidas": [
     "Abreu e Lima",
     "Igarassu",
-    "Paulista"
+    "Paulista",
+    "Recife",
+    "Olinda"
   ],
   "oferta": {
     "modelo": "pagamento_unico_com_opcoes_de_alteracao",
