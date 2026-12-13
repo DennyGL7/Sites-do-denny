@@ -1,36 +1,43 @@
 @echo off
-chcp 65001 >nul
 cd /d "C:\Users\Denny - PC\Documents\Antigravity\site-denny"
 
 echo [1/4] Verificando Docker...
 docker info >nul 2>&1
-if errorlevel 1 (
-    echo Iniciando Docker Desktop...
-    start "" "C:\Program Files\Docker\Docker\Docker Desktop.exe"
-    set /a tentativas=0
-    :espera_docker
-    timeout /t 3 /nobreak >nul
-    docker info >nul 2>&1
-    if not errorlevel 1 goto docker_ok
-    set /a tentativas+=1
-    if %tentativas% lss 30 goto espera_docker
-    echo [ERRO] Docker Desktop nao respondeu a tempo.
+if not errorlevel 1 goto docker_ok
+
+echo Iniciando Docker Desktop...
+if not exist "C:\Program Files\Docker\Docker\Docker Desktop.exe" (
+    echo [ERRO] Docker Desktop nao encontrado.
     pause
     exit /b 1
 )
+start "" "C:\Program Files\Docker\Docker\Docker Desktop.exe"
+set /a tentativas=0
+
+:espera_docker
+timeout /t 3 /nobreak >nul
+docker info >nul 2>&1
+if not errorlevel 1 goto docker_ok
+set /a tentativas+=1
+if %tentativas% lss 40 goto espera_docker
+echo [ERRO] Docker Desktop nao respondeu a tempo.
+pause
+exit /b 1
+
 :docker_ok
 echo [1/4] Docker ativo.
 
-echo [2/4] Subindo servicos com docker compose up -d (sem rebuild)...
+echo [2/4] Subindo servicos do SITE-DENNY...
 docker compose up -d
 if errorlevel 1 (
-    echo [ERRO] Falha ao executar "docker compose up -d".
+    echo [ERRO] Falha ao subir o container via docker compose up -d.
     pause
     exit /b 1
 )
 
 echo [3/4] Aguardando http://127.0.0.1:8790/health...
 set /a checks=0
+
 :espera_health
 powershell -NoProfile -Command "try { $r = Invoke-WebRequest -Uri 'http://127.0.0.1:8790/health' -UseBasicParsing -TimeoutSec 2; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }"
 if not errorlevel 1 goto health_ok
