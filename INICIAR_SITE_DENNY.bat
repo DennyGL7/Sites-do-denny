@@ -6,12 +6,13 @@ docker info >nul 2>&1
 if not errorlevel 1 goto docker_ok
 
 echo Iniciando Docker Desktop...
-if not exist "C:\Program Files\Docker\Docker\Docker Desktop.exe" (
-    echo [ERRO] Docker Desktop nao encontrado.
+if exist "C:\Users\Denny - PC\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe" (
+    start "" "C:\Users\Denny - PC\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe"
+) else (
+    echo [ERRO] Docker Desktop nao encontrado no caminho configurado.
     pause
     exit /b 1
 )
-start "" "C:\Program Files\Docker\Docker\Docker Desktop.exe"
 set /a tentativas=0
 
 :espera_docker
