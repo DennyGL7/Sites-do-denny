@@ -479,6 +479,32 @@
     .lead-title { font-weight: 700; font-size: 13.5px; color: var(--text); }
     .lead-meta { font-size: 12px; color: var(--muted); }
     .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+    .lead-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    .btn-local-build {
+      background: #EEF2FF;
+      color: #3730A3;
+      border-color: #C7D2FE;
+    }
+    .btn-local-build:hover:not(:disabled) {
+      background: #E0E7FF;
+      border-color: #A5B4FC;
+    }
+    .btn-cf-deploy {
+      background: #FFF7ED;
+      color: #9A3412;
+      border-color: #FDBA74;
+    }
+    .btn-cf-deploy:hover:not(:disabled) {
+      background: #FFEDD5;
+      border-color: #FB923C;
+    }
 
     .badge {
       font-size: 11px;
@@ -871,11 +897,27 @@
                 <div id="chat-lead-meta" style="font-size:12px; color:var(--muted);"></div>
               </div>
               <div class="chat-actions">
-                <a class="btn btn-primary" id="btn-view-demo" href="#" target="_blank" rel="noopener noreferrer">Ver Demo</a>
-                <button type="button" class="btn" id="btn-deploy-demo" disabled>Publicar / Atualizar Site</button>
+                <button type="button" class="btn btn-local-build" data-chat-action="generate-site" disabled title="Gera ou atualiza apenas os arquivos locais em sites/ (não publica na Cloudflare)">Gerar site</button>
+                <a class="btn btn-primary" id="btn-view-demo" href="#" target="_blank" rel="noopener noreferrer">Abrir demo</a>
+                <button type="button" class="btn btn-cf-deploy" id="btn-deploy-demo" disabled title="Publica a demonstração externamente no Cloudflare Pages">Publicar no Cloudflare</button>
                 <a class="btn" id="btn-wa-direct" href="#" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
                 <button type="button" class="btn btn-success" id="btn-toggle-pause">IA: Ligada</button>
               </div>
+            </div>
+
+            <div data-ig-intel="art-direction-bar" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 14px; border-bottom:1px solid var(--border); background:var(--surface-2); font-size:12px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <label style="font-size:12px; font-weight:700; color:var(--text);">Direção visual do site</label>
+                <select data-ig-intel="art-direction" style="min-width:190px; font-size:12px; padding:4px 8px;">
+                  <option value="">Automático</option>
+                  <option value="heritage">Heritage</option>
+                  <option value="street-dark">Street Dark</option>
+                  <option value="grooming-minimal">Grooming Minimal</option>
+                  <option value="industrial-craft">Industrial Craft</option>
+                </select>
+                <span data-ig-intel="art-direction-badge" style="font-size:11.5px; color:var(--muted);">Ativa: Automático</span>
+              </div>
+              <span data-ig-intel="art-direction-feedback" style="font-size:11.5px; color:var(--muted);"></span>
             </div>
 
             <div class="messages" id="messages-box" style="max-height:54vh; min-height:300px;"></div>
@@ -912,6 +954,196 @@
                   </form>
                 </div>
               </details>
+              <details data-ig-intel="panel" open style="border-top:1px solid var(--border); padding-top:8px;">
+                <summary style="cursor:pointer; font-size:12.5px; font-weight:700; color:var(--text); user-select:none;">
+                  Fotografias, Logomarca &amp; Instagram (Barbearia V3)
+                </summary>
+                <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px; font-size:12px;">
+                  <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <input type="text" data-ig-intel="input" placeholder="URL ou @handle oficial do Instagram..." style="flex:1; min-width:180px;">
+                    <a class="btn btn-sm" data-ig-intel="open-ig" href="#" target="_blank" rel="noopener noreferrer">Abrir Instagram</a>
+                    <button type="button" class="btn btn-sm" data-ig-intel="collect">Salvar / Coletar Instagram</button>
+                    <button type="button" class="btn btn-sm" data-ig-intel="load">Carregar Dossiê</button>
+                  </div>
+                  <div data-ig-intel="discovery" style="padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); display:flex; flex-direction:column; gap:6px;"></div>
+                  <div data-ig-intel="status" style="color:var(--muted);"></div>
+                  <div data-ig-intel="warning" hidden style="padding:8px 10px; border-radius:8px; background:#FEF3C7; border:1px solid #F59E0B; color:#92400E;"></div>
+                  <div data-ig-intel="dropzone" tabindex="0" style="display:flex; flex-direction:column; gap:8px; padding:10px; border:2px dashed var(--border); border-radius:10px; background:var(--surface-2); transition:border-color 0.15s ease, background 0.15s ease;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                      <strong>Fotografias da barbearia</strong>
+                      <span style="font-size:11px; color:var(--muted);">Cole um print (Ctrl+V), arraste arquivos aqui ou selecione do computador</span>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                      <input type="file" multiple accept=".jpg,.jpeg,.png,.webp" data-ig-intel="upload-files" hidden>
+                      <button type="button" class="btn btn-sm" data-ig-intel="pick-files">Selecionar arquivos</button>
+                      <select data-ig-intel="upload-category" title="Categoria padrão para novos itens">
+                        <option value="cortes">Categoria: Cortes</option>
+                        <option value="barbas">Categoria: Barbas</option>
+                        <option value="transformacoes">Categoria: Transformações</option>
+                        <option value="ambiente">Categoria: Ambiente</option>
+                        <option value="equipe">Categoria: Equipe</option>
+                        <option value="produtos">Categoria: Produtos</option>
+                        <option value="outros">Categoria: Outros</option>
+                        <option value="logo">Categoria: Logomarca</option>
+                      </select>
+                      <button type="button" class="btn btn-sm btn-primary" data-ig-intel="upload-btn" disabled>Importar fotografias</button>
+                    </div>
+                    <div data-ig-intel="queue" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(185px, 1fr)); gap:8px;"></div>
+                  </div>
+                  <div data-ig-intel="crop-modal" hidden style="position:fixed; inset:0; background:rgba(15,23,42,0.82); z-index:10000; display:none; align-items:center; justify-content:center; padding:16px;">
+                    <div style="background:var(--surface); border-radius:12px; padding:14px; max-width:92vw; max-height:92vh; width:640px; display:flex; flex-direction:column; gap:10px;">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <strong>Recortar fotografia (sem filtros ou alterações)</strong>
+                        <button type="button" class="btn btn-sm" data-ig-intel="crop-cancel">Cancelar</button>
+                      </div>
+                      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                        <span style="font-size:11px; color:var(--muted);">Proporção:</span>
+                        <button type="button" class="btn btn-sm" data-ig-crop-ratio="free">Livre</button>
+                        <button type="button" class="btn btn-sm" data-ig-crop-ratio="1:1">Quadrado 1:1</button>
+                        <button type="button" class="btn btn-sm" data-ig-crop-ratio="16:9">Horizontal 16:9</button>
+                        <button type="button" class="btn btn-sm" data-ig-crop-ratio="4:5">Retrato 4:5</button>
+                      </div>
+                      <canvas data-ig-intel="crop-canvas" width="560" height="360" style="width:100%; max-height:56vh; background:#0f172a; border-radius:8px; cursor:crosshair; touch-action:none;"></canvas>
+                      <div data-ig-intel="crop-info" style="font-size:11px; color:var(--muted);">Arraste sobre a imagem para ajustar a área de corte.</div>
+                      <div style="display:flex; justify-content:flex-end; gap:8px;">
+                        <button type="button" class="btn btn-sm btn-primary" data-ig-intel="crop-apply">Aplicar recorte</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div data-ig-intel="feedback" hidden style="padding:7px 10px; border-radius:8px; font-size:12px;"></div>
+                  <div data-ig-intel="photos" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:8px;"></div>
+                  <div data-ig-intel="lightbox" hidden style="position:fixed; inset:0; background:rgba(15,23,42,0.78); z-index:9999; display:none; align-items:center; justify-content:center; padding:20px;">
+                    <div style="background:var(--surface); border-radius:12px; padding:14px; max-width:90vw; max-height:90vh; display:flex; flex-direction:column; gap:10px; align-items:center;">
+                      <img data-ig-intel="lightbox-img" alt="Prévia ampliada" style="max-width:82vw; max-height:74vh; object-fit:contain; border-radius:8px;">
+                      <div data-ig-intel="lightbox-caption" style="font-size:12px; color:var(--muted);"></div>
+                      <button type="button" class="btn btn-sm" data-ig-intel="lightbox-close">Fechar</button>
+                    </div>
+                  </div>
+                  <div data-ig-intel="commercial" style="display:flex; flex-direction:column; gap:6px;"></div>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm btn-primary" data-ig-intel="save-review">Salvar Revisão</button>
+                    <button type="button" class="btn btn-sm" data-ig-intel="regen">Regerar Demo Localmente</button>
+                  </div>
+                </div>
+              </details>
+              <details data-v3-editor="panel" style="border-top:1px solid var(--border); padding-top:8px; margin-top:6px;">
+                <summary style="cursor:pointer; font-weight:600; font-size:12.5px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+                  <span>Editor de Conteúdo V3 (3 Camadas + AppBarber)</span>
+                  <span style="display:inline-flex; gap:6px; align-items:center;">
+                    <span class="badge" data-v3-editor="score-badge">Completude: -</span>
+                    <span class="badge" data-v3-editor="rev-badge">Rev #0</span>
+                    <span class="badge prop-pendente" data-v3-editor="dirty-badge" hidden>Alterações pendentes</span>
+                  </span>
+                </summary>
+                <div style="margin-top:8px; display:flex; flex-direction:column; gap:10px; font-size:12px;">
+                  <div data-v3-editor="tabs" style="display:flex; gap:4px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:6px;">
+                    <button type="button" class="btn btn-sm btn-primary" data-v3-tab="identity">1. Identidade</button>
+                    <button type="button" class="btn btn-sm" data-v3-tab="gallery">2. Galeria</button>
+                    <button type="button" class="btn btn-sm" data-v3-tab="services">3. Serviços</button>
+                    <button type="button" class="btn btn-sm" data-v3-tab="team">4. Equipe</button>
+                    <button type="button" class="btn btn-sm" data-v3-tab="products">5. Produtos</button>
+                    <button type="button" class="btn btn-sm" data-v3-tab="about">6. Sobre &amp; Contato</button>
+                    <button type="button" class="btn btn-sm" data-v3-tab="booking">7. Agendamento</button>
+                    <button type="button" class="btn btn-sm" data-v3-tab="diagnostics">8. Diagnóstico &amp; Histórico</button>
+                  </div>
+
+                  <div data-v3-editor="feedback" hidden style="padding:7px 10px; border-radius:8px; font-size:12px;"></div>
+
+                  <!-- Tab 1: Identidade -->
+                  <div data-v3-pane="identity" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;">
+                    <label>Nome exibido<input type="text" data-v3-field="identity.brandName" placeholder="Nome da barbearia"></label>
+                    <label>Slogan / Subtítulo curto<input type="text" data-v3-field="identity.slogan" placeholder="Ex.: Tradição desde 2017"></label>
+                    <label>Título principal (Hero)<input type="text" data-v3-field="identity.heroTitle" placeholder="Deixe vazio para usar o nome"></label>
+                    <label>Texto do botão principal<input type="text" data-v3-field="identity.primaryCtaText" placeholder="Ex.: Agendar no AppBarber"></label>
+                    <label>Texto do botão secundário<input type="text" data-v3-field="identity.secondaryCtaText" placeholder="Ex.: Ver serviços e estilos"></label>
+                    <label style="grid-column:1 / -1;">Descrição do Hero<textarea rows="2" data-v3-field="identity.heroSubtitle" placeholder="Resumo objetivo do atendimento..."></textarea></label>
+                  </div>
+
+                  <!-- Tab 2: Galeria -->
+                  <div data-v3-pane="gallery" hidden style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="color:var(--muted);">Renomeie, legende, categorize, reordene ou oculte fotos aprovadas (originais em <code>intel-raw/</code> nunca são apagados).</div>
+                    <div data-v3-editor="gallery-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                  </div>
+
+                  <!-- Tab 3: Serviços -->
+                  <div data-v3-pane="services" hidden style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                      <span style="color:var(--muted);">Preços e durações só aparecem quando preenchidos e confirmados.</span>
+                      <button type="button" class="btn btn-sm" data-v3-action="add-service">+ Adicionar serviço</button>
+                    </div>
+                    <div data-v3-editor="services-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                  </div>
+
+                  <!-- Tab 4: Equipe -->
+                  <div data-v3-pane="team" hidden style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                      <span style="color:var(--muted);">Somente profissionais reais identificados/aprovados.</span>
+                      <button type="button" class="btn btn-sm" data-v3-action="add-team">+ Adicionar profissional</button>
+                    </div>
+                    <div data-v3-editor="team-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                  </div>
+
+                  <!-- Tab 5: Produtos -->
+                  <div data-v3-pane="products" hidden style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                      <span style="color:var(--muted);">Produtos reais comercializados na unidade (separados de serviços).</span>
+                      <button type="button" class="btn btn-sm" data-v3-action="add-product">+ Adicionar produto</button>
+                    </div>
+                    <div data-v3-editor="products-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                  </div>
+
+                  <!-- Tab 6: Sobre, localização e contato -->
+                  <div data-v3-pane="about" hidden style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;">
+                    <label>Título da seção Sobre<input type="text" data-v3-field="about.title" placeholder="Ex.: Atendimento direto na unidade"></label>
+                    <label>Ano de fundação (se comprovado)<input type="text" data-v3-field="about.foundedYear" placeholder="Ex.: 2017"></label>
+                    <label style="grid-column:1 / -1;">Descrição institucional<textarea rows="2" data-v3-field="about.description" placeholder="Fatos reais da estrutura e atendimento..."></textarea></label>
+                    <label style="grid-column:1 / -1;">Endereço confirmado<input type="text" data-v3-field="location.address" placeholder="Rua, número, bairro, cidade"></label>
+                    <label>WhatsApp<input type="text" data-v3-field="location.whatsapp" placeholder="(81) 99999-9999"></label>
+                    <label>Instagram<input type="text" data-v3-field="location.instagram" placeholder="@usuario"></label>
+                    <label style="grid-column:1 / -1;">Horários confirmados<input type="text" data-v3-field="location.hoursSummary" placeholder="Ex.: Seg a Sáb 08h às 19h · Dom 08h às 12h"></label>
+                    <label style="grid-column:1 / -1;">Link Google Maps (opcional)<input type="url" data-v3-field="location.mapsUrl" placeholder="https://www.google.com/maps/..."></label>
+                  </div>
+
+                  <!-- Tab 7: Agendamento & AppBarber -->
+                  <div data-v3-pane="booking" hidden style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:flex-end;">
+                      <label style="flex:1; min-width:220px;">URL oficial AppBarber
+                        <input type="url" data-v3-field="booking.appbarberUrl" placeholder="https://sites.appbarber.com.br/suabarbearia">
+                      </label>
+                      <button type="button" class="btn btn-sm" data-v3-action="collect-appbarber">Coletar AppBarber</button>
+                      <button type="button" class="btn btn-sm" data-v3-action="apply-appbarber">Importar para Editor</button>
+                    </div>
+                    <div data-v3-editor="appbarber-status" style="color:var(--muted); font-size:11.5px;">Nenhuma coleta AppBarber executada para este lead.</div>
+                    <label>Texto padrão do CTA de agendamento<input type="text" data-v3-field="booking.ctaLabel" placeholder="Ex.: Agendar no AppBarber ↗"></label>
+                  </div>
+
+                  <!-- Tab 8: Diagnóstico e Histórico -->
+                  <div data-v3-pane="diagnostics" hidden style="display:flex; flex-direction:column; gap:8px;">
+                    <div data-v3-editor="completeness-box" style="display:flex; flex-direction:column; gap:4px;"></div>
+                    <div data-v3-editor="divergences-box" style="display:flex; flex-direction:column; gap:4px;"></div>
+                    <div style="font-weight:600; margin-top:4px;">Histórico de Revisões (Desfazer / Restaurar)</div>
+                    <div data-v3-editor="history-list" style="display:flex; flex-direction:column; gap:4px;"></div>
+                  </div>
+
+                  <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; border-top:1px solid var(--border); padding-top:8px;">
+                    <button type="button" class="btn btn-sm btn-primary" data-v3-action="save">Salvar edição</button>
+                    <button type="button" class="btn btn-sm" data-v3-action="preview">Pré-visualizar</button>
+                    <button type="button" class="btn btn-sm" data-v3-action="cancel">Cancelar alterações</button>
+                    <button type="button" class="btn btn-sm" data-v3-action="regen">Regerar Demo Localmente</button>
+                    <span style="font-size:11px; color:var(--muted);">Salvar/regerar localmente não publica na Cloudflare.</span>
+                  </div>
+                </div>
+              </details>
+
+              <div data-v3-editor="preview-modal" hidden style="position:fixed; inset:0; background:rgba(15,23,42,0.8); z-index:10010; display:none; align-items:center; justify-content:center; padding:16px;">
+                <div style="background:var(--surface); border-radius:12px; width:min(1180px, 95vw); height:88vh; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--border);">
+                  <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid var(--border);">
+                    <strong data-v3-editor="preview-title">Pré-visualização local (sem publicação)</strong>
+                    <button type="button" class="btn btn-sm" data-v3-action="close-preview">Fechar</button>
+                  </div>
+                  <iframe data-v3-editor="preview-frame" sandbox="" style="flex:1; width:100%; border:0; background:#fff;" title="Prévia do site V3"></iframe>
+                </div>
+              </div>
               <div class="notice" id="notice-box"></div>
             </div>
           </section>
@@ -1179,6 +1411,31 @@
     </div>
   </div>
 
+  <!-- Modal de Confirmação Explícita para Publicação Individual Cloudflare Pages -->
+  <div data-cf-pub="modal" hidden style="position:fixed; inset:0; z-index:999; background:rgba(15,15,24,0.65); display:none; align-items:center; justify-content:center; padding:16px;">
+    <div style="width:100%; max-width:500px; background:var(--surface, #fff); color:var(--text, #111); border-radius:14px; border:1px solid var(--border, #e2e8f0); box-shadow:0 24px 60px rgba(0,0,0,0.35); padding:22px; display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <strong style="font-size:16px;">Confirmar Publicação Individual (Cloudflare Pages)</strong>
+        <button type="button" class="btn btn-sm" data-cf-pub="close" aria-label="Fechar modal">✕</button>
+      </div>
+      <div style="font-size:13px; color:var(--muted, #475569); line-height:1.5;">
+        A publicação automática/em lote permanece bloqueada (<code>AUTO_PUBLISH_CLOUDFLARE=false</code>). Ao confirmar abaixo, apenas este site será publicado manualmente:
+      </div>
+      <div style="background:rgba(128,97,217,0.08); border:1px solid var(--border, #e2e8f0); border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:6px; font-size:13px;">
+        <div><strong>Estabelecimento:</strong> <span data-cf-pub="name">Carregando...</span></div>
+        <div><strong>Diretório exato:</strong> <code data-cf-pub="dir">Carregando...</code></div>
+        <div><strong>Projeto Pages:</strong> <code data-cf-pub="project">Carregando...</code></div>
+      </div>
+      <div data-cf-pub="env-note" style="font-size:12px; color:var(--muted, #475569);"></div>
+      <div data-cf-pub="status" class="notice" style="margin:0;"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:4px;">
+        <button type="button" class="btn btn-sm" data-cf-pub="cancel">Cancelar</button>
+        <button type="button" class="btn btn-sm" data-cf-pub="dryrun" disabled>Validar Staging (Dry-Run)</button>
+        <button type="button" class="btn btn-primary" data-cf-pub="confirm" disabled>Confirmar Publicação no Cloudflare</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const state = {
       leads: [],
@@ -1335,6 +1592,87 @@
       });
     }
 
+    const generatingLeads = new Set();
+
+    async function generateDemoForLead(leadId, triggerBtn = null) {
+      if (!leadId || generatingLeads.has(leadId)) return;
+      const lead = state.leads.find((l) => l.id === leadId) || (state.selectedLead?.id === leadId ? state.selectedLead : null);
+      const hasExistingDemo = Boolean(lead?.demo_url);
+      if (hasExistingDemo) {
+        const label = lead?.nome || leadId;
+        const confirmed = window.confirm(
+          `Já existe uma demonstração gerada para "${label}" (${lead.demo_url}).\n\nDeseja regenerar e atualizar os arquivos locais em sites/? (Isso não publica na Cloudflare.)`
+        );
+        if (!confirmed) return;
+      }
+
+      generatingLeads.add(leadId);
+      const relatedButtons = [
+        triggerBtn,
+        ...document.querySelectorAll(`[data-lead-action="generate-site"][data-lead-id="${CSS.escape(leadId)}"]`),
+        ...(state.selectedId === leadId
+          ? [document.querySelector('[data-chat-action="generate-site"]'), $("btn-generate-demo")]
+          : []),
+      ].filter((el, idx, arr) => el && arr.indexOf(el) === idx);
+
+      for (const btn of relatedButtons) {
+        btn.disabled = true;
+        btn.dataset.loading = "1";
+        btn.textContent = "Gerando...";
+      }
+      setNotice(`Gerando site local para "${lead?.nome || leadId}"...`);
+
+      try {
+        const res = await api(`/api/leads/${encodeURIComponent(leadId)}/demo/generate`, {
+          method: "POST",
+          body: "{}",
+        });
+        if (res && res.ok) {
+          const demoUrl = res.demoUrl || res.lead?.demo_url || lead?.demo_url || "";
+          const idx = state.leads.findIndex((l) => l.id === leadId);
+          if (idx >= 0) {
+            state.leads[idx] = {
+              ...state.leads[idx],
+              ...(res.lead || {}),
+              demo_url: demoUrl,
+              demo_status: res.lead?.demo_status || "criada",
+            };
+          }
+          if (state.selectedLead && state.selectedLead.id === leadId) {
+            state.selectedLead = {
+              ...state.selectedLead,
+              ...(res.lead || {}),
+              demo_url: demoUrl,
+              demo_status: res.lead?.demo_status || "criada",
+            };
+          }
+          setNotice(`Site gerado localmente para "${lead?.nome || leadId}" em ${demoUrl}. Clique em "Abrir demo" para visualizar.`);
+          await refreshAll();
+        } else {
+          const detail = res?.message || res?.error || "Falha ao gerar demonstração.";
+          setNotice(`Erro ao gerar site de "${lead?.nome || leadId}": ${detail}`);
+        }
+      } catch (err) {
+        setNotice(`Erro ao gerar site de "${lead?.nome || leadId}": ${err?.message || "Falha de comunicação com o servidor."}`);
+      } finally {
+        generatingLeads.delete(leadId);
+        for (const btn of relatedButtons) {
+          delete btn.dataset.loading;
+          btn.disabled = false;
+          const refreshedLead = state.leads.find((l) => l.id === leadId);
+          btn.textContent = refreshedLead?.demo_url ? "Regenerar site" : "Gerar site";
+        }
+        renderLeads();
+        if (state.selectedId === leadId && state.selectedLead) {
+          const chatGenBtn = document.querySelector('[data-chat-action="generate-site"]');
+          if (chatGenBtn) {
+            chatGenBtn.disabled = false;
+            chatGenBtn.textContent = state.selectedLead?.demo_url ? "Regenerar site" : "Gerar site";
+          }
+        }
+      }
+    }
+
     function renderLeads() {
       const box = $("leads-list");
       box.replaceChildren();
@@ -1342,10 +1680,21 @@
       $("leads-count").textContent = `${visible.length}/${state.leads.length}`;
 
       for (const lead of visible) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "lead-card" + (lead.id === state.selectedId ? " active" : "");
-        btn.addEventListener("click", () => selectLead(lead.id));
+        const card = document.createElement("div");
+        card.className = "lead-card" + (lead.id === state.selectedId ? " active" : "");
+        card.setAttribute("role", "button");
+        card.tabIndex = 0;
+        card.addEventListener("click", (ev) => {
+          if (ev.target && ev.target.closest(".lead-card-actions")) return;
+          selectLead(lead.id);
+        });
+        card.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            if (ev.target && ev.target.closest(".lead-card-actions")) return;
+            ev.preventDefault();
+            selectLead(lead.id);
+          }
+        });
 
         const title = document.createElement("div");
         title.className = "lead-title";
@@ -1389,8 +1738,38 @@
           badges.appendChild(b);
         }
 
-        btn.append(title, meta, badges);
-        box.appendChild(btn);
+        const actions = document.createElement("div");
+        actions.className = "lead-card-actions";
+
+        const genBtn = document.createElement("button");
+        genBtn.type = "button";
+        genBtn.className = "btn btn-sm btn-local-build";
+        genBtn.dataset.leadAction = "generate-site";
+        genBtn.dataset.leadId = lead.id;
+        const isGenerating = generatingLeads.has(lead.id);
+        genBtn.disabled = isGenerating;
+        genBtn.textContent = isGenerating ? "Gerando..." : (lead.demo_url ? "Regenerar site" : "Gerar site");
+        genBtn.title = "Gera ou atualiza apenas os arquivos locais em sites/ (não publica na Cloudflare)";
+        genBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          generateDemoForLead(lead.id, genBtn);
+        });
+        actions.appendChild(genBtn);
+
+        if (lead.demo_url) {
+          const openLink = document.createElement("a");
+          openLink.href = lead.demo_url;
+          openLink.target = "_blank";
+          openLink.rel = "noopener noreferrer";
+          openLink.className = "btn btn-sm btn-primary";
+          openLink.dataset.leadAction = "open-demo";
+          openLink.textContent = "Abrir demo";
+          openLink.addEventListener("click", (ev) => ev.stopPropagation());
+          actions.appendChild(openLink);
+        }
+
+        card.append(title, meta, badges, actions);
+        box.appendChild(card);
       }
     }
 
@@ -1475,9 +1854,10 @@
 
       const demoBtn = $("btn-view-demo");
       const deployBtn = $("btn-deploy-demo");
+      const chatGenBtn = document.querySelector('[data-chat-action="generate-site"]');
       if (lead?.demo_url) {
         demoBtn.href = lead.demo_url;
-        demoBtn.textContent = "Ver Demo";
+        demoBtn.textContent = "Abrir demo";
         demoBtn.style.opacity = "1";
         demoBtn.style.pointerEvents = "auto";
       } else {
@@ -1486,11 +1866,16 @@
         demoBtn.style.opacity = "0.45";
         demoBtn.style.pointerEvents = "none";
       }
+      if (chatGenBtn) {
+        const isGenerating = lead ? generatingLeads.has(lead.id) : false;
+        chatGenBtn.disabled = !lead || isGenerating;
+        chatGenBtn.textContent = isGenerating ? "Gerando..." : (lead?.demo_url ? "Regenerar site" : "Gerar site");
+      }
       if (deployBtn) {
         deployBtn.dataset.slug = lead?.id || "";
         deployBtn.disabled = !lead;
         if (!deployBtn.dataset.loading) {
-          deployBtn.textContent = "Publicar / Atualizar Site";
+          deployBtn.textContent = "Publicar no Cloudflare";
         }
       }
 
@@ -1753,6 +2138,39 @@
       const data = await api(`/api/leads/${encodeURIComponent(id)}/messages`);
       if (data.ok) {
         renderLeadDetail(data.lead, data.messages);
+        const panel = igEl("panel");
+        const isBarber = !data.lead?.niche || data.lead.niche === "barbearia";
+        if (panel && isBarber) {
+          panel.open = true;
+        }
+        clearPendingQueue();
+        if (igEl("input")) {
+          igEl("input").value = data.lead?.instagram || "";
+        }
+        const artBar = igEl("art-direction-bar");
+        if (artBar) artBar.style.display = isBarber ? "flex" : "none";
+        if (igEl("art-direction")) {
+          igEl("art-direction").value = data.lead?.art_direction || "";
+        }
+        updateArtDirectionBadge(data.lead?.art_direction || "", data.inferredArtDirection || "");
+        if (igEl("art-direction-feedback")) igEl("art-direction-feedback").textContent = "";
+        updateOpenInstagramLink(data.lead?.instagram || "");
+        currentIgDiscovery = null;
+        currentIgDossier = null;
+        currentIgSearching = false;
+        try {
+          const discoverParam = isBarber ? "?discover=1" : "";
+          const intelRes = await api(`/api/leads/${encodeURIComponent(id)}/intel${discoverParam}`);
+          if (intelRes.ok) {
+            renderIgDossier(intelRes.dossier);
+            renderIgDiscovery(intelRes.discovery || intelRes.dossier?.discovery || null, intelRes.dossier, data.lead);
+          }
+        } catch {
+          // Non-fatal if intel endpoint is unavailable
+        }
+        if (isBarber && typeof loadV3SiteEditor === "function") {
+          loadV3SiteEditor(id);
+        }
       }
     }
 
@@ -2001,63 +2419,1379 @@
       await refreshAll();
     });
 
-    $("btn-generate-demo").addEventListener("click", async () => {
+    document.querySelector('[data-chat-action="generate-site"]')?.addEventListener("click", async (ev) => {
       if (!state.selectedId) return;
-      setNotice("Gerando demonstração...");
+      await generateDemoForLead(state.selectedId, ev.currentTarget);
+    });
+
+    $("btn-generate-demo").addEventListener("click", async (ev) => {
+      if (!state.selectedId) return;
+      await generateDemoForLead(state.selectedId, ev.currentTarget);
+    });
+
+    let pendingCfPublish = null;
+    const cfPubEl = (key) => document.querySelector(`[data-cf-pub="${key}"]`);
+
+    function closeCfPublishModal() {
+      const modal = cfPubEl("modal");
+      if (modal) {
+        modal.setAttribute("hidden", "");
+        modal.style.display = "none";
+      }
+      pendingCfPublish = null;
+      const confirmBtn = cfPubEl("confirm");
+      const dryBtn = cfPubEl("dryrun");
+      if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = "Confirmar Publicação no Cloudflare";
+      }
+      if (dryBtn) dryBtn.disabled = true;
+    }
+
+    async function openManualCloudflarePublishModal(leadId) {
+      if (!leadId) {
+        setNotice("Selecione um lead antes de publicar.");
+        return;
+      }
+      const btn = $("btn-deploy-demo");
+      const modal = cfPubEl("modal");
+      const confirmBtn = cfPubEl("confirm");
+      const dryBtn = cfPubEl("dryrun");
+
+      pendingCfPublish = null;
+      cfPubEl("name").textContent = "Carregando...";
+      cfPubEl("dir").textContent = "Carregando...";
+      cfPubEl("project").textContent = "Carregando...";
+      cfPubEl("env-note").textContent = "";
+      cfPubEl("status").textContent = "Validando diretório e obtendo autorização no servidor...";
+      if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = "Confirmar Publicação no Cloudflare";
+      }
+      if (dryBtn) dryBtn.disabled = true;
+      if (modal) {
+        modal.removeAttribute("hidden");
+        modal.style.display = "flex";
+      }
+
+      if (btn) {
+        btn.dataset.loading = "1";
+        btn.disabled = true;
+        btn.textContent = "Preparando...";
+      }
+      try {
+        const prep = await api(`/api/leads/${encodeURIComponent(leadId)}/demo/publish-prepare`, {
+          method: "POST",
+          body: "{}",
+        });
+        const hasAllFields = Boolean(
+          prep &&
+          prep.ok &&
+          String(prep.confirmToken || "").trim() &&
+          String(prep.nome || "").trim() &&
+          String(prep.relativeDir || "").trim() &&
+          String(prep.projectName || "").trim()
+        );
+        if (!hasAllFields) {
+          const errMsg = prep?.message || prep?.error || "Resposta incompleta da pré-autorização.";
+          cfPubEl("name").textContent = "-";
+          cfPubEl("dir").textContent = "-";
+          cfPubEl("project").textContent = "-";
+          cfPubEl("status").textContent = `Bloqueado: ${errMsg}`;
+          if (confirmBtn) confirmBtn.disabled = true;
+          if (dryBtn) dryBtn.disabled = true;
+          setNotice(`Bloqueado: ${errMsg}`);
+          return;
+        }
+        pendingCfPublish = prep;
+        cfPubEl("name").textContent = prep.nome;
+        cfPubEl("dir").textContent = prep.relativeDir;
+        cfPubEl("project").textContent = prep.projectName;
+        cfPubEl("env-note").textContent = prep.cloudflareConfigured
+          ? "Credenciais Cloudflare detectadas no ambiente. Autorização de uso único válida por 2 minutos."
+          : "Credenciais Cloudflare não configuradas no ambiente: use Validar Staging (Dry-Run) ou configure as variáveis antes de publicar.";
+        cfPubEl("status").textContent = "";
+        if (dryBtn) dryBtn.disabled = false;
+        if (confirmBtn) confirmBtn.disabled = !prep.cloudflareConfigured;
+        setNotice("");
+      } catch (err) {
+        cfPubEl("name").textContent = "-";
+        cfPubEl("dir").textContent = "-";
+        cfPubEl("project").textContent = "-";
+        cfPubEl("status").textContent = `Erro ao preparar publicação: ${err.message}`;
+        if (confirmBtn) confirmBtn.disabled = true;
+        if (dryBtn) dryBtn.disabled = true;
+        setNotice(`Erro ao preparar publicação: ${err.message}`);
+      } finally {
+        if (btn) {
+          delete btn.dataset.loading;
+          btn.disabled = !state.selectedId;
+          btn.textContent = "Publicar no Cloudflare";
+        }
+      }
+    }
+
+    cfPubEl("close")?.addEventListener("click", closeCfPublishModal);
+    cfPubEl("cancel")?.addEventListener("click", closeCfPublishModal);
+
+    cfPubEl("dryrun")?.addEventListener("click", async () => {
+      if (!pendingCfPublish) return;
+      const dryBtn = cfPubEl("dryrun");
+      dryBtn.disabled = true;
+      cfPubEl("status").textContent = "Validando staging Cloudflare Pages...";
+      try {
+        const res = await api(`/api/leads/${encodeURIComponent(pendingCfPublish.leadId)}/demo/publish`, {
+          method: "POST",
+          body: JSON.stringify({ dryRun: true }),
+        });
+        cfPubEl("status").textContent = res.ok
+          ? (res.message || "Staging validado localmente!")
+          : `Erro Cloudflare: ${res.message || res.error}`;
+      } catch (err) {
+        cfPubEl("status").textContent = `Erro: ${err.message}`;
+      } finally {
+        dryBtn.disabled = false;
+      }
+    });
+
+    cfPubEl("confirm")?.addEventListener("click", async () => {
+      if (!pendingCfPublish) return;
+      const confirmBtn = cfPubEl("confirm");
+      const dryBtn = cfPubEl("dryrun");
+      confirmBtn.disabled = true;
+      if (dryBtn) dryBtn.disabled = true;
+      confirmBtn.textContent = "Publicando na Cloudflare...";
+      cfPubEl("status").textContent = `Enviando ${pendingCfPublish.relativeDir} para Cloudflare Pages...`;
+      try {
+        const res = await api(`/api/leads/${encodeURIComponent(pendingCfPublish.leadId)}/demo/publish`, {
+          method: "POST",
+          body: JSON.stringify({ dryRun: false, confirmToken: pendingCfPublish.confirmToken }),
+        });
+        if (res.ok && res.publicUrl) {
+          setNotice(`Site publicado no ar: ${res.publicUrl}`);
+          closeCfPublishModal();
+          await refreshAll();
+        } else {
+          cfPubEl("status").textContent = `Erro ao publicar: ${res.message || res.error}`;
+          setNotice(`Erro ao publicar: ${res.message || res.error}`);
+          confirmBtn.textContent = "Tentar novamente";
+        }
+      } catch (err) {
+        cfPubEl("status").textContent = `Erro ao publicar: ${err.message}`;
+        setNotice(`Erro ao publicar: ${err.message}`);
+      } finally {
+        if (dryBtn) dryBtn.disabled = false;
+      }
+    });
+
+    $("btn-publish-dryrun").addEventListener("click", async () => {
+      await openManualCloudflarePublishModal(state.selectedId);
+    });
+
+    $("btn-deploy-demo").addEventListener("click", async () => {
+      await openManualCloudflarePublishModal(state.selectedId);
+    });
+
+    const igEl = (k) => document.querySelector(`[data-ig-intel="${k}"]`);
+    let currentIgDossier = null;
+    let currentIgDiscovery = null;
+    let currentIgSearching = false;
+    const igObjectUrls = new Map();
+
+    function validateAndNormalizeIgClient(rawInput) {
+      const raw = String(rawInput || "").trim();
+      if (!raw) return { ok: false, empty: true, message: "" };
+      if (/^@[a-z0-9._]{2,35}$/i.test(raw) && !raw.includes("..")) {
+        const handle = raw.slice(1).toLowerCase();
+        return { ok: true, handle: `@${handle}`, url: `https://www.instagram.com/${handle}/` };
+      }
+      if (/^[a-z0-9._]{2,35}$/i.test(raw) && !raw.includes("..") && !/^(www\.)?instagram\.com$/i.test(raw)) {
+        const handle = raw.toLowerCase();
+        return { ok: true, handle: `@${handle}`, url: `https://www.instagram.com/${handle}/` };
+      }
+      try {
+        const withScheme = /^(www\.)?instagram\.com\//i.test(raw) ? `https://${raw}` : raw;
+        const u = new URL(withScheme);
+        if (!/(^|\.)instagram\.com$/i.test(u.hostname.toLowerCase())) {
+          return { ok: false, empty: false, message: "O link informado não pertence ao domínio instagram.com." };
+        }
+        const seg = u.pathname.split("/").filter(Boolean)[0] || "";
+        if (!seg) {
+          return { ok: false, empty: false, message: "Informe o @usuário após instagram.com/." };
+        }
+        if (/^(p|reel|reels|tv|stories|explore|accounts|direct|share)$/i.test(seg)) {
+          return { ok: false, empty: false, message: `Links de /${seg}/ não são perfis. Informe a URL do perfil (ex.: instagram.com/suabarbearia).` };
+        }
+        if (!/^[a-z0-9._]{2,35}$/i.test(seg) || seg.includes("..")) {
+          return { ok: false, empty: false, message: "Nome de usuário inválido no link do Instagram." };
+        }
+        const cleanHandle = seg.toLowerCase();
+        return { ok: true, handle: `@${cleanHandle}`, url: `https://www.instagram.com/${cleanHandle}/` };
+      } catch {
+        return { ok: false, empty: false, message: "Formato inválido. Use @usuario, usuario ou https://www.instagram.com/usuario/." };
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    async function confirmIgProfileChoice({ instagram, profileName = "", avatarUrl = "" }) {
+      if (!state.selectedId) return;
+      setIgFeedback(`Confirmando perfil ${instagram}...`, "info");
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/collect`, {
+        method: "POST",
+        body: JSON.stringify({ instagram, profileName, avatarUrl, confirmOnly: true }),
+      });
+      if (res.ok) {
+        if (res.lead && state.selectedLead && state.selectedLead.id === res.lead.id) {
+          state.selectedLead = res.lead;
+        }
+        const idx = state.leads.findIndex((l) => l.id === state.selectedId);
+        if (idx >= 0 && res.lead) state.leads[idx] = res.lead;
+        if (igEl("input")) igEl("input").value = res.lead?.instagram || instagram;
+        updateOpenInstagramLink(res.lead?.instagram || instagram);
+        renderIgDossier(res.dossier);
+        renderIgDiscovery(res.dossier?.discovery || null, res.dossier, res.lead || state.selectedLead);
+        setIgFeedback(`Perfil ${res.lead?.instagram || instagram} confirmado com sucesso.`, "success");
+        setNotice(`Perfil ${res.lead?.instagram || instagram} confirmado para este lead.`);
+      } else {
+        setIgFeedback(`Erro ao confirmar perfil: ${res.message || res.error}`, "error");
+      }
+    }
+
+    async function manageIgDiscovery(action, handle = "") {
+      if (!state.selectedId) return;
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/discovery-manage`, {
+        method: "POST",
+        body: JSON.stringify({ action, handle }),
+      });
+      if (res.ok) {
+        currentIgDossier = res.dossier || currentIgDossier;
+        currentIgDiscovery = res.discovery || null;
+        renderIgDiscovery(currentIgDiscovery, currentIgDossier, state.selectedLead);
+        if (action === "dismiss") setIgFeedback(`Candidato ${handle} descartado para este lead.`, "info");
+        if (action === "clear") setIgFeedback("Resultados da pesquisa limpos.", "info");
+        if (action === "restore_dismissed") setIgFeedback("Histórico de descartados restaurado.", "info");
+      } else {
+        setIgFeedback(`Erro ao atualizar candidatos: ${res.message || res.error}`, "error");
+      }
+    }
+
+    async function runIgDiscovery(force = false) {
+      if (!state.selectedId || currentIgSearching) return;
+      currentIgSearching = true;
+      renderIgDiscovery(currentIgDiscovery, currentIgDossier, state.selectedLead);
+      try {
+        const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/discover-instagram`, {
+          method: "POST",
+          body: JSON.stringify({ force: Boolean(force) }),
+        });
+        currentIgSearching = false;
+        if (res.ok) {
+          currentIgDossier = res.dossier || currentIgDossier;
+          currentIgDiscovery = res.discovery || null;
+          renderIgDiscovery(currentIgDiscovery, currentIgDossier, state.selectedLead);
+        } else {
+          currentIgDiscovery = {
+            status: "search_error",
+            reason: `Não foi possível pesquisar agora: ${res.message || res.error}`,
+            candidates: [],
+          };
+          renderIgDiscovery(currentIgDiscovery, currentIgDossier, state.selectedLead);
+        }
+      } catch (err) {
+        currentIgSearching = false;
+        currentIgDiscovery = {
+          status: "search_error",
+          reason: `Falha de comunicação ao pesquisar: ${err.message || err}`,
+          candidates: [],
+        };
+        renderIgDiscovery(currentIgDiscovery, currentIgDossier, state.selectedLead);
+      }
+    }
+
+    function renderIgDiscovery(discovery, dossier, lead) {
+      currentIgDiscovery = discovery || null;
+      const box = igEl("discovery");
+      if (!box) return;
+      box.replaceChildren();
+
+      const confirmedHandle = (dossier?.profile?.confirmed && dossier?.profile?.handle) || lead?.instagram || "";
+      const manualRaw = igEl("input")?.value?.trim() || "";
+      const manualCheck = validateAndNormalizeIgClient(manualRaw);
+      const isEditingDifferentManual = Boolean(
+        manualRaw && (!confirmedHandle || (manualCheck.ok && manualCheck.handle.toLowerCase() !== confirmedHandle.toLowerCase()) || !manualCheck.ok)
+      );
+
+      let visualState = "idle";
+      if (currentIgSearching) {
+        visualState = "searching";
+      } else if (isEditingDifferentManual) {
+        visualState = "manual_pending";
+      } else if (confirmedHandle) {
+        visualState = "confirmed";
+      } else if (discovery?.status === "cleared") {
+        visualState = "cleared";
+      } else if (["search_error", "search_blocked", "network_timeout", "network_error", "extraction_failed"].includes(discovery?.status)) {
+        visualState = discovery.status === "network_error" ? "search_error" : discovery.status;
+      } else if (discovery?.status === "no_results") {
+        visualState = "no_results";
+      } else if (Array.isArray(discovery?.candidates) && discovery.candidates.length > 0) {
+        visualState = "unconfirmed_candidates";
+      }
+      box.dataset.igState = visualState;
+
+      const header = document.createElement("div");
+      header.style.cssText = "display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;";
+      const titleWrap = document.createElement("div");
+      titleWrap.style.cssText = "display:flex; align-items:center; gap:6px; flex-wrap:wrap;";
+      const hTitle = document.createElement("strong");
+      hTitle.textContent = "Descoberta & Confirmação de Instagram";
+      titleWrap.appendChild(hTitle);
+
+      const stateBadges = {
+        idle: ["Aguardando pesquisa", ""],
+        searching: ["Pesquisando...", "prop-pendente"],
+        unconfirmed_candidates: ["Candidatos não confirmados", "prop-pendente"],
+        no_results: ["Sem resultados", ""],
+        search_error: ["Erro na pesquisa", "prop-pendente"],
+        search_blocked: ["Provedor bloqueado", "prop-pendente"],
+        network_timeout: ["Timeout na pesquisa", "prop-pendente"],
+        manual_pending: ["Instagram informado manualmente", "prop-pendente"],
+        confirmed: ["Instagram confirmado", "prop-aprovada"],
+        cleared: ["Pesquisa limpa", ""],
+      };
+      const [badgeLabel, badgeCls] = stateBadges[visualState] || stateBadges.idle;
+      const stateBadge = document.createElement("span");
+      stateBadge.className = `badge ${badgeCls}`.trim();
+      stateBadge.dataset.igIntel = "state-badge";
+      stateBadge.textContent = badgeLabel;
+      titleWrap.appendChild(stateBadge);
+      header.appendChild(titleWrap);
+
+      const headerActions = document.createElement("div");
+      headerActions.style.cssText = "display:flex; gap:6px; flex-wrap:wrap;";
+
+      if (visualState === "unconfirmed_candidates") {
+        const clearAllBtn = document.createElement("button");
+        clearAllBtn.type = "button";
+        clearAllBtn.className = "btn btn-sm";
+        clearAllBtn.dataset.igIntel = "discover-clear";
+        clearAllBtn.textContent = "Limpar resultados";
+        clearAllBtn.addEventListener("click", () => manageIgDiscovery("clear"));
+        headerActions.appendChild(clearAllBtn);
+      }
+
+      const dismissedCount = Array.isArray(discovery?.dismissedHandles) ? discovery.dismissedHandles.length : 0;
+      if (dismissedCount > 0 && !currentIgSearching && visualState !== "confirmed" && visualState !== "manual_pending") {
+        const restoreBtn = document.createElement("button");
+        restoreBtn.type = "button";
+        restoreBtn.className = "btn btn-sm";
+        restoreBtn.dataset.igIntel = "discover-restore";
+        restoreBtn.textContent = `Restaurar descartados (${dismissedCount})`;
+        restoreBtn.addEventListener("click", () => manageIgDiscovery("restore_dismissed"));
+        headerActions.appendChild(restoreBtn);
+      }
+
+      if (visualState !== "confirmed" && visualState !== "manual_pending") {
+        const retryBtn = document.createElement("button");
+        retryBtn.type = "button";
+        retryBtn.className = "btn btn-sm";
+        retryBtn.dataset.igIntel = "discover-retry";
+        retryBtn.disabled = currentIgSearching;
+        retryBtn.textContent = currentIgSearching ? "Buscando..." : (visualState === "idle" ? "Buscar perfis" : "Buscar novamente");
+        retryBtn.addEventListener("click", () => runIgDiscovery(true));
+        headerActions.appendChild(retryBtn);
+      }
+
+      header.appendChild(headerActions);
+      box.appendChild(header);
+
+      if (visualState === "searching") {
+        const loading = document.createElement("div");
+        loading.style.cssText = "color:var(--muted); font-size:12px;";
+        loading.textContent = "Consultando fontes públicas compatíveis para este estabelecimento...";
+        box.appendChild(loading);
+        return;
+      }
+
+      if (visualState === "manual_pending") {
+        const manBox = document.createElement("div");
+        manBox.style.cssText = "display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2);";
+        const info = document.createElement("div");
+        info.style.cssText = "display:flex; flex-direction:column; gap:2px; min-width:200px; flex:1;";
+        if (manualCheck.ok) {
+          info.innerHTML = `<div><strong>Perfil manual pronto para confirmação:</strong> <span>${escapeHtml(manualCheck.handle)}</span></div>` +
+            `<div style="font-size:11px; color:var(--muted);">URL normalizada: <a href="${escapeHtml(manualCheck.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(manualCheck.url)}</a> (os candidatos automáticos foram ocultados; ainda não confirmado).</div>`;
+        } else {
+          info.innerHTML = `<div style="color:#b91c1c;"><strong>Formato inválido:</strong> ${escapeHtml(manualCheck.message)}</div>` +
+            `<div style="font-size:11px; color:var(--muted);">Corrija ou limpe o campo acima para prosseguir.</div>`;
+        }
+
+        const acts = document.createElement("div");
+        acts.style.cssText = "display:flex; gap:6px; flex-wrap:wrap;";
+        const clearInputBtn = document.createElement("button");
+        clearInputBtn.type = "button";
+        clearInputBtn.className = "btn btn-sm";
+        clearInputBtn.dataset.igIntel = "manual-clear";
+        clearInputBtn.textContent = "Limpar campo";
+        clearInputBtn.addEventListener("click", () => {
+          if (igEl("input")) igEl("input").value = "";
+          updateOpenInstagramLink("");
+          renderIgDiscovery(currentIgDiscovery, currentIgDossier, state.selectedLead);
+        });
+
+        const confManualBtn = document.createElement("button");
+        confManualBtn.type = "button";
+        confManualBtn.className = "btn btn-sm btn-primary";
+        confManualBtn.dataset.igIntel = "confirm-manual";
+        confManualBtn.disabled = !manualCheck.ok;
+        confManualBtn.textContent = "Confirmar Instagram informado";
+        confManualBtn.addEventListener("click", () => {
+          if (!manualCheck.ok) return;
+          confirmIgProfileChoice({ instagram: manualCheck.handle });
+        });
+
+        acts.append(clearInputBtn, confManualBtn);
+        manBox.append(info, acts);
+        box.appendChild(manBox);
+        return;
+      }
+
+      if (visualState === "confirmed") {
+        const normUrl = normalizeIgUrlForBrowser(confirmedHandle);
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;";
+        const left = document.createElement("div");
+        left.innerHTML = `<strong>${escapeHtml(dossier?.profile?.profileName || lead?.nome || confirmedHandle)}</strong> · <span>${escapeHtml(confirmedHandle)}</span>`;
+        const right = document.createElement("div");
+        right.style.cssText = "display:flex; gap:6px; flex-wrap:wrap;";
+        if (normUrl) {
+          const openA = document.createElement("a");
+          openA.href = normUrl;
+          openA.target = "_blank";
+          openA.rel = "noopener noreferrer";
+          openA.className = "btn btn-sm btn-primary";
+          openA.textContent = "Abrir Instagram";
+          right.appendChild(openA);
+        }
+        const changeBtn = document.createElement("button");
+        changeBtn.type = "button";
+        changeBtn.className = "btn btn-sm";
+        changeBtn.dataset.igIntel = "change-ig";
+        changeBtn.textContent = "Alterar / Substituir perfil";
+        changeBtn.addEventListener("click", async () => {
+          const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/collect`, {
+            method: "POST",
+            body: JSON.stringify({ clear: true }),
+          });
+          if (res.ok) {
+            if (state.selectedLead) state.selectedLead = res.lead;
+            currentIgDossier = res.dossier || currentIgDossier;
+            if (igEl("input")) igEl("input").value = "";
+            updateOpenInstagramLink("");
+            await runIgDiscovery(true);
+          }
+        });
+        right.appendChild(changeBtn);
+        row.append(left, right);
+        box.appendChild(row);
+        return;
+      }
+
+      if (visualState === "idle" || visualState === "cleared" || visualState === "no_results" || visualState === "search_error" || visualState === "search_blocked" || visualState === "network_timeout") {
+        const empty = document.createElement("div");
+        empty.style.cssText = "color:var(--muted); font-size:12px; display:flex; flex-direction:column; gap:4px;";
+        const msg = document.createElement("span");
+        if (visualState === "idle") {
+          msg.textContent = "Clique em \"Buscar perfis\" para pesquisar ou informe o @usuário/URL no campo acima.";
+        } else if (visualState === "cleared") {
+          msg.textContent = discovery?.reason || "Resultados limpos. Clique em \"Buscar novamente\" ou informe o Instagram manualmente acima.";
+        } else if (visualState === "search_error" || visualState === "search_blocked" || visualState === "network_timeout") {
+          msg.style.color = "#b45309";
+          msg.textContent = `${discovery?.reason || "Falha técnica no provedor de busca."} Isso não significa que a barbearia não tenha Instagram — informe o @usuário ou URL manualmente acima.`;
+        } else {
+          msg.textContent = discovery?.reason || "Nenhum perfil oficial compatível encontrado nas fontes públicas consultadas. Informe manualmente acima.";
+        }
+        empty.appendChild(msg);
+        box.appendChild(empty);
+        return;
+      }
+
+      const candidates = discovery?.candidates || [];
+      const listEl = document.createElement("div");
+      listEl.style.cssText = "display:flex; flex-direction:column; gap:6px;";
+      for (const cand of candidates) {
+        const card = document.createElement("div");
+        card.dataset.igCandidate = cand.handle;
+        card.style.cssText = "display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:6px 8px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2);";
+
+        const left = document.createElement("div");
+        left.style.cssText = "display:flex; align-items:center; gap:8px; min-width:200px; flex:1;";
+
+        const avatarWrap = document.createElement("div");
+        avatarWrap.style.cssText = "width:36px; height:36px; border-radius:999px; overflow:hidden; background:#e2e8f0; display:flex; align-items:center; justify-content:center; font-weight:700; color:#475569; flex-shrink:0;";
+        const initial = String(cand.handle || "I").replace(/^@/, "").slice(0, 2).toUpperCase();
+        if (cand.avatarUrl) {
+          const avImg = document.createElement("img");
+          avImg.src = cand.avatarUrl;
+          avImg.alt = cand.handle;
+          avImg.style.cssText = "width:100%; height:100%; object-fit:cover;";
+          avImg.onerror = () => { avatarWrap.textContent = initial; };
+          avatarWrap.appendChild(avImg);
+        } else {
+          avatarWrap.textContent = initial;
+        }
+
+        const info = document.createElement("div");
+        info.style.cssText = "display:flex; flex-direction:column; gap:2px;";
+        const confLabel = cand.confidence === "alta" ? "Alta" : cand.confidence === "media" ? "Média" : "Baixa";
+        const confBg = cand.confidence === "alta" ? "prop-aprovada" : cand.confidence === "media" ? "prop-pendente" : "";
+        const sourceTag = cand.source ? `Origem: ${cand.source}` : "";
+        const reasonTxt = [sourceTag, cand.reasonSummary].filter(Boolean).join(" · ");
+        info.innerHTML = `<div><strong>${escapeHtml(cand.profileName || cand.handle)}</strong> · <span>${escapeHtml(cand.handle)}</span> <span class="badge ${confBg}">Confiança ${confLabel}</span></div>` +
+          `<div style="font-size:11px; color:var(--muted);">${escapeHtml(reasonTxt)}</div>`;
+
+        left.append(avatarWrap, info);
+
+        const right = document.createElement("div");
+        right.style.cssText = "display:flex; gap:6px; flex-wrap:wrap;";
+        const openA = document.createElement("a");
+        openA.href = cand.url;
+        openA.target = "_blank";
+        openA.rel = "noopener noreferrer";
+        openA.className = "btn btn-sm";
+        openA.textContent = "Abrir perfil";
+
+        const dismissBtn = document.createElement("button");
+        dismissBtn.type = "button";
+        dismissBtn.className = "btn btn-sm";
+        dismissBtn.dataset.igDismissHandle = cand.handle;
+        dismissBtn.textContent = "Descartar";
+        dismissBtn.addEventListener("click", () => manageIgDiscovery("dismiss", cand.handle));
+
+        const confBtn = document.createElement("button");
+        confBtn.type = "button";
+        confBtn.className = "btn btn-sm btn-primary";
+        confBtn.dataset.igConfirmHandle = cand.handle;
+        confBtn.textContent = "Confirmar perfil";
+        confBtn.addEventListener("click", () => confirmIgProfileChoice({
+          instagram: cand.handle,
+          profileName: cand.profileName,
+          avatarUrl: cand.avatarUrl,
+        }));
+
+        right.append(openA, dismissBtn, confBtn);
+        card.append(left, right);
+        listEl.appendChild(card);
+      }
+      box.appendChild(listEl);
+    }
+
+    function igOriginLabel(origin) {
+      if (origin === "clipboard" || origin === "instagram_clipboard") return "Colada da área de transferência";
+      if (origin === "file_upload") return "Arquivo enviado";
+      if (origin === "drag_drop") return "Arrastada";
+      if (origin === "client_upload") return "Envio do cliente";
+      if (origin === "manual_import") return "Importação manual";
+      return "Instagram";
+    }
+
+    function igCategoryLabel(cat) {
+      const map = {
+        cortes: "Cortes",
+        barbas: "Barbas",
+        transformacoes: "Transformações",
+        ambiente: "Ambiente",
+        equipe: "Equipe",
+        produtos: "Produtos",
+        outros: "Outros",
+        experiencia: "Outros",
+        logo: "Logomarca",
+      };
+      return map[cat] || "Outros";
+    }
+
+    function normalizeIgUrlForBrowser(raw) {
+      const val = String(raw || "").trim();
+      if (!val || val === "-") return "";
+      if (/^@[a-z0-9._]{2,35}$/i.test(val)) {
+        return `https://www.instagram.com/${val.slice(1).toLowerCase()}/`;
+      }
+      if (/^[a-z0-9._]{2,35}$/i.test(val) && !val.includes("..")) {
+        return `https://www.instagram.com/${val.toLowerCase()}/`;
+      }
+      try {
+        const u = new URL(val);
+        if (/(^|\.)instagram\.com$/i.test(u.hostname)) return u.toString();
+      } catch { /* ignore */ }
+      return "";
+    }
+
+    function updateOpenInstagramLink(rawValue) {
+      const link = igEl("open-ig");
+      if (!link) return;
+      const url = normalizeIgUrlForBrowser(rawValue || igEl("input")?.value || currentIgDossier?.profile?.url || state.selectedLead?.instagram || "");
+      if (url) {
+        link.href = url;
+        link.style.opacity = "1";
+        link.dataset.igUrl = url;
+        link.title = `Abrir ${url} em nova aba`;
+      } else {
+        link.href = "#";
+        link.style.opacity = "0.7";
+        delete link.dataset.igUrl;
+        link.title = "Informe o @handle ou URL do Instagram para abrir";
+      }
+    }
+
+    igEl("input")?.addEventListener("input", () => {
+      updateOpenInstagramLink(igEl("input").value);
+      renderIgDiscovery(currentIgDiscovery, currentIgDossier, state.selectedLead);
+    });
+    igEl("open-ig")?.addEventListener("click", (ev) => {
+      const link = ev.currentTarget;
+      if (!link.dataset.igUrl) {
+        ev.preventDefault();
+        igEl("input")?.focus();
+        setIgFeedback("Nenhum Instagram cadastrado ainda. Digite o @handle ou URL no campo ao lado e clique em Salvar / Coletar Instagram.", "info");
+      }
+    });
+
+    const pendingUploadQueue = [];
+    let activeCropUid = null;
+    let cropImgObj = null;
+    let cropRatioMode = "free";
+    let cropRect = { x: 0, y: 0, w: 0, h: 0 };
+    let cropDragStart = null;
+
+    function clearPendingQueue() {
+      while (pendingUploadQueue.length > 0) {
+        const item = pendingUploadQueue.pop();
+        if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      }
+      renderPendingQueue();
+    }
+
+    async function enqueueImageFiles(fileList, forcedOrigin = null) {
+      const arr = Array.from(fileList || []).filter((f) => f && f.size > 0);
+      if (arr.length === 0) return;
+      const defCat = igEl("upload-category")?.value || "outros";
+      const defOrig = forcedOrigin || "file_upload";
+      let added = 0;
+
+      for (const file of arr) {
+        if (pendingUploadQueue.length >= 10) {
+          setIgFeedback("Limite de 10 imagens na fila por envio atingido.", "error");
+          break;
+        }
+        const ext = (file.name || "").toLowerCase();
+        const isAllowedMime = /^image\/(jpeg|png|webp)$/i.test(file.type || "");
+        const isAllowedExt = /\.(jpg|jpeg|png|webp)$/i.test(ext);
+        if (!isAllowedMime && !isAllowedExt) {
+          setIgFeedback(`Arquivo "${file.name || "sem nome"}" ignorado: use apenas JPG, PNG ou WebP.`, "error");
+          continue;
+        }
+        const previewUrl = URL.createObjectURL(file);
+        const dims = await new Promise((resolve) => {
+          const im = new Image();
+          im.onload = () => resolve({ width: im.naturalWidth, height: im.naturalHeight });
+          im.onerror = () => resolve({ width: 0, height: 0 });
+          im.src = previewUrl;
+        });
+        const safeName = file.name && isAllowedExt
+          ? file.name
+          : `captura-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg"}`;
+        pendingUploadQueue.push({
+          uid: `q-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          blob: file,
+          previewUrl,
+          filename: safeName,
+          width: dims.width,
+          height: dims.height,
+          category: defCat,
+          origin: defOrig,
+        });
+        added += 1;
+      }
+      if (added > 0) {
+        setIgFeedback(`${added} imagem(ns) adicionada(s) à fila. Você pode recortar e escolher a categoria antes de enviar.`, "info");
+      }
+      renderPendingQueue();
+    }
+
+    function renderPendingQueue() {
+      const box = igEl("queue");
+      const uploadBtn = igEl("upload-btn");
+      if (uploadBtn) {
+        uploadBtn.disabled = pendingUploadQueue.length === 0;
+        uploadBtn.textContent = pendingUploadQueue.length > 0
+          ? `Importar fotografias (${pendingUploadQueue.length})`
+          : "Importar fotografias";
+      }
+      if (!box) return;
+      box.replaceChildren();
+      for (const item of pendingUploadQueue) {
+        const card = document.createElement("div");
+        card.dataset.igQueueItem = item.uid;
+        card.style.cssText = "border:1px solid var(--border); border-radius:8px; padding:6px; background:var(--surface); display:flex; flex-direction:column; gap:5px;";
+
+        const img = document.createElement("img");
+        img.src = item.previewUrl;
+        img.alt = item.filename;
+        img.style.cssText = "width:100%; height:105px; object-fit:cover; border-radius:6px; background:#e5e7eb;";
+
+        const info = document.createElement("div");
+        info.style.cssText = "font-size:11px; color:var(--muted);";
+        info.textContent = `${item.width}×${item.height} · ${igOriginLabel(item.origin)}`;
+
+        const catSel = document.createElement("select");
+        catSel.dataset.igQueueCat = item.uid;
+        for (const [val, label] of [
+          ["cortes", "Cortes"],
+          ["barbas", "Barbas"],
+          ["transformacoes", "Transformações"],
+          ["ambiente", "Ambiente"],
+          ["equipe", "Equipe"],
+          ["produtos", "Produtos"],
+          ["outros", "Outros"],
+          ["logo", "Logomarca"],
+        ]) {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = label;
+          if (item.category === val) opt.selected = true;
+          catSel.appendChild(opt);
+        }
+        catSel.addEventListener("change", () => { item.category = catSel.value; });
+
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; gap:4px; flex-wrap:wrap;";
+        const cropBtn = document.createElement("button");
+        cropBtn.type = "button";
+        cropBtn.className = "btn btn-sm";
+        cropBtn.dataset.igQueueCrop = item.uid;
+        cropBtn.textContent = "Recortar";
+        cropBtn.addEventListener("click", () => openCropModal(item.uid));
+
+        const remBtn = document.createElement("button");
+        remBtn.type = "button";
+        remBtn.className = "btn btn-sm btn-danger";
+        remBtn.dataset.igQueueRemove = item.uid;
+        remBtn.textContent = "Remover";
+        remBtn.addEventListener("click", () => {
+          const idx = pendingUploadQueue.findIndex((x) => x.uid === item.uid);
+          if (idx >= 0) {
+            URL.revokeObjectURL(pendingUploadQueue[idx].previewUrl);
+            pendingUploadQueue.splice(idx, 1);
+            renderPendingQueue();
+          }
+        });
+
+        row.append(cropBtn, remBtn);
+        card.append(img, info, catSel, row);
+        box.appendChild(card);
+      }
+    }
+
+    function applyAspectRatioToCropRect(ratioKey) {
+      if (!cropImgObj) return;
+      const iw = cropImgObj.naturalWidth;
+      const ih = cropImgObj.naturalHeight;
+      if (ratioKey === "free") {
+        cropRect = { x: 0, y: 0, w: iw, h: ih };
+        return;
+      }
+      const targetRatio = ratioKey === "1:1" ? 1 : ratioKey === "16:9" ? 16 / 9 : 4 / 5;
+      let w = iw;
+      let h = Math.round(w / targetRatio);
+      if (h > ih) {
+        h = ih;
+        w = Math.round(h * targetRatio);
+      }
+      cropRect = {
+        x: Math.max(0, Math.round((iw - w) / 2)),
+        y: Math.max(0, Math.round((ih - h) / 2)),
+        w: Math.max(1, w),
+        h: Math.max(1, h),
+      };
+    }
+
+    function drawCropCanvas() {
+      const canvas = igEl("crop-canvas");
+      const infoEl = igEl("crop-info");
+      if (!canvas || !cropImgObj) return;
+      const ctx = canvas.getContext("2d");
+      const cw = canvas.width;
+      const ch = canvas.height;
+      ctx.clearRect(0, 0, cw, ch);
+
+      const scale = Math.min(cw / cropImgObj.naturalWidth, ch / cropImgObj.naturalHeight);
+      const dw = cropImgObj.naturalWidth * scale;
+      const dh = cropImgObj.naturalHeight * scale;
+      const ox = (cw - dw) / 2;
+      const oy = (ch - dh) / 2;
+
+      ctx.drawImage(cropImgObj, ox, oy, dw, dh);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+      ctx.fillRect(ox, oy, dw, dh);
+
+      const sx = ox + cropRect.x * scale;
+      const sy = oy + cropRect.y * scale;
+      const sw = cropRect.w * scale;
+      const sh = cropRect.h * scale;
+      ctx.drawImage(cropImgObj, cropRect.x, cropRect.y, cropRect.w, cropRect.h, sx, sy, sw, sh);
+      ctx.strokeStyle = "#FACC15";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(sx, sy, sw, sh);
+
+      if (infoEl) {
+        infoEl.textContent = `Área selecionada: ${Math.round(cropRect.w)}×${Math.round(cropRect.h)} px (original ${cropImgObj.naturalWidth}×${cropImgObj.naturalHeight} px)`;
+      }
+    }
+
+    function openCropModal(uid) {
+      const item = pendingUploadQueue.find((x) => x.uid === uid);
+      const modal = igEl("crop-modal");
+      if (!item || !modal) return;
+      activeCropUid = uid;
+      cropRatioMode = "free";
+      const im = new Image();
+      im.onload = () => {
+        cropImgObj = im;
+        applyAspectRatioToCropRect("free");
+        modal.removeAttribute("hidden");
+        modal.style.display = "flex";
+        drawCropCanvas();
+      };
+      im.src = item.previewUrl;
+    }
+
+    function closeCropModal() {
+      const modal = igEl("crop-modal");
+      if (modal) {
+        modal.setAttribute("hidden", "");
+        modal.style.display = "none";
+      }
+      activeCropUid = null;
+      cropImgObj = null;
+      cropDragStart = null;
+    }
+
+    document.querySelectorAll("[data-ig-crop-ratio]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        cropRatioMode = btn.getAttribute("data-ig-crop-ratio") || "free";
+        applyAspectRatioToCropRect(cropRatioMode);
+        drawCropCanvas();
+      });
+    });
+
+    igEl("crop-cancel")?.addEventListener("click", closeCropModal);
+
+    igEl("crop-canvas")?.addEventListener("pointerdown", (ev) => {
+      if (!cropImgObj) return;
+      const canvas = ev.currentTarget;
+      const rect = canvas.getBoundingClientRect();
+      const scale = Math.min(canvas.width / cropImgObj.naturalWidth, canvas.height / cropImgObj.naturalHeight);
+      const ox = (canvas.width - cropImgObj.naturalWidth * scale) / 2;
+      const oy = (canvas.height - cropImgObj.naturalHeight * scale) / 2;
+      const cx = ((ev.clientX - rect.left) * (canvas.width / rect.width) - ox) / scale;
+      const cy = ((ev.clientY - rect.top) * (canvas.height / rect.height) - oy) / scale;
+      cropDragStart = {
+        x: Math.max(0, Math.min(cropImgObj.naturalWidth, cx)),
+        y: Math.max(0, Math.min(cropImgObj.naturalHeight, cy)),
+      };
+    });
+
+    igEl("crop-canvas")?.addEventListener("pointermove", (ev) => {
+      if (!cropDragStart || !cropImgObj) return;
+      const canvas = ev.currentTarget;
+      const rect = canvas.getBoundingClientRect();
+      const scale = Math.min(canvas.width / cropImgObj.naturalWidth, canvas.height / cropImgObj.naturalHeight);
+      const ox = (canvas.width - cropImgObj.naturalWidth * scale) / 2;
+      const oy = (canvas.height - cropImgObj.naturalHeight * scale) / 2;
+      const cx = Math.max(0, Math.min(cropImgObj.naturalWidth, ((ev.clientX - rect.left) * (canvas.width / rect.width) - ox) / scale));
+      const cy = Math.max(0, Math.min(cropImgObj.naturalHeight, ((ev.clientY - rect.top) * (canvas.height / rect.height) - oy) / scale));
+      let x = Math.min(cropDragStart.x, cx);
+      let y = Math.min(cropDragStart.y, cy);
+      let w = Math.max(24, Math.abs(cx - cropDragStart.x));
+      let h = Math.max(24, Math.abs(cy - cropDragStart.y));
+      if (cropRatioMode !== "free") {
+        const r = cropRatioMode === "1:1" ? 1 : cropRatioMode === "16:9" ? 16 / 9 : 4 / 5;
+        h = Math.round(w / r);
+        if (y + h > cropImgObj.naturalHeight) {
+          h = cropImgObj.naturalHeight - y;
+          w = Math.round(h * r);
+        }
+      }
+      cropRect = {
+        x: Math.round(x),
+        y: Math.round(y),
+        w: Math.min(cropImgObj.naturalWidth - Math.round(x), Math.max(24, Math.round(w))),
+        h: Math.min(cropImgObj.naturalHeight - Math.round(y), Math.max(24, Math.round(h))),
+      };
+      drawCropCanvas();
+    });
+
+    window.addEventListener("pointerup", () => { cropDragStart = null; });
+
+    igEl("crop-apply")?.addEventListener("click", async () => {
+      const item = pendingUploadQueue.find((x) => x.uid === activeCropUid);
+      if (!item || !cropImgObj) return;
+      const outW = Math.max(1, Math.round(cropRect.w));
+      const outH = Math.max(1, Math.round(cropRect.h));
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = outW;
+      outCanvas.height = outH;
+      const outCtx = outCanvas.getContext("2d");
+      outCtx.drawImage(cropImgObj, cropRect.x, cropRect.y, outW, outH, 0, 0, outW, outH);
+      const mime = /\.png$/i.test(item.filename) ? "image/png" : "image/jpeg";
+      const blob = await new Promise((resolve) => outCanvas.toBlob(resolve, mime, 0.92));
+      if (blob) {
+        URL.revokeObjectURL(item.previewUrl);
+        item.blob = blob;
+        item.previewUrl = URL.createObjectURL(blob);
+        item.width = outW;
+        item.height = outH;
+        renderPendingQueue();
+        setIgFeedback(`Recorte aplicado (${outW}×${outH} px) mantendo a imagem original sem filtros.`, "success");
+      }
+      closeCropModal();
+    });
+
+    igEl("pick-files")?.addEventListener("click", () => igEl("upload-files")?.click());
+    igEl("upload-files")?.addEventListener("change", async (ev) => {
+      await enqueueImageFiles(ev.target.files, "file_upload");
+      ev.target.value = "";
+    });
+
+    const dzEl = igEl("dropzone");
+    if (dzEl) {
+      dzEl.addEventListener("dragover", (ev) => {
+        ev.preventDefault();
+        dzEl.style.borderColor = "var(--accent)";
+        dzEl.style.background = "var(--accent-soft)";
+      });
+      dzEl.addEventListener("dragleave", () => {
+        dzEl.style.borderColor = "var(--border)";
+        dzEl.style.background = "var(--surface-2)";
+      });
+      dzEl.addEventListener("drop", async (ev) => {
+        ev.preventDefault();
+        dzEl.style.borderColor = "var(--border)";
+        dzEl.style.background = "var(--surface-2)";
+        if (ev.dataTransfer?.files?.length) {
+          await enqueueImageFiles(ev.dataTransfer.files, "drag_drop");
+        }
+      });
+    }
+
+    document.addEventListener("paste", async (ev) => {
+      if (!state.selectedId) return;
+      const items = ev.clipboardData?.items ? Array.from(ev.clipboardData.items) : [];
+      const itemFiles = items
+        .filter((it) => it.kind === "file" && /^image\//i.test(it.type || ""))
+        .map((it) => it.getAsFile())
+        .filter(Boolean);
+      const dtFiles = ev.clipboardData?.files
+        ? Array.from(ev.clipboardData.files).filter((f) => /^image\//i.test(f.type || ""))
+        : [];
+      const imgFiles = itemFiles.length > 0 ? itemFiles : dtFiles;
+
+      if (imgFiles.length > 0) {
+        ev.preventDefault();
+        const panel = igEl("panel");
+        if (panel) panel.open = true;
+        await enqueueImageFiles(imgFiles, "clipboard");
+        return;
+      }
+
+      const activeTag = document.activeElement?.tagName || "";
+      const isTextInput = activeTag === "INPUT" || activeTag === "TEXTAREA" || document.activeElement?.isContentEditable;
+      if (!isTextInput) {
+        setIgFeedback("Nenhuma imagem encontrada na área de transferência.", "info");
+      }
+    });
+
+    function setIgFeedback(text, kind = "info") {
+      const el = igEl("feedback");
+      if (!el) return;
+      if (!text) {
+        el.setAttribute("hidden", "");
+        el.textContent = "";
+        return;
+      }
+      el.removeAttribute("hidden");
+      el.textContent = text;
+      if (kind === "error") {
+        el.style.background = "#FEE2E2";
+        el.style.border = "1px solid #EF4444";
+        el.style.color = "#991B1B";
+      } else if (kind === "success") {
+        el.style.background = "#DCFCE7";
+        el.style.border = "1px solid #22C55E";
+        el.style.color = "#166534";
+      } else {
+        el.style.background = "#EEF2FF";
+        el.style.border = "1px solid #C7D2FE";
+        el.style.color = "#3730A3";
+      }
+    }
+
+    async function loadAuthenticatedIgThumb(leadId, photoId, imgEl, fallbackEl = null) {
+      if (!leadId || !photoId || !imgEl) return;
+      const cacheKey = `${leadId}:${photoId}`;
+      if (igObjectUrls.has(cacheKey)) {
+        imgEl.src = igObjectUrls.get(cacheKey);
+        if (fallbackEl) fallbackEl.style.display = "none";
+        imgEl.hidden = false;
+        return;
+      }
+      try {
+        const token = localStorage.getItem(AUTH_TOKEN_KEY) || "";
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const resp = await fetch(`/api/leads/${encodeURIComponent(leadId)}/intel/media/${encodeURIComponent(photoId)}`, { headers });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const blob = await resp.blob();
+        const objUrl = URL.createObjectURL(blob);
+        igObjectUrls.set(cacheKey, objUrl);
+        imgEl.src = objUrl;
+        imgEl.hidden = false;
+        if (fallbackEl) fallbackEl.style.display = "none";
+      } catch {
+        imgEl.hidden = true;
+        if (fallbackEl) {
+          fallbackEl.style.display = "flex";
+          fallbackEl.textContent = "Miniatura indisponível";
+        }
+      }
+    }
+
+    function openIgLightbox(src, caption) {
+      const box = igEl("lightbox");
+      const img = igEl("lightbox-img");
+      const cap = igEl("lightbox-caption");
+      if (!box || !img) return;
+      img.src = src || "";
+      if (cap) cap.textContent = caption || "";
+      box.removeAttribute("hidden");
+      box.style.display = "flex";
+    }
+
+    igEl("lightbox-close")?.addEventListener("click", () => {
+      const box = igEl("lightbox");
+      if (box) {
+        box.setAttribute("hidden", "");
+        box.style.display = "none";
+      }
+    });
+
+    async function reviewSingleIgPhoto(photoId, approved) {
+      if (!state.selectedId || !photoId) return;
+      setIgFeedback(approved ? "Aprovando fotografia..." : "Rejeitando fotografia...", "info");
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/review`, {
+        method: "POST",
+        body: JSON.stringify({
+          photoUpdates: [{ id: photoId, approved: Boolean(approved), rejected: !approved }],
+        }),
+      });
+      if (res.ok) {
+        renderIgDossier(res.dossier);
+        const msg = approved ? "Mídia aprovada para uso na Barbearia V3." : "Mídia rejeitada (não entrará na demo).";
+        setIgFeedback(msg, "success");
+        setNotice(msg);
+      } else {
+        const errMsg = `Erro ao atualizar mídia: ${res.message || res.error}`;
+        setIgFeedback(errMsg, "error");
+        setNotice(errMsg);
+      }
+    }
+
+    function renderIgDossier(dossier) {
+      currentIgDossier = dossier;
+      const statusEl = igEl("status");
+      const warnEl = igEl("warning");
+      const photosEl = igEl("photos");
+      const commEl = igEl("commercial");
+      if (!dossier) {
+        if (statusEl) statusEl.textContent = "Nenhum dossiê coletado ainda para este lead. Você pode coletar do Instagram ou importar fotos manualmente abaixo.";
+        if (warnEl) { warnEl.setAttribute("hidden", ""); warnEl.textContent = ""; }
+        if (photosEl) photosEl.innerHTML = "";
+        if (commEl) commEl.innerHTML = "";
+        return;
+      }
+      if (igEl("input") && dossier.profile?.handle) {
+        igEl("input").value = dossier.profile.handle;
+        updateOpenInstagramLink(dossier.profile.handle);
+      } else {
+        updateOpenInstagramLink(state.selectedLead?.instagram || "");
+      }
+      const accessStatus = dossier.access_status || dossier.profile?.accessStatus || "-";
+      const limitation = dossier.limitation_reason || dossier.profile?.accessNote || "";
+      if (statusEl) {
+        statusEl.textContent = `Perfil: ${dossier.profile?.handle || "-"} · Status: ${accessStatus}`;
+      }
+      if (warnEl) {
+        const isLimited = !dossier.profile?.accessible || ["login_wall", "private_profile", "rate_limited", "network_error", "missing_profile"].includes(accessStatus);
+        if (isLimited && limitation) {
+          warnEl.removeAttribute("hidden");
+          warnEl.textContent = `Limitação na coleta automática (${accessStatus}): ${limitation}`;
+        } else {
+          warnEl.setAttribute("hidden", "");
+          warnEl.textContent = "";
+        }
+      }
+      if (photosEl) {
+        photosEl.replaceChildren();
+        const list = dossier.photos || [];
+        if (list.length === 0) {
+          const empty = document.createElement("div");
+          empty.style.color = "var(--muted)";
+          empty.textContent = "Nenhuma fotografia no dossiê ainda. Utilize a importação manual acima.";
+          photosEl.appendChild(empty);
+        } else {
+          for (const p of list) {
+            const card = document.createElement("div");
+            card.style.cssText = "border:1px solid var(--border); border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:6px; background:var(--surface);";
+
+            const thumb = document.createElement("img");
+            thumb.alt = p.caption || p.category || "Mídia do lead";
+            thumb.dataset.igThumb = p.id;
+            thumb.style.cssText = "width:100%; height:115px; object-fit:cover; border-radius:6px; background:#e5e7eb;";
+            const thumbFallback = document.createElement("div");
+            thumbFallback.style.cssText = "width:100%; height:115px; border-radius:6px; background:#e5e7eb; color:var(--muted); display:none; align-items:center; justify-content:center; font-size:11px; text-align:center; padding:6px;";
+            card.append(thumb, thumbFallback);
+            loadAuthenticatedIgThumb(state.selectedId, p.id, thumb, thumbFallback);
+
+            const title = document.createElement("div");
+            title.style.fontWeight = "700";
+            title.textContent = `${igCategoryLabel(p.category)} (${p.width}×${p.height})`;
+            card.appendChild(title);
+
+            const meta = document.createElement("div");
+            meta.style.cssText = "color:var(--muted); font-size:11px;";
+            const statusText = p.approved ? "Aprovada" : p.rejected ? "Rejeitada" : "Pendente";
+            meta.textContent = `Origem: ${igOriginLabel(p.origin)} · Status: ${statusText}`;
+            card.appendChild(meta);
+
+            const btns = document.createElement("div");
+            btns.style.cssText = "display:flex; gap:4px; flex-wrap:wrap;";
+
+            const zoomBtn = document.createElement("button");
+            zoomBtn.type = "button";
+            zoomBtn.className = "btn btn-sm";
+            zoomBtn.textContent = "Ampliar";
+            zoomBtn.addEventListener("click", () => openIgLightbox(thumb.src, `${p.category} · ${igOriginLabel(p.origin)} (${p.width}×${p.height})`));
+
+            const appBtn = document.createElement("button");
+            appBtn.type = "button";
+            appBtn.className = p.approved ? "btn btn-sm btn-success" : "btn btn-sm";
+            appBtn.dataset.igAction = "approve";
+            appBtn.textContent = "Aprovar";
+            appBtn.addEventListener("click", () => reviewSingleIgPhoto(p.id, true));
+
+            const rejBtn = document.createElement("button");
+            rejBtn.type = "button";
+            rejBtn.className = p.rejected ? "btn btn-sm btn-danger" : "btn btn-sm";
+            rejBtn.dataset.igAction = "reject";
+            rejBtn.textContent = "Rejeitar";
+            rejBtn.addEventListener("click", () => reviewSingleIgPhoto(p.id, false));
+
+            btns.append(zoomBtn, appBtn, rejBtn);
+            card.appendChild(btns);
+
+            const chkLabel = document.createElement("label");
+            chkLabel.style.cssText = "display:flex; gap:6px; align-items:center; cursor:pointer; font-size:11px;";
+            const chk = document.createElement("input");
+            chk.type = "checkbox";
+            chk.dataset.igPhotoApprove = p.id;
+            chk.checked = Boolean(p.approved);
+            chkLabel.append(chk, document.createTextNode("Selecionada"));
+            card.appendChild(chkLabel);
+
+            photosEl.appendChild(card);
+          }
+        }
+      }
+      if (commEl) {
+        const groups = ["services", "plans", "products", "promotions"];
+        const groupLabels = {
+          services: "Serviços identificados",
+          plans: "Planos e Assinaturas",
+          products: "Produtos",
+          promotions: "Promoções / Condições Especiais",
+        };
+        commEl.innerHTML = groups.map((g) => {
+          const items = dossier.commercial?.[g] || [];
+          if (!items.length) return "";
+          return `<div><strong>${escapeHtml(groupLabels[g] || g)}</strong>` + items.map((item, idx) => `
+            <div style="display:flex; gap:6px; align-items:center; margin-top:4px; flex-wrap:wrap;">
+              <input type="text" data-ig-comm-content="${g}:${idx}" value="${escapeHtml(item.content || "")}" style="flex:1; min-width:160px;">
+              <input type="text" data-ig-comm-price="${g}:${idx}" value="${escapeHtml(item.priceText || "")}" style="width:110px;">
+              <label style="display:flex; gap:4px; align-items:center;"><input type="checkbox" data-ig-comm-confirm="${g}:${idx}" ${item.confirmed ? "checked" : ""}> Incluir no site</label>
+            </div>
+          `).join("") + `</div>`;
+        }).join("") || `<div style="color:var(--muted);">Nenhum item comercial relevante extraído ainda.</div>`;
+      }
+    }
+
+    igEl("upload-btn")?.addEventListener("click", async () => {
+      if (!state.selectedId) {
+        setNotice("Selecione um lead antes de importar imagens.");
+        return;
+      }
+      if (pendingUploadQueue.length === 0) {
+        setNotice("Adicione ao menos uma imagem (Ctrl+V, arrastar ou selecionar) antes de enviar.");
+        return;
+      }
+      const btn = igEl("upload-btn");
+      btn.disabled = true;
+      btn.textContent = "Importando...";
+      setIgFeedback("Enviando e validando fotografias...", "info");
+      try {
+        const fd = new FormData();
+        fd.append("category", igEl("upload-category")?.value || "outros");
+        fd.append("origin", pendingUploadQueue[0]?.origin || "file_upload");
+        fd.append("categories", JSON.stringify(pendingUploadQueue.map((item) => item.category)));
+        fd.append("origins", JSON.stringify(pendingUploadQueue.map((item) => item.origin)));
+        for (const item of pendingUploadQueue) {
+          fd.append("files", item.blob, item.filename);
+        }
+        const token = localStorage.getItem(AUTH_TOKEN_KEY) || "";
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const resp = await fetch(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/upload`, {
+          method: "POST",
+          headers,
+          body: fd,
+        });
+        const res = await resp.json();
+        if (res.ok) {
+          clearPendingQueue();
+          renderIgDossier(res.dossier);
+          const msg = `Importação concluída: ${res.importedCount} arquivo(s) adicionado(s). Aprove as fotos desejadas abaixo.`;
+          setIgFeedback(msg, "success");
+          setNotice(msg);
+        } else {
+          const errMsg = `Erro na importação: ${res.message || res.error}`;
+          setIgFeedback(errMsg, "error");
+          setNotice(errMsg);
+        }
+      } catch (err) {
+        const errMsg = `Erro na importação: ${err.message}`;
+        setIgFeedback(errMsg, "error");
+        setNotice(errMsg);
+      } finally {
+        btn.disabled = pendingUploadQueue.length === 0;
+        btn.textContent = pendingUploadQueue.length > 0
+          ? `Importar fotografias (${pendingUploadQueue.length})`
+          : "Importar fotografias";
+      }
+    });
+
+    const ART_DIR_LABELS = {
+      heritage: "Heritage",
+      "street-dark": "Street Dark",
+      "grooming-minimal": "Grooming Minimal",
+      "industrial-craft": "Industrial Craft",
+    };
+
+    function updateArtDirectionBadge(manualVal, inferredVal) {
+      const badge = igEl("art-direction-badge");
+      if (!badge) return;
+      if (manualVal && ART_DIR_LABELS[manualVal]) {
+        badge.textContent = `Ativa: ${ART_DIR_LABELS[manualVal]}`;
+      } else {
+        const infLabel = inferredVal && ART_DIR_LABELS[inferredVal] ? ART_DIR_LABELS[inferredVal] : "";
+        badge.textContent = infLabel ? `Ativa: Automático (inferida: ${infLabel})` : "Ativa: Automático";
+      }
+    }
+
+    igEl("art-direction")?.addEventListener("change", async (ev) => {
+      if (!state.selectedId) return;
+      const artDirection = ev.currentTarget.value || "auto";
+      const fb = igEl("art-direction-feedback");
+      if (fb) fb.textContent = "Salvando...";
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/art-direction`, {
+        method: "POST",
+        body: JSON.stringify({ artDirection }),
+      });
+      if (res.ok && res.lead) {
+        state.selectedLead = res.lead;
+        const idx = state.leads.findIndex((l) => l.id === state.selectedId);
+        if (idx >= 0) state.leads[idx] = res.lead;
+        updateArtDirectionBadge(res.lead.art_direction || "", res.inferredArtDirection || "");
+        if (fb) fb.textContent = "Salvo ✓";
+        setNotice(`Direção visual atualizada para: ${artDirection === "auto" ? "Automático" : (ART_DIR_LABELS[artDirection] || artDirection)}.`);
+      } else if (!res.ok) {
+        if (fb) fb.textContent = `Erro: ${res.message || res.error}`;
+        setIgFeedback(`Erro ao salvar direção visual: ${res.message || res.error}`, "error");
+      }
+    });
+
+    igEl("load")?.addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/intel`);
+      if (res.ok) renderIgDossier(res.dossier);
+    });
+
+    igEl("collect")?.addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const instagram = igEl("input")?.value || "";
+      if (igEl("status")) igEl("status").textContent = "Coletando dados públicos do Instagram...";
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/collect`, {
+        method: "POST",
+        body: JSON.stringify({ instagram }),
+      });
+      if (res.ok) renderIgDossier(res.dossier);
+      else if (igEl("status")) igEl("status").textContent = `Erro: ${res.message || res.error}`;
+    });
+
+    igEl("save-review")?.addEventListener("click", async () => {
+      if (!state.selectedId || !currentIgDossier) return;
+      const photoUpdates = Array.from(document.querySelectorAll("[data-ig-photo-approve]")).map((cb) => ({
+        id: cb.getAttribute("data-ig-photo-approve"),
+        approved: cb.checked,
+      }));
+      const commercialUpdates = { services: [], plans: [], products: [], promotions: [] };
+      for (const g of Object.keys(commercialUpdates)) {
+        const list = currentIgDossier.commercial?.[g] || [];
+        commercialUpdates[g] = list.map((item, idx) => {
+          const contentEl = document.querySelector(`[data-ig-comm-content="${g}:${idx}"]`);
+          const priceEl = document.querySelector(`[data-ig-comm-price="${g}:${idx}"]`);
+          const confEl = document.querySelector(`[data-ig-comm-confirm="${g}:${idx}"]`);
+          return {
+            ...item,
+            content: contentEl ? contentEl.value : item.content,
+            priceText: priceEl ? priceEl.value : item.priceText,
+            confirmed: confEl ? confEl.checked : item.confirmed,
+          };
+        });
+      }
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/review`, {
+        method: "POST",
+        body: JSON.stringify({ photoUpdates, commercialUpdates }),
+      });
+      if (res.ok) {
+        renderIgDossier(res.dossier);
+        setNotice("Revisão Instagram salva com sucesso.");
+      }
+    });
+
+    igEl("regen")?.addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      setNotice("Regerando demonstração V3 localmente...");
       const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/demo/generate`, {
         method: "POST",
         body: "{}",
       });
-      if (res.ok) {
-        setNotice(`Demo pronta em ${res.demoUrl}!`);
-      } else {
-        setNotice(`Bloqueado: ${res.message || res.error}`);
-      }
+      setNotice(res.ok ? `Demo regerada localmente em ${res.demoUrl}` : `Erro: ${res.message || res.error}`);
       await refreshAll();
-    });
-
-    $("btn-publish-dryrun").addEventListener("click", async () => {
-      if (!state.selectedId) return;
-      const dryRun = !state.waConfig?.cloudflareConfigured;
-      setNotice(dryRun ? "Validando staging Cloudflare Pages..." : "Publicando na Cloudflare Pages...");
-      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/demo/publish`, {
-        method: "POST",
-        body: JSON.stringify({ dryRun }),
-      });
-      if (res.ok) {
-        setNotice(res.publicUrl ? `Publicado em ${res.publicUrl}` : (res.message || "Cloudflare Pages validado!"));
-      } else {
-        setNotice(`Erro Cloudflare: ${res.message || res.error}`);
-      }
-      await refreshAll();
-    });
-
-    $("btn-deploy-demo").addEventListener("click", async () => {
-      const btn = $("btn-deploy-demo");
-      const slug = btn.dataset.slug || state.selectedId;
-      if (!slug) return;
-      btn.dataset.loading = "1";
-      btn.disabled = true;
-      btn.textContent = "Publicando...";
-      setNotice(`Enviando ${slug} para a Cloudflare Pages...`);
-      try {
-        const res = await api(`/api/demos/${encodeURIComponent(slug)}/deploy`, {
-          method: "POST",
-          body: "{}",
-        });
-        if (res.ok) {
-          setNotice(`Site publicado no ar: ${res.publicUrl}`);
-          await refreshAll();
-        } else {
-          setNotice(`Erro ao publicar: ${res.message || res.error}`);
-        }
-      } catch (err) {
-        setNotice(`Erro ao publicar: ${err.message}`);
-      } finally {
-        delete btn.dataset.loading;
-        btn.disabled = !state.selectedId;
-        btn.textContent = "Publicar / Atualizar Site";
-      }
     });
 
     $("btn-test-gemini").addEventListener("click", async () => {
@@ -2316,6 +4050,367 @@
         el.addEventListener("click", closeDrawer);
       });
     })();
+
+    // === V3 3-LAYER CONTENT EDITOR & APPBARBER CONTROLLER ===
+    let v3EditorState = { leadId: null, original: null, draft: null, dirty: false, revision: 0, completeness: null, divergences: [], history: [], sources: {} };
+    const v3El = (k) => document.querySelector(`[data-v3-editor="${k}"]`);
+
+    function setV3Feedback(msg, tone = "info") {
+      const el = v3El("feedback");
+      if (!el) return;
+      if (!msg) { el.hidden = true; el.textContent = ""; return; }
+      el.hidden = false;
+      el.textContent = msg;
+      el.style.background = tone === "error" ? "#FEE2E2" : tone === "success" ? "#DCFCE7" : "#EDE9FE";
+      el.style.color = tone === "error" ? "#991B1B" : tone === "success" ? "#166534" : "#4C1D95";
+    }
+
+    function markV3Dirty(flag) {
+      v3EditorState.dirty = Boolean(flag);
+      const b = v3El("dirty-badge");
+      if (b) b.hidden = !v3EditorState.dirty;
+    }
+
+    function setNested(obj, dotPath, value) {
+      const parts = dotPath.split(".");
+      let cur = obj;
+      for (let i = 0; i < parts.length - 1; i += 1) {
+        if (!cur[parts[i]] || typeof cur[parts[i]] !== "object") cur[parts[i]] = {};
+        cur = cur[parts[i]];
+      }
+      cur[parts[parts.length - 1]] = value;
+    }
+
+    function getNested(obj, dotPath) {
+      return dotPath.split(".").reduce((acc, k) => (acc && acc[k] !== undefined ? acc[k] : ""), obj);
+    }
+
+    function renderV3EditorLists() {
+      const draft = v3EditorState.draft || {};
+      // Gallery
+      const galWrap = v3El("gallery-list");
+      if (galWrap) {
+        galWrap.replaceChildren();
+        const items = Array.isArray(draft.gallery) ? draft.gallery : [];
+        if (items.length === 0) {
+          galWrap.textContent = "Nenhuma foto aprovada carregada para edição neste lead (aprove fotos acima primeiro).";
+        } else {
+          items.forEach((item, idx) => {
+            const row = document.createElement("div");
+            row.style.cssText = "display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:6px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2);";
+            row.innerHTML = `<span style="font-weight:600; min-width:24px;">#${idx + 1}</span>` +
+              `<input type="text" value="${escapeHtml(item.caption || item.title || "")}" placeholder="Legenda editorial" style="flex:1; min-width:140px;" data-v3-gal-caption="${idx}">` +
+              `<select data-v3-gal-cat="${idx}">
+                <option value="cortes" ${item.category === "cortes" || item.category === "fade" ? "selected" : ""}>Cortes</option>
+                <option value="barbas" ${item.category === "barbas" || item.category === "barba" ? "selected" : ""}>Barba</option>
+                <option value="ambiente" ${item.category === "ambiente" ? "selected" : ""}>Ambiente</option>
+                <option value="outros" ${item.category === "outros" || item.category === "classico" ? "selected" : ""}>Registro</option>
+              </select>` +
+              `<label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" ${item.hidden ? "checked" : ""} data-v3-gal-hide="${idx}"> Ocultar</label>`;
+            row.querySelector(`[data-v3-gal-caption="${idx}"]`)?.addEventListener("input", (e) => { item.caption = e.target.value; markV3Dirty(true); });
+            row.querySelector(`[data-v3-gal-cat="${idx}"]`)?.addEventListener("change", (e) => { item.category = e.target.value; markV3Dirty(true); });
+            row.querySelector(`[data-v3-gal-hide="${idx}"]`)?.addEventListener("change", (e) => { item.hidden = e.target.checked; markV3Dirty(true); });
+            galWrap.appendChild(row);
+          });
+        }
+      }
+
+      // Services
+      const svcWrap = v3El("services-list");
+      if (svcWrap) {
+        svcWrap.replaceChildren();
+        const items = Array.isArray(draft.services) ? draft.services : [];
+        items.forEach((svc, idx) => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:grid; grid-template-columns:1.5fr 0.7fr 0.6fr auto; gap:6px; align-items:center; padding:6px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2);";
+          row.innerHTML = `<input type="text" value="${escapeHtml(svc.name || "")}" placeholder="Nome do serviço" data-v3-svc-name="${idx}">` +
+            `<input type="number" step="0.01" min="0" value="${svc.price || ""}" placeholder="Preço R$" data-v3-svc-price="${idx}">` +
+            `<input type="number" min="0" value="${svc.duration || ""}" placeholder="Min" data-v3-svc-dur="${idx}">` +
+            `<label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" ${svc.hidden ? "checked" : ""} data-v3-svc-hide="${idx}"> Ocultar</label>`;
+          row.querySelector(`[data-v3-svc-name="${idx}"]`)?.addEventListener("input", (e) => { svc.name = e.target.value; markV3Dirty(true); });
+          row.querySelector(`[data-v3-svc-price="${idx}"]`)?.addEventListener("input", (e) => { svc.price = Number(e.target.value || 0); markV3Dirty(true); });
+          row.querySelector(`[data-v3-svc-dur="${idx}"]`)?.addEventListener("input", (e) => { svc.duration = Number(e.target.value || 0); markV3Dirty(true); });
+          row.querySelector(`[data-v3-svc-hide="${idx}"]`)?.addEventListener("change", (e) => { svc.hidden = e.target.checked; markV3Dirty(true); });
+          svcWrap.appendChild(row);
+        });
+      }
+
+      // Team
+      const teamWrap = v3El("team-list");
+      if (teamWrap) {
+        teamWrap.replaceChildren();
+        const items = Array.isArray(draft.team) ? draft.team : [];
+        items.forEach((m, idx) => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:grid; grid-template-columns:1fr 1fr auto; gap:6px; align-items:center; padding:6px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2);";
+          row.innerHTML = `<input type="text" value="${escapeHtml(m.name || "")}" placeholder="Nome do barbeiro" data-v3-team-name="${idx}">` +
+            `<input type="text" value="${escapeHtml(m.role || "")}" placeholder="Especialidade / Cargo" data-v3-team-role="${idx}">` +
+            `<label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" ${m.hidden ? "checked" : ""} data-v3-team-hide="${idx}"> Ocultar</label>`;
+          row.querySelector(`[data-v3-team-name="${idx}"]`)?.addEventListener("input", (e) => { m.name = e.target.value; markV3Dirty(true); });
+          row.querySelector(`[data-v3-team-role="${idx}"]`)?.addEventListener("input", (e) => { m.role = e.target.value; markV3Dirty(true); });
+          row.querySelector(`[data-v3-team-hide="${idx}"]`)?.addEventListener("change", (e) => { m.hidden = e.target.checked; markV3Dirty(true); });
+          teamWrap.appendChild(row);
+        });
+      }
+
+      // Products
+      const prodWrap = v3El("products-list");
+      if (prodWrap) {
+        prodWrap.replaceChildren();
+        const items = Array.isArray(draft.products) ? draft.products : [];
+        items.forEach((p, idx) => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:grid; grid-template-columns:1.3fr 0.8fr 0.7fr auto; gap:6px; align-items:center; padding:6px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2);";
+          row.innerHTML = `<input type="text" value="${escapeHtml(p.name || "")}" placeholder="Nome do produto" data-v3-prod-name="${idx}">` +
+            `<input type="text" value="${escapeHtml(p.category || "")}" placeholder="Categoria" data-v3-prod-cat="${idx}">` +
+            `<input type="number" step="0.01" min="0" value="${p.price || ""}" placeholder="Preço R$" data-v3-prod-price="${idx}">` +
+            `<label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" ${p.hidden ? "checked" : ""} data-v3-prod-hide="${idx}"> Ocultar</label>`;
+          row.querySelector(`[data-v3-prod-name="${idx}"]`)?.addEventListener("input", (e) => { p.name = e.target.value; markV3Dirty(true); });
+          row.querySelector(`[data-v3-prod-cat="${idx}"]`)?.addEventListener("input", (e) => { p.category = e.target.value; markV3Dirty(true); });
+          row.querySelector(`[data-v3-prod-price="${idx}"]`)?.addEventListener("input", (e) => { p.price = Number(e.target.value || 0); markV3Dirty(true); });
+          row.querySelector(`[data-v3-prod-hide="${idx}"]`)?.addEventListener("change", (e) => { p.hidden = e.target.checked; markV3Dirty(true); });
+          prodWrap.appendChild(row);
+        });
+      }
+    }
+
+    function renderV3Diagnostics() {
+      const comp = v3EditorState.completeness;
+      if (v3El("score-badge")) v3El("score-badge").textContent = comp ? `Completude: ${comp.score}%` : "Completude: -";
+      if (v3El("rev-badge")) v3El("rev-badge").textContent = `Rev #${v3EditorState.revision || 0}`;
+
+      const compBox = v3El("completeness-box");
+      if (compBox && comp) {
+        compBox.innerHTML = `<div style="font-weight:600;">Diagnóstico Editorial (${comp.score}% · ${comp.confirmedCount} confirmados · ${comp.pendingCount} pendentes · ${comp.omittedCount} omitidos)</div>` +
+          comp.modules.map((m) => `<div style="display:flex; justify-content:space-between; gap:8px; padding:3px 6px; border-bottom:1px solid var(--border);"><span><strong>${escapeHtml(m.label)}</strong> · ${escapeHtml(m.reason)}</span><span class="badge">${escapeHtml(m.status)}</span></div>`).join("");
+      }
+
+      const divBox = v3El("divergences-box");
+      if (divBox) {
+        const divs = v3EditorState.divergences || [];
+        divBox.innerHTML = divs.length > 0
+          ? `<div style="padding:6px 8px; border-radius:6px; background:#FEF3C7; color:#92400E;"><strong>Divergências detectadas (Camada 1 vs. Edição Manual):</strong><br>` +
+            divs.map((d) => `• ${escapeHtml(d.label)}: fonte=${escapeHtml(d.sourceValue)} | manual=${escapeHtml(d.manualValue)}`).join("<br>") + `</div>`
+          : `<div style="color:var(--muted);">Sem divergências entre fontes automáticas e conteúdo editado.</div>`;
+      }
+
+      const histWrap = v3El("history-list");
+      if (histWrap) {
+        histWrap.replaceChildren();
+        const hist = v3EditorState.history || [];
+        if (hist.length === 0) {
+          histWrap.textContent = "Nenhuma revisão salva ainda.";
+        } else {
+          hist.forEach((h) => {
+            const row = document.createElement("div");
+            row.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 6px; border:1px solid var(--border); border-radius:6px;";
+            row.innerHTML = `<span><strong>Rev #${h.revision}</strong> · ${escapeHtml(h.summary || "Edição")} (${escapeHtml((h.createdAt || "").slice(0, 16).replace("T", " "))})</span>`;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-sm";
+            btn.dataset.v3RestoreRev = String(h.revision);
+            btn.textContent = "Restaurar";
+            btn.addEventListener("click", async () => {
+              const r = await api(`/api/leads/${encodeURIComponent(v3EditorState.leadId)}/site-editor/restore`, {
+                method: "POST",
+                body: JSON.stringify({ revision: h.revision }),
+              });
+              if (r.ok) {
+                setV3Feedback(`Revisão #${h.revision} restaurada como Rev #${r.revision}.`, "success");
+                await loadV3SiteEditor(v3EditorState.leadId);
+              } else {
+                setV3Feedback(`Erro ao restaurar: ${r.message || r.error}`, "error");
+              }
+            });
+            row.appendChild(btn);
+            histWrap.appendChild(row);
+          });
+        }
+      }
+    }
+
+    function hydrateV3FieldsFromDraft() {
+      const draft = v3EditorState.draft || {};
+      document.querySelectorAll("[data-v3-field]").forEach((inp) => {
+        inp.value = getNested(draft, inp.dataset.v3Field) || "";
+      });
+      renderV3EditorLists();
+      renderV3Diagnostics();
+    }
+
+    async function loadV3SiteEditor(leadId) {
+      if (!leadId) return;
+      const res = await api(`/api/leads/${encodeURIComponent(leadId)}/site-editor`);
+      if (!res.ok) return;
+      const editable = res.editable || {};
+      if ((!editable.services || editable.services.length === 0) && Array.isArray(res.resolvedConfig?.services)) {
+        editable.services = res.resolvedConfig.services.map((s, i) => ({
+          id: s.id || `svc-${i + 1}`, name: s.name, description: s.description || "", category: s.category || "cabelo",
+          price: s.price || 0, duration: 0, bookingUrl: s.bookingUrl || "", hidden: false, order: i, source: "resolved",
+        }));
+      }
+      if ((!editable.gallery || editable.gallery.length === 0) && Array.isArray(res.resolvedConfig?.gallery)) {
+        editable.gallery = res.resolvedConfig.gallery.filter((g) => !g.isIllustrative).map((g, i) => ({
+          id: g.id || `gal-${i + 1}`, src: g.src, title: g.title || "", caption: g.alt || "", category: g.category || "cortes", hidden: false, order: i,
+        }));
+      }
+      if ((!editable.team || editable.team.length === 0) && Array.isArray(res.resolvedConfig?.team)) {
+        editable.team = res.resolvedConfig.team.map((t, i) => ({ ...t, hidden: false, order: i }));
+      }
+      if ((!editable.products || editable.products.length === 0) && Array.isArray(res.resolvedConfig?.products)) {
+        editable.products = res.resolvedConfig.products.map((p, i) => ({ ...p, hidden: false, order: i }));
+      }
+
+      v3EditorState = {
+        leadId,
+        original: JSON.parse(JSON.stringify(editable)),
+        draft: JSON.parse(JSON.stringify(editable)),
+        dirty: false,
+        revision: res.revision || 0,
+        completeness: res.completeness || null,
+        divergences: res.divergences || [],
+        history: res.history || [],
+        sources: res.sources || {},
+      };
+      markV3Dirty(false);
+      setV3Feedback("");
+      const abSt = v3El("appbarber-status");
+      if (abSt) {
+        const ab = res.sources?.appbarber;
+        abSt.textContent = ab
+          ? `Última coleta AppBarber (${ab.status}): ${ab.payload?.ok ? `${ab.payload.data?.services?.length || 0} serviço(s), ${ab.payload.data?.professionals?.length || 0} profissional(is). ${ab.payload.matchNote || ""}` : ab.payload?.reason || ab.status}`
+          : "Nenhuma coleta AppBarber executada para este lead.";
+      }
+      hydrateV3FieldsFromDraft();
+    }
+
+    document.querySelectorAll("[data-v3-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.v3Tab;
+        document.querySelectorAll("[data-v3-tab]").forEach((b) => b.classList.toggle("btn-primary", b === btn));
+        document.querySelectorAll("[data-v3-pane]").forEach((p) => { p.hidden = p.dataset.v3Pane !== target; });
+      });
+    });
+
+    document.querySelectorAll("[data-v3-field]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        if (!v3EditorState.draft) v3EditorState.draft = {};
+        setNested(v3EditorState.draft, inp.dataset.v3Field, inp.value);
+        markV3Dirty(true);
+      });
+    });
+
+    document.querySelector('[data-v3-action="add-service"]')?.addEventListener("click", () => {
+      if (!v3EditorState.draft) v3EditorState.draft = {};
+      if (!Array.isArray(v3EditorState.draft.services)) v3EditorState.draft.services = [];
+      v3EditorState.draft.services.push({ id: `svc-${Date.now()}`, name: "", description: "", category: "cabelo", price: 0, duration: 0, hidden: false, order: v3EditorState.draft.services.length, source: "manual" });
+      markV3Dirty(true);
+      renderV3EditorLists();
+    });
+
+    document.querySelector('[data-v3-action="add-team"]')?.addEventListener("click", () => {
+      if (!v3EditorState.draft) v3EditorState.draft = {};
+      if (!Array.isArray(v3EditorState.draft.team)) v3EditorState.draft.team = [];
+      v3EditorState.draft.team.push({ id: `pro-${Date.now()}`, name: "", role: "Barbeiro", bio: "", photoSrc: "", hidden: false, order: v3EditorState.draft.team.length, source: "manual" });
+      markV3Dirty(true);
+      renderV3EditorLists();
+    });
+
+    document.querySelector('[data-v3-action="add-product"]')?.addEventListener("click", () => {
+      if (!v3EditorState.draft) v3EditorState.draft = {};
+      if (!Array.isArray(v3EditorState.draft.products)) v3EditorState.draft.products = [];
+      v3EditorState.draft.products.push({ id: `prod-${Date.now()}`, name: "", category: "Cuidados", description: "", price: 0, photoSrc: "", hidden: false, order: v3EditorState.draft.products.length, source: "manual" });
+      markV3Dirty(true);
+      renderV3EditorLists();
+    });
+
+    document.querySelector('[data-v3-action="cancel"]')?.addEventListener("click", () => {
+      if (!v3EditorState.original) return;
+      v3EditorState.draft = JSON.parse(JSON.stringify(v3EditorState.original));
+      markV3Dirty(false);
+      hydrateV3FieldsFromDraft();
+      setV3Feedback("Alterações não salvas descartadas.", "info");
+    });
+
+    document.querySelector('[data-v3-action="save"]')?.addEventListener("click", async () => {
+      if (!v3EditorState.leadId || !v3EditorState.draft) return;
+      const res = await api(`/api/leads/${encodeURIComponent(v3EditorState.leadId)}/site-editor`, {
+        method: "PUT",
+        body: JSON.stringify({ content: v3EditorState.draft, summary: "Edição salva no Dashboard" }),
+      });
+      if (res.ok) {
+        v3EditorState.original = JSON.parse(JSON.stringify(res.editable));
+        v3EditorState.draft = JSON.parse(JSON.stringify(res.editable));
+        v3EditorState.revision = res.revision;
+        v3EditorState.history = res.history || [];
+        v3EditorState.completeness = res.completeness || null;
+        v3EditorState.divergences = res.divergences || [];
+        markV3Dirty(false);
+        hydrateV3FieldsFromDraft();
+        setV3Feedback(`Edição salva com sucesso (Rev #${res.revision}). Nenhuma publicação externa foi feita.`, "success");
+      } else {
+        setV3Feedback(`Erro ao salvar: ${res.message || res.error}`, "error");
+      }
+    });
+
+    document.querySelector('[data-v3-action="preview"]')?.addEventListener("click", async () => {
+      if (!v3EditorState.leadId) return;
+      const res = await api(`/api/leads/${encodeURIComponent(v3EditorState.leadId)}/site-editor/preview`, {
+        method: "POST",
+        body: JSON.stringify({ content: v3EditorState.draft }),
+      });
+      if (res.ok && v3El("preview-modal") && v3El("preview-frame")) {
+        v3El("preview-frame").srcdoc = res.html;
+        v3El("preview-modal").hidden = false;
+        v3El("preview-modal").style.display = "flex";
+      } else {
+        setV3Feedback(`Erro ao gerar prévia: ${res.message || res.error}`, "error");
+      }
+    });
+
+    document.querySelector('[data-v3-action="close-preview"]')?.addEventListener("click", () => {
+      if (v3El("preview-modal")) {
+        v3El("preview-modal").hidden = true;
+        v3El("preview-modal").style.display = "none";
+      }
+    });
+
+    document.querySelector('[data-v3-action="collect-appbarber"]')?.addEventListener("click", async () => {
+      if (!v3EditorState.leadId) return;
+      const url = getNested(v3EditorState.draft || {}, "booking.appbarberUrl");
+      const res = await api(`/api/leads/${encodeURIComponent(v3EditorState.leadId)}/appbarber/collect`, {
+        method: "POST",
+        body: JSON.stringify({ url }),
+      });
+      if (v3El("appbarber-status")) {
+        v3El("appbarber-status").textContent = res.ok
+          ? `Coletado (Camada 1): ${res.collection?.data?.services?.length || 0} serviço(s), ${res.collection?.data?.professionals?.length || 0} profissional(is). ${res.collection?.matchNote || ""}`
+          : `AppBarber (${res.collection?.status || "erro"}): ${res.collection?.reason || res.message}`;
+      }
+      if (res.divergences) {
+        v3EditorState.divergences = res.divergences;
+        renderV3Diagnostics();
+      }
+      setV3Feedback(res.ok ? "Coleta AppBarber salva na Camada 1 (suas edições manuais permanecem intactas)." : (res.collection?.reason || "Falha na coleta AppBarber."), res.ok ? "success" : "error");
+    });
+
+    document.querySelector('[data-v3-action="apply-appbarber"]')?.addEventListener("click", async () => {
+      if (!v3EditorState.leadId) return;
+      const res = await api(`/api/leads/${encodeURIComponent(v3EditorState.leadId)}/appbarber/apply`, {
+        method: "POST",
+        body: JSON.stringify({ sections: ["booking", "services", "team", "location"] }),
+      });
+      if (res.ok) {
+        setV3Feedback(`Dados do AppBarber importados para o Editor (Rev #${res.revision}).`, "success");
+        await loadV3SiteEditor(v3EditorState.leadId);
+      } else {
+        setV3Feedback(`Não foi possível importar: ${res.message || res.error}`, "error");
+      }
+    });
+
+    document.querySelector('[data-v3-action="regen"]')?.addEventListener("click", () => {
+      igEl("regen")?.click();
+    });
   </script>
 </body>
 </html>

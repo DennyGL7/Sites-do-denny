@@ -11,21 +11,44 @@ import {
   getAutomationSettings,
   getDashboardMetrics,
   getLeadById,
+  getLeadSiteContent,
+  getLeadSiteSource,
   getMessages,
   initDb,
   listAuditLogs,
   listBlocklist,
   listHandoffs,
+  listLeadSiteContentHistory,
+  listLeadSiteSources,
   listLeads,
   listProspectingRuns,
   removeFromBlocklist,
   resetConsecutiveErrors,
+  restoreLeadSiteContentRevision,
+  saveLeadSiteContent,
   setSetting,
   syncLeadsFromJson,
   updateLeadState,
+  upsertLeadSiteSource,
 } from "./db.mjs";
 import { loadConfig } from "./env.mjs";
-import { buildDemoForLead, publishDemoToCloudflarePages } from "./demo-builder.mjs";
+import { collectAppBarberData, computeSourceDivergences } from "./appbarber.mjs";
+import { buildBarbeariaPreviewPayload } from "./builders/barbearia.mjs";
+import { normalizeEditableContent, validateEditableContentPayload } from "./editorial-v3.mjs";
+import { buildDemoForLead, publishDemoToCloudflarePages, resolveLeadAndDemoDir, validatePublishTargetDir } from "./demo-builder.mjs";
+import { normalizeArtDirection, selectBarbeariaArtDirection } from "./art-direction.mjs";
+import {
+  applyIntelReview,
+  collectInstagramIntel,
+  confirmInstagramProfile,
+  discoverInstagramCandidatesForLead,
+  importManualIntelMedia,
+  loadIntelDossier,
+  manageInstagramDiscoveryCandidates,
+  normalizeInstagramProfile,
+  validateAndNormalizeInstagramInput,
+} from "./barbearia-intel.mjs";
+import { isProtectedSiteFolder, isSafeDemoSegment, sanitizeWorkerName } from "./builders/shared.mjs";
 import {
   buildPersonalizedProposal,
   closeLeadOutcome,
@@ -227,6 +250,66 @@ async function readJsonBody(req, maxBytes = 1024 * 1024) {
   return JSON.parse(text);
 }
 
+async function readRawBodyBuffer(req, maxBytes = 85 * 1024 * 1024) {
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of req) {
+    total += chunk.length;
+    if (total > maxBytes) {
+      throw new Error("Request body too large");
+    }
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
+function parseMultipartFormData(rawBuffer, contentTypeHeader) {
+  const boundaryMatch = String(contentTypeHeader || "").match(/boundary=(?:"([^"]+)"|([^;\s]+))/i);
+  if (!boundaryMatch) {
+    throw new Error("missing_multipart_boundary");
+  }
+  const boundary = boundaryMatch[1] || boundaryMatch[2];
+  const delim = Buffer.from(`--${boundary}`);
+  const fields = {};
+  const files = [];
+
+  let pos = rawBuffer.indexOf(delim);
+  while (pos !== -1) {
+    const afterDelim = pos + delim.length;
+    if (rawBuffer[afterDelim] === 45 && rawBuffer[afterDelim + 1] === 45) break;
+    const partStart = rawBuffer[afterDelim] === 13 && rawBuffer[afterDelim + 1] === 10 ? afterDelim + 2 : afterDelim + 1;
+    const nextPos = rawBuffer.indexOf(delim, partStart);
+    if (nextPos === -1) break;
+
+    let partEnd = nextPos;
+    if (rawBuffer[partEnd - 2] === 13 && rawBuffer[partEnd - 1] === 10) partEnd -= 2;
+    else if (rawBuffer[partEnd - 1] === 10) partEnd -= 1;
+
+    const headerSep = rawBuffer.indexOf(Buffer.from("\r\n\r\n"), partStart);
+    if (headerSep !== -1 && headerSep < partEnd) {
+      const headerStr = rawBuffer.slice(partStart, headerSep).toString("utf8");
+      const bodyBuf = rawBuffer.slice(headerSep + 4, partEnd);
+      const dispLine = headerStr.split(/\r?\n/).find((l) => /^content-disposition:/i.test(l)) || "";
+      const nameMatch = dispLine.match(/\bname="([^"]+)"/i);
+      const fileMatch = dispLine.match(/\bfilename="([^"]*)"/i);
+      const fieldName = nameMatch?.[1] || "";
+
+      if (fileMatch) {
+        files.push({
+          fieldName,
+          filename: fileMatch[1],
+          buffer: bodyBuf,
+        });
+      } else if (fieldName) {
+        fields[fieldName] = bodyBuf.toString("utf8").trim();
+      }
+    }
+    pos = nextPos;
+  }
+
+  return { fields, files };
+}
+
 /**
  * Builds the local HTTP server for the supervision dashboard, API endpoints, and Evolution webhooks.
  */
@@ -238,6 +321,9 @@ export function createAutomationServer({
   pipelineWorker = null,
   dashboardPath = DEFAULT_DASHBOARD_PATH,
 }) {
+  const pendingManualPublishes = new Map();
+  const activeManualPublishes = new Set();
+
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url || "/", `http://${req.headers.host || "127.0.0.1"}`);
@@ -284,7 +370,9 @@ export function createAutomationServer({
         }
         if ((method === "POST" || method === "PUT" || method === "DELETE") && hasRequestBody(req)) {
           const ct = String(req.headers["content-type"] || "").toLowerCase();
-          if (!ct.includes("application/json")) {
+          const isUploadRoute = method === "POST" && /^\/api\/leads\/[^/]+\/intel\/upload$/.test(pathname);
+          const validType = ct.includes("application/json") || (isUploadRoute && ct.includes("multipart/form-data"));
+          if (!validType) {
             sendJson(res, 415, { ok: false, error: "unsupported_media_type" });
             return;
           }
@@ -669,7 +757,8 @@ export function createAutomationServer({
           sendJson(res, 404, { ok: false, error: "lead_not_found" });
           return;
         }
-        sendJson(res, 200, { ok: true, lead, messages: getMessages(db, leadId, 100) });
+        const inferredArtDirection = selectBarbeariaArtDirection({ lead: { ...lead, art_direction: null } }).key;
+        sendJson(res, 200, { ok: true, lead, messages: getMessages(db, leadId, 100), inferredArtDirection });
         return;
       }
 
@@ -793,6 +882,585 @@ export function createAutomationServer({
         return;
       }
 
+      const artDirMatch = pathname.match(/^\/api\/leads\/([^/]+)\/art-direction$/);
+      if (method === "POST" && artDirMatch) {
+        const leadId = decodeURIComponent(artDirMatch[1]).trim();
+        const existing = getLeadById(db, leadId);
+        if (!existing) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const rawDir = String(body?.artDirection ?? "").trim().toLowerCase();
+        const nextDir = !rawDir || rawDir === "auto" ? null : normalizeArtDirection(rawDir);
+        if (rawDir && rawDir !== "auto" && !nextDir) {
+          sendJson(res, 400, { ok: false, error: "invalid_art_direction" });
+          return;
+        }
+        const updated = updateLeadState(db, leadId, { art_direction: nextDir });
+        addAuditLog(db, {
+          leadId,
+          actor: "dashboard",
+          action: "art_direction_updated",
+          details: { artDirection: nextDir || "auto" },
+        });
+        const inferredArtDirection = selectBarbeariaArtDirection({ lead: { ...updated, art_direction: null } }).key;
+        sendJson(res, 200, { ok: true, lead: updated, artDirection: nextDir || "auto", inferredArtDirection });
+        return;
+      }
+
+      const intelGetMatch = pathname.match(/^\/api\/leads\/([^/]+)\/intel$/);
+      if (method === "GET" && intelGetMatch) {
+        const leadId = decodeURIComponent(intelGetMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const { demoDir } = resolveLeadAndDemoDir(db, config.rootDir, leadId);
+        let dossier = loadIntelDossier(demoDir);
+        let discovery = dossier?.discovery || null;
+        if (url.searchParams.get("discover") === "1") {
+          discovery = await discoverInstagramCandidatesForLead({
+            lead,
+            demoDir,
+            force: url.searchParams.get("force") === "1",
+            searchFetcher: config.instagramSearchFetcher || null,
+            metadataFetcher: config.instagramMetadataFetcher || null,
+            allowPrivateRemoteInTest: Boolean(config.allowPrivateRemoteInTest),
+          });
+          dossier = loadIntelDossier(demoDir) || dossier;
+        }
+        sendJson(res, 200, { ok: true, leadId, instagram: lead.instagram || "", dossier, discovery });
+        return;
+      }
+
+      const intelDiscoverMatch = pathname.match(/^\/api\/leads\/([^/]+)\/intel\/discover-instagram$/);
+      if (method === "POST" && intelDiscoverMatch) {
+        const leadId = decodeURIComponent(intelDiscoverMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const { demoDir } = resolveLeadAndDemoDir(db, config.rootDir, leadId);
+        const discovery = await discoverInstagramCandidatesForLead({
+          lead,
+          demoDir,
+          force: Boolean(body?.force),
+          searchFetcher: config.instagramSearchFetcher || null,
+          metadataFetcher: config.instagramMetadataFetcher || null,
+          allowPrivateRemoteInTest: Boolean(config.allowPrivateRemoteInTest),
+        });
+        const dossier = loadIntelDossier(demoDir);
+        addAuditLog(db, {
+          level: "info",
+          category: "instagram_discovery",
+          lead_id: leadId,
+          message: `Descoberta Instagram: ${discovery.status} (${discovery.candidates?.length || 0} candidato(s)).`,
+        });
+        sendJson(res, 200, { ok: true, discovery, dossier });
+        return;
+      }
+
+      const intelManageMatch = pathname.match(/^\/api\/leads\/([^/]+)\/intel\/discovery-manage$/);
+      if (method === "POST" && intelManageMatch) {
+        const leadId = decodeURIComponent(intelManageMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const { demoDir } = resolveLeadAndDemoDir(db, config.rootDir, leadId);
+        const result = manageInstagramDiscoveryCandidates({
+          lead,
+          demoDir,
+          action: String(body?.action || "").trim(),
+          handle: String(body?.handle || "").trim(),
+        });
+        if (!result.ok) {
+          sendJson(res, 400, result);
+          return;
+        }
+        addAuditLog(db, {
+          level: "info",
+          category: "instagram_discovery_manage",
+          lead_id: leadId,
+          message: `Candidatos Instagram (${body?.action}): ${result.discovery.status} (${result.discovery.candidates?.length || 0} ativo(s)).`,
+        });
+        sendJson(res, 200, result);
+        return;
+      }
+
+      const intelCollectMatch = pathname.match(/^\/api\/leads\/([^/]+)\/intel\/collect$/);
+      if (method === "POST" && intelCollectMatch) {
+        const leadId = decodeURIComponent(intelCollectMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const { demoDir } = resolveLeadAndDemoDir(db, config.rootDir, leadId);
+
+        if (body?.clear === true) {
+          const clearedLead = updateLeadState(db, leadId, { instagram: "" });
+          const clearRes = confirmInstagramProfile({ lead: clearedLead, demoDir, clear: true });
+          sendJson(res, 200, { ok: true, cleared: true, dossier: clearRes.dossier, lead: clearedLead });
+          return;
+        }
+
+        const rawIg = String(body?.instagram || lead.instagram || "").trim();
+        const validation = validateAndNormalizeInstagramInput(rawIg);
+        const normalized = validation.ok ? { handle: validation.handle, url: validation.url } : null;
+        if (body?.confirmOnly === true) {
+          if (!validation.ok) {
+            sendJson(res, 400, { ok: false, error: validation.error, message: validation.message });
+            return;
+          }
+          const updatedLead = updateLeadState(db, leadId, { instagram: normalized.handle });
+          const confRes = confirmInstagramProfile({
+            lead: updatedLead,
+            demoDir,
+            instagramInput: rawIg,
+            profileName: body?.profileName || "",
+            avatarUrl: body?.avatarUrl || "",
+          });
+          addAuditLog(db, {
+            level: "info",
+            category: "instagram_confirmed",
+            lead_id: leadId,
+            message: `Perfil Instagram confirmado: ${normalized.handle}.`,
+          });
+          sendJson(res, 200, { ok: true, dossier: confRes.dossier, lead: updatedLead });
+          return;
+        }
+
+        let updatedLead = lead;
+        if (normalized) {
+          updatedLead = updateLeadState(db, leadId, { instagram: normalized.handle });
+        }
+        const dossier = await collectInstagramIntel({
+          lead: updatedLead,
+          instagramInput: rawIg,
+          demoDir,
+          htmlFetcher: config.instagramHtmlFetcher || null,
+          allowPrivateRemoteInTest: Boolean(config.allowPrivateRemoteInTest),
+        });
+        addAuditLog(db, {
+          level: "info",
+          category: "instagram_intel",
+          lead_id: leadId,
+          message: `Coleta Instagram (${dossier.profile?.handle || "-"}): ${dossier.profile?.accessStatus}, ${dossier.photos?.length || 0} fotos.`,
+        });
+        sendJson(res, 200, { ok: true, dossier, lead: updatedLead });
+        return;
+      }
+
+      const intelMediaMatch = pathname.match(/^\/api\/leads\/([^/]+)\/intel\/media\/([^/]+)$/);
+      if (method === "GET" && intelMediaMatch) {
+        const leadId = decodeURIComponent(intelMediaMatch[1]).trim();
+        const photoId = decodeURIComponent(intelMediaMatch[2]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const { demoDir } = resolveLeadAndDemoDir(db, config.rootDir, leadId);
+        const dossier = loadIntelDossier(demoDir);
+        const photo = (dossier?.photos || []).find((p) => p.id === photoId);
+        if (!photo) {
+          sendJson(res, 404, { ok: false, error: "media_not_found" });
+          return;
+        }
+        const intelRawDir = path.resolve(demoDir, "intel-raw");
+        const rel = photo.rawFile || photo.localPath || "";
+        const absFile = rel ? path.resolve(demoDir, rel) : "";
+        if (!absFile || !absFile.startsWith(intelRawDir + path.sep) || !fs.existsSync(absFile)) {
+          sendJson(res, 404, { ok: false, error: "media_file_missing" });
+          return;
+        }
+        const ext = path.extname(absFile).toLowerCase();
+        const contentType = DEMO_MIME_TYPES[ext];
+        if (!contentType || !contentType.startsWith("image/")) {
+          sendJson(res, 404, { ok: false, error: "invalid_media_type" });
+          return;
+        }
+        res.writeHead(200, {
+          ...SECURITY_HEADERS,
+          "Content-Type": contentType,
+          "Cache-Control": "no-store",
+        });
+        fs.createReadStream(absFile).pipe(res);
+        return;
+      }
+
+      const intelUploadMatch = pathname.match(/^\/api\/leads\/([^/]+)\/intel\/upload$/);
+      if (method === "POST" && intelUploadMatch) {
+        const leadId = decodeURIComponent(intelUploadMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const { demoDir } = resolveLeadAndDemoDir(db, config.rootDir, leadId);
+        const sitesRoot = path.resolve(config.rootDir, "sites");
+        const resolvedDemoDir = path.resolve(demoDir);
+        const relDemo = path.relative(sitesRoot, resolvedDemoDir);
+        const folderName = relDemo.split(path.sep)[0] || "";
+        if (
+          !relDemo ||
+          relDemo.startsWith("..") ||
+          path.isAbsolute(relDemo) ||
+          relDemo.includes(path.sep) ||
+          !isSafeDemoSegment(folderName)
+        ) {
+          sendJson(res, 400, { ok: false, error: "invalid_demo_path" });
+          return;
+        }
+        if (isProtectedSiteFolder(folderName)) {
+          sendJson(res, 403, { ok: false, error: "protected_site_folder" });
+          return;
+        }
+
+        const ct = String(req.headers["content-type"] || "").toLowerCase();
+        let filesToImport = [];
+        let defaultCategory = "cortes";
+        let defaultOrigin = "manual_import";
+
+        try {
+          if (ct.includes("multipart/form-data")) {
+            const rawBuf = await readRawBodyBuffer(req);
+            const parsed = parseMultipartFormData(rawBuf, req.headers["content-type"]);
+            defaultCategory = parsed.fields.category || "cortes";
+            defaultOrigin = parsed.fields.origin || "manual_import";
+            let perCategories = [];
+            let perOrigins = [];
+            try {
+              if (parsed.fields.categories) perCategories = JSON.parse(parsed.fields.categories);
+            } catch { /* ignore invalid json */ }
+            try {
+              if (parsed.fields.origins) perOrigins = JSON.parse(parsed.fields.origins);
+            } catch { /* ignore invalid json */ }
+            filesToImport = parsed.files.map((f, idx) => ({
+              filename: f.filename,
+              buffer: f.buffer,
+              category: (Array.isArray(perCategories) && perCategories[idx]) || defaultCategory,
+              origin: (Array.isArray(perOrigins) && perOrigins[idx]) || defaultOrigin,
+            }));
+          } else {
+            const body = await readJsonBody(req, 32 * 1024 * 1024);
+            defaultCategory = body?.category || "cortes";
+            defaultOrigin = body?.origin || "manual_import";
+            filesToImport = (Array.isArray(body?.files) ? body.files : []).map((f) => ({
+              filename: f?.filename || "",
+              buffer: Buffer.from(String(f?.dataBase64 || ""), "base64"),
+              category: f?.category || defaultCategory,
+              origin: f?.origin || defaultOrigin,
+            }));
+          }
+        } catch (err) {
+          sendJson(res, 400, { ok: false, error: "invalid_upload_payload", message: err.message });
+          return;
+        }
+
+        const result = await importManualIntelMedia({
+          lead,
+          demoDir: resolvedDemoDir,
+          files: filesToImport,
+          defaultCategory,
+          defaultOrigin,
+        });
+        if (!result.ok) {
+          sendJson(res, 400, result);
+          return;
+        }
+        addAuditLog(db, {
+          level: "info",
+          category: "instagram_upload",
+          lead_id: leadId,
+          message: `Importação manual: ${result.importedCount} mídia(s) adicionada(s), ${result.duplicateCount} duplicada(s), ${result.rejectedFiles.length} recusada(s).`,
+        });
+        sendJson(res, 200, result);
+        return;
+      }
+
+      const intelReviewMatch = pathname.match(/^\/api\/leads\/([^/]+)\/intel\/review$/);
+      if (method === "POST" && intelReviewMatch) {
+        const leadId = decodeURIComponent(intelReviewMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const { demoDir } = resolveLeadAndDemoDir(db, config.rootDir, leadId);
+        let dossier;
+        try {
+          dossier = await applyIntelReview({
+            demoDir,
+            photoUpdates: body?.photoUpdates || [],
+            commercialUpdates: body?.commercialUpdates || null,
+          });
+        } catch (err) {
+          sendJson(res, 400, {
+            ok: false,
+            error: err?.code || "review_validation_failed",
+            message: err?.message || "Falha ao validar mídias para aprovação.",
+          });
+          return;
+        }
+        if (!dossier) {
+          sendJson(res, 404, { ok: false, error: "dossier_not_found", message: "Execute a coleta ou importe fotos antes de revisar." });
+          return;
+        }
+        addAuditLog(db, {
+          level: "info",
+          category: "instagram_review",
+          lead_id: leadId,
+          message: `Revisão salva: ${(dossier.photos || []).filter((p) => p.approved).length} fotos aprovadas.`,
+        });
+        sendJson(res, 200, { ok: true, dossier });
+        return;
+      }
+
+      // === 3-LAYER SITE CONTENT EDITOR & APPBARBER ROUTES ===
+      const siteEditorMatch = pathname.match(/^\/api\/leads\/([^/]+)\/site-editor$/);
+      if (method === "GET" && siteEditorMatch) {
+        const leadId = decodeURIComponent(siteEditorMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const saved = getLeadSiteContent(db, leadId);
+        const sources = listLeadSiteSources(db, leadId);
+        const history = listLeadSiteContentHistory(db, leadId, 15);
+        const preview = await buildBarbeariaPreviewPayload({ db, workspaceRoot: config.rootDir, lead });
+        const editable = normalizeEditableContent(saved?.content || {});
+        const divergences = computeSourceDivergences({ appbarberSource: sources.appbarber || null, editableContent: editable });
+        sendJson(res, 200, {
+          ok: true,
+          lead,
+          revision: saved?.revision || 0,
+          updatedAt: saved?.updatedAt || null,
+          updatedBy: saved?.updatedBy || "admin",
+          editable,
+          sources,
+          history,
+          completeness: preview.completeness,
+          divergences,
+          resolvedConfig: {
+            brandName: preview.config.brandName,
+            services: preview.config.services,
+            gallery: preview.config.gallery,
+            team: preview.config.team,
+            products: preview.config.products,
+            testimonials: preview.config.testimonials,
+            address: preview.config.address,
+            hoursSummary: preview.config.hoursSummary,
+            externalBookingUrl: preview.config.externalBookingUrl,
+            whatsappDisplay: preview.config.whatsappDisplay,
+            instagramHandle: preview.config.instagramHandle,
+          },
+        });
+        return;
+      }
+
+      if (method === "PUT" && siteEditorMatch) {
+        const leadId = decodeURIComponent(siteEditorMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const validation = validateEditableContentPayload(body?.content || body || {}, {
+          allowPrivateRemoteInTest: Boolean(config.allowPrivateRemoteInTest),
+        });
+        if (!validation.ok) {
+          sendJson(res, 400, {
+            ok: false,
+            error: "editor_validation_failed",
+            errors: validation.errors,
+            message: validation.errors.map((e) => e.message).join(" "),
+          });
+          return;
+        }
+        const saved = saveLeadSiteContent(db, {
+          leadId,
+          content: validation.content,
+          summary: String(body?.summary || "Edição salva no Dashboard").slice(0, 140),
+          updatedBy: String(body?.updatedBy || "admin").slice(0, 40),
+        });
+        const history = listLeadSiteContentHistory(db, leadId, 15);
+        const sources = listLeadSiteSources(db, leadId);
+        const preview = await buildBarbeariaPreviewPayload({ db, workspaceRoot: config.rootDir, lead });
+        const divergences = computeSourceDivergences({ appbarberSource: sources.appbarber || null, editableContent: saved.content });
+        addAuditLog(db, {
+          level: "info",
+          category: "site_editor_save",
+          lead_id: leadId,
+          message: `Conteúdo editável salvo (revisão #${saved.revision}) — sem publicação externa.`,
+        });
+        sendJson(res, 200, {
+          ok: true,
+          revision: saved.revision,
+          updatedAt: saved.updatedAt,
+          editable: saved.content,
+          history,
+          completeness: preview.completeness,
+          divergences,
+        });
+        return;
+      }
+
+      const siteEditorRestoreMatch = pathname.match(/^\/api\/leads\/([^/]+)\/site-editor\/restore$/);
+      if (method === "POST" && siteEditorRestoreMatch) {
+        const leadId = decodeURIComponent(siteEditorRestoreMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const restored = restoreLeadSiteContentRevision(db, {
+          leadId,
+          revision: Number(body?.revision),
+          updatedBy: String(body?.updatedBy || "admin").slice(0, 40),
+        });
+        if (!restored.ok) {
+          sendJson(res, 404, restored);
+          return;
+        }
+        const history = listLeadSiteContentHistory(db, leadId, 15);
+        const preview = await buildBarbeariaPreviewPayload({ db, workspaceRoot: config.rootDir, lead });
+        addAuditLog(db, {
+          level: "info",
+          category: "site_editor_restore",
+          lead_id: leadId,
+          message: `Revisão #${restored.restoredFrom} restaurada como revisão #${restored.current.revision}.`,
+        });
+        sendJson(res, 200, {
+          ok: true,
+          restoredFrom: restored.restoredFrom,
+          revision: restored.current.revision,
+          editable: restored.current.content,
+          history,
+          completeness: preview.completeness,
+        });
+        return;
+      }
+
+      const siteEditorPreviewMatch = pathname.match(/^\/api\/leads\/([^/]+)\/site-editor\/preview$/);
+      if (method === "POST" && siteEditorPreviewMatch) {
+        const leadId = decodeURIComponent(siteEditorPreviewMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const preview = await buildBarbeariaPreviewPayload({
+          db,
+          workspaceRoot: config.rootDir,
+          lead,
+          overrideEditable: body?.content || null,
+          overrideArtDirection: body?.artDirection || null,
+        });
+        sendJson(res, 200, {
+          ok: true,
+          html: preview.html,
+          artDirection: preview.artDirection,
+          completeness: preview.completeness,
+        });
+        return;
+      }
+
+      const appbarberCollectMatch = pathname.match(/^\/api\/leads\/([^/]+)\/appbarber\/collect$/);
+      if (method === "POST" && appbarberCollectMatch) {
+        const leadId = decodeURIComponent(appbarberCollectMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const collection = await collectAppBarberData({
+          lead,
+          url: String(body?.url || "").trim(),
+          fetchFn: config.appbarberFetchFn || fetch,
+          allowPrivateRemoteInTest: Boolean(config.allowPrivateRemoteInTest),
+        });
+        // Persist strictly to Layer 1 (`lead_site_sources`) — NEVER overwrites Layer 2 (`lead_site_content`)!
+        upsertLeadSiteSource(db, {
+          leadId,
+          sourceKey: "appbarber",
+          payload: collection,
+          status: collection.status,
+          fetchedAt: collection.fetchedAt,
+        });
+        const saved = getLeadSiteContent(db, leadId);
+        const divergences = computeSourceDivergences({
+          appbarberSource: getLeadSiteSource(db, leadId, "appbarber"),
+          editableContent: saved?.content || null,
+        });
+        addAuditLog(db, {
+          level: collection.ok ? "info" : "warn",
+          category: "appbarber_collect",
+          lead_id: leadId,
+          message: `Coleta AppBarber (${collection.status}): ${collection.ok ? `${collection.data?.services?.length || 0} serviços, ${collection.data?.professionals?.length || 0} profissionais` : collection.reason}.`,
+        });
+        sendJson(res, collection.status === "invalid_url" ? 400 : 200, {
+          ok: collection.ok,
+          collection,
+          divergences,
+        });
+        return;
+      }
+
+      const appbarberApplyMatch = pathname.match(/^\/api\/leads\/([^/]+)\/appbarber\/apply$/);
+      if (method === "POST" && appbarberApplyMatch) {
+        const leadId = decodeURIComponent(appbarberApplyMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const abSource = getLeadSiteSource(db, leadId, "appbarber");
+        const abData = abSource?.payload?.data;
+        if (!abData) {
+          sendJson(res, 404, { ok: false, error: "appbarber_not_collected", message: "Execute a coleta pública do AppBarber antes de importar." });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const sections = Array.isArray(body?.sections) ? body.sections : ["booking", "services", "team", "location"];
+        const current = normalizeEditableContent(getLeadSiteContent(db, leadId)?.content || {});
+        if (sections.includes("booking") && abData.bookingUrl) {
+          current.booking.appbarberUrl = abData.bookingUrl;
+        }
+        if (sections.includes("services") && Array.isArray(abData.services) && abData.services.length > 0) {
+          current.services = abData.services.map((s, idx) => ({ ...s, order: idx, hidden: false, confirmed: true }));
+        }
+        if (sections.includes("team") && Array.isArray(abData.professionals) && abData.professionals.length > 0) {
+          current.team = abData.professionals.map((p, idx) => ({ ...p, order: idx, hidden: false }));
+        }
+        if (sections.includes("location")) {
+          if (abData.address) current.location.address = abData.address;
+          if (abData.hoursSummary) current.location.hoursSummary = abData.hoursSummary;
+        }
+        const saved = saveLeadSiteContent(db, {
+          leadId,
+          content: current,
+          summary: `Dados confirmados importados do AppBarber (${sections.join(", ")})`,
+          updatedBy: "admin",
+        });
+        sendJson(res, 200, { ok: true, revision: saved.revision, editable: saved.content });
+        return;
+      }
+
       const demoGenMatch = pathname.match(/^\/api\/leads\/([^/]+)\/demo\/generate$/);
       if (method === "POST" && demoGenMatch) {
         const leadId = decodeURIComponent(demoGenMatch[1]);
@@ -806,26 +1474,144 @@ export function createAutomationServer({
         return;
       }
 
-      const demoPubMatch = pathname.match(/^\/api\/leads\/([^/]+)\/demo\/publish$/);
-      if (method === "POST" && demoPubMatch) {
-        const leadId = decodeURIComponent(demoPubMatch[1]);
-        const body = await readJsonBody(req);
-        const dryRun = body?.dryRun !== false;
-        if (!dryRun && !config.autoPublishCloudflare) {
-          sendJson(res, 403, {
-            ok: false,
-            error: "auto_publish_disabled",
-            message: "Publicação na Cloudflare desabilitada (AUTO_PUBLISH_CLOUDFLARE=false).",
-          });
+      const demoPrepMatch = pathname.match(/^\/api\/leads\/([^/]+)\/demo\/publish-prepare$/);
+      if (method === "POST" && demoPrepMatch) {
+        const leadId = decodeURIComponent(demoPrepMatch[1]).trim();
+        if (!leadId) {
+          sendJson(res, 400, { ok: false, error: "invalid_lead_id", message: "Identificador do lead ausente." });
           return;
         }
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found", message: "Lead não encontrado." });
+          return;
+        }
+
+        const { demoDir } = resolveLeadAndDemoDir(db, config.rootDir, leadId);
+        const pathCheck = validatePublishTargetDir(config.rootDir, demoDir);
+        if (!pathCheck.ok) {
+          const status = pathCheck.error === "protected_site_folder" ? 403 : 400;
+          sendJson(res, status, pathCheck);
+          return;
+        }
+
+        const baseId = lead.id;
+        const projectName = (baseId.startsWith("demo-") ? sanitizeWorkerName(baseId.slice(5)) : sanitizeWorkerName(baseId))
+          .slice(0, 58)
+          .replace(/-+$/g, "");
+
+        const now = Date.now();
+        for (const [k, v] of pendingManualPublishes.entries()) {
+          if (v.expiresAt < now) pendingManualPublishes.delete(k);
+        }
+
+        const confirmToken = crypto.randomBytes(24).toString("hex");
+        pendingManualPublishes.set(confirmToken, {
+          leadId: lead.id,
+          folderName: pathCheck.folderName,
+          resolvedDir: pathCheck.resolvedDir,
+          projectName,
+          expiresAt: now + 120_000,
+        });
+
+        sendJson(res, 200, {
+          ok: true,
+          confirmToken,
+          expiresInSeconds: 120,
+          leadId: lead.id,
+          nome: lead.nome,
+          folderName: pathCheck.folderName,
+          relativeDir: `sites/${pathCheck.folderName}`,
+          projectName,
+          cloudflareConfigured: Boolean(config.cloudflareApiToken && config.cloudflareAccountId),
+        });
+        return;
+      }
+
+      const demoPubMatch = pathname.match(/^\/api\/leads\/([^/]+)\/demo\/publish$/);
+      if (method === "POST" && demoPubMatch) {
+        const leadId = decodeURIComponent(demoPubMatch[1]).trim();
+        if (!leadId) {
+          sendJson(res, 400, { ok: false, error: "invalid_lead_id", message: "Identificador do lead ausente." });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const dryRun = body?.dryRun !== false;
+
+        if (!dryRun) {
+          const confirmToken = String(body?.confirmToken || "").trim();
+          if (!confirmToken) {
+            if (!config.autoPublishCloudflare) {
+              sendJson(res, 403, {
+                ok: false,
+                error: "auto_publish_disabled",
+                message: "Confirmação explícita obrigatória para publicação individual (AUTO_PUBLISH_CLOUDFLARE=false).",
+              });
+              return;
+            }
+          } else {
+            const entry = pendingManualPublishes.get(confirmToken);
+            pendingManualPublishes.delete(confirmToken);
+            if (!entry || Date.now() > entry.expiresAt || entry.leadId !== leadId) {
+              sendJson(res, 403, {
+                ok: false,
+                error: "invalid_publish_confirmation",
+                message: "Confirmação de publicação inválida, expirada ou emitida para outro estabelecimento.",
+              });
+              return;
+            }
+          }
+
+          const lead = getLeadById(db, leadId);
+          if (!lead) {
+            sendJson(res, 404, { ok: false, error: "lead_not_found", message: "Lead não encontrado." });
+            return;
+          }
+
+          const { demoDir } = resolveLeadAndDemoDir(db, config.rootDir, leadId);
+          const pathCheck = validatePublishTargetDir(config.rootDir, demoDir);
+          if (!pathCheck.ok) {
+            const status = pathCheck.error === "protected_site_folder" ? 403 : 400;
+            sendJson(res, status, pathCheck);
+            return;
+          }
+
+          if (activeManualPublishes.has(leadId) || activeManualPublishes.has(pathCheck.folderName)) {
+            sendJson(res, 409, {
+              ok: false,
+              error: "publish_in_progress",
+              message: "Já existe uma publicação em andamento para este estabelecimento.",
+            });
+            return;
+          }
+
+          activeManualPublishes.add(leadId);
+          activeManualPublishes.add(pathCheck.folderName);
+          try {
+            const result = await publishDemoToCloudflarePages({
+              db,
+              workspaceRoot: config.rootDir,
+              leadId,
+              apiToken: config.cloudflareApiToken || "",
+              accountId: config.cloudflareAccountId || "",
+              dryRun: false,
+              deployExecutor: config.cloudflareDeployExecutor || null,
+            });
+            sendJson(res, result.ok ? 200 : 400, result);
+            return;
+          } finally {
+            activeManualPublishes.delete(leadId);
+            activeManualPublishes.delete(pathCheck.folderName);
+          }
+        }
+
         const result = await publishDemoToCloudflarePages({
           db,
           workspaceRoot: config.rootDir,
           leadId,
           apiToken: config.cloudflareApiToken || "",
           accountId: config.cloudflareAccountId || "",
-          dryRun,
+          dryRun: true,
         });
         sendJson(res, result.ok ? 200 : 400, result);
         return;

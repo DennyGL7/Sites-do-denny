@@ -1,5 +1,79 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+
+/**
+ * Safely copies an editorial/illustrative asset to destPath.
+ * - Never overwrites protected real/logo files.
+ * - Skips copying if destination already exists with identical size & SHA-256.
+ * - Falls back from copyFileSync to unlink + writeFileSync when Docker/Windows bind mounts throw EPERM/EACCES.
+ */
+export function safeCopyEditorialAsset(srcPath, destPath, { protectedFiles = new Set() } = {}) {
+  const baseName = path.basename(destPath).toLowerCase();
+  if (
+    protectedFiles.has(baseName) ||
+    protectedFiles.has(path.resolve(destPath)) ||
+    /^real-photo-|^header-logo\.|^favicon-|^apple-touch-icon\./i.test(baseName)
+  ) {
+    return { ok: true, action: "skipped_protected", destPath };
+  }
+
+  if (!srcPath || !fs.existsSync(srcPath)) {
+    return { ok: false, action: "missing_source", error: `Arquivo de origem não encontrado: ${srcPath}` };
+  }
+
+  const srcBuf = fs.readFileSync(srcPath);
+  const srcHash = crypto.createHash("sha256").update(srcBuf).digest("hex");
+
+  if (fs.existsSync(destPath)) {
+    try {
+      const destStat = fs.statSync(destPath);
+      if (destStat.size === srcBuf.length && destStat.size > 0) {
+        const destHash = crypto.createHash("sha256").update(fs.readFileSync(destPath)).digest("hex");
+        if (destHash === srcHash) {
+          return { ok: true, action: "skipped_intact", destPath, sha256: srcHash };
+        }
+      }
+    } catch {
+      // Proceed to resilient overwrite below
+    }
+  }
+
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
+
+  try {
+    fs.copyFileSync(srcPath, destPath);
+    return { ok: true, action: "copied", destPath, sha256: srcHash };
+  } catch (copyErr) {
+    if (!["EPERM", "EACCES", "EROFS"].includes(copyErr?.code)) {
+      throw Object.assign(
+        new Error(`Falha ao copiar asset editorial (${srcPath} -> ${destPath}): [${copyErr?.code || "ERR"}] ${copyErr?.message}`),
+        { code: copyErr?.code || "COPY_FAILED", cause: copyErr }
+      );
+    }
+    try {
+      if (fs.existsSync(destPath)) {
+        try { fs.chmodSync(destPath, 0o666); } catch { /* ignore on 9p/drvfs */ }
+        try { fs.unlinkSync(destPath); } catch { /* ignore if unlink not needed */ }
+      }
+      fs.writeFileSync(destPath, srcBuf);
+      const writtenSize = fs.statSync(destPath).size;
+      if (writtenSize !== srcBuf.length) {
+        throw new Error(`Tamanho gravado divergente (${writtenSize} !== ${srcBuf.length})`);
+      }
+      return { ok: true, action: "copied_fallback_write", destPath, sha256: srcHash };
+    } catch (fallbackErr) {
+      const uid = typeof process.getuid === "function" ? process.getuid() : "win";
+      throw Object.assign(
+        new Error(
+          `EPERM/permissão ao gravar asset editorial (${srcPath} -> ${destPath}, uid=${uid}): ` +
+            `copyFile=${copyErr?.code || copyErr?.message}; fallback=${fallbackErr?.code || fallbackErr?.message}`
+        ),
+        { code: fallbackErr?.code || copyErr?.code || "EPERM", cause: fallbackErr }
+      );
+    }
+  }
+}
 
 export function escapeHtml(str) {
   return String(str ?? "")
@@ -50,13 +124,36 @@ export function isSafeDemoSegment(segment) {
   return Boolean(s) && /^[a-z0-9][a-z0-9._-]*$/i.test(s) && !s.includes("..");
 }
 
-export function resolveDemoFolderName(lead, fallbackPrefix = "demo-") {
+export function resolveDemoFolderName(lead, fallbackPrefix = "demo-", workspaceRoot = null) {
   const custom = String(lead?.demo_folder || "").trim().toLowerCase();
   if (custom && /^[a-z0-9-]+$/.test(custom)) {
     return custom;
   }
+
   const id = String(lead?.id || "site").trim();
-  return id.startsWith("demo-") ? id : `${fallbackPrefix}${id}`;
+  const baseName = id.startsWith("demo-") ? id : `${fallbackPrefix}${id}`;
+
+  if (workspaceRoot) {
+    const sitesRoot = path.join(workspaceRoot, "sites");
+    const urlSlug = String(lead?.demo_url || "").match(/^\/demos\/([^/]+)\/?$/i)?.[1];
+    if (urlSlug && isSafeDemoSegment(urlSlug) && !isProtectedSiteFolder(urlSlug)) {
+      if (fs.existsSync(path.join(sitesRoot, urlSlug))) {
+        return urlSlug;
+      }
+    }
+    const leadSlug = String(lead?.demo_slug || "").trim();
+    if (leadSlug && isSafeDemoSegment(leadSlug) && !isProtectedSiteFolder(leadSlug)) {
+      if (fs.existsSync(path.join(sitesRoot, leadSlug))) {
+        return leadSlug;
+      }
+    }
+    const v3Name = baseName.endsWith("-v3") ? baseName : `${baseName}-v3`;
+    if (isSafeDemoSegment(v3Name) && fs.existsSync(path.join(sitesRoot, v3Name))) {
+      return v3Name;
+    }
+  }
+
+  return baseName;
 }
 
 export function isProtectedSiteFolder(folderName) {
@@ -65,6 +162,20 @@ export function isProtectedSiteFolder(folderName) {
 }
 
 export function buildBrandThemeCss(palette) {
+  const extraLines = [];
+  if (palette.brandRaw) extraLines.push(`  --b-brand-raw: ${palette.brandRaw};`);
+  if (palette.accentRaw) extraLines.push(`  --b-accent-raw: ${palette.accentRaw};`);
+  if (palette.accentAccessible) extraLines.push(`  --b-accent-accessible: ${palette.accentAccessible};`);
+  if (palette.accentOnLight) extraLines.push(`  --b-accent-on-light: ${palette.accentOnLight};`);
+  if (palette.onAccentOnLight) extraLines.push(`  --b-ink-on-accent-light: ${palette.onAccentOnLight};`);
+  if (palette.onAccent) extraLines.push(`  --b-ink-on-accent: ${palette.onAccent};`);
+  if (palette.surfaceDark) extraLines.push(`  --b-surface-dark: ${palette.surfaceDark};`);
+  if (palette.surfaceCard) extraLines.push(`  --b-surface-card: ${palette.surfaceCard};`);
+  if (palette.surfaceLight) extraLines.push(`  --b-surface-light: ${palette.surfaceLight};`);
+  if (palette.surfaceStone) extraLines.push(`  --b-surface-stone: ${palette.surfaceStone};`);
+  if (palette.inkDark) extraLines.push(`  --b-ink-dark: ${palette.inkDark};`);
+  if (palette.inkLight) extraLines.push(`  --b-ink-light: ${palette.inkLight};`);
+
   return `:root {
   --brand-accent: ${palette.accent};
   --brand-accent-hover: ${palette.hover};
@@ -73,7 +184,7 @@ export function buildBrandThemeCss(palette) {
   --brand-accent-rgb: ${palette.rgb};
   --brand-accent-ink: ${palette.accentInk || palette.soft || palette.accent};
   --brand-on-accent: ${palette.onAccent || "#0A0A0B"};
-}
+${extraLines.length ? `${extraLines.join("\n")}\n` : ""}}
 `;
 }
 
@@ -91,6 +202,9 @@ export function writeCommonDemoInfraFiles({ demoDir, workerName }) {
   const assetsIgnore = `/dossie.md
 /demo-config.json
 /cloudflare.config.ts
+/intel-dossier.json
+/build-manifest.json
+/intel-raw/
 /.assetsignore
 /package.json
 /package-lock.json

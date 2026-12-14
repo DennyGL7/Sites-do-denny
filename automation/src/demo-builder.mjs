@@ -57,7 +57,7 @@ export async function buildDemoForLead({ db, workspaceRoot, leadId, playbook = {
   }
 
   // Validate path safety (reject traversal ../ or separators) and protect portfolio/manual pilot folders
-  const requestedFolder = resolveDemoFolderName(lead);
+  const requestedFolder = resolveDemoFolderName(lead, "demo-", workspaceRoot);
   const sitesRoot = path.resolve(workspaceRoot, "sites");
   const resolvedTargetDir = path.resolve(sitesRoot, requestedFolder);
   const relTarget = path.relative(sitesRoot, resolvedTargetDir);
@@ -114,7 +114,40 @@ export async function buildDemoForLead({ db, workspaceRoot, leadId, playbook = {
   return buildBarbeariaDemoForLead({ db, workspaceRoot, lead, playbook, fetchFn });
 }
 
-function stagePublicDemoFiles(demoDir, stageDir) {
+const ALLOWED_PUBLIC_ASSET_EXTS = new Set([
+  ".webp",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".avif",
+  ".svg",
+  ".gif",
+  ".ico",
+]);
+
+const FORBIDDEN_ASSET_DIR_NAMES = new Set(["intel-raw", "node_modules", ".git", ".wrangler"]);
+const FORBIDDEN_ASSET_FILE_NAMES = new Set([
+  "thumbs.db",
+  "desktop.ini",
+  ".ds_store",
+  "photo-manifest.json",
+  "intel-dossier.json",
+  "build-manifest.json",
+  "demo-config.json",
+]);
+
+function isAllowedPublicAssetFile(name = "") {
+  const lower = String(name || "").toLowerCase();
+  if (!lower || lower.startsWith(".")) return false;
+  if (FORBIDDEN_ASSET_FILE_NAMES.has(lower)) return false;
+  if (lower.endsWith(".tmp") || lower.endsWith(".bak") || lower.endsWith(".md") || lower.includes(".sqlite") || lower.startsWith(".env")) {
+    return false;
+  }
+  const ext = path.extname(lower);
+  return ALLOWED_PUBLIC_ASSET_EXTS.has(ext);
+}
+
+export function stagePublicDemoFiles(demoDir, stageDir) {
   const allowedTopFiles = [
     "index.html",
     "styles.css",
@@ -131,15 +164,30 @@ function stagePublicDemoFiles(demoDir, stageDir) {
       stagedFiles.push(file);
     }
   }
+
   const assetsSrc = path.join(demoDir, "assets");
   if (fs.existsSync(assetsSrc)) {
     const assetsDst = path.join(stageDir, "assets");
     fs.mkdirSync(assetsDst, { recursive: true });
-    for (const entry of fs.readdirSync(assetsSrc, { withFileTypes: true })) {
-      if (!entry.isFile() || entry.name.startsWith(".")) continue;
-      fs.copyFileSync(path.join(assetsSrc, entry.name), path.join(assetsDst, entry.name));
-      stagedFiles.push(`assets/${entry.name}`);
-    }
+
+    const walkAssets = (currentSrcDir, currentDstDir, relPrefix) => {
+      for (const entry of fs.readdirSync(currentSrcDir, { withFileTypes: true })) {
+        if (!entry.name || entry.name.startsWith(".")) continue;
+        const srcPath = path.join(currentSrcDir, entry.name);
+        const dstPath = path.join(currentDstDir, entry.name);
+        const relPath = `${relPrefix}/${entry.name}`;
+        if (entry.isDirectory()) {
+          if (FORBIDDEN_ASSET_DIR_NAMES.has(entry.name.toLowerCase())) continue;
+          fs.mkdirSync(dstPath, { recursive: true });
+          walkAssets(srcPath, dstPath, relPath);
+        } else if (entry.isFile() && isAllowedPublicAssetFile(entry.name)) {
+          fs.copyFileSync(srcPath, dstPath);
+          stagedFiles.push(relPath);
+        }
+      }
+    };
+
+    walkAssets(assetsSrc, assetsDst, "assets");
   }
   return stagedFiles;
 }
@@ -228,16 +276,67 @@ export function resolveLeadAndDemoDir(db, workspaceRoot, leadIdOrSlug) {
     path.join(workspaceRoot, "demos", clean),
   ];
   if (lead) {
-    candidates.unshift(
+    const urlSlug = String(lead.demo_url || "").match(/^\/demos\/([^/]+)\/?$/i)?.[1];
+    const leadSlug = String(lead.demo_slug || "").trim();
+    const baseDemo = lead.id.startsWith("demo-") ? lead.id : `demo-${lead.id}`;
+    const v3Demo = baseDemo.endsWith("-v3") ? baseDemo : `${baseDemo}-v3`;
+    const leadCandidates = [
+      path.join(workspaceRoot, "sites", v3Demo),
       path.join(workspaceRoot, "sites", lead.id),
-      path.join(workspaceRoot, "sites", lead.id.startsWith("demo-") ? lead.id : `demo-${lead.id}`),
+      path.join(workspaceRoot, "sites", baseDemo),
       path.join(workspaceRoot, "demos", lead.id),
-      path.join(workspaceRoot, "demos", lead.id.startsWith("demo-") ? lead.id : `demo-${lead.id}`)
-    );
+      path.join(workspaceRoot, "demos", baseDemo),
+    ];
+    if (leadSlug && isSafeDemoSegment(leadSlug)) {
+      leadCandidates.unshift(path.join(workspaceRoot, "sites", leadSlug));
+    }
+    if (urlSlug && isSafeDemoSegment(urlSlug)) {
+      leadCandidates.unshift(path.join(workspaceRoot, "sites", urlSlug));
+    }
+    candidates.unshift(...leadCandidates);
   }
 
-  const demoDir = candidates.find((dir) => fs.existsSync(path.join(dir, "index.html"))) || candidates[0];
+  const demoDir =
+    candidates.find(
+      (dir) =>
+        fs.existsSync(path.join(dir, "index.html")) ||
+        fs.existsSync(path.join(dir, "intel-dossier.json"))
+    ) || candidates[0];
   return { lead, demoDir, cleanSlug: clean };
+}
+
+/**
+ * Validates that a resolved demo directory is strictly inside <workspaceRoot>/sites,
+ * not a protected portfolio/pilot folder, and contains index.html.
+ */
+export function validatePublishTargetDir(workspaceRoot, demoDir) {
+  const sitesRoot = path.resolve(workspaceRoot, "sites");
+  const resolvedDir = path.resolve(demoDir);
+  const rel = path.relative(sitesRoot, resolvedDir);
+  const folderName = rel.split(path.sep)[0] || "";
+
+  if (!rel || rel.startsWith("..") || path.isAbsolute(rel) || rel.includes(path.sep) || !isSafeDemoSegment(folderName)) {
+    return {
+      ok: false,
+      error: "invalid_demo_path",
+      message: "Diretório de demonstração fora de sites/ ou inválido para publicação.",
+    };
+  }
+  if (isProtectedSiteFolder(folderName)) {
+    return {
+      ok: false,
+      error: "protected_site_folder",
+      message: `Publicação bloqueada: ${folderName} é um diretório protegido.`,
+    };
+  }
+  if (!fs.existsSync(path.join(resolvedDir, "index.html"))) {
+    return {
+      ok: false,
+      error: "demo_not_generated",
+      message: "Gere a demonstração antes de validar/publicar na Cloudflare Pages.",
+    };
+  }
+  return { ok: true, resolvedDir, folderName };
 }
 
 /**
@@ -252,6 +351,7 @@ export async function publishDemoToCloudflarePages({
   apiToken = "",
   accountId = "",
   dryRun = false,
+  deployExecutor = null,
 }) {
   const lookupKey = leadId || slug;
   const { lead, demoDir, cleanSlug } = resolveLeadAndDemoDir(db, workspaceRoot, lookupKey);
@@ -265,6 +365,13 @@ export async function publishDemoToCloudflarePages({
       error: "demo_not_generated",
       message: "Gere a demonstração antes de validar/publicar na Cloudflare Pages.",
     };
+  }
+
+  if (!dryRun) {
+    const pathCheck = validatePublishTargetDir(workspaceRoot, demoDir);
+    if (!pathCheck.ok) {
+      return pathCheck;
+    }
   }
 
   const staticChecks = {
@@ -309,38 +416,49 @@ export async function publishDemoToCloudflarePages({
       };
     }
 
-    await ensureCloudflarePagesProject({ accountId, apiToken, projectName });
+    let deploymentUrl = `https://${projectName}.pages.dev`;
+    let publicUrl = `https://${projectName}.pages.dev`;
 
-    const wranglerBin = path.join(
-      workspaceRoot,
-      "node_modules",
-      ".bin",
-      process.platform === "win32" ? "wrangler.cmd" : "wrangler"
-    );
-    const cmd = fs.existsSync(wranglerBin)
-      ? wranglerBin
-      : process.platform === "win32"
-        ? "npx.cmd"
-        : "npx";
-    const args = fs.existsSync(wranglerBin)
-      ? ["pages", "deploy", stageDir, "--project-name", projectName, "--branch", "main", "--commit-dirty=true"]
-      : ["wrangler", "pages", "deploy", stageDir, "--project-name", projectName, "--branch", "main", "--commit-dirty=true"];
+    if (typeof deployExecutor === "function") {
+      const customRes = await deployExecutor({ stageDir, projectName, demoDir, lead, accountId });
+      if (!customRes || customRes.ok === false) {
+        throw new Error(customRes?.message || customRes?.error || "deploy_executor_failed");
+      }
+      deploymentUrl = customRes.deploymentUrl || customRes.publicUrl || deploymentUrl;
+      publicUrl = customRes.publicUrl || publicUrl;
+    } else {
+      await ensureCloudflarePagesProject({ accountId, apiToken, projectName });
 
-    const { stdout, stderr } = await execFileAsync(cmd, args, {
-      cwd: stageDir,
-      timeout: 60000,
-      shell: process.platform === "win32",
-      env: {
-        ...process.env,
-        CLOUDFLARE_API_TOKEN: apiToken,
-        CLOUDFLARE_ACCOUNT_ID: accountId,
-      },
-    });
+      const wranglerBin = path.join(
+        workspaceRoot,
+        "node_modules",
+        ".bin",
+        process.platform === "win32" ? "wrangler.cmd" : "wrangler"
+      );
+      const cmd = fs.existsSync(wranglerBin)
+        ? wranglerBin
+        : process.platform === "win32"
+          ? "npx.cmd"
+          : "npx";
+      const args = fs.existsSync(wranglerBin)
+        ? ["pages", "deploy", stageDir, "--project-name", projectName, "--branch", "main", "--commit-dirty=true"]
+        : ["wrangler", "pages", "deploy", stageDir, "--project-name", projectName, "--branch", "main", "--commit-dirty=true"];
 
-    const combined = `${stdout || ""}\n${stderr || ""}`;
-    const pagesMatch = combined.match(/https:\/\/[a-z0-9.-]+\.pages\.dev/i);
-    const deploymentUrl = pagesMatch?.[0] || `https://${projectName}.pages.dev`;
-    const publicUrl = `https://${projectName}.pages.dev`;
+      const { stdout, stderr } = await execFileAsync(cmd, args, {
+        cwd: stageDir,
+        timeout: 60000,
+        shell: process.platform === "win32",
+        env: {
+          ...process.env,
+          CLOUDFLARE_API_TOKEN: apiToken,
+          CLOUDFLARE_ACCOUNT_ID: accountId,
+        },
+      });
+
+      const combined = `${stdout || ""}\n${stderr || ""}`;
+      const pagesMatch = combined.match(/https:\/\/[a-z0-9.-]+\.pages\.dev/i);
+      deploymentUrl = pagesMatch?.[0] || deploymentUrl;
+    }
 
     let updated = lead;
     if (lead) {

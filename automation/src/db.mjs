@@ -280,6 +280,7 @@ export function initDb(dbPath) {
     ["whatsapp_audit_risk", "TEXT"],
     ["whatsapp_audit_notes", "TEXT"],
     ["niche", "TEXT NOT NULL DEFAULT 'barbearia'"],
+    ["art_direction", "TEXT"],
   ];
 
   for (const [col, def] of leadColumns) {
@@ -294,6 +295,41 @@ export function initDb(dbPath) {
 
   ensureColumn(db, "messages", "author", "TEXT");
   ensureColumn(db, "handoffs", "resolved_at", "TEXT");
+
+  // 3-layer Barbearia V3 content persistence (Layer 1: sources, Layer 2: editable/approved + history)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS lead_site_sources (
+      lead_id TEXT NOT NULL,
+      source_key TEXT NOT NULL,
+      payload_json TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'collected',
+      fetched_at TEXT NOT NULL,
+      PRIMARY KEY (lead_id, source_key),
+      FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS lead_site_content (
+      lead_id TEXT PRIMARY KEY,
+      content_json TEXT NOT NULL,
+      revision INTEGER NOT NULL DEFAULT 1,
+      updated_by TEXT NOT NULL DEFAULT 'admin',
+      updated_at TEXT NOT NULL,
+      FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS lead_site_content_history (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      lead_id TEXT NOT NULL,
+      revision INTEGER NOT NULL,
+      content_json TEXT NOT NULL,
+      summary TEXT,
+      updated_by TEXT NOT NULL DEFAULT 'admin',
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_lead_site_history_lead ON lead_site_content_history (lead_id, revision DESC);
+  `);
 
   // Default automation settings
   const now = new Date().toISOString();
@@ -766,6 +802,7 @@ export function updateLeadState(db, id, patch) {
     photo_urls: patch.photo_urls !== undefined ? patch.photo_urls : existing.photo_urls,
     reviews_text: patch.reviews_text !== undefined ? patch.reviews_text : existing.reviews_text,
     brand_accent: patch.brand_accent !== undefined ? patch.brand_accent : existing.brand_accent,
+    art_direction: patch.art_direction !== undefined ? patch.art_direction : existing.art_direction,
     whatsapp_verified:
       patch.whatsapp_verified !== undefined ? (patch.whatsapp_verified ? 1 : 0) : existing.whatsapp_verified,
     whatsapp_jid: patch.whatsapp_jid !== undefined ? patch.whatsapp_jid : existing.whatsapp_jid,
@@ -779,6 +816,7 @@ export function updateLeadState(db, id, patch) {
       patch.whatsapp_audit_risk !== undefined ? patch.whatsapp_audit_risk : existing.whatsapp_audit_risk,
     whatsapp_audit_notes:
       patch.whatsapp_audit_notes !== undefined ? patch.whatsapp_audit_notes : existing.whatsapp_audit_notes,
+    instagram: patch.instagram !== undefined ? patch.instagram : existing.instagram,
   };
 
   db.prepare(
@@ -808,12 +846,14 @@ export function updateLeadState(db, id, patch) {
             photo_urls = ?,
             reviews_text = ?,
             brand_accent = ?,
+            art_direction = ?,
             whatsapp_verified = ?,
             whatsapp_jid = ?,
             whatsapp_is_business = ?,
             whatsapp_profile_name = ?,
             whatsapp_audit_risk = ?,
             whatsapp_audit_notes = ?,
+            instagram = ?,
             updated_at = ?
       WHERE id = ?`
   ).run(
@@ -842,12 +882,14 @@ export function updateLeadState(db, id, patch) {
     next.photo_urls,
     next.reviews_text,
     next.brand_accent,
+    next.art_direction,
     next.whatsapp_verified,
     next.whatsapp_jid,
     next.whatsapp_is_business,
     next.whatsapp_profile_name,
     next.whatsapp_audit_risk,
     next.whatsapp_audit_notes,
+    next.instagram,
     now,
     id
   );
@@ -1276,4 +1318,169 @@ export function syncResolvedWhatsAppToLeadsJson(workspaceRoot, { leadId, jid, re
   } catch {
     return false;
   }
+}
+
+/* ============================================================================
+ * 3-LAYER SITE CONTENT PERSISTENCE (ISOLATED BY lead_id)
+ * Layer 1: lead_site_sources (AppBarber, Instagram, dossier)
+ * Layer 2: lead_site_content + lead_site_content_history (editable & undoable)
+ * ============================================================================ */
+
+function safeJsonParse(raw, fallback = null) {
+  try {
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function upsertLeadSiteSource(db, { leadId, sourceKey, payload, status = "collected", fetchedAt = null }) {
+  if (!db || !leadId || !sourceKey) return null;
+  const now = fetchedAt || new Date().toISOString();
+  db.prepare(
+    `INSERT INTO lead_site_sources (lead_id, source_key, payload_json, status, fetched_at)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(lead_id, source_key) DO UPDATE SET
+       payload_json = excluded.payload_json,
+       status = excluded.status,
+       fetched_at = excluded.fetched_at`
+  ).run(String(leadId), String(sourceKey), JSON.stringify(payload ?? {}), String(status), now);
+  return getLeadSiteSource(db, leadId, sourceKey);
+}
+
+export function getLeadSiteSource(db, leadId, sourceKey) {
+  if (!db || !leadId || !sourceKey) return null;
+  try {
+    const row = db
+      .prepare("SELECT lead_id, source_key, payload_json, status, fetched_at FROM lead_site_sources WHERE lead_id = ? AND source_key = ?")
+      .get(String(leadId), String(sourceKey));
+    if (!row) return null;
+    return {
+      leadId: row.lead_id,
+      sourceKey: row.source_key,
+      payload: safeJsonParse(row.payload_json, {}),
+      status: row.status,
+      fetchedAt: row.fetched_at,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function listLeadSiteSources(db, leadId) {
+  if (!db || !leadId) return {};
+  try {
+    const stmt = db.prepare("SELECT source_key, payload_json, status, fetched_at FROM lead_site_sources WHERE lead_id = ?");
+    if (typeof stmt?.all !== "function") return {};
+    const rows = stmt.all(String(leadId));
+    const map = {};
+    for (const row of rows) {
+      map[row.source_key] = {
+        sourceKey: row.source_key,
+        payload: safeJsonParse(row.payload_json, {}),
+        status: row.status,
+        fetchedAt: row.fetched_at,
+      };
+    }
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+export function getLeadSiteContent(db, leadId) {
+  if (!db || !leadId) return null;
+  try {
+    const row = db
+      .prepare("SELECT lead_id, content_json, revision, updated_by, updated_at FROM lead_site_content WHERE lead_id = ?")
+      .get(String(leadId));
+    if (!row) return null;
+    return {
+      leadId: row.lead_id,
+      content: safeJsonParse(row.content_json, {}),
+      revision: Number(row.revision || 1),
+      updatedBy: row.updated_by || "admin",
+      updatedAt: row.updated_at,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveLeadSiteContent(db, { leadId, content, summary = "Edição salva", updatedBy = "admin" }) {
+  if (!db || !leadId) throw new Error("leadId obrigatório para salvar conteúdo editável.");
+  const now = new Date().toISOString();
+  const prev = getLeadSiteContent(db, leadId);
+  const nextRevision = prev ? Number(prev.revision || 0) + 1 : 1;
+  const serialized = JSON.stringify(content ?? {});
+
+  db.prepare(
+    `INSERT INTO lead_site_content (lead_id, content_json, revision, updated_by, updated_at)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(lead_id) DO UPDATE SET
+       content_json = excluded.content_json,
+       revision = excluded.revision,
+       updated_by = excluded.updated_by,
+       updated_at = excluded.updated_at`
+  ).run(String(leadId), serialized, nextRevision, String(updatedBy || "admin"), now);
+
+  db.prepare(
+    `INSERT INTO lead_site_content_history (lead_id, revision, content_json, summary, updated_by, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)`
+  ).run(String(leadId), nextRevision, serialized, String(summary || "Edição salva"), String(updatedBy || "admin"), now);
+
+  // Retain last 25 snapshots per lead
+  db.prepare(
+    `DELETE FROM lead_site_content_history
+     WHERE lead_id = ?
+       AND id NOT IN (
+         SELECT id FROM lead_site_content_history WHERE lead_id = ? ORDER BY revision DESC LIMIT 25
+       )`
+  ).run(String(leadId), String(leadId));
+
+  return getLeadSiteContent(db, leadId);
+}
+
+export function listLeadSiteContentHistory(db, leadId, limit = 15) {
+  if (!db || !leadId) return [];
+  try {
+    const stmt = db.prepare(
+      `SELECT id, lead_id, revision, summary, updated_by, created_at
+       FROM lead_site_content_history
+       WHERE lead_id = ?
+       ORDER BY revision DESC
+       LIMIT ?`
+    );
+    if (typeof stmt?.all !== "function") return [];
+    return stmt.all(String(leadId), Math.max(1, Math.min(25, Number(limit || 15)))).map((r) => ({
+      id: r.id,
+      leadId: r.lead_id,
+      revision: Number(r.revision),
+      summary: r.summary || "",
+      updatedBy: r.updated_by || "admin",
+      createdAt: r.created_at,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export function restoreLeadSiteContentRevision(db, { leadId, revision, updatedBy = "admin" }) {
+  if (!db || !leadId || !Number.isFinite(Number(revision))) {
+    return { ok: false, error: "invalid_revision", message: "Revisão inválida para restauração." };
+  }
+  const row = db
+    .prepare("SELECT revision, content_json FROM lead_site_content_history WHERE lead_id = ? AND revision = ?")
+    .get(String(leadId), Number(revision));
+  if (!row) {
+    return { ok: false, error: "revision_not_found", message: `Revisão #${revision} não encontrada para este lead.` };
+  }
+  const content = safeJsonParse(row.content_json, {});
+  const saved = saveLeadSiteContent(db, {
+    leadId,
+    content,
+    summary: `Restaurada revisão #${revision}`,
+    updatedBy,
+  });
+  return { ok: true, restoredFrom: Number(revision), current: saved };
 }

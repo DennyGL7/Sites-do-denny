@@ -1014,7 +1014,7 @@ try {
   assert.equal(await extractBrandAccentFromBuffer(monoPng), null, "Monochrome dark image should return null so fallback palette is used");
 
   const matheusDemoHtml = fs.readFileSync(path.join(demoRes.dir, "index.html"), "utf8");
-  assert.match(matheusDemoHtml, /MONTE SEU ATENDIMENTO/);
+  assert.match(matheusDemoHtml, /01 · Serviços/);
   assert.match(matheusDemoHtml, /DEMONSTRAÇÃO NÃO OFICIAL/);
   assert.doesNotMatch(matheusDemoHtml, /AppBarber/i);
   assert.ok(fs.existsSync(path.join(demoRes.dir, "brand-theme.css")));

@@ -340,3 +340,205 @@ Status: ✅ implementado e validado (sem commit, sem push e sem alterar `.env`, 
 - **Fallbacks honestos para campos opcionais:** quando `rating`, `reviewsCount`, `hoursSummary`, `externalBookingUrl`, `unitLabel` ou preços não são confirmados, blocos opcionais são omitidos sem quebrar o layout, preços usam `"Consulte valores"` e horários usam `"Consulte os horários de atendimento diretamente pelo WhatsApp."`.
 - **Imagens reais vs. ilustrativas:** fotos ilustrativas de catálogo (`automation/assets/barber-editorial/pexels-*.jpg`) são copiadas localmente e sinalizadas na UI como referência ilustrativa; fotos reais do lead (quando aprovadas em `prepareLeadVisualAssets`) ficam isoladas por estabelecimento (fachada em `#localizacao`, interior em `#experiencia`), usando `.architectural-fallback` quando ausentes.
 - **Testes:** `node --check`, `security.test.mjs`, `smoke.test.mjs` (`35/35`) e Playwright isolado nos 3 perfis (`Voltz`, `Clube do Imperador` e `Minimalista`) em `1440px`, `768px`, `390px` e `320px` com `0` overflow, `0` erros JS/rede e `0` vazamento entre marcas. Pendente rebuild do container Docker para carregar o novo `barbearia.mjs` em produção.
+
+## 36. Fase 14 — Integração Definitiva das 10 Demonstrações V3 ao Dashboard (concluída em 2026-12-13)
+Status: ✅ implementado e validado (sem commit, sem push e sem alterar `.env` ou `auth_info/`).
+- **Docker rebuild (`docker compose up -d --build`):** container `site-denny-agent` reconstruído e saudável (`healthy`), com `/app/automation/src/builders/barbearia.mjs` V3 ativo (`normalizeBarbeariaConfig`, `buildBarbeariaDemoHtml`, `buildBarbeariaDemoForLead`) e travas ativas (`ALLOW_REAL_WHATSAPP_SEND=false`, `AUTO_PUBLISH_CLOUDFLARE=false`, `globalPaused=true` via `/health`).
+- **Backup SQLite pré-atualização:** `automation/data/backups/site-denny-pre-fase14-20261213-000456.sqlite` (`126.976` bytes, `PRAGMA integrity_check = ok`, `10` leads, `0` mensagens).
+- **Atualização transacional de `demo_url` (`BEGIN TRANSACTION ... COMMIT`):** todos os 10 leads de barbearia passaram a apontar para `/demos/demo-<id>-v3/` com `hashMismatches = 0` nas demais colunas.
+- **Validação HTTP e regressão:** `/`, `/health` e todas as 10 rotas `/demos/demo-<id>-v3/` retornaram `HTTP 200` com marcação V3 (`b-brand-full`, `demo-config.js`) e marca correspondente; `security.test.mjs` ✅ e `smoke.test.mjs` (`35/35`) ✅.
+
+## 37. Correção — Publicação Manual Individual no Cloudflare Pages (concluída em 2026-12-13)
+Status: ✅ implementado e validado (sem publicação real, sem commit, sem push e sem alterar `.env`, `auth_info/` ou Docker).
+- **Separação automática vs. individual (`server.mjs`, `demo-builder.mjs`, `dashboard/index.html`):**
+  - `AUTO_PUBLISH_CLOUDFLARE=false` continua bloqueando publicação automática/em lote e chamadas diretas sem confirmação explícita (`403 auto_publish_disabled`).
+  - `POST /api/leads/:id/demo/publish-prepare` resolve o diretório no backend (`resolveLeadAndDemoDir()` + `validatePublishTargetDir()` garantindo canonicalização dentro de `sites/`, bloqueio a `modelo-*`, `portfolio`, `barbearia-matheus-correia` e presença de `index.html`) e emite token de uso único (`confirmToken`, TTL 120s) vinculado a `leadId` + diretório.
+  - `POST /api/leads/:id/demo/publish` (`dryRun: false`) consome o `confirmToken` único, aplica trava de concorrência em voo (`activeManualPublishes`), ignora qualquer caminho enviado no body e só grava `demo_status: "publicada"`, `demo_url` e log `cloudflare_pages_deploy` após sucesso real.
+  - Dashboard (`#btn-deploy-demo` e `#btn-publish-dryrun`) abre modal de confirmação (`[data-cf-pub="modal"]`) exibindo nome do estabelecimento, diretório exato em `sites/`, projeto Pages, estados de carregamento, sucesso e erro.
+- **Testes:** `cloudflare-manual-publish.test.mjs` ✅, `security.test.mjs` ✅ e `smoke.test.mjs` ✅ (`35/35`). Pendente rebuild do container Docker quando autorizado para ativar no painel `127.0.0.1:8790`.
+
+## 38. Identidade Visual Automática pela Logomarca — Barbearia V3 (concluída em 2026-12-13)
+Status: ✅ implementado e validado (sem commit, sem push e sem alterar `.env`, `auth_info/`, banco de produção ou demos existentes).
+- **Extrator exclusivo por logomarca (`automation/src/logo-palette.mjs`):**
+  - Fonte cromática exclusiva da Barbearia V3: aceita `logoPath` local (canonicalizado estritamente dentro de `sites/`, `templates/`, `prospects/` ou `demoAssetsDir`) ou `logoUrl` remoto (timeout 5s, limite `<= 5 MB`, bloqueio SSRF a IPs privados/localhost, validação `png`/`jpeg`/`webp`/`svg` seguro sem scripts). Nunca usa fotos do Google Maps, fachada ou galeria para definir cores.
+  - Remove transparência e fundo uniforme de borda (`detectUniformBorderBg`), preserva `--b-brand-raw` / `--b-accent-raw` e gera variação acessível (`--b-accent-accessible`, `--b-ink-on-accent`) com contraste WCAG AA `>= 4.5:1`.
+  - Logomarcas monocromáticas (`source: "logo_monochrome"`) preservam identidade em preto/branco/grafite sem inventar cor vibrante; ausência ou falha aciona `NEUTRAL_EDITORIAL_PALETTE` (`#16171A` / `#C8A46B` / `#EFECE6`).
+  - Precedência mantida para paleta manual explícita (`lead.palette` ou `palette_mode: "manual"`), sem alterar `delivery` ou `landing`.
+- **Testes:** `logo-palette.test.mjs` ✅, `cloudflare-manual-publish.test.mjs` ✅, `security.test.mjs` ✅ e `smoke.test.mjs` ✅ (`35/35`).
+
+## 39. Inteligência Visual e Comercial via Instagram + Tratamento Fotográfico Profissional — Barbearia V3 (concluída em 2026-12-13)
+Status: ✅ implementado e validado (sem commit, sem push e sem alterar `.env`, `auth_info/`, banco de produção ou demos existentes).
+- **Coleta e curadoria auditável (`automation/src/barbearia-intel.mjs`):**
+  - Instagram oficial como fonte principal de pesquisa (`normalizeInstagramProfile`, `collectInstagramIntel`) respeitando integralmente login walls (`login_wall`), perfis privados (`private_profile`) e limites HTTP sem contorno.
+  - Deduplicação por URL e SHA-256, classificação automática por categoria (`cortes`, `barbas`, `transformacoes`, `ambiente`, `equipe`, `produtos`, `experiencia`) e bloqueio estrito de fotos não aprovadas (`approved: false` por padrão; somente `approved === true` entra na saída V3).
+  - Extração comercial estruturada (`extractCommercialFromText`) de serviços, planos/assinaturas, produtos e promoções, sem inventar preços e marcando itens sem data ou antigos com `needsConfirmation: true` até confirmação manual (`applyIntelReview`).
+- **Tratamento fotográfico conservador e variantes de logo (`automation/src/photo-enhancer.mjs`):**
+  - Análise Sharp de métricas (`analyzeImageMetrics`) e validação por slot (`validatePhotoForSlot`: resolução mínima e proporção horizontal para `hero`), rejeitando imagens inadequadas.
+  - Melhorias conservadoras por condição real (denoise + brilho `+12%` em baixa luz, recuperação `-8%` em superexposição, balanço de branco sutil em luz quente/fria, contraste `+7%`, saturação `+6%`, nitidez por slot), com QC pós-processamento e rollback automático caso haja clipe de altas luzes/saturação.
+  - Geração responsiva `<picture>` (WebP + JPEG em tamanhos desktop e mobile), cache por SHA-256 em `photo-manifest.json` preservando originais em `intel-raw/`, além de variantes de logomarca (`header-logo.png`, `favicon-32.png`, `favicon-48.png`, `apple-touch-icon.png`).
+- **Integração V3, Backend e Painel (`automation/src/builders/barbearia.mjs`, `automation/src/server.mjs`, `automation/dashboard/index.html`, `templates/barbearia-padrao/styles.css`):**
+  - V3 renderiza `<picture>`, seção `#ofertas` somente com planos/produtos/promoções confirmados, `build-manifest.json` e `dossie.md` atualizado, sem utilizar fotos do Google Maps.
+  - Rotas protegidas `GET /api/leads/:id/intel`, `POST /api/leads/:id/intel/collect`, `POST /api/leads/:id/intel/review` e painel de revisão no dashboard via atributos `[data-ig-intel]` (preservando os 119 IDs do dashboard).
+- **Testes:** `barbearia-intel.test.mjs` ✅, `logo-palette.test.mjs` ✅, `cloudflare-manual-publish.test.mjs` ✅, `security.test.mjs` ✅ e `smoke.test.mjs` ✅.
+
+## 40. Importação Manual de Mídias, Visibilidade no Dashboard e Cópia Resiliente (`EPERM`) — Barbearia V3 (concluída em 2026-12-13)
+Status: ✅ implementado, container Docker `site-denny-agent` reconstruído (`healthy`) e validado em runtime e nos testes automatizados (sem commit, sem push e sem alterar `.env`, `auth_info/` ou dados de produção).
+- **Resolução unificada de diretórios (`builders/shared.mjs`, `demo-builder.mjs`, `builders/barbearia.mjs`):** `resolveDemoFolderName()` e `resolveLeadAndDemoDir()` priorizam `demo_url`, `demo_slug` e diretórios `-v3` existentes (ex.: `demo-esthilion-barber-club-barbearia-em-parnamirim-v3`) procurando `index.html` ou `intel-dossier.json`, evitando diretórios duplicados.
+- **Importação manual e miniaturas autenticadas (`barbearia-intel.mjs`, `server.mjs`):**
+  - `POST /api/leads/:id/intel/upload`: aceita `multipart/form-data` e `application/json`, valida extensão (`.jpg/.jpeg/.png/.webp`), metadados/stats via Sharp, limite de `8 MB` / `10` arquivos, canonicalização em `intel-raw/` e deduplicação por SHA-256.
+  - `GET /api/leads/:id/intel/media/:photoId`: serve miniaturas autenticadas por Bearer estritamente de `intel-raw/`.
+  - `POST /api/leads/:id/intel/review`: bloqueia `approved: true` com `400 media_file_missing_or_invalid` se o arquivo não existir ou estiver corrompido em disco; registra `access_status`, `limitation_reason` e `illustrativeFallbacks` em `build-manifest.json`.
+- **Visibilidade no Dashboard (`automation/dashboard/index.html`):** painel `[data-ig-intel="panel"]` aberto por padrão, carregado automaticamente ao selecionar lead de barbearia (`selectLead()`), com botão **Importar fotografias**, miniaturas com fallback visual, lightbox, e botões **Aprovar** / **Rejeitar** (119 IDs preservados).
+- **Correção `EPERM` Docker/Windows (`safeCopyEditorialAsset()` em `shared.mjs` e `barbearia.mjs`):** evita falha de `copyFileSync` em bind mount NTFS (`root:root` vs `uid=1000 node`) pulando arquivos intactos (mesmo SHA-256), protegendo fotos reais/logos e usando fallback `unlink + writeFileSync` quando necessário.
+- **Testes:** `barbearia-intel.test.mjs` ✅, `logo-palette.test.mjs` ✅, `cloudflare-manual-publish.test.mjs` ✅, `security.test.mjs` ✅, `smoke.test.mjs` ✅ (`35/35`), além de validação HTTP/DOM ao vivo em `http://127.0.0.1:8790` e Playwright E2E em `$env:TEMP`.
+
+## 41. Captura `Ctrl+V`/Recorte `<canvas>` e Descoberta Automática do Instagram (concluída em 2026-12-13)
+Status: ✅ implementado, container `site-denny-agent` reconstruído e validado em runtime e nos testes automatizados (sem commit, sem push e sem alterar `.env`, `auth_info/` ou dados de produção).
+- **Descoberta automática (`barbearia-intel.mjs`, `server.mjs`, `db.mjs`):**
+  - `discoverInstagramCandidatesForLead()` respeita perfis já cadastrados/confirmados sem repetir buscas; quando ausente, consulta metadados do lead e busca pública (`site:instagram.com "<nome>" "<cidade>"` via DuckDuckGo HTML, filtrando rotas `/p/`, `/reel/`, `/explore/`, `/stories/`, `/accounts/`) com cache de 24h em `intel-dossier.json`.
+  - `scoreInstagramCandidate()` calcula confiança (`alta`, `media`, `baixa`) por tokens distintivos da marca, cidade, bairro, telefone e penalidade de conflito de cidade (`-45` / `hasCityConflict`), exigindo confirmação humana.
+  - `POST /api/leads/:id/intel/discover-instagram`, `GET /api/leads/:id/intel?discover=1`, confirmação/substituição via `POST /api/leads/:id/intel/collect` (`confirmOnly: true` / `clear: true`) e persistência de `leads.instagram` em `updateLeadState()` (`db.mjs`).
+- **Dashboard (`automation/dashboard/index.html`):**
+  - Bloco **Instagram encontrado** (`[data-ig-intel="discovery"]`) com foto/monograma fallback, confiança, **Confirmar perfil**, **Alterar / Substituir perfil**, **Buscar novamente** e **Abrir Instagram**.
+  - Área **Fotografias da barbearia** em 3 modos (`Ctrl+V` `paste` -> `instagram_clipboard`, Drag & Drop, seletor), fila por item com categoria/origem e modal de recorte HTML5 `<canvas>` (`Livre`, `1:1`, `16:9`, `4:5`) sem filtros.
+- **Testes:** `barbearia-intel.test.mjs` ✅, `logo-palette.test.mjs` ✅, `cloudflare-manual-publish.test.mjs` ✅, `security.test.mjs` ✅ e `smoke.test.mjs` ✅ (`35/35`), além de Playwright E2E de `Ctrl+V`/recorte/descoberta/confirmação/reload/substituição.
+
+## 42. Blindagem Anti-Vazamento, Separação Origem×Categoria e Precedência da Logomarca Aprovada (concluída em 2026-12-13)
+Status: ✅ implementado, container `site-denny-agent` reconstruído e validado na regeneração da **Monsieur Barbearia** (sem commit, sem push e sem alterar `.env` ou `auth_info/`).
+- **Anti-vazamento comercial (`barbearia-intel.mjs`, `builders/shared.mjs`, `builders/barbearia.mjs`, `dashboard/index.html`):**
+  - `isRelevantCommercialText()` bloqueia postagens efêmeras/irrelevantes (bolões, palpites de Seleção/Copa, placares, sorteios, excesso de hashtags, avisos de feriado) na extração e leitura do dossiê.
+  - `.assetsignore` passou a incluir `/intel-dossier.json`, `/build-manifest.json` e `/intel-raw/`.
+  - Painel de curadoria traduziu rótulos (`Serviços identificados`, `Planos e Assinaturas`, `Produtos`, `Promoções / Condições Especiais`).
+- **Separação estrita `origin` × `category` (`barbearia-intel.mjs`, `dashboard/index.html`):**
+  - `origin` automático (`clipboard`, `file_upload`, `drag_drop`, `instagram`) separado de `category` (`cortes`, `barbas`, `transformacoes`, `ambiente`, `equipe`, `produtos`, `outros`, `logo`); `sanitizeMediaCategory()` impede qualquer token de origem em `category`.
+- **Precedência da logomarca aprovada e cache-busting (`builders/barbearia.mjs`, `photo-enhancer.mjs`):**
+  - Corrigido o bug em `barbearia.mjs` que passava caminho local do dossiê para `logoUrl` (falhando em `new URL()`) e perdia precedência para `brand_accent` legado.
+  - Logomarcas aprovadas (`category === "logo" && approved === true`) são passadas via `logoPath` com precedência absoluta, recalculando paleta via `logo-palette.mjs`, gerando variantes com `?v=<sha8>` no HTML e registrando `appliedLogo` e `ignoredMedia` em `build-manifest.json`.
+- **Testes:** `barbearia-intel.test.mjs` ✅, `logo-palette.test.mjs` ✅, `cloudflare-manual-publish.test.mjs` ✅, `security.test.mjs` ✅ e `smoke.test.mjs` ✅ (`35/35`).
+
+## 43. Sistema Adaptativo Global de Logomarcas — Barbearia V3 (concluída em 2026-12-13)
+Status: ✅ implementado, container `site-denny-agent` reconstruído e validado em Playwright (`1440×900` e `390×844`) e nos testes automatizados (sem commit, sem push e sem alterar `.env` ou `auth_info/`).
+- **Análise e otimização (`barbearia-intel.mjs`, `photo-enhancer.mjs`):**
+  - `analyzeAndClassifyLogo()` detecta dimensões, canal alfa, margens transparentes excessivas e classifica automaticamente em `horizontal` (`aspectRatio > 1.35`), `square` (`0.82 <= aspectRatio <= 1.35`), `vertical` (`aspectRatio < 0.82`) e `symbol`.
+  - `generateLogoVariants()` aplica `trim({ threshold: 18 })` com padding seguro quando há margens transparentes excessivas, preservando o original intacto em `intel-raw/` / `brand-logo-original.*`, gerando `header-logo.png`, `footer-logo.png`, `favicon-32.png`, `favicon-48.png` e `apple-touch-icon.png`.
+- **Apresentação adaptativa (`builders/barbearia.mjs`, `templates/barbearia-padrao/styles.css`):**
+  - Injeta `data-logo-format` e tokens CSS `--logo-aspect-ratio`, `--logo-max-h-desktop`, `--logo-max-w-desktop`, `--logo-max-h-mobile`, `--logo-max-w-mobile` sem qualquer regra específica por barbearia/slug.
+  - `.b-brand-logo` usa `width: auto; height: auto; object-fit: contain;` no cabeçalho e rodapé (preservando proporção natural sem distorção ou colisão com navegação/CTA), com fallback `.b-emblem` editorial quando não há logomarca aprovada.
+- **Testes:** `barbearia-intel.test.mjs` ✅ (cenário 13 cobrindo `horizontal`, `square`, `vertical`, trim de margens, fallback e zero seletores por nome), `logo-palette.test.mjs` ✅, `cloudflare-manual-publish.test.mjs` ✅, `security.test.mjs` ✅, `smoke.test.mjs` ✅ (`35/35`) e Playwright `1440×900` / `390×844`.
+
+## 44. Evolução Estética e Editorial Global (Unslop) — Barbearia V3 (concluída em 2026-12-13)
+Status: ✅ implementado na arquitetura compartilhada, validado em Playwright (`1440×900` e `390×844`), nos 5 testes automatizados e no container Docker (sem commit, sem push e sem alterar `.env` ou `auth_info/`).
+- **Refinamento visual e tipográfico (`templates/barbearia-padrao/styles.css`):**
+  - Corrigido contraste crítico de `.b-location-photo.architectural-fallback` (fundo escuro `var(--surface-dark)` com texto claro `var(--ink-light)` e `var(--ink-light-muted)`).
+  - Padronizado ritmo vertical na escala de 8px (`clamp(48px, 6vw, 80px)`), pesos tipográficos (`400` em `Bebas Neue` sem faux-bold, `400` sem itálico em `.b-hero-serif`, `600` em botões/títulos), algarismos tabulares (`tabular-nums`) em preços e avaliações, e rótulos em *sentence case*.
+  - Botões principais sobre fundos escuros (`.b-solid-cta`, `.b-mobile-sticky-btn`) passaram a usar off-white de alto contraste (`var(--ink-light)` sobre `var(--ink-dark)`), preservando o acento da logomarca para filetes, seleções e estados ativos sem transformar tons escuros clareados em botões pastel.
+  - Adicionados grids adaptativos (`[data-count="1"]`, `[data-count="2"]`, `[data-count="3"]`) para serviços e galeria.
+- **Higiene editorial e adaptação a poucos dados (`automation/src/builders/barbearia.mjs`, `automation/src/barbearia-intel.mjs`):**
+  - `isRelevantCommercialText()` bloqueia slogans de bio sem preço (como frases terminadas em `!` ou padrões promocionais genéricos) para não contaminarem a lista de serviços.
+  - Sanitização de sufixos duplicados de bairro/CEP no endereço (`Rua ..., CEP - Outro Bairro, Cidade - UF, CEP`), título curto em `#localizacao`, ocultação automática de filtros quando há `<= 2` itens ou 1 categoria, remoção de avisos internos de rascunho e ocultação do bloco de agenda externa quando não há link configurado.
+
+## 45. Quatro Direções Visuais Estruturalmente Distintas — Barbearia V3 (concluída em 2026-12-13)
+Status: ✅ implementado na arquitetura compartilhada, validado em Playwright (`1440×900` e `390×844`) com 4 demos comparativas isoladas e aprovado em todas as suítes de testes (sem regenerar em massa as 28 pastas existentes, sem sobrescrever protótipos da Voltz ou `barbearia-matheus-correia`, sem commit/push e sem alterar `.env` ou `auth_info/`).
+- **Motor de seleção (`automation/src/art-direction.mjs`, `automation/src/db.mjs`):**
+  - `selectBarbeariaArtDirection()` suporta override manual (`lead.art_direction` persistido no SQLite via coluna `art_direction`) e seleção automática determinística baseada em sinais semânticos do estabelecimento, luminância/saturação da paleta extraída por `logo-palette.mjs`, formato da logomarca e orientação/presença de fotos reais aprovadas.
+  - Grava `artDirection` (`key`, `label`, `fontPreset`, `mode`, `criteria`) em `build-manifest.json` e `demo-config.json`.
+- **Arquiteturas polimórficas (`automation/src/builders/barbearia.mjs`, `templates/barbearia-padrao/styles.css`):**
+  - `heritage`: fundo papel quente `#F7F4EE`, Hero Split assimétrico (`.b-hero-split` + `.b-hero-frame`), carta de serviços em menu editorial (`.b-services-menu`) com leader pontilhado e preços tabulares à direita.
+  - `street-dark`: estética escura `#141415`, Hero Full-Bleed cinematográfico (`.b-hero-stage`), lookbook assimétrico (`.b-gallery-lookbook`) antes dos serviços em cards de alto contraste.
+  - `grooming-minimal`: superfície limpa `#FAFAFA`, Hero tipográfico objetivo (`.b-hero-minimal`) e tabela escaneável de serviços (`.b-services-table`) priorizando conversão.
+  - `industrial-craft`: geometria brutalista (`border-radius: 2px`), contraste concreto + obsidiana (`.b-hero-ind-grid`), selo da marca em destaque e cards indexados (`01`, `02`, `03`).
+- **Testes:** `art-direction.test.mjs` ✅, `barbearia-intel.test.mjs` ✅, `logo-palette.test.mjs` ✅, `cloudflare-manual-publish.test.mjs` ✅, `security.test.mjs` ✅ e `smoke.test.mjs` ✅ (`35/35`).
+
+## 46. Portabilidade dos Refinamentos Taste Skill + Unslop — Barbearia V3 (concluída em 2026-12-13)
+Status: ✅ implementado na arquitetura compartilhada, validado nas 4 direções × 2 viewports (`1440×900` e `390×844`) em `$env:TEMP\site-denny-v3-validation\` e aprovado em todas as suítes de testes (sem regenerar nenhuma das 28 pastas em `sites/`, sem commit/push e sem alterar `.env` ou `auth_info/`).
+- **Cor original da logomarca com WCAG AA (`logo-palette.mjs`, `builders/shared.mjs`):**
+  - Adicionados `accentOnLight` e `onAccentOnLight` (`--b-accent-on-light`, `--b-ink-on-accent-light`) preservando a cor autêntica da marca em superfícies claras quando atinge `>= 4.5:1` (ex.: bordô `#6C282C`) e escurecendo apenas cores muito claras (ex.: âmbar `#F2B705`).
+- **Tipografia, Dobra, Legendas, Contraste e Preview Bar (`templates/barbearia-padrao/styles.css`, `automation/src/builders/barbearia.mjs`):**
+  - Tipografia mínima `>= 16px` (`1rem`) em nomes, descrições e preços de serviços nas 4 direções.
+  - Primeira dobra equilibrada por direção sem `min-height: 100svh` forçado; `.demo-preview-bar` desacoplada do topo e movida para identificação discreta no rodapé (`headerTop: 0`).
+  - Remoção de `<figcaption>` redundantes em fotos ilustrativas (mantendo `Registro real` apenas em fotos aprovadas reais), microinterações CSS acessíveis (`scale(1.025)`, lift `2px`, `@media (prefers-reduced-motion: reduce)`) e correção de contraste em `.b-section-dark .b-index-num`.
+- **Testes:** `art-direction.test.mjs` ✅ (3/3), `barbearia-intel.test.mjs` ✅, `logo-palette.test.mjs` ✅, `cloudflare-manual-publish.test.mjs` ✅, `security.test.mjs` ✅ e `smoke.test.mjs` ✅ (`35/35`).
+
+## 47. Seletor de Direção no Dashboard, Rebuild Docker e Validação Isolada (concluída em 2026-12-13)
+Status: ✅ container `site-denny-agent` reconstruído com preservação de volumes (`healthy`), sincronia SHA-256 confirmada e 4 direções validadas em `/tmp` dentro do container (sem regenerar nenhuma pasta em `sites/`, sem commit/push e sem alterar `.env` ou `auth_info/`).
+- **Dashboard & Backend (`automation/dashboard/index.html`, `automation/src/server.mjs`):**
+  - Adicionado seletor manual `[data-ig-intel="art-direction"]` (`Automático`, `Heritage`, `Street Dark`, `Grooming Minimal`, `Industrial Craft`) conectado à rota protegida `POST /api/leads/:id/art-direction` com registro em `audit_logs`.
+- **Docker & Sincronia:** `docker compose up -d --build` concluído; `http://127.0.0.1:8790/health` respondendo `healthy` (`allowRealSend: false`); hashes SHA-256 de `barbearia.mjs`, `art-direction.mjs`, `logo-palette.mjs`, `styles.css` e `dashboard/index.html` idênticos entre host e container.
+- **Validação em `/tmp` no container:** geração isolada das 4 direções confirmando `data-art-direction`, `--b-accent-on-light`, tipografia `>= 16px`, `prefers-reduced-motion` e `.demo-preview-bar` no rodapé.
+
+## 48. Visibilidade e Persistência do Seletor "Direção visual do site" no Dashboard (concluída em 2026-12-13)
+Status: ✅ corrigido, validado via Playwright no dashboard real (`http://127.0.0.1:8790`) e em teste E2E com `page.reload()`, container reconstruído (`healthy`) e suítes aprovadas (sem regenerar `sites/`, sem commit/push e sem alterar `.env` ou `auth_info/`).
+- **Causa raiz corrigida:** (1) o seletor estava posicionado dentro de `<details data-ig-intel="panel">` abaixo de `#messages-box` e `#test-mode-drawer` (`y = 1031.8px`, fora da área visível inicial); (2) `updateLeadState()` em `automation/src/db.mjs` não incluía `art_direction = ?` no `UPDATE leads`.
+- **Correções (`automation/dashboard/index.html`, `automation/src/server.mjs`, `automation/src/db.mjs`):**
+  - Barra `[data-ig-intel="art-direction-bar"]` posicionada logo abaixo de `.chat-header` (visível imediatamente no painel do lead) com rótulo **`Direção visual do site`**, opções `Automático`, `Heritage`, `Street Dark`, `Grooming Minimal`, `Industrial Craft`, indicador de direção ativa/inferida (`[data-ig-intel="art-direction-badge"]`) e feedback inline.
+  - `GET /api/leads/:id/messages` e `POST /api/leads/:id/art-direction` retornam `inferredArtDirection`; `updateLeadState()` persiste `art_direction` no SQLite.
+
+## 49. Integração das Skills Emil Kowalski na Arquitetura Compartilhada Barbearia V3 (concluída em 2026-12-13)
+Status: ✅ implementado na arquitetura compartilhada, validado em Playwright (`320px`, `390px`, `1440px`) nas 4 direções + 2 cenários `break-ui` extremos e aprovado nas 7 suítes de testes (sem regenerar `sites/`, preservando `barbearia-matheus-correia/`, Voltz e Monsieur com 0 divergências em 140 arquivos verificados por SHA-256, sem commit/push e sem alterar `.env`, `auth_info/` ou Docker).
+- **Governança tripartite:** `Taste Skill 2.5.1` (`design-taste-frontend`) + `art-direction.mjs` governam macro-layout e as 4 direções (`heritage`, `street-dark`, `grooming-minimal`, `industrial-craft`); `emilkowalski/skills` (`fix-layout-shift`, `mobile-native`, `emil-design-eng`, `animate`, `review-animations`, `break-ui`) governam CLS, ergonomia tátil, física de motion e resiliência em Vanilla CSS/HTML; `Unslop` atua como auditoria crítica final.
+- **CLS e carregamento (`automation/src/builders/barbearia.mjs`, `templates/barbearia-padrao/styles.css`):**
+  - `readImageDimensionsSync()` injeta `width` e `height` reais em todos os `<img>` gerados (logomarcas, hero `fetchpriority="high"`, galeria e estrutura `decoding="async"`).
+  - `@font-face` de fallback métrico (`size-adjust`, `ascent-override`, `descent-override`, `line-gap-override`) para `Plus Jakarta Sans`, `Cinzel`, `Cormorant Garamond`, `Bebas Neue`, `Archivo Black` e `Instrument Serif`.
+  - Redução de CLS em Slow 3G + cache frio: `street-dark` (`0.0205` -> `0.0006` em `390px`), `grooming-minimal` (`0.0379` -> `0.0005` em `320px`; `0.0304` -> `0.0006` em `390px`; `0.0269` -> `0.0051` em `1440px`), `industrial-craft` (`0.0355` -> `0.0005` em `320px`; `0.0308` -> `0.0003` em `390px`), `heritage` (`0.029` em `390px`, `0.0002` em `320px`, `0.0092` em `1440px`).
+- **Mobile-native (`barbearia.mjs`, `styles.css`):**
+  - `<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">`, `<meta name="theme-color">` dinâmico por direção, `-webkit-tap-highlight-color: transparent`, `-webkit-text-size-adjust: 100%`, `touch-action: manipulation`, `user-select: none` apenas em controles, `font-size: 16px` em `input/select/textarea`, `env(safe-area-inset-*)` no cabeçalho/containers/barra fixa/rodapé e `.b-filter-btn` elevado para `min-height: 44px` (`0` alvos `< 44px`).
+- **Motion e Break-UI (`styles.css`):**
+  - Tokens `--ease-out-quart`, `--ease-out-quint`, `--ease-snappy`, `--dur-fast` (`140ms`), `--dur-base` (`180ms`) e `--dur-slow` (`420ms`); feedback `:active { transform: scale(0.98); }`; `:hover` protegido por `@media (hover: hover) and (pointer: fine)`; `@media (prefers-reduced-motion: reduce)` preservando transições de cor/opacidade (`150ms ease`).
+  - Guardas `min-width: 0` e `overflow-wrap: anywhere` em títulos, descrições e endereços extensos (`0` overflow e `0` erros JS em `320px`, `390px` e `1440px`).
+- **Testes:** novo [automation/test/emil-v3-polish.test.mjs](file:///c:/Users/Denny%20-%20PC/Documents/Antigravity/site-denny/automation/test/emil-v3-polish.test.mjs) (`3/3`), `art-direction.test.mjs` (`3/3`), `barbearia-intel.test.mjs`, `cloudflare-manual-publish.test.mjs`, `logo-palette.test.mjs`, `security.test.mjs` e `smoke.test.mjs` (`35/35`). Próxima etapa: avaliação comercial das demonstrações e do preço de R$ 297.
+
+## 50. Correção Integral da Descoberta, Gestão de Candidatos e Confirmação de Instagram (concluída em 2026-12-13)
+Status: ✅ implementado, container `site-denny-agent` reconstruído (`healthy`), validado em Playwright E2E e aprovado nas 8 suítes de testes (sem regenerar `sites/`, sem commit/push e sem alterar `.env` ou `auth_info/`).
+- **Causa raiz diagnosticada:**
+  1. Chamada diagnóstica dentro do container `site-denny-agent` confirmou que `html.duckduckgo.com` e `lite.duckduckgo.com` retornam **HTTP `202`** com desafio anti-bot (`anomaly-modal`, `0` links); o fallback `bing_rss` usava o parser HTML do DuckDuckGo (`parseDuckDuckGoHtmlResults`) em vez de parser XML RSS (`<item>`).
+  2. No dashboard (`automation/dashboard/index.html`), `renderIgDiscovery()` não escutava `input` no campo manual nem ocultava candidatos automáticos antigos quando o usuário digitava um `@usuário`/URL, além de não possuir descarte individual ou limpeza de resultados.
+- **Backend (`automation/src/barbearia-intel.mjs`, `automation/src/server.mjs`):**
+  - Exportados `parseBingRssResults()`, `validateAndNormalizeInstagramInput()` (normaliza `@usuario`, `usuario`, `instagram.com/usuario` e URLs com query; rejeita `/p/`, `/reel/`, `/explore/`, etc.) e `manageInstagramDiscoveryCandidates()` (`dismiss`, `clear`, `restore_dismissed` com `dismissedHandles` isolado por lead em `intel-dossier.json`).
+  - `discoverInstagramCandidatesForLead()` agora diferencia `candidates_found`, `no_results`, `search_blocked`, `network_timeout`, `network_error` e `extraction_failed`, suprimindo `dismissedHandles` sem contaminar outros leads.
+  - Nova rota `POST /api/leads/:id/intel/discovery-manage` e validação estrita em `POST /api/leads/:id/intel/collect` (`confirmOnly: true`).
+- **Frontend (`automation/dashboard/index.html`):**
+  - Máquina de estados explícita via `data-ig-state` cobrindo `idle`, `searching` (botão travado contra duplo clique), `unconfirmed_candidates`, `no_results`, `search_error`/`search_blocked`/`network_timeout`, `manual_pending`, `confirmed` e `cleared`.
+  - Inserção manual válida assume prioridade imediata, oculta candidatos anteriores e exibe exclusivamente o botão **`Confirmar Instagram informado`** (sem auto-confirmar ao digitar).
+- **Testes:** novo [automation/test/instagram-discovery.test.mjs](file:///c:/Users/Denny%20-%20PC/Documents/Antigravity/site-denny/automation/test/instagram-discovery.test.mjs) cobrindo os 10 cenários (`7/7` testes), Playwright E2E com `page.reload()` e isolamento entre leads (`0` erros JS), mais todas as 7 suítes existentes aprovadas.
+
+## 51. Arquitetura Editorial Global + AppBarber + Editor de Conteúdo V3 em 3 Camadas (concluída em 2026-12-13)
+Status: ✅ implementado, container `site-denny-agent` reconstruído (`healthy`), validado em Playwright E2E nas 4 direções (`1440×900` e `390×844`) e aprovado nas `9/9` suítes de testes (sem regenerar `sites/`, preservando `barbearia-matheus-correia/`, Voltz e Monsieur com `0` divergências em `140` arquivos verificados por SHA-256, sem commit/push e sem alterar `.env` ou `auth_info/`).
+- **Persistência em 3 camadas no SQLite (`automation/src/db.mjs`):**
+  - Novas tabelas idempotentes isoladas por `lead_id` (preparadas para `updated_by` admin/cliente): `lead_site_sources` (Camada 1 — dados coletados de origem), `lead_site_content` (Camada 2 — conteúdo editável e aprovado com revisão monotonicamente crescente) e `lead_site_content_history` (até 25 snapshots por lead para desfazer/restaurar).
+- **Integração reutilizável AppBarber (`automation/src/appbarber.mjs`):**
+  - `validateAppBarberUrl()` (domínio oficial `appbarber.com.br` + proteção SSRF), `parseAppBarberPublicHtml()` (JSON-LD, `__NEXT_DATA__`, atributos declarativos), `collectAppBarberData()` (timeout `8s`, sem bypass de auth/CAPTCHA, detecção de correspondência de marca) e `computeSourceDivergences()` (sinaliza divergências sem jamais sobrescrever Camada 2).
+- **Arquitetura editorial global de 10 módulos (`automation/src/editorial-v3.mjs`, `automation/src/builders/barbearia.mjs`, `templates/barbearia-padrao/styles.css`):**
+  - Aproveita 100% das fotos reais aprovadas (`hero`, `gallery`, `team`, `products`, evitando duplicação entre `#galeria` e `#experiencia`), higieniza `alt="image"` e rótulos técnicos (`outros` -> `Registro da unidade`), aplica cabeçalho escuro em `street-dark`, mapa embed em `#localizacao`, CTAs conectados ao AppBarber com fallback WhatsApp, navegação dinâmica somente para módulos ativos e diagnóstico estruturado de completude (`completeness`) salvo em `build-manifest.json`.
+- **Backend & Editor de 8 abas no Dashboard (`automation/src/server.mjs`, `automation/dashboard/index.html`):**
+  - Rotas protegidas `GET/PUT /api/leads/:id/site-editor`, `POST /api/leads/:id/site-editor/preview`, `POST /api/leads/:id/site-editor/restore`, `POST /api/leads/:id/appbarber/collect` e `POST /api/leads/:id/appbarber/apply`.
+  - Editor `[data-v3-editor="panel"]` em 8 abas (Identidade, Galeria, Serviços, Equipe, Produtos, Sobre & Contato, Agendamento/AppBarber, Diagnóstico & Histórico), com indicador de alterações pendentes, cancelar alterações, pré-visualização em `<iframe srcdoc>` sandbox e restauração de revisões (sem publicação externa na Cloudflare; todos os IDs originais preservados sem duplicatas).
+- **Testes:** nova suíte [automation/test/editorial-appbarber-editor.test.mjs](file:///c:/Users/Denny%20-%20PC/Documents/Antigravity/site-denny/automation/test/editorial-appbarber-editor.test.mjs) (`4/4` testes cobrindo os 9 cenários editoriais, AppBarber, divergências, histórico/undo e isolamento), Playwright E2E (edição -> salvar -> reload -> prévia -> regeneração nas 4 direções em `1440×900` e `390×844` com `0` erros JS, `0` overflow e `0` imagens quebradas), e todas as 8 suítes anteriores aprovadas (`9/9`).
+
+## 52. Inteligência Editorial, Classificação Semântica de 10 Categorias e Enquadramento por Categoria (concluída em 2026-12-13)
+Status: ✅ implementado e aprovado em todas as `10/10` suítes (`26/26` testes, `0` falhas, `0` pulados), validado em diretório temporário isolado (`$env:TEMP`) com os 10 arquivos reais de `sites/demo-barbearia-don-murilo-s/intel-raw/` nas 4 direções visuais (`heritage`, `street-dark`, `grooming-minimal`, `industrial-craft`), preservando 100% intactos `sites/` (`0` divergências em `140` arquivos verificados por SHA-256), `.env` e `auth_info/`, sem adicionar telas ao Dashboard e sem regenerar `sites/` (aguardando autorização explícita para regenerar exclusivamente a Don Murilo's).
+- **Classificação visual/semântica em 10 categorias (`automation/src/barbearia-intel.mjs`):**
+  - Categorias obrigatórias: `cortes`, `equipe`, `produtos`, `ambiente`, `atendimento`, `flyer`, `horarios`, `informativo`, `logo`, `outros` (mantendo aliases legados `barbas`, `transformacoes`, `experiencia`).
+  - `analyzeImageVisualSignals()` via `sharp` (entropia, desvio-padrão cromático e canal alfa) combinada com `extractEntitiesFromText()` e suporte opcional a `ocrResult`/Gemini multimodal em `classifyImageWithSemantics()`. Sem texto legível/OCR, nunca inventa rótulos (`outros`, confiança `baixa`).
+  - `categoryToSlot()` bloqueia estritamente `flyer`, `horarios`, `informativo` e `outros` de entrarem na galeria de cortes (`Lookbook`), roteando artes informativas para `commercialInfo` e preservando `equipe`, `produtos` e `ambiente`/`atendimento`.
+- **Enquadramento não-destrutivo por categoria (`automation/src/photo-enhancer.mjs` & `templates/barbearia-padrao/styles.css`):**
+  - `SLOT_SPECS` atualizado com `fit: "inside"` e `withoutEnlargement: true` para `team` (`800×1066`), `products` (`900×1200`), `experience` (`1200×900`) e `commercial_info` (`900×1350`), mantendo `object-fit: contain` em `.b-team-media img, .b-product-media img` para preservar integralmente rostos, faixas nominais e embalagens/rótulos.
+- **Fatos reais, anti-duplicação e faixa compacta no Hero (`automation/src/builders/barbearia.mjs`, `templates/barbearia-padrao/styles.css`):**
+  - Extração de `foundedYear` (ex.: `Desde 2017`), `hoursText`, `barberNames` e `productNames` a partir de `detectedEntities` do dossiê; bloqueio de duplicação (`usedIds`) entre `hero`, `gallery` e `experience`; substituição de textos genéricos (`"Atendimento sob medida"` / `"Atendimento direto"`) quando há fatos confirmados; inclusão da faixa `.b-hero-proof-strip` adaptada à identidade de cada uma das 4 direções visuais.
+- **Testes:** nova suíte [automation/test/visual-intel-curation.test.mjs](file:///c:/Users/Denny%20-%20PC/Documents/Antigravity/site-denny/automation/test/visual-intel-curation.test.mjs) (`4/4` testes) + todas as 9 suítes existentes (`10/10` arquivos, `26/26` testes aprovados após a última edição).
+
+## 53. Regeneração Exclusiva — `demo-barbearia-don-murilo-s` (Street Dark) (concluída em 2026-12-13)
+Status: ✅ regenerada exclusivamente `sites/demo-barbearia-don-murilo-s/` na direção `street-dark` com backup integral prévio, preservação de `intel-raw/` e `intel-dossier.json`, e validação visual Playwright em `1440×900` e `390×844` (`0` erros JS/404, `0` overflow, `CLS <= 0.0008`, `0` divergências em `832` arquivos das demais pastas de `sites/`, sem publicação na Cloudflare e sem envios WhatsApp).
+- **Renderização de informativos comerciais (`automation/src/builders/barbearia.mjs`, `templates/barbearia-padrao/styles.css`):**
+  - `locationSectionHtml` (`#localizacao`) passou a renderizar `commercialInfoAssets` dentro de `.b-commercial-flyers` / `.b-commercial-flyer` com `object-fit: contain` (`max-height: 520px`), preservando legibilidade integral do flyer de horários sem contaminar o Lookbook (`#galeria`).
+  - Removidas expressões genéricas (`"atendimento direto"`) do subtítulo padrão de `street-dark` e descrições padrão em `barbearia.mjs`.
+- **Curadoria e reprocessamento (`sites/demo-barbearia-don-murilo-s/intel-dossier.json`):**
+  - Curadoria semântica aplicada aos 10 arquivos reais em `intel-raw/` (`logo` com `Desde 2017`, `horarios` com `Seg a Sáb: 8h às 19h · Domingo: 8h às 14h`, `equipe` Matheus e Murilo, `produtos` Fox For Men e Minoxidil Dom Pelo, `cortes`, `ambiente` e `atendimento`), com limpeza do cache antigo `assets/enhanced/` para reprocessamento em `fit: "inside"` sem corte de rostos, nomes ou rótulos.
+- **Testes pós-edição:** `visual-intel-curation.test.mjs` ✅ (`4/4`), `smoke.test.mjs` ✅ (`35/35`) e `security.test.mjs` ✅.
+
+## 54. Sincronização Docker (Fases 52/53) e Regeneração Validada — `demo-barbearia-don-murilo-s` (concluída em 2026-12-13)
+Status: ✅ container `site-denny-agent` reconstruído com `docker compose up -d --build` (preservando `agent_data`, `auth_info`, `sites` e `prospects`), 100% sincronizado com o host por SHA-256 (`9/9` módulos), validado em `/tmp/probe-fases-52-53/` e regenerada exclusivamente `sites/demo-barbearia-don-murilo-s/` em `street-dark` (`builtAt: 2026-12-13T20:05:00.252Z`, `completeness.score: 94`, `0` erros JS/404, `0` overflow em `1440×900` e `390×844`, `0` divergências em `832` arquivos das demais pastas de `sites/`, sem publicação na Cloudflare e sem envios WhatsApp).
+
+## 55. Correção Global de Staging Recursivo (`stagePublicDemoFiles`) e Deploy Validado — Don Murilo's (concluída em 2026-12-13)
+Status: ✅ implementado, testado nas `10/10` suítes, container `site-denny-agent` reconstruído e sincronizado (`57302ba7d87f`), deploy exclusivo de `demo-barbearia-don-murilo-s` concluído (`https://bbf51b53.demo-barbearia-don-murilo-s.pages.dev` -> `https://demo-barbearia-don-murilo-s.pages.dev`) e validado ao vivo no Playwright (`1440×900` e `390×844`) com `brokenImgs: 0` (`0` alterações nas demais `832` entradas de `sites/`, `.env` e `auth_info/` intocados).
+- **Staging recursivo global (`automation/src/demo-builder.mjs`):** `stagePublicDemoFiles()` passou a percorrer recursivamente `assets/` e subpastas (ex.: `assets/enhanced/`) preservando a hierarquia relativa, filtrando estritamente extensões públicas (`.webp`, `.png`, `.jpg`, `.jpeg`, `.avif`, `.svg`, `.gif`, `.ico`) e bloqueando `intel-raw/`, `intel-dossier.json`, `build-manifest.json`, `photo-manifest.json`, `demo-config.json`, arquivos ocultos (`.`*), temporários (`Thumbs.db`, `.DS_Store`, `*.tmp`, `*.bak`) e metadados.
+- **Testes (`automation/test/cloudflare-manual-publish.test.mjs`):** grupo `(8)` validando subpastas aninhadas e exclusões estritas; todas as `10/10` suítes aprovadas antes do deploy.

@@ -1,0 +1,328 @@
+import { computeSourceDivergences, validateAppBarberUrl } from "./appbarber.mjs";
+
+const GENERIC_CAPTIONS = new Set(["image", "img", "photo", "foto", "clipboard", "screenshot", "captura", "sem titulo"]);
+
+const CATEGORY_LABELS = {
+  cortes: "Cortes",
+  fade: "Degradê / Fade",
+  barba: "Barba & Navalha",
+  barbas: "Barba & Navalha",
+  classico: "Corte Clássico",
+  acabamento: "Acabamento",
+  transformacoes: "Transformações",
+  ambiente: "Ambiente",
+  experiencia: "Estrutura",
+  equipe: "Equipe",
+  produtos: "Produtos",
+  outros: "Registro da unidade",
+};
+
+export function sanitizeGalleryTagLabel(category = "") {
+  const key = String(category || "").trim().toLowerCase();
+  return CATEGORY_LABELS[key] || "Registro da unidade";
+}
+
+export function sanitizeEditorialAlt(caption = "", category = "", brandName = "Barbearia") {
+  const clean = String(caption || "").trim();
+  const lower = clean.toLowerCase().replace(/\.[a-z0-9]+$/i, "");
+  if (clean && clean.length >= 4 && !GENERIC_CAPTIONS.has(lower) && !/^clipboard[-_]/i.test(lower)) {
+    return clean;
+  }
+  const catLabel = sanitizeGalleryTagLabel(category);
+  return `${catLabel} · ${brandName}`;
+}
+
+export function normalizeEditableContent(raw = {}) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const cleanStr = (v, max = 500) => String(v ?? "").trim().slice(0, max);
+
+  const identity = {
+    brandName: cleanStr(src.identity?.brandName, 120),
+    slogan: cleanStr(src.identity?.slogan, 140),
+    heroTitle: cleanStr(src.identity?.heroTitle, 140),
+    heroSubtitle: cleanStr(src.identity?.heroSubtitle, 320),
+    primaryCtaText: cleanStr(src.identity?.primaryCtaText, 60),
+    secondaryCtaText: cleanStr(src.identity?.secondaryCtaText, 60),
+  };
+
+  const gallery = Array.isArray(src.gallery)
+    ? src.gallery
+        .filter((g) => g && typeof g === "object" && (g.id || g.src))
+        .map((g, idx) => ({
+          id: cleanStr(g.id || `gal-${idx + 1}`, 80),
+          src: cleanStr(g.src, 300),
+          title: cleanStr(g.title, 120),
+          caption: cleanStr(g.caption, 180),
+          category: cleanStr(g.category || "cortes", 40).toLowerCase(),
+          order: Number.isFinite(Number(g.order)) ? Number(g.order) : idx,
+          hidden: Boolean(g.hidden),
+        }))
+        .sort((a, b) => a.order - b.order)
+    : [];
+
+  const services = Array.isArray(src.services)
+    ? src.services
+        .filter((s) => s && typeof s === "object" && cleanStr(s.name, 120))
+        .map((s, idx) => {
+          const numPrice = Number(String(s.price ?? "").replace(",", "."));
+          const numDur = Number(s.duration ?? 0);
+          return {
+            id: cleanStr(s.id || `svc-${idx + 1}`, 80),
+            name: cleanStr(s.name, 120),
+            description: cleanStr(s.description, 260),
+            category: cleanStr(s.category || "cabelo", 40).toLowerCase(),
+            categoryLabel: cleanStr(s.categoryLabel, 60),
+            price: Number.isFinite(numPrice) && numPrice > 0 ? numPrice : 0,
+            priceText: cleanStr(s.priceText, 40),
+            duration: Number.isFinite(numDur) && numDur > 0 ? Math.round(numDur) : 0,
+            bookingUrl: cleanStr(s.bookingUrl, 300),
+            featured: Boolean(s.featured),
+            hidden: Boolean(s.hidden),
+            order: Number.isFinite(Number(s.order)) ? Number(s.order) : idx,
+            source: cleanStr(s.source || "manual", 30),
+            confirmed: s.confirmed !== false,
+          };
+        })
+        .sort((a, b) => a.order - b.order)
+    : [];
+
+  const team = Array.isArray(src.team)
+    ? src.team
+        .filter((t) => t && typeof t === "object" && (cleanStr(t.name, 100) || cleanStr(t.photoSrc, 300)))
+        .map((t, idx) => ({
+          id: cleanStr(t.id || `pro-${idx + 1}`, 80),
+          name: cleanStr(t.name, 100),
+          role: cleanStr(t.role || "Profissional da equipe", 80),
+          bio: cleanStr(t.bio, 240),
+          photoSrc: cleanStr(t.photoSrc, 300),
+          hidden: Boolean(t.hidden),
+          order: Number.isFinite(Number(t.order)) ? Number(t.order) : idx,
+          source: cleanStr(t.source || "manual", 30),
+        }))
+        .sort((a, b) => a.order - b.order)
+    : [];
+
+  const products = Array.isArray(src.products)
+    ? src.products
+        .filter((p) => p && typeof p === "object" && (cleanStr(p.name, 120) || cleanStr(p.photoSrc, 300)))
+        .map((p, idx) => {
+          const numPrice = Number(String(p.price ?? "").replace(",", "."));
+          return {
+            id: cleanStr(p.id || `prod-${idx + 1}`, 80),
+            name: cleanStr(p.name, 120),
+            description: cleanStr(p.description, 240),
+            category: cleanStr(p.category || "Cuidados", 60),
+            price: Number.isFinite(numPrice) && numPrice > 0 ? numPrice : 0,
+            photoSrc: cleanStr(p.photoSrc, 300),
+            hidden: Boolean(p.hidden),
+            order: Number.isFinite(Number(p.order)) ? Number(p.order) : idx,
+            source: cleanStr(p.source || "manual", 30),
+          };
+        })
+        .sort((a, b) => a.order - b.order)
+    : [];
+
+  const about = {
+    title: cleanStr(src.about?.title, 120),
+    description: cleanStr(src.about?.description, 600),
+    foundedYear: cleanStr(src.about?.foundedYear, 10),
+    highlights: Array.isArray(src.about?.highlights)
+      ? src.about.highlights.map((h) => cleanStr(h, 80)).filter(Boolean).slice(0, 6)
+      : [],
+  };
+
+  const location = {
+    address: cleanStr(src.location?.address, 240),
+    phone: cleanStr(src.location?.phone, 40),
+    whatsapp: cleanStr(src.location?.whatsapp, 40),
+    instagram: cleanStr(src.location?.instagram, 120),
+    hoursSummary: cleanStr(src.location?.hoursSummary, 220),
+    mapsUrl: cleanStr(src.location?.mapsUrl, 320),
+  };
+
+  const booking = {
+    appbarberUrl: cleanStr(src.booking?.appbarberUrl, 320),
+    whatsappText: cleanStr(src.booking?.whatsappText, 240),
+    ctaLabel: cleanStr(src.booking?.ctaLabel, 60),
+  };
+
+  const reviews = Array.isArray(src.reviews)
+    ? src.reviews
+        .filter((r) => r && typeof r === "object" && cleanStr(r.text, 400))
+        .map((r, idx) => ({
+          id: cleanStr(r.id || `rev-${idx + 1}`, 80),
+          author: cleanStr(r.author || "Cliente verificado", 80),
+          text: cleanStr(r.text, 400),
+          rating: Math.max(1, Math.min(5, Number(r.rating || 5))),
+          source: cleanStr(r.source || "Google", 40),
+          hidden: Boolean(r.hidden),
+        }))
+    : [];
+
+  return { identity, gallery, services, team, products, about, location, booking, reviews };
+}
+
+/**
+ * Validates Layer 2 editable payload before saving to SQLite.
+ */
+export function validateEditableContentPayload(raw = {}, { allowPrivateRemoteInTest = false } = {}) {
+  const normalized = normalizeEditableContent(raw);
+  const errors = [];
+
+  if (normalized.booking.appbarberUrl) {
+    const abCheck = validateAppBarberUrl(normalized.booking.appbarberUrl, { allowPrivateRemoteInTest });
+    if (!abCheck.ok) {
+      errors.push({ field: "booking.appbarberUrl", message: abCheck.message });
+    } else {
+      normalized.booking.appbarberUrl = abCheck.url;
+    }
+  }
+
+  for (const svc of normalized.services) {
+    if (svc.bookingUrl) {
+      try {
+        const u = new URL(svc.bookingUrl);
+        if (!["http:", "https:"].includes(u.protocol)) {
+          errors.push({ field: `services.${svc.id}.bookingUrl`, message: `URL inválida no serviço "${svc.name}".` });
+        }
+      } catch {
+        errors.push({ field: `services.${svc.id}.bookingUrl`, message: `URL inválida no serviço "${svc.name}".` });
+      }
+    }
+  }
+
+  return { ok: errors.length === 0, errors, content: normalized };
+}
+
+/**
+ * Builds the unified 10-module editorial diagnostic & resolved data for Barbearia V3.
+ * Preserves Layer 2 (manual/approved) over Layer 1 (AppBarber/Instagram/lead) without inventing data.
+ */
+export function buildEditorialCompletenessDiagnostic({
+  lead = {},
+  dossier = null,
+  sources = {},
+  editableContent = null,
+  resolved = {},
+} = {}) {
+  const abSource = sources?.appbarber || null;
+  const divergences = computeSourceDivergences({ appbarberSource: abSource, editableContent });
+
+  const hasConfirmedPrices = (resolved.services || []).some((s) => Number(s.price || 0) > 0);
+  const hasRealPhotos = Boolean(resolved.images?.hasRealPhotos);
+  const realGalleryCount = (resolved.gallery || []).filter((g) => !g.isIllustrative).length;
+  const teamCount = (resolved.team || []).length;
+  const productsCount = (resolved.products || []).length;
+  const reviewsCount = Number(resolved.reviewsCount || 0) + (resolved.testimonials || []).length;
+  const hasHours = Boolean(resolved.hoursSummary);
+  const hasAddress = Boolean(resolved.address);
+  const hasAppBarber = Boolean(resolved.externalBookingUrl);
+  const hasWhatsApp = Boolean(resolved.whatsappDigits);
+
+  const modules = [
+    {
+      key: "header",
+      label: "Header e navegação",
+      status: resolved.logoVariants ? "confirmed" : "pending",
+      count: 1,
+      source: resolved.logoVariants ? "logo_approved" : "fallback_monogram",
+      reason: resolved.logoVariants ? "Logomarca oficial aplicada com links dinâmicos." : "Usando monograma editorial até aprovação da logomarca.",
+    },
+    {
+      key: "hero",
+      label: "Hero / apresentação",
+      status: hasRealPhotos || editableContent?.identity?.heroTitle ? "confirmed" : "pending",
+      count: 1,
+      source: editableContent?.identity?.heroTitle ? "manual" : hasRealPhotos ? "real_photo" : "lead_default",
+      reason: hasRealPhotos ? "Hero com fotografia real aprovada." : "Sem fotografia real de hero aprovada.",
+    },
+    {
+      key: "gallery",
+      label: "Cortes e galeria",
+      status: realGalleryCount > 0 ? "confirmed" : (resolved.gallery || []).length > 0 ? "pending" : "omitted",
+      count: (resolved.gallery || []).length,
+      source: realGalleryCount > 0 ? "real_approved" : "illustrative_catalog",
+      reason: realGalleryCount > 0 ? `${realGalleryCount} foto(s) real(is) aprovada(s) exibida(s).` : "Exibindo referência ilustrativa até aprovação de fotos reais.",
+    },
+    {
+      key: "services",
+      label: "Serviços e preços",
+      status: hasConfirmedPrices ? "confirmed" : (resolved.services || []).length > 0 ? "pending" : "omitted",
+      count: (resolved.services || []).length,
+      source: editableContent?.services?.length > 0 ? "manual" : hasConfirmedPrices ? "confirmed_source" : "default_catalog",
+      reason: hasConfirmedPrices
+        ? `${resolved.services.length} serviço(s) com valores confirmados.`
+        : `${(resolved.services || []).length} serviço(s) listados sem preço numérico confirmado.`,
+    },
+    {
+      key: "team",
+      label: "Profissionais e equipe",
+      status: teamCount > 0 ? "confirmed" : "omitted",
+      count: teamCount,
+      source: editableContent?.team?.length > 0 ? "manual" : teamCount > 0 ? "real_approved" : "none",
+      reason: teamCount > 0 ? `${teamCount} profissional(is) real(is) exibido(s).` : "Omitido: nenhum profissional real identificado/aprovado.",
+    },
+    {
+      key: "products",
+      label: "Produtos comercializados",
+      status: productsCount > 0 ? "confirmed" : "omitted",
+      count: productsCount,
+      source: editableContent?.products?.length > 0 ? "manual" : productsCount > 0 ? "real_approved" : "none",
+      reason: productsCount > 0 ? `${productsCount} produto(s) real(is) exibido(s).` : "Omitido: nenhum produto real aprovado.",
+    },
+    {
+      key: "about",
+      label: "Sobre e estrutura",
+      status: resolved.images?.experience && !resolved.images?.experienceIsIllustrative ? "confirmed" : "pending",
+      count: 1,
+      source: editableContent?.about?.description ? "manual" : resolved.images?.experience && !resolved.images?.experienceIsIllustrative ? "real_approved" : "lead_default",
+      reason: editableContent?.about?.description ? "Texto institucional personalizado aprovado." : "Usando descrição objetiva baseada nos dados do estabelecimento.",
+    },
+    {
+      key: "reviews",
+      label: "Avaliações e prova social",
+      status: reviewsCount > 0 || resolved.rating ? "confirmed" : "omitted",
+      count: reviewsCount || (resolved.rating ? 1 : 0),
+      source: (resolved.testimonials || []).length > 0 ? "verified_testimonials" : resolved.rating ? "google_rating" : "none",
+      reason: resolved.rating ? `Nota ${resolved.rating} ★ (${resolved.reviewsCount || 0} avaliações verificáveis).` : "Omitido: sem avaliações verificáveis.",
+    },
+    {
+      key: "location",
+      label: "Localização, horários e contato",
+      status: hasAddress && hasWhatsApp && hasHours ? "confirmed" : hasAddress || hasWhatsApp ? "pending" : "missing",
+      count: [hasAddress, hasWhatsApp, hasHours].filter(Boolean).length,
+      source: editableContent?.location?.address ? "manual" : "lead_db",
+      reason: hasHours ? "Endereço, contato e horários confirmados." : "Horários reais pendentes de confirmação.",
+    },
+    {
+      key: "booking",
+      label: "Agendamento (AppBarber / WhatsApp)",
+      status: hasAppBarber || hasWhatsApp ? "confirmed" : "missing",
+      count: (hasAppBarber ? 1 : 0) + (hasWhatsApp ? 1 : 0),
+      source: hasAppBarber ? "appbarber" : hasWhatsApp ? "whatsapp" : "none",
+      reason: hasAppBarber ? "CTA conectado ao AppBarber oficial com fallback WhatsApp." : hasWhatsApp ? "Agendamento direto pelo WhatsApp confirmado." : "Sem canal de agendamento confirmado.",
+    },
+  ];
+
+  const confirmedCount = modules.filter((m) => m.status === "confirmed").length;
+  const pendingCount = modules.filter((m) => m.status === "pending").length;
+  const missingCount = modules.filter((m) => m.status === "missing").length;
+  const omittedModules = modules.filter((m) => m.status === "omitted").map((m) => ({ key: m.key, label: m.label, reason: m.reason }));
+  const score = Math.round(((confirmedCount + pendingCount * 0.4) / modules.length) * 100);
+
+  return {
+    score,
+    confirmedCount,
+    pendingCount,
+    missingCount,
+    omittedCount: omittedModules.length,
+    omittedModules,
+    modules,
+    divergences,
+    sourcesStatus: {
+      instagram: dossier?.profile?.confirmed ? "confirmed" : dossier?.profile?.handle ? "collected" : "not_configured",
+      appbarber: abSource?.status || "not_configured",
+      hasManualEdits: Boolean(editableContent && Object.keys(editableContent).length > 0),
+    },
+  };
+}
