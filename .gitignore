@@ -27,3 +27,10 @@ auth_info/
 *.db
 *.db-wal
 *.db-shm
+
+.env
+auth_info/
+*.sqlite
+*.db
+*.db-wal
+*.db-shm
