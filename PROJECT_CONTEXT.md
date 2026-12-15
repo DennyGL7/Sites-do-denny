@@ -752,3 +752,19 @@ Status: ✅ implementado nas 4 direções de arte (`heritage`, `street-dark`, `g
   - Resolvida a colisão de especificidade em que `.b-exp-diff-item span { display: block; }` sobrescrevia `.b-exp-diff-icon` (`> div span` aplicado apenas ao subtítulo).
   - `.b-exp-diff-item .b-exp-diff-icon` padronizado com `display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; min-width: 38px; flex-shrink: 0; border-radius: 10px; padding: 0;` e `.b-exp-diff-icon svg` com `display: block; width: 18px; height: 18px; margin: 0;`.
   - `.b-exp-differentials` com `align-items: stretch;` e `.b-exp-diff-item` com `gap: 12px; height: 100%; padding: 14px 16px;`.
+
+## 77. Motor Global de SEO e Visibilidade (concluída em 2026-12-15)
+Status: ✅ implementado na arquitetura compartilhada (`automation/src/seo/`), validado via `seo-engine.test.mjs`, `smoke.test.mjs` (`35/35`), `barbearia-v3-hybrid.test.mjs` (`19/19`), `security.test.mjs` e Playwright (`1440×900` e `390×844` com `consoleErrors: 0`, `pageErrors: 0`, `overflowX: false`), container Docker `site-denny-agent` reconstruído (`docker compose up -d --build` sem `-v`, `/health` saudável) e `87/87` arquivos protegidos intactos (`Diffs: 0` por SHA-256; `0` alterações em `sites/`, `.env` e `auth_info/` intocados).
+- **Persistência & Travas (`automation/src/editorial-v3.mjs`):**
+  - Adicionado `"seo"` em `LOCKABLE_FIELDS`, `normalizeSeoConfig()`, `resolveVerifiedIndexability()` e `invalidateCustomDomainVerificationIfChanged()`.
+  - Revalidação dupla no backend e na geração HTML: `index, follow` só é liberado quando `indexMode === "index"` **e** `officialSiteConfirmed === true` **e** há evidência de publicação oficial (`officialPublishedAt` válido ou publicação oficial no lead); caso contrário força `noindex, nofollow`. Alterações em `customDomain` ou publicação oficial zeram automaticamente `customDomainVerified`.
+- **Motor Global de SEO (`automation/src/seo/schema-mapper.mjs`, `seo-engine.mjs`, `static-seo-files.mjs`, `domain-verifier.mjs`):**
+  - `buildSeoBundle()` unifica `<title>`, `<meta description>`, `<meta name="robots">`, `<meta name="site-denny-lead">`, `<meta name="google-site-verification">`, `<link rel="canonical">` (domínio próprio somente quando `https://` válido e `customDomainVerified === true`, caso contrário `.pages.dev`), Open Graph (`og:locale="pt_BR"`, `og:url`, `og:image` absoluto), Twitter Cards, JSON-LD `Schema.org` (`BarberShop`, `Restaurant`, `Electrician`/`Plumber`/`AutoRepair`/`LocalBusiness` sem dados inventados), score (`0–100`) e checklist NAP.
+  - `static-seo-files.mjs`: `robots.txt` com `User-agent: *` + `Allow: /` (com `Sitemap:` apenas quando oficial e indexável) e `sitemap.xml` vazio em modo `noindex`.
+  - `domain-verifier.mjs`: `verifyCustomDomainOwnership()` com timeout de `8s`, limite de `256 KB` via stream, validação estrita de cadeia de redirecionamento/hostname final e exigência simultânea de `<meta name="site-denny-lead">` + correspondência real de `<title>` e marca.
+- **Acoplamento & Builders (`shared.mjs`, `barbearia.mjs`, `delivery.mjs`, `landing.mjs`, `demo-builder.mjs`, `server.mjs`):**
+  - `renderSeoHeadTags()` e `writeCommonDemoInfraFiles()` gravam `robots.txt` e `sitemap.xml`; `stagePublicDemoFiles()` inclui ambos no staging da Cloudflare Pages; `DEMO_MIME_TYPES` serve `.xml` e `.txt` em `/demos/`.
+  - `.demo-preview-bar` é ocultada automaticamente apenas quando o backend valida `index, follow` oficial.
+- **Backend & Dashboard (`automation/src/server.mjs`, `automation/dashboard/index.html`):**
+  - Novas rotas `GET /api/seo/overview`, `GET/PUT /api/leads/:id/seo` e `POST /api/leads/:id/seo/verify-domain`.
+  - Nova aba global `SEO & Visibilidade` (`[data-tab="seo"]` / `[data-tab-panel="seo"]`) e aba `5. SEO & Visibilidade` (`data-studio-tab="seo"`) no Estúdio Visual, preservando os `119/119` IDs únicos originais do Dashboard.

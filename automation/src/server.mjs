@@ -59,11 +59,17 @@ function detectAppBarberUrlForLead(lead = {}, editableContent = null) {
 import { buildBarbeariaPreviewPayload } from "./builders/barbearia.mjs";
 import {
   detectModifiedLockedFields,
+  invalidateCustomDomainVerificationIfChanged,
   mergeWithLockedFields,
+  normalizeCustomDomainUrl,
   normalizeEditableContent,
   normalizeLockedFields,
+  normalizeSeoConfig,
+  resolveVerifiedIndexability,
   validateEditableContentPayload,
 } from "./editorial-v3.mjs";
+import { buildSeoBundle } from "./seo/seo-engine.mjs";
+import { verifyCustomDomainOwnership } from "./seo/domain-verifier.mjs";
 import { buildDemoForLead, publishDemoToCloudflarePages, resolveLeadAndDemoDir, validatePublishTargetDir } from "./demo-builder.mjs";
 import { normalizeArtDirection, selectBarbeariaArtDirection } from "./art-direction.mjs";
 import {
@@ -111,6 +117,8 @@ const DEMO_MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -2268,6 +2276,290 @@ export function createAutomationServer({
           editable: restored.current.content,
           history,
           completeness: preview.completeness,
+        });
+        return;
+      }
+
+      if (method === "GET" && pathname === "/api/seo/overview") {
+        const allLeads = listLeads(db, {});
+        const items = allLeads.map((lead) => {
+          const saved = getLeadSiteContent(db, lead.id);
+          const editable = saved?.content ? normalizeEditableContent(saved.content) : null;
+          const seoBundle = buildSeoBundle({
+            lead,
+            editableContent: editable,
+            niche: lead.niche || "barbearia",
+          });
+          return {
+            id: lead.id,
+            nome: lead.nome,
+            niche: lead.niche || "barbearia",
+            cidade: lead.cidade || "",
+            demo_status: lead.demo_status || "pendente",
+            demo_url: lead.demo_url || "",
+            closed_outcome: lead.closed_outcome || "",
+            score: seoBundle.score,
+            robots: seoBundle.robots,
+            isOfficialIndexable: seoBundle.isOfficialIndexable,
+            canonicalUrl: seoBundle.canonicalUrl,
+            customDomain: seoBundle.customDomain,
+            customDomainVerified: seoBundle.customDomainVerified,
+            title: seoBundle.title,
+            alertsCount: seoBundle.alerts.length,
+            alerts: seoBundle.alerts,
+            nap: seoBundle.nap,
+          };
+        });
+        const indexedCount = items.filter((i) => i.isOfficialIndexable).length;
+        const avgScore = items.length > 0
+          ? Math.round(items.reduce((acc, i) => acc + i.score, 0) / items.length)
+          : 0;
+        sendJson(res, 200, {
+          ok: true,
+          total: items.length,
+          indexedCount,
+          noindexCount: items.length - indexedCount,
+          avgScore,
+          items,
+        });
+        return;
+      }
+
+      const leadSeoMatch = pathname.match(/^\/api\/leads\/([^/]+)\/seo$/);
+      if (method === "GET" && leadSeoMatch) {
+        const leadId = decodeURIComponent(leadSeoMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const saved = getLeadSiteContent(db, leadId);
+        const editable = normalizeEditableContent(saved?.content || {});
+        const seoBundle = buildSeoBundle({
+          lead,
+          editableContent: editable,
+          niche: lead.niche || "barbearia",
+        });
+        sendJson(res, 200, {
+          ok: true,
+          lead,
+          seo: editable.seo,
+          locked: Boolean(editable.lockedFields?.seo),
+          seoBundle,
+        });
+        return;
+      }
+
+      if (method === "PUT" && leadSeoMatch) {
+        const leadId = decodeURIComponent(leadSeoMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const prevSaved = getLeadSiteContent(db, leadId);
+        const prevEditable = normalizeEditableContent(prevSaved?.content || {});
+        const prevSeo = normalizeSeoConfig(prevEditable.seo || {});
+
+        if (body?.resetAuto === true) {
+          const resetContent = {
+            ...prevEditable,
+            seo: normalizeSeoConfig({}),
+            lockedFields: { ...prevEditable.lockedFields, seo: false },
+          };
+          saveLeadSiteContent(db, {
+            leadId,
+            content: resetContent,
+            summary: "SEO restaurado para geração automática",
+            updatedBy: "admin",
+          });
+          const seoBundle = buildSeoBundle({
+            lead,
+            editableContent: resetContent,
+            niche: lead.niche || "barbearia",
+          });
+          sendJson(res, 200, {
+            ok: true,
+            seo: resetContent.seo,
+            locked: false,
+            seoBundle,
+          });
+          return;
+        }
+
+        const rawInput = body?.seo && typeof body.seo === "object" ? body.seo : body || {};
+        const customDomainRaw = String(rawInput.customDomain ?? prevSeo.customDomain ?? "").trim();
+        let validCustomDomain = "";
+        if (customDomainRaw) {
+          validCustomDomain = normalizeCustomDomainUrl(customDomainRaw);
+          if (!validCustomDomain && !config.allowPrivateRemoteInTest) {
+            sendJson(res, 400, {
+              ok: false,
+              error: "invalid_custom_domain",
+              message: "Domínio próprio inválido: informe URL https:// completa e não utilize subdomínio .pages.dev.",
+            });
+            return;
+          }
+          if (!validCustomDomain && config.allowPrivateRemoteInTest) {
+            try {
+              const u = new URL(customDomainRaw);
+              if (["http:", "https:"].includes(u.protocol) && !u.hostname.endsWith(".pages.dev")) {
+                validCustomDomain = u.origin.toLowerCase();
+              } else {
+                sendJson(res, 400, {
+                  ok: false,
+                  error: "invalid_custom_domain",
+                  message: "Domínio próprio inválido.",
+                });
+                return;
+              }
+            } catch {
+              sendJson(res, 400, {
+                ok: false,
+                error: "invalid_custom_domain",
+                message: "Domínio próprio inválido.",
+              });
+              return;
+            }
+          }
+        }
+
+        let nextSeo = normalizeSeoConfig({
+          ...prevSeo,
+          ...rawInput,
+          customDomain: validCustomDomain,
+          // Never allow client payload to self-assert customDomainVerified=true
+          customDomainVerified: prevSeo.customDomainVerified,
+          customDomainVerifiedAt: prevSeo.customDomainVerifiedAt,
+          customDomainVerifiedHash: prevSeo.customDomainVerifiedHash,
+        });
+
+        nextSeo = invalidateCustomDomainVerificationIfChanged(prevSeo, nextSeo, {
+          officialPublicationChanged:
+            prevSeo.officialSiteConfirmed !== nextSeo.officialSiteConfirmed ||
+            prevSeo.officialPublishedAt !== nextSeo.officialPublishedAt,
+        });
+
+        // Double backend validation for indexability
+        const idxCheck = resolveVerifiedIndexability({ seo: nextSeo, lead });
+        const requestedIndex = rawInput.indexMode === "index";
+        nextSeo.indexMode = idxCheck.effectiveIndexMode;
+        if (!idxCheck.isOfficialIndexable) {
+          nextSeo.officialSiteConfirmed = Boolean(nextSeo.officialSiteConfirmed && idxCheck.hasPublicationEvidence);
+        }
+
+        const nextContent = {
+          ...prevEditable,
+          seo: nextSeo,
+          lockedFields: { ...prevEditable.lockedFields, seo: true },
+        };
+
+        saveLeadSiteContent(db, {
+          leadId,
+          content: nextContent,
+          summary: "Configurações de SEO atualizadas no Dashboard",
+          updatedBy: "admin",
+        });
+
+        addAuditLog(db, {
+          level: "info",
+          category: "seo_update",
+          lead_id: leadId,
+          message: `SEO atualizado (${idxCheck.robotsContent}${requestedIndex && !idxCheck.isOfficialIndexable ? " — index bloqueado sem confirmação oficial" : ""})`,
+        });
+
+        let demoBuild = null;
+        if (body?.regenerate === true) {
+          demoBuild = await buildDemoForLead({ db, workspaceRoot: config.rootDir, leadId, playbook });
+        }
+
+        const seoBundle = buildSeoBundle({
+          lead,
+          editableContent: nextContent,
+          niche: lead.niche || "barbearia",
+        });
+
+        sendJson(res, 200, {
+          ok: true,
+          seo: nextSeo,
+          locked: true,
+          forcedNoindex: Boolean(requestedIndex && !idxCheck.isOfficialIndexable),
+          seoBundle,
+          demoBuild,
+        });
+        return;
+      }
+
+      const leadSeoVerifyMatch = pathname.match(/^\/api\/leads\/([^/]+)\/seo\/verify-domain$/);
+      if (method === "POST" && leadSeoVerifyMatch) {
+        const leadId = decodeURIComponent(leadSeoVerifyMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const prevSaved = getLeadSiteContent(db, leadId);
+        const prevEditable = normalizeEditableContent(prevSaved?.content || {});
+        const prevSeo = normalizeSeoConfig(prevEditable.seo || {});
+        const domainToVerify = String(body?.customDomain || prevSeo.customDomain || "").trim();
+
+        const verification = await verifyCustomDomainOwnership({
+          lead,
+          customDomain: domainToVerify,
+          expectedTitle: prevSeo.title || lead.nome,
+          allowLocalTestHttp: Boolean(config.allowPrivateRemoteInTest),
+        });
+
+        const nextSeo = normalizeSeoConfig({
+          ...prevSeo,
+          customDomain: domainToVerify,
+          customDomainVerified: verification.ok === true,
+          customDomainVerifiedAt: verification.ok ? verification.verifiedAt : null,
+          customDomainVerifiedHash: verification.ok ? verification.verifiedHash : null,
+        });
+
+        const nextContent = {
+          ...prevEditable,
+          seo: nextSeo,
+          lockedFields: { ...prevEditable.lockedFields, seo: true },
+        };
+
+        saveLeadSiteContent(db, {
+          leadId,
+          content: nextContent,
+          summary: verification.ok
+            ? `Domínio próprio verificado: ${domainToVerify}`
+            : `Falha na verificação de domínio: ${verification.reason || "erro"}`,
+          updatedBy: "admin",
+        });
+
+        addAuditLog(db, {
+          level: verification.ok ? "info" : "warn",
+          category: "seo_verify_domain",
+          lead_id: leadId,
+          message: verification.message,
+          details: JSON.stringify({
+            domain: domainToVerify,
+            reason: verification.reason || "verified",
+            finalUrl: verification.finalUrl || "",
+          }),
+        });
+
+        const seoBundle = buildSeoBundle({
+          lead,
+          editableContent: nextContent,
+          niche: lead.niche || "barbearia",
+        });
+
+        sendJson(res, verification.ok ? 200 : 422, {
+          ok: verification.ok,
+          reason: verification.reason || (verification.ok ? "verified" : "verification_failed"),
+          message: verification.message,
+          finalUrl: verification.finalUrl || "",
+          seo: nextSeo,
+          seoBundle,
         });
         return;
       }

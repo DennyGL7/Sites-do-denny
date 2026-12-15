@@ -189,7 +189,49 @@ ${extraLines.length ? `${extraLines.join("\n")}\n` : ""}}
 `;
 }
 
-export function writeCommonDemoInfraFiles({ demoDir, workerName }) {
+export function renderSeoHeadTags(seoBundle = {}) {
+  const lines = [];
+  if (seoBundle.title) {
+    lines.push(`  <title>${escapeHtml(seoBundle.title)}</title>`);
+  }
+  if (seoBundle.description) {
+    lines.push(`  <meta name="description" content="${escapeHtml(seoBundle.description)}">`);
+  }
+  if (seoBundle.robots) {
+    lines.push(`  <meta name="robots" content="${escapeHtml(seoBundle.robots)}">`);
+  }
+  if (seoBundle.leadId) {
+    lines.push(`  <meta name="site-denny-lead" content="${escapeHtml(seoBundle.leadId)}">`);
+  }
+  if (seoBundle.googleSiteVerification) {
+    lines.push(
+      `  <meta name="google-site-verification" content="${escapeHtml(seoBundle.googleSiteVerification)}">`
+    );
+  }
+  if (seoBundle.canonicalUrl) {
+    lines.push(`  <link rel="canonical" href="${escapeHtml(seoBundle.canonicalUrl)}">`);
+  }
+  const og = seoBundle.og || {};
+  if (og.title) lines.push(`  <meta property="og:title" content="${escapeHtml(og.title)}">`);
+  if (og.description) lines.push(`  <meta property="og:description" content="${escapeHtml(og.description)}">`);
+  if (og.url) lines.push(`  <meta property="og:url" content="${escapeHtml(og.url)}">`);
+  if (og.type) lines.push(`  <meta property="og:type" content="${escapeHtml(og.type)}">`);
+  if (og.locale) lines.push(`  <meta property="og:locale" content="${escapeHtml(og.locale)}">`);
+  if (og.image) lines.push(`  <meta property="og:image" content="${escapeHtml(og.image)}">`);
+
+  const tw = seoBundle.twitter || {};
+  if (tw.card) lines.push(`  <meta name="twitter:card" content="${escapeHtml(tw.card)}">`);
+  if (tw.title) lines.push(`  <meta name="twitter:title" content="${escapeHtml(tw.title)}">`);
+  if (tw.description) lines.push(`  <meta name="twitter:description" content="${escapeHtml(tw.description)}">`);
+  if (tw.image) lines.push(`  <meta name="twitter:image" content="${escapeHtml(tw.image)}">`);
+
+  if (seoBundle.ldJson) {
+    lines.push(`  <script type="application/ld+json">${serializeJsonLd(seoBundle.ldJson)}</script>`);
+  }
+  return lines.join("\n");
+}
+
+export function writeCommonDemoInfraFiles({ demoDir, workerName, seoBundle = null }) {
   const headers = `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
@@ -199,6 +241,15 @@ export function writeCommonDemoInfraFiles({ demoDir, workerName }) {
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-src https://maps.google.com https://www.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
 `;
   fs.writeFileSync(path.join(demoDir, "_headers"), headers, "utf8");
+
+  const robotsContent =
+    seoBundle?.robotsTxt || "User-agent: *\nAllow: /\n";
+  fs.writeFileSync(path.join(demoDir, "robots.txt"), robotsContent, "utf8");
+
+  const sitemapContent =
+    seoBundle?.sitemapXml ||
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n`;
+  fs.writeFileSync(path.join(demoDir, "sitemap.xml"), sitemapContent, "utf8");
 
   const assetsIgnore = `/dossie.md
 /demo-config.json

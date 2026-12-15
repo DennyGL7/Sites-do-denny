@@ -1134,6 +1134,10 @@
           <span>Fila de Aprovação</span>
           <span class="nav-count-badge" id="tab-approval-count">0</span>
         </button>
+        <button type="button" class="tab-btn" data-tab="seo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>SEO &amp; Visibilidade</span>
+        </button>
 
         <span class="sidebar-section-label">Infraestrutura</span>
         <button type="button" class="tab-btn" data-tab="whatsapp">
@@ -1601,6 +1605,7 @@
                         <button type="button" class="studio-btn" data-studio-tab="media">2. Galeria &amp; Mídia</button>
                         <button type="button" class="studio-btn" data-studio-tab="catalog">3. Cortes, Equipe &amp; Produtos</button>
                         <button type="button" class="studio-btn" data-studio-tab="location">4. Localização &amp; Agendamento</button>
+                        <button type="button" class="studio-btn" data-studio-tab="seo">5. SEO &amp; Visibilidade</button>
                       </div>
 
                       <div class="studio-scroll">
@@ -1776,6 +1781,79 @@
                             <div data-studio="reviews-list" style="display:flex; flex-direction:column; gap:6px;"></div>
                           </div>
                         </div>
+
+                        <!-- Aba 5: SEO & Visibilidade -->
+                        <div data-studio-pane="seo" hidden style="display:flex; flex-direction:column; gap:12px;">
+                          <div class="studio-card">
+                            <div class="studio-card-title">
+                              <span>Metatags &amp; Identidade de Busca</span>
+                              <span class="studio-lock-pill" data-seo="score-pill">Score SEO: -</span>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:8px;">
+                              <label style="font-size:11.5px; color:#D1D5DB;">Título SEO (&lt;title&gt;)
+                                <input type="text" data-seo="title" placeholder="Automático a partir do nome e cidade" style="width:100%; margin-top:4px; padding:7px 9px; border-radius:7px; background:#0F1115; color:#F3F4F6; border:1px solid rgba(255,255,255,0.14);">
+                              </label>
+                              <label style="font-size:11.5px; color:#D1D5DB;">Meta Description
+                                <textarea data-seo="description" rows="2" placeholder="Descrição objetiva para Google e WhatsApp" style="width:100%; margin-top:4px; padding:7px 9px; border-radius:7px; background:#0F1115; color:#F3F4F6; border:1px solid rgba(255,255,255,0.14);"></textarea>
+                              </label>
+                              <label style="font-size:11.5px; color:#D1D5DB;">Imagem Social (og:image URL absoluta)
+                                <input type="url" data-seo="og-image" placeholder="https://..." style="width:100%; margin-top:4px; padding:7px 9px; border-radius:7px; background:#0F1115; color:#F3F4F6; border:1px solid rgba(255,255,255,0.14);">
+                              </label>
+                              <label style="font-size:11.5px; color:#D1D5DB;">Google Search Console (google-site-verification)
+                                <input type="text" data-seo="gsc-token" placeholder="Código de verificação do GSC (opcional)" style="width:100%; margin-top:4px; padding:7px 9px; border-radius:7px; background:#0F1115; color:#F3F4F6; border:1px solid rgba(255,255,255,0.14);">
+                              </label>
+                            </div>
+                          </div>
+
+                          <div class="studio-card">
+                            <div class="studio-card-title">
+                              <span>Domínio Próprio &amp; Canonical</span>
+                              <span class="studio-lock-pill" data-seo="domain-badge">Usando .pages.dev</span>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:8px;">
+                              <div style="font-size:11.5px; color:#9CA3AF;">Canonical ativo: <code data-seo="canonical-display">-</code></div>
+                              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                                <input type="url" data-seo="custom-domain" placeholder="https://www.suabarbearia.com.br" style="flex:1; min-width:200px; padding:7px 9px; border-radius:7px; background:#0F1115; color:#F3F4F6; border:1px solid rgba(255,255,255,0.14);">
+                                <button type="button" class="studio-btn" data-seo="verify-domain-btn">Verificar Apontamento Real</button>
+                              </div>
+                              <div data-seo="verify-feedback" style="font-size:11.5px; color:#9CA3AF;"></div>
+                            </div>
+                          </div>
+
+                          <div class="studio-card">
+                            <div class="studio-card-title">
+                              <span>Controle de Indexação (Trava Anti-Demo)</span>
+                              <span class="studio-lock-pill" data-seo="robots-badge">noindex, nofollow</span>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:8px;">
+                              <select data-seo="index-mode" style="width:100%; padding:7px 9px; border-radius:7px; background:#0F1115; color:#F3F4F6; border:1px solid rgba(255,255,255,0.14);">
+                                <option value="noindex">Demonstração / Não Oficial (noindex, nofollow)</option>
+                                <option value="index">Site Oficial Publicado (index, follow)</option>
+                              </select>
+                              <label style="display:flex; gap:8px; align-items:flex-start; font-size:11.5px; color:#E5E7EB; cursor:pointer;">
+                                <input type="checkbox" data-seo="official-confirmed" style="margin-top:2px;">
+                                <span>Confirmo que este é o site oficial do cliente e já está publicado</span>
+                              </label>
+                              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" class="studio-btn studio-btn-gold" data-seo="save-btn">Salvar SEO</button>
+                                <button type="button" class="studio-btn" data-seo="reset-btn">Restaurar Automático</button>
+                              </div>
+                              <div data-seo="save-feedback" style="font-size:11.5px; color:#9CA3AF;"></div>
+                            </div>
+                          </div>
+
+                          <div class="studio-card">
+                            <div class="studio-card-title"><span>Checklist NAP &amp; Pré-visualização Técnica</span></div>
+                            <div data-seo="nap-list" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
+                            <div data-seo="alerts-list" style="display:flex; flex-direction:column; gap:4px; font-size:11.5px; color:#FBBF24; margin-bottom:8px;"></div>
+                            <details style="font-size:11px; color:#D1D5DB;">
+                              <summary style="cursor:pointer; color:#F3D98B;">Pré-visualizar robots.txt, sitemap.xml e JSON-LD</summary>
+                              <pre data-seo="preview-robots" style="margin:6px 0; padding:8px; background:#0B0D11; border-radius:6px; overflow:auto; max-height:110px;"></pre>
+                              <pre data-seo="preview-sitemap" style="margin:6px 0; padding:8px; background:#0B0D11; border-radius:6px; overflow:auto; max-height:110px;"></pre>
+                              <pre data-seo="preview-jsonld" style="margin:6px 0; padding:8px; background:#0B0D11; border-radius:6px; overflow:auto; max-height:160px;"></pre>
+                            </details>
+                          </div>
+                        </div>
                       </div>
                     </div>
 
@@ -1879,6 +1957,48 @@
             </div>
           </section>
         </main>
+      </section>
+
+      <!-- TAB 6: SEO & Visibilidade Global -->
+      <section class="tab-panel" data-tab-panel="seo">
+        <div class="container-pad">
+          <div class="card-section">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <strong style="font-size:15px;">Central Global de SEO &amp; Visibilidade</strong>
+                <div style="font-size:12px; color:var(--muted);">Diagnóstico técnico, trava <code>noindex</code> para demos, domínio próprio verificado e integridade NAP nos 3 nichos.</div>
+              </div>
+              <button type="button" class="btn btn-primary" data-seo-global="refresh">Atualizar Diagnóstico SEO</button>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-top:10px;">
+              <div class="card-section" style="padding:10px;"><span style="font-size:11px; color:var(--muted);">Total de Sites</span><strong data-seo-global="total" style="font-size:18px;">0</strong></div>
+              <div class="card-section" style="padding:10px;"><span style="font-size:11px; color:var(--muted);">Oficiais (index)</span><strong data-seo-global="indexed" style="font-size:18px; color:#15803D;">0</strong></div>
+              <div class="card-section" style="padding:10px;"><span style="font-size:11px; color:var(--muted);">Demos (noindex)</span><strong data-seo-global="noindex" style="font-size:18px; color:#B45309;">0</strong></div>
+              <div class="card-section" style="padding:10px;"><span style="font-size:11px; color:var(--muted);">Score Médio</span><strong data-seo-global="avg-score" style="font-size:18px;">0</strong></div>
+            </div>
+          </div>
+
+          <div class="card-section">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Estabelecimento</th>
+                    <th>Nicho</th>
+                    <th>Score</th>
+                    <th>Indexação</th>
+                    <th>Canonical / Domínio</th>
+                    <th>Alertas</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody data-seo-global="tbody">
+                  <tr><td colspan="7" style="color:var(--muted);">Carregando diagnóstico SEO...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- TAB 2: Prospecção -->
@@ -2797,17 +2917,21 @@
         b.classList.toggle("active", b.dataset.tab === tabName);
       });
       document.querySelectorAll(".tab-panel").forEach((p) => {
-        p.classList.toggle("active", p.id === `tab-${tabName}`);
+        p.classList.toggle("active", p.id === `tab-${tabName}` || p.dataset.tabPanel === tabName);
       });
       const titles = {
         operacao: "Leads & Demos",
         prospeccao: "Prospecção (Meta 10/dia)",
         aprovacao: "Fila de Aprovação",
+        seo: "SEO & Visibilidade",
         whatsapp: "WhatsApp & Docker",
         governanca: "Governança, Blocklist & Logs",
       };
       const titleEl = $("header-section-title");
       if (titleEl && titles[tabName]) titleEl.textContent = titles[tabName];
+      if (tabName === "seo") {
+        loadSeoOverview();
+      }
     }
 
     async function selectLead(id) {
@@ -6925,6 +7049,171 @@
       } finally {
         if (btn) btn.disabled = false;
       }
+    });
+
+    function seoEl(name) {
+      return document.querySelector(`[data-seo="${name}"]`);
+    }
+    function seoGlobalEl(name) {
+      return document.querySelector(`[data-seo-global="${name}"]`);
+    }
+
+    function renderLeadSeoPane(payload) {
+      if (!payload || !payload.ok) return;
+      const seo = payload.seo || {};
+      const bundle = payload.seoBundle || {};
+      if (seoEl("title")) seoEl("title").value = seo.title || "";
+      if (seoEl("description")) seoEl("description").value = seo.description || "";
+      if (seoEl("og-image")) seoEl("og-image").value = seo.ogImage || "";
+      if (seoEl("gsc-token")) seoEl("gsc-token").value = seo.googleSiteVerification || "";
+      if (seoEl("custom-domain")) seoEl("custom-domain").value = seo.customDomain || "";
+      if (seoEl("index-mode")) seoEl("index-mode").value = bundle.effectiveIndexMode || seo.indexMode || "noindex";
+      if (seoEl("official-confirmed")) seoEl("official-confirmed").checked = Boolean(seo.officialSiteConfirmed);
+      if (seoEl("score-pill")) seoEl("score-pill").textContent = `Score SEO: ${bundle.score ?? 0}/100`;
+      if (seoEl("robots-badge")) seoEl("robots-badge").textContent = bundle.robots || "noindex, nofollow";
+      if (seoEl("canonical-display")) seoEl("canonical-display").textContent = bundle.canonicalUrl || "-";
+      if (seoEl("domain-badge")) {
+        seoEl("domain-badge").textContent = bundle.customDomainVerified
+          ? "Domínio Próprio Verificado"
+          : seo.customDomain
+            ? "Pendente — usando .pages.dev"
+            : "Usando .pages.dev";
+      }
+
+      const napEl = seoEl("nap-list");
+      if (napEl) {
+        const nap = bundle.nap || {};
+        const checks = [
+          ["Nome", nap.hasName],
+          ["Endereço", nap.hasAddress],
+          ["Cidade", nap.hasCity],
+          ["WhatsApp", nap.hasPhone],
+          ["Horários", nap.hasHours],
+          ["Avaliações", nap.hasRating],
+        ];
+        napEl.innerHTML = checks
+          .map(([label, ok]) => `<span class="studio-lock-pill" style="color:${ok ? "#34D399" : "#FBBF24"};">${ok ? "✓" : "!"} ${label}</span>`)
+          .join("");
+      }
+
+      const alertsEl = seoEl("alerts-list");
+      if (alertsEl) {
+        const alerts = Array.isArray(bundle.alerts) ? bundle.alerts : [];
+        alertsEl.innerHTML = alerts.map((a) => `<div>• ${escapeHtml(a.message || a.code)}</div>`).join("");
+      }
+
+      if (seoEl("preview-robots")) seoEl("preview-robots").textContent = bundle.robotsTxt || "";
+      if (seoEl("preview-sitemap")) seoEl("preview-sitemap").textContent = bundle.sitemapXml || "";
+      if (seoEl("preview-jsonld")) seoEl("preview-jsonld").textContent = JSON.stringify(bundle.ldJson || {}, null, 2);
+    }
+
+    async function loadLeadSeo(leadId) {
+      if (!leadId) return;
+      const data = await api(`/api/leads/${encodeURIComponent(leadId)}/seo`);
+      if (data.ok) renderLeadSeoPane(data);
+    }
+
+    async function loadSeoOverview() {
+      const tbody = seoGlobalEl("tbody");
+      if (tbody) tbody.innerHTML = '<tr><td colspan="7">Carregando...</td></tr>';
+      const data = await api("/api/seo/overview");
+      if (!data.ok) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7">Erro ao carregar SEO global.</td></tr>';
+        return;
+      }
+      if (seoGlobalEl("total")) seoGlobalEl("total").textContent = String(data.total ?? 0);
+      if (seoGlobalEl("indexed")) seoGlobalEl("indexed").textContent = String(data.indexedCount ?? 0);
+      if (seoGlobalEl("noindex")) seoGlobalEl("noindex").textContent = String(data.noindexCount ?? 0);
+      if (seoGlobalEl("avg-score")) seoGlobalEl("avg-score").textContent = `${data.avgScore ?? 0}/100`;
+      if (!tbody) return;
+      if (!Array.isArray(data.items) || data.items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Nenhum estabelecimento cadastrado.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = "";
+      for (const item of data.items) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(item.nome)}</strong><div style="font-size:11px; color:var(--muted);">${escapeHtml(item.cidade || "-")}</div></td>
+          <td>${escapeHtml(item.niche)}</td>
+          <td><strong>${item.score}/100</strong></td>
+          <td><span class="badge">${escapeHtml(item.robots)}</span></td>
+          <td style="font-size:11.5px; word-break:break-all;">${escapeHtml(item.canonicalUrl)}</td>
+          <td>${item.alertsCount} alerta(s)</td>
+          <td><button type="button" class="btn btn-sm" data-seo-edit-lead="${escapeHtml(item.id)}">Editar SEO</button></td>
+        `;
+        tr.querySelector("[data-seo-edit-lead]")?.addEventListener("click", async () => {
+          switchTab("operacao");
+          await selectLead(item.id);
+          document.querySelector('[data-studio-open="true"]')?.click();
+          setTimeout(() => {
+            document.querySelector('[data-studio-tab="seo"]')?.click();
+            loadLeadSeo(item.id);
+          }, 180);
+        });
+        tbody.appendChild(tr);
+      }
+    }
+
+    seoGlobalEl("refresh")?.addEventListener("click", () => loadSeoOverview());
+
+    document.querySelector('[data-studio-tab="seo"]')?.addEventListener("click", () => {
+      if (state.selectedId) loadLeadSeo(state.selectedId);
+    });
+
+    seoEl("save-btn")?.addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const fb = seoEl("save-feedback");
+      if (fb) fb.textContent = "Salvando configurações de SEO...";
+      const payload = {
+        seo: {
+          title: seoEl("title")?.value || "",
+          description: seoEl("description")?.value || "",
+          ogImage: seoEl("og-image")?.value || "",
+          googleSiteVerification: seoEl("gsc-token")?.value || "",
+          customDomain: seoEl("custom-domain")?.value || "",
+          indexMode: seoEl("index-mode")?.value || "noindex",
+          officialSiteConfirmed: Boolean(seoEl("official-confirmed")?.checked),
+        },
+      };
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/seo`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        if (fb) fb.textContent = res.message || "Falha ao salvar SEO.";
+        return;
+      }
+      renderLeadSeoPane(res);
+      if (fb) {
+        fb.textContent = res.forcedNoindex
+          ? "Salvo. Indexação mantida em noindex, nofollow (falta confirmação oficial de publicação no servidor)."
+          : "Configurações de SEO salvas e protegidas contra sobrescrita.";
+      }
+    });
+
+    seoEl("reset-btn")?.addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/seo`, {
+        method: "PUT",
+        body: JSON.stringify({ resetAuto: true }),
+      });
+      if (res.ok) {
+        renderLeadSeoPane(res);
+        if (seoEl("save-feedback")) seoEl("save-feedback").textContent = "SEO restaurado para o padrão automático.";
+      }
+    });
+
+    seoEl("verify-domain-btn")?.addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const fb = seoEl("verify-feedback");
+      if (fb) fb.textContent = "Verificando apontamento real HTTPS e conteúdo do site...";
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/seo/verify-domain`, {
+        method: "POST",
+        body: JSON.stringify({ customDomain: seoEl("custom-domain")?.value || "" }),
+      });
+      if (res.seoBundle) renderLeadSeoPane(res);
+      if (fb) fb.textContent = res.message || (res.ok ? "Domínio verificado." : "Falha na verificação.");
     });
   </script>
 </body>

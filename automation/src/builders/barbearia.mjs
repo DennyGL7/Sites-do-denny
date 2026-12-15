@@ -15,10 +15,12 @@ import { resolveBarbeariaLogoPalette } from "../logo-palette.mjs";
 import { buildAccentPaletteFromHex } from "../brand-assets.mjs";
 import { buildPersonalizedProposal } from "../negotiator.mjs";
 import { generateLogoVariants } from "../photo-enhancer.mjs";
+import { buildSeoBundle } from "../seo/seo-engine.mjs";
 import {
   buildBrandThemeCss,
   escapeHtml,
   generateMonogramSvg,
+  renderSeoHeadTags,
   resolveDemoFolderName,
   safeCopyEditorialAsset,
   sanitizeWorkerName,
@@ -1012,20 +1014,24 @@ export function buildBarbeariaDemoHtml(config) {
     : "#agendamento";
   const waTarget = !c.demoMode && c.whatsappDigits ? ' target="_blank" rel="noopener noreferrer"' : "";
 
-  const ldJson = serializeJsonLd({
-    "@context": "https://schema.org",
-    "@type": "Barbershop",
-    name: c.brandName,
-    ...(c.address ? { address: { "@type": "PostalAddress", streetAddress: c.address, addressCountry: "BR" } } : {}),
-    ...(c.whatsappDisplay ? { telephone: c.whatsappDisplay } : {}),
-    ...(c.rating && c.reviewsCount
-      ? { aggregateRating: { "@type": "AggregateRating", ratingValue: c.rating, reviewCount: String(c.reviewsCount) } }
-      : {}),
-  });
-
-  const ogImageTag = c.images.location && !/^data:/i.test(c.images.location)
-    ? `\n  <meta property="og:image" content="${escapeHtml(c.images.location)}">`
-    : "";
+  const seoBundle =
+    c.seoBundle ||
+    buildSeoBundle({
+      lead: {
+        id: c.leadId || c.slug || "barbearia",
+        nome: c.brandName,
+        endereco: c.address,
+        whatsapp: c.whatsappDisplay,
+        rating: c.rating,
+        review_count: c.reviewsCount,
+      },
+      editableContent: c.editableContent || null,
+      niche: "barbearia",
+      assets: c.images || {},
+      services: c.services || [],
+      unitLabel: c.unitLabel || "",
+      telephone: c.whatsappDisplay || "",
+    });
 
   const dirKey = c.artDirection?.key || "heritage";
   const serviceCardsHtml = c.services
@@ -1941,11 +1947,7 @@ ${galleryItemsHtml}
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>${escapeHtml(c.brandName)}${c.unitLabel ? ` — ${escapeHtml(c.unitLabel)}` : ""}</title>
-  <meta name="description" content="${escapeHtml(`${c.brandName}${c.address ? ` — ${c.address}` : ""}. Serviços e agendamento direto.`)}">
-  <meta property="og:title" content="${escapeHtml(c.brandName)}">
-  <meta property="og:description" content="${escapeHtml(c.address || "Atendimento personalizado e agendamento direto.")}">
-  <meta property="og:type" content="website">${ogImageTag}
+${renderSeoHeadTags(seoBundle)}
   <meta name="theme-color" content="${escapeHtml(metaThemeColor)}">
   <link rel="icon" href="${escapeHtml(faviconHref)}" type="${c.logoVariants?.favicon32 ? "image/png" : "image/svg+xml"}">
   ${appleIconHref ? `<link rel="apple-touch-icon" href="${escapeHtml(appleIconHref)}">` : ""}
@@ -1954,7 +1956,6 @@ ${galleryItemsHtml}
   <link href="${escapeHtml(getFontStylesheetUrl(c.fontPreset))}" rel="stylesheet">
   <link rel="stylesheet" href="./brand-theme.css">
   <link rel="stylesheet" href="./styles.css">
-  <script type="application/ld+json">${ldJson}</script>
 </head>
 <body data-demo-mode="${c.demoMode ? "true" : "false"}">
   <header class="b-header" id="topo">
@@ -2027,12 +2028,12 @@ ${desktopNavHtml}
         ${c.instagramHandle ? `<a href="https://instagram.com/${escapeHtml(c.instagramHandle.replace(/^@/, ""))}" target="_blank" rel="noopener noreferrer" class="b-footer-ig">@${escapeHtml(c.instagramHandle.replace(/^@/, ""))} ↗</a>` : ""}
       </div>
     </div>
-    <div class="demo-preview-bar">
+    ${seoBundle.isOfficialIndexable ? "" : `<div class="demo-preview-bar">
       <div class="b-container demo-preview-inner">
         <span class="demo-preview-tag">DEMONSTRAÇÃO NÃO OFICIAL</span>
         <span class="demo-preview-note">Proposta visual personalizada · ${escapeHtml(c.brandName)}</span>
       </div>
-    </div>
+    </div>`}
   </footer>
 
   ${!c.demoMode && c.whatsappDigits ? `<a href="${escapeHtml(waHref)}"${waTarget} class="b-wa-float" id="b-wa-float" data-wa-link aria-label="Chamar no WhatsApp">
@@ -2255,10 +2256,23 @@ export async function buildBarbeariaDemoForLead({ db, workspaceRoot, lead, playb
   fs.writeFileSync(path.join(demoDir, "demo-config.json"), `${JSON.stringify(demoConfig, null, 2)}\n`, "utf8");
   fs.writeFileSync(path.join(demoDir, "demo-config.js"), `window.DEMO_CONFIG = ${serializeJsonLd(demoConfig)};\n`, "utf8");
 
+  const seoBundle = buildSeoBundle({
+    lead,
+    editableContent,
+    niche: "barbearia",
+    assets: config.images,
+    services: config.services,
+    projectName: workerName,
+    unitLabel: config.unitLabel,
+    telephone: config.whatsappDisplay,
+  });
+  config.seoBundle = seoBundle;
+  config.editableContent = editableContent;
+
   const html = buildBarbeariaDemoHtml(config);
   fs.writeFileSync(path.join(demoDir, "index.html"), html, "utf8");
 
-  writeCommonDemoInfraFiles({ demoDir, workerName });
+  writeCommonDemoInfraFiles({ demoDir, workerName, seoBundle });
 
   const realPhotoCount = config.images.hasRealPhotos
     ? (approvedSlots?.gallery?.length || 0) + (approvedSlots?.hero ? 1 : 0) + (approvedSlots?.team?.length || 0) + (approvedSlots?.products?.length || 0)

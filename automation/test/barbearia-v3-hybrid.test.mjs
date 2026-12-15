@@ -241,7 +241,8 @@ test("4. Hybrid lockedFields protects manual edits across regeneration and HTTP 
   assert.equal(locks.identity, true);
   assert.equal(locks.services, true);
   assert.equal(locks.location, false);
-  assert.equal(LOCKABLE_FIELDS.length, 10);
+  assert.equal(locks.seo, false);
+  assert.equal(LOCKABLE_FIELDS.length, 11);
 
   const merged = mergeWithLockedFields(
     { ...next, lockedFields: locks },

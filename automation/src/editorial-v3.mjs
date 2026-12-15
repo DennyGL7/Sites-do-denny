@@ -43,7 +43,91 @@ export const LOCKABLE_FIELDS = [
   "booking",
   "artDirection",
   "palette",
+  "seo",
 ];
+
+export function normalizeCustomDomainUrl(raw = "") {
+  const clean = String(raw ?? "").trim();
+  if (!clean) return "";
+  try {
+    const u = new URL(clean);
+    if (u.protocol !== "https:") return "";
+    if (!u.hostname || u.hostname.endsWith(".pages.dev") || u.hostname === "pages.dev") return "";
+    return u.origin.toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+export function normalizeSeoConfig(raw = {}) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const cleanStr = (v, max = 500) => String(v ?? "").trim().slice(0, max);
+  const customDomainRaw = cleanStr(src.customDomain, 240);
+  const customDomain = normalizeCustomDomainUrl(customDomainRaw) || (customDomainRaw ? customDomainRaw : "");
+  const verifiedAtRaw = cleanStr(src.customDomainVerifiedAt, 40);
+  const officialPublishedAtRaw = cleanStr(src.officialPublishedAt, 40);
+
+  return {
+    title: cleanStr(src.title, 120),
+    description: cleanStr(src.description, 320),
+    customDomain,
+    customDomainVerified: Boolean(src.customDomainVerified),
+    customDomainVerifiedAt: verifiedAtRaw || null,
+    customDomainVerifiedHash: cleanStr(src.customDomainVerifiedHash, 128) || null,
+    canonicalUrl: cleanStr(src.canonicalUrl, 320),
+    ogImage: cleanStr(src.ogImage, 400),
+    indexMode: src.indexMode === "index" ? "index" : "noindex",
+    officialSiteConfirmed: Boolean(src.officialSiteConfirmed),
+    officialPublishedAt: officialPublishedAtRaw || null,
+    googleSiteVerification: cleanStr(src.googleSiteVerification, 120),
+    priceRange: cleanStr(src.priceRange, 16),
+    openingHours: cleanStr(src.openingHours, 220),
+  };
+}
+
+export function resolveVerifiedIndexability({ seo = {}, lead = {} } = {}) {
+  const norm = normalizeSeoConfig(seo);
+  const hasValidPublishedAt = Boolean(
+    norm.officialPublishedAt && !Number.isNaN(Date.parse(norm.officialPublishedAt))
+  );
+  const hasOfficialLeadPublication = Boolean(
+    lead?.demo_status === "publicada" &&
+      (/^https:\/\//i.test(String(lead?.demo_url || "")) || lead?.closed_outcome === "fechado")
+  );
+  const hasPublicationEvidence = hasValidPublishedAt || hasOfficialLeadPublication;
+  const isOfficialIndexable =
+    norm.indexMode === "index" && norm.officialSiteConfirmed === true && hasPublicationEvidence;
+
+  return {
+    isOfficialIndexable,
+    effectiveIndexMode: isOfficialIndexable ? "index" : "noindex",
+    robotsContent: isOfficialIndexable ? "index, follow" : "noindex, nofollow",
+    hasPublicationEvidence,
+  };
+}
+
+export function invalidateCustomDomainVerificationIfChanged(
+  prevSeoRaw = {},
+  nextSeoRaw = {},
+  { projectSlugChanged = false, officialPublicationChanged = false } = {}
+) {
+  const prev = normalizeSeoConfig(prevSeoRaw);
+  const next = normalizeSeoConfig(nextSeoRaw);
+  const domainChanged =
+    normalizeCustomDomainUrl(prev.customDomain) !== normalizeCustomDomainUrl(next.customDomain) ||
+    prev.customDomain !== next.customDomain;
+  const canonicalChanged = prev.canonicalUrl !== next.canonicalUrl;
+
+  if (!next.customDomain || domainChanged || canonicalChanged || projectSlugChanged || officialPublicationChanged) {
+    return {
+      ...next,
+      customDomainVerified: false,
+      customDomainVerifiedAt: null,
+      customDomainVerifiedHash: null,
+    };
+  }
+  return next;
+}
 
 export function normalizeLockedFields(raw) {
   const out = {};
@@ -222,6 +306,7 @@ export function normalizeEditableContent(raw = {}) {
     : [];
 
   const lockedFields = normalizeLockedFields(src.lockedFields);
+  const seo = normalizeSeoConfig(src.seo || {});
 
   return {
     identity,
@@ -235,6 +320,7 @@ export function normalizeEditableContent(raw = {}) {
     booking,
     reviews,
     appearance,
+    seo,
     hiddenAssets,
     rejectedAssets,
     lockedFields,
@@ -267,7 +353,7 @@ export function detectModifiedLockedFields(prevRaw = {}, nextRaw = {}, { unlockF
     if (next.lockedFields[key] === true) merged[key] = true;
   }
 
-  const dataBlocks = ["identity", "services", "team", "products", "gallery", "location", "about", "booking"];
+  const dataBlocks = ["identity", "services", "team", "products", "gallery", "location", "about", "booking", "seo"];
   for (const key of dataBlocks) {
     if (stableJson(prev[key]) !== stableJson(next[key]) && hasNonEmptyBlock(next[key])) {
       merged[key] = true;
@@ -306,7 +392,7 @@ export function mergeWithLockedFields(existingRaw = {}, incomingAutoRaw = {}) {
   const locks = normalizeLockedFields(existing.lockedFields);
 
   const result = { ...existing, lockedFields: locks };
-  const dataBlocks = ["identity", "services", "team", "products", "gallery", "location", "about", "booking"];
+  const dataBlocks = ["identity", "services", "team", "products", "gallery", "location", "about", "booking", "seo"];
   for (const key of dataBlocks) {
     if (!locks[key] && hasNonEmptyBlock(incoming[key])) {
       result[key] = incoming[key];
@@ -350,6 +436,31 @@ export function validateEditableContentPayload(raw = {}, { allowPrivateRemoteInT
         }
       } catch {
         errors.push({ field: `services.${svc.id}.bookingUrl`, message: `URL inválida no serviço "${svc.name}".` });
+      }
+    }
+  }
+
+  if (normalized.seo?.customDomain) {
+    const validCustom = normalizeCustomDomainUrl(normalized.seo.customDomain);
+    if (!validCustom) {
+      errors.push({
+        field: "seo.customDomain",
+        message: "Domínio próprio inválido: use URL https:// completa e não informe subdomínio .pages.dev.",
+      });
+    } else {
+      normalized.seo.customDomain = validCustom;
+    }
+  }
+
+  if (normalized.seo?.ogImage) {
+    try {
+      const u = new URL(normalized.seo.ogImage);
+      if (!["http:", "https:"].includes(u.protocol)) {
+        errors.push({ field: "seo.ogImage", message: "og:image deve usar protocolo http:// ou https://." });
+      }
+    } catch {
+      if (!normalized.seo.ogImage.startsWith("./") && !normalized.seo.ogImage.startsWith("/")) {
+        errors.push({ field: "seo.ogImage", message: "og:image inválido." });
       }
     }
   }

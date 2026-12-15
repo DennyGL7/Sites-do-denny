@@ -155,6 +155,8 @@ export function stagePublicDemoFiles(demoDir, stageDir) {
     "script.js",
     "demo-config.js",
     "_headers",
+    "robots.txt",
+    "sitemap.xml",
   ];
   const stagedFiles = [];
   for (const file of allowedTopFiles) {

@@ -1,15 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { prepareLeadVisualAssets } from "../brand-assets.mjs";
-import { addAuditLog, updateLeadState } from "../db.mjs";
+import { addAuditLog, getLeadSiteContent, updateLeadState } from "../db.mjs";
+import { normalizeEditableContent } from "../editorial-v3.mjs";
 import { buildPersonalizedProposal } from "../negotiator.mjs";
+import { buildSeoBundle } from "../seo/seo-engine.mjs";
 import {
   buildBrandThemeCss,
   escapeHtml,
   generateMonogramSvg,
+  renderSeoHeadTags,
   resolveDemoFolderName,
   sanitizeWorkerName,
-  serializeJsonLd,
   writeCommonDemoInfraFiles,
 } from "./shared.mjs";
 
@@ -490,6 +492,7 @@ export function buildLandingDemoHtml({
   mapsEmbedUrl = "",
   waDirectUrl = "",
   hoursData = null,
+  seoBundle = null,
 }) {
   const rawNome = String(lead?.nome || "Prestador Local").trim();
   const nome = escapeHtml(rawNome);
@@ -515,40 +518,20 @@ export function buildLandingDemoHtml({
   const hasHours = Boolean(hoursData && Array.isArray(hoursData.days) && hoursData.days.length > 0);
 
   const instagramHref = isSafeHttpUrl(lead?.instagram) ? lead.instagram : "";
-  const ogImageUrl = (() => {
-    try {
-      const parsed = typeof lead?.photo_urls === "string" ? JSON.parse(lead.photo_urls) : lead?.photo_urls;
-      const first = Array.isArray(parsed) ? parsed.find((u) => typeof u === "string" && isSafeHttpUrl(u)) : "";
-      return first || "";
-    } catch {
-      return "";
-    }
-  })();
-
-  const ldJson = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: rawNome,
-    description: content.subtitle,
-    telephone: lead?.whatsapp || undefined,
-    address: lead?.endereco
-      ? {
-          "@type": "PostalAddress",
-          streetAddress: lead.endereco,
-          addressLocality: lead?.cidade || undefined,
-          addressRegion: lead?.estado || undefined,
-          addressCountry: "BR",
-        }
-      : undefined,
-    areaServed: content.serviceAreas.length > 0 ? content.serviceAreas : undefined,
-  };
-  if (hasRating && reviewCount > 0) {
-    ldJson.aggregateRating = {
-      "@type": "AggregateRating",
-      ratingValue: String(lead.rating),
-      reviewCount: String(reviewCount),
-    };
-  }
+  const effectiveSeo =
+    seoBundle ||
+    buildSeoBundle({
+      lead,
+      niche: "landing",
+      assets,
+      services: content.services,
+      segment: content.segment,
+      segmentLabel: content.segmentLabel,
+      serviceAreas: content.serviceAreas,
+      hoursData,
+      subtitle: content.subtitle,
+      telephone: lead?.whatsapp || "",
+    });
 
   const servicesHtml = content.services
     .map(
@@ -605,7 +588,7 @@ export function buildLandingDemoHtml({
             .map(
               (src, idx) => `
             <figure class="lp-gallery-item">
-              <img src="${escapeHtml(src)}" alt="${nome} — registro ${idx + 1}" loading="lazy">
+              <img src="${escapeHtml(src)}" alt="${nome} — ${segmentLabel} (${idx + 1})" width="800" height="600" loading="lazy" decoding="async">
             </figure>`
             )
             .join("\n")}
@@ -737,12 +720,7 @@ export function buildLandingDemoHtml({
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${nome} — ${segmentLabel}</title>
-  <meta name="description" content="${escapeHtml(content.subtitle)}">
-  <meta property="og:title" content="${nome} — ${segmentLabel}">
-  <meta property="og:description" content="${escapeHtml(content.subtitle)}">
-  <meta property="og:type" content="website">
-  ${ogImageUrl ? `<meta property="og:image" content="${escapeHtml(ogImageUrl)}">` : ""}
+${renderSeoHeadTags(effectiveSeo)}
   <meta name="theme-color" content="#F8FAFC">
 
   <link rel="icon" href="${escapeHtml(assets.logo)}">
@@ -751,17 +729,19 @@ export function buildLandingDemoHtml({
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./brand-theme.css">
-
-  <script type="application/ld+json">${serializeJsonLd(ldJson)}</script>
 </head>
 <body${hasWhatsApp ? ` data-whatsapp="${escapeHtml(digits)}"` : ""}>
-  <div class="demo-preview-bar">
+  ${
+    effectiveSeo.isOfficialIndexable
+      ? ""
+      : `<div class="demo-preview-bar">
     ${
       demoMode
         ? `<strong>MODELO DEMONSTRATIVO (PORTFÓLIO)</strong> · Página de serviços ilustrativa da ${nome} — simulação local sem envio externo.`
         : `<strong>PRÉVIA DEMONSTRATIVA PERSONALIZÁVEL</strong> · Página adaptável com os serviços, fotos reais e contatos da ${nome}.`
     }
-  </div>
+  </div>`
+  }
 
   <header class="lp-header" id="topo">
     <div class="lp-container lp-header-inner">
@@ -830,7 +810,7 @@ export function buildLandingDemoHtml({
         <aside class="lp-hero-card" aria-label="Resumo do atendimento">
           ${
             assets.hero
-              ? `<img src="${escapeHtml(assets.hero)}" alt="${nome}" class="lp-hero-photo">`
+              ? `<img src="${escapeHtml(assets.hero)}" alt="${nome} — ${segmentLabel}" class="lp-hero-photo" width="1200" height="800" fetchpriority="high">`
               : `<div class="lp-hero-card-head">
                   <span class="lp-hero-card-eyebrow">Atendimento Organizado</span>
                   <h2 class="lp-hero-card-title">Como solicitar seu orçamento</h2>
@@ -1074,6 +1054,22 @@ export async function buildLandingDemoForLead({ db, workspaceRoot, lead, playboo
   fs.writeFileSync(path.join(demoDir, "demo-config.json"), `${JSON.stringify(demoConfig, null, 2)}\n`, "utf8");
   fs.writeFileSync(path.join(demoDir, "demo-config.js"), `window.DEMO_CONFIG = ${JSON.stringify(demoConfig)};\n`, "utf8");
 
+  const editableRecord = db ? getLeadSiteContent(db, lead.id) : null;
+  const editableContent = editableRecord?.content ? normalizeEditableContent(editableRecord.content) : null;
+  const seoBundle = buildSeoBundle({
+    lead,
+    editableContent,
+    niche: "landing",
+    assets: visual.assets,
+    services: content.services,
+    segment: content.segment,
+    segmentLabel: content.segmentLabel,
+    serviceAreas: content.serviceAreas,
+    hoursData,
+    projectName: workerName,
+    telephone: lead.whatsapp || "",
+  });
+
   const html = buildLandingDemoHtml({
     lead,
     content,
@@ -1082,10 +1078,11 @@ export async function buildLandingDemoForLead({ db, workspaceRoot, lead, playboo
     mapsEmbedUrl,
     waDirectUrl,
     hoursData,
+    seoBundle,
   });
   fs.writeFileSync(path.join(demoDir, "index.html"), html, "utf8");
 
-  writeCommonDemoInfraFiles({ demoDir, workerName });
+  writeCommonDemoInfraFiles({ demoDir, workerName, seoBundle });
 
   const dossieContent = `# Dossiê Comercial (Landing Page) — ${lead.nome}
 

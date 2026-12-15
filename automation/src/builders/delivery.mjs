@@ -1,15 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { prepareLeadVisualAssets } from "../brand-assets.mjs";
-import { addAuditLog, updateLeadState } from "../db.mjs";
+import { addAuditLog, getLeadSiteContent, updateLeadState } from "../db.mjs";
+import { normalizeEditableContent } from "../editorial-v3.mjs";
 import { buildPersonalizedProposal } from "../negotiator.mjs";
+import { buildSeoBundle } from "../seo/seo-engine.mjs";
 import {
   buildBrandThemeCss,
   escapeHtml,
   generateMonogramSvg,
+  renderSeoHeadTags,
   resolveDemoFolderName,
   sanitizeWorkerName,
-  serializeJsonLd,
   writeCommonDemoInfraFiles,
 } from "./shared.mjs";
 
@@ -232,6 +234,7 @@ function buildDeliveryDemoHtml({
   mapsQueryUrl,
   mapsEmbedUrl,
   waDirectUrl,
+  seoBundle = null,
 }) {
   const demoMode = Boolean(lead?.demo_mode);
   const nome = escapeHtml(lead.nome);
@@ -247,51 +250,23 @@ function buildDeliveryDemoHtml({
     ? lead.hours_text.trim()
     : "Consulte os horários de atendimento";
   const ogDescription = `Peça direto no WhatsApp da ${lead.nome}${lead.cidade ? ` em ${lead.cidade}` : ""} sem taxas de aplicativo.`;
-  const ogImageUrl = (() => {
-    try {
-      const parsed = typeof lead?.photo_urls === "string" ? JSON.parse(lead.photo_urls) : lead?.photo_urls;
-      const first = Array.isArray(parsed) ? parsed.find((u) => typeof u === "string" && /^https?:\/\//i.test(u)) : "";
-      return first || "";
-    } catch {
-      return "";
-    }
-  })();
-
-  const ldJson = {
-    "@context": "https://schema.org",
-    "@type": "Restaurant",
-    name: lead.nome,
-    servesCuisine: menu.subtype === "pizza" ? "Pizza" : menu.subtype === "burger" ? "Hamburguer" : "Pizza e Hamburguer",
-    telephone: lead.whatsapp || undefined,
-    address: lead.endereco
-      ? {
-          "@type": "PostalAddress",
-          streetAddress: lead.endereco,
-          addressLocality: lead.cidade || undefined,
-          addressRegion: lead.estado || "PE",
-          addressCountry: "BR",
-        }
-      : undefined,
-  };
-  if (hasRating && reviewCount > 0) {
-    ldJson.aggregateRating = {
-      "@type": "AggregateRating",
-      ratingValue: String(lead.rating),
-      reviewCount: String(reviewCount),
-    };
-  }
+  const effectiveSeo =
+    seoBundle ||
+    buildSeoBundle({
+      lead,
+      niche: "delivery",
+      assets,
+      menu,
+      subtitle: ogDescription,
+      telephone: lead.whatsapp || "",
+    });
 
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${nome} — Cardápio Digital (Prévia)</title>
-  <meta name="description" content="${escapeHtml(ogDescription)}">
-  <meta property="og:title" content="${nome} — Cardápio Digital">
-  <meta property="og:description" content="${escapeHtml(ogDescription)}">
-  <meta property="og:type" content="website">
-  ${ogImageUrl ? `<meta property="og:image" content="${escapeHtml(ogImageUrl)}">` : ""}
+${renderSeoHeadTags(effectiveSeo)}
   <meta name="theme-color" content="#0E0B0A">
 
   <link rel="icon" href="${escapeHtml(assets.logo)}">
@@ -300,17 +275,19 @@ function buildDeliveryDemoHtml({
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./brand-theme.css">
-
-  <script type="application/ld+json">${serializeJsonLd(ldJson)}</script>
 </head>
 <body>
-  <div class="demo-preview-bar">
+  ${
+    effectiveSeo.isOfficialIndexable
+      ? ""
+      : `<div class="demo-preview-bar">
     ${
       demoMode
         ? `<strong>MODELO DEMONSTRATIVO (PORTFÓLIO)</strong> · Cardápio digital ilustrativo da ${nome} — simulação local sem envio externo.`
         : `<strong>PRÉVIA ILUSTRATIVA PERSONALIZÁVEL</strong> · Cardápio demonstrativo adaptável com os itens, fotos e preços reais da ${nome}.`
     }
-  </div>
+  </div>`
+  }
 
   <header class="site-header" id="topo">
     <div class="container header-inner">
@@ -345,7 +322,7 @@ function buildDeliveryDemoHtml({
   <main>
     <section class="hero">
       <div class="hero-backdrop" aria-hidden="true">
-        <img src="${escapeHtml(assets.hero)}" alt="" class="hero-bg-img">
+        <img src="${escapeHtml(assets.hero)}" alt="${nome} — cardápio e ambiente" class="hero-bg-img" width="1600" height="900" fetchpriority="high">
         <div class="hero-vignette"></div>
       </div>
 
@@ -626,6 +603,18 @@ export async function buildDeliveryDemoForLead({ db, workspaceRoot, lead, playbo
   fs.writeFileSync(path.join(demoDir, "demo-config.json"), `${JSON.stringify(demoConfig, null, 2)}\n`, "utf8");
   fs.writeFileSync(path.join(demoDir, "demo-config.js"), `window.DEMO_CONFIG = ${JSON.stringify(demoConfig)};\n`, "utf8");
 
+  const editableRecord = db ? getLeadSiteContent(db, lead.id) : null;
+  const editableContent = editableRecord?.content ? normalizeEditableContent(editableRecord.content) : null;
+  const seoBundle = buildSeoBundle({
+    lead,
+    editableContent,
+    niche: "delivery",
+    assets: visual.assets,
+    menu,
+    projectName: workerName,
+    telephone: lead.whatsapp || "",
+  });
+
   const html = buildDeliveryDemoHtml({
     lead,
     palette,
@@ -634,10 +623,11 @@ export async function buildDeliveryDemoForLead({ db, workspaceRoot, lead, playbo
     mapsQueryUrl,
     mapsEmbedUrl,
     waDirectUrl,
+    seoBundle,
   });
   fs.writeFileSync(path.join(demoDir, "index.html"), html, "utf8");
 
-  writeCommonDemoInfraFiles({ demoDir, workerName });
+  writeCommonDemoInfraFiles({ demoDir, workerName, seoBundle });
 
   const dossieContent = `# Dossiê Comercial (Delivery) — ${lead.nome}
 
