@@ -32,15 +32,46 @@ export function sanitizeEditorialAlt(caption = "", category = "", brandName = "B
   return `${catLabel} · ${brandName}`;
 }
 
+export const LOCKABLE_FIELDS = [
+  "identity",
+  "services",
+  "team",
+  "products",
+  "gallery",
+  "location",
+  "about",
+  "booking",
+  "artDirection",
+  "palette",
+];
+
+export function normalizeLockedFields(raw) {
+  const out = {};
+  for (const key of LOCKABLE_FIELDS) out[key] = false;
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      const k = String(item || "").trim();
+      if (LOCKABLE_FIELDS.includes(k)) out[k] = true;
+    }
+  } else if (raw && typeof raw === "object") {
+    for (const key of LOCKABLE_FIELDS) {
+      if (raw[key] === true) out[key] = true;
+    }
+  }
+  return out;
+}
+
 export function normalizeEditableContent(raw = {}) {
   const src = raw && typeof raw === "object" ? raw : {};
   const cleanStr = (v, max = 500) => String(v ?? "").trim().slice(0, max);
 
+  const heroPosRaw = cleanStr(src.identity?.heroObjectPosition, 20).toLowerCase();
   const identity = {
     brandName: cleanStr(src.identity?.brandName, 120),
     slogan: cleanStr(src.identity?.slogan, 140),
     heroTitle: cleanStr(src.identity?.heroTitle, 140),
     heroSubtitle: cleanStr(src.identity?.heroSubtitle, 320),
+    heroObjectPosition: ["top", "center", "bottom"].includes(heroPosRaw) ? heroPosRaw : "center",
     primaryCtaText: cleanStr(src.identity?.primaryCtaText, 60),
     secondaryCtaText: cleanStr(src.identity?.secondaryCtaText, 60),
   };
@@ -54,6 +85,20 @@ export function normalizeEditableContent(raw = {}) {
           title: cleanStr(g.title, 120),
           caption: cleanStr(g.caption, 180),
           category: cleanStr(g.category || "cortes", 40).toLowerCase(),
+          order: Number.isFinite(Number(g.order)) ? Number(g.order) : idx,
+          hidden: Boolean(g.hidden),
+        }))
+        .sort((a, b) => a.order - b.order)
+    : [];
+
+  const structure = Array.isArray(src.structure)
+    ? src.structure
+        .filter((g) => g && typeof g === "object" && (g.id || g.src))
+        .map((g, idx) => ({
+          id: cleanStr(g.id || `str-${idx + 1}`, 80),
+          src: cleanStr(g.src, 300),
+          title: cleanStr(g.title, 120),
+          caption: cleanStr(g.caption, 180),
           order: Number.isFinite(Number(g.order)) ? Number(g.order) : idx,
           hidden: Boolean(g.hidden),
         }))
@@ -88,13 +133,14 @@ export function normalizeEditableContent(raw = {}) {
 
   const team = Array.isArray(src.team)
     ? src.team
-        .filter((t) => t && typeof t === "object" && (cleanStr(t.name, 100) || cleanStr(t.photoSrc, 300)))
+        .filter((t) => t && typeof t === "object" && (cleanStr(t.name, 100) || cleanStr(t.photoSrc, 300) || cleanStr(t.imageUrl, 300)))
         .map((t, idx) => ({
           id: cleanStr(t.id || `pro-${idx + 1}`, 80),
           name: cleanStr(t.name, 100),
           role: cleanStr(t.role || "Profissional da equipe", 80),
           bio: cleanStr(t.bio, 240),
           photoSrc: cleanStr(t.photoSrc, 300),
+          imageUrl: cleanStr(t.imageUrl, 300),
           hidden: Boolean(t.hidden),
           order: Number.isFinite(Number(t.order)) ? Number(t.order) : idx,
           source: cleanStr(t.source || "manual", 30),
@@ -104,7 +150,7 @@ export function normalizeEditableContent(raw = {}) {
 
   const products = Array.isArray(src.products)
     ? src.products
-        .filter((p) => p && typeof p === "object" && (cleanStr(p.name, 120) || cleanStr(p.photoSrc, 300)))
+        .filter((p) => p && typeof p === "object" && (cleanStr(p.name, 120) || cleanStr(p.photoSrc, 300) || cleanStr(p.imageUrl, 300)))
         .map((p, idx) => {
           const numPrice = Number(String(p.price ?? "").replace(",", "."));
           return {
@@ -114,6 +160,7 @@ export function normalizeEditableContent(raw = {}) {
             category: cleanStr(p.category || "Cuidados", 60),
             price: Number.isFinite(numPrice) && numPrice > 0 ? numPrice : 0,
             photoSrc: cleanStr(p.photoSrc, 300),
+            imageUrl: cleanStr(p.imageUrl, 300),
             hidden: Boolean(p.hidden),
             order: Number.isFinite(Number(p.order)) ? Number(p.order) : idx,
             source: cleanStr(p.source || "manual", 30),
@@ -159,7 +206,123 @@ export function normalizeEditableContent(raw = {}) {
         }))
     : [];
 
-  return { identity, gallery, services, team, products, about, location, booking, reviews };
+  const appearance = {
+    artDirection: cleanStr(src.appearance?.artDirection, 40),
+    brandAccent: /^#[0-9a-f]{6}$/i.test(cleanStr(src.appearance?.brandAccent, 20))
+      ? cleanStr(src.appearance?.brandAccent, 20).toUpperCase()
+      : "",
+    paletteMode: cleanStr(src.appearance?.paletteMode, 20),
+  };
+
+  const hiddenAssets = Array.isArray(src.hiddenAssets)
+    ? [...new Set(src.hiddenAssets.map((x) => cleanStr(x, 300)).filter(Boolean))].slice(0, 120)
+    : [];
+  const rejectedAssets = Array.isArray(src.rejectedAssets)
+    ? [...new Set(src.rejectedAssets.map((x) => cleanStr(x, 300)).filter(Boolean))].slice(0, 120)
+    : [];
+
+  const lockedFields = normalizeLockedFields(src.lockedFields);
+
+  return {
+    identity,
+    gallery,
+    structure,
+    services,
+    team,
+    products,
+    about,
+    location,
+    booking,
+    reviews,
+    appearance,
+    hiddenAssets,
+    rejectedAssets,
+    lockedFields,
+  };
+}
+
+function stableJson(val) {
+  return JSON.stringify(val ?? null);
+}
+
+function hasNonEmptyBlock(block) {
+  if (!block) return false;
+  if (Array.isArray(block)) return block.length > 0;
+  if (typeof block === "object") {
+    return Object.values(block).some((v) => (Array.isArray(v) ? v.length > 0 : Boolean(String(v ?? "").trim())));
+  }
+  return Boolean(String(block).trim());
+}
+
+/**
+ * Compares previous and next editable content and marks any modified block as locked,
+ * preserving existing lockedFields unless explicitly listed in unlockFields.
+ */
+export function detectModifiedLockedFields(prevRaw = {}, nextRaw = {}, { unlockFields = [], explicitLocks = null } = {}) {
+  const prev = normalizeEditableContent(prevRaw || {});
+  const next = normalizeEditableContent(nextRaw || {});
+  const merged = normalizeLockedFields(prev.lockedFields);
+
+  for (const key of LOCKABLE_FIELDS) {
+    if (next.lockedFields[key] === true) merged[key] = true;
+  }
+
+  const dataBlocks = ["identity", "services", "team", "products", "gallery", "location", "about", "booking"];
+  for (const key of dataBlocks) {
+    if (stableJson(prev[key]) !== stableJson(next[key]) && hasNonEmptyBlock(next[key])) {
+      merged[key] = true;
+    }
+  }
+
+  if (prev.appearance.artDirection !== next.appearance.artDirection && next.appearance.artDirection) {
+    merged.artDirection = true;
+  }
+  if (prev.appearance.brandAccent !== next.appearance.brandAccent && next.appearance.brandAccent) {
+    merged.palette = true;
+  }
+
+  if (explicitLocks && typeof explicitLocks === "object") {
+    for (const key of LOCKABLE_FIELDS) {
+      if (typeof explicitLocks[key] === "boolean") merged[key] = explicitLocks[key];
+    }
+  }
+
+  if (Array.isArray(unlockFields)) {
+    for (const k of unlockFields) {
+      if (LOCKABLE_FIELDS.includes(k)) merged[k] = false;
+    }
+  }
+
+  return merged;
+}
+
+/**
+ * Merges incoming automatic updates into existing editable content without ever
+ * overwriting blocks protected by `lockedFields`.
+ */
+export function mergeWithLockedFields(existingRaw = {}, incomingAutoRaw = {}) {
+  const existing = normalizeEditableContent(existingRaw || {});
+  const incoming = normalizeEditableContent(incomingAutoRaw || {});
+  const locks = normalizeLockedFields(existing.lockedFields);
+
+  const result = { ...existing, lockedFields: locks };
+  const dataBlocks = ["identity", "services", "team", "products", "gallery", "location", "about", "booking"];
+  for (const key of dataBlocks) {
+    if (!locks[key] && hasNonEmptyBlock(incoming[key])) {
+      result[key] = incoming[key];
+    }
+  }
+  if (!locks.artDirection && incoming.appearance.artDirection) {
+    result.appearance = { ...result.appearance, artDirection: incoming.appearance.artDirection };
+  }
+  if (!locks.palette && incoming.appearance.brandAccent) {
+    result.appearance = {
+      ...result.appearance,
+      brandAccent: incoming.appearance.brandAccent,
+      paletteMode: incoming.appearance.paletteMode || result.appearance.paletteMode,
+    };
+  }
+  return result;
 }
 
 /**

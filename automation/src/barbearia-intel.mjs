@@ -3,6 +3,8 @@ import path from "node:path";
 import sharp from "sharp";
 import { isBlockedRemoteHost } from "./logo-palette.mjs";
 import { analyzeImageMetrics, enhanceAndBuildResponsiveAssets, sha256Buffer } from "./photo-enhancer.mjs";
+import { resolveChromiumExecutablePath } from "./maps-scraper.mjs";
+import { isServiceThumbnailCandidate } from "./appbarber.mjs";
 
 export const INTEL_CATEGORIES = [
   "cortes",
@@ -35,6 +37,8 @@ function sanitizeMediaCategory(rawCategory, fallback = "outros") {
   if (!clean || ["clipboard", "file_upload", "drag_drop", "instagram_clipboard", "client_upload", "manual_import"].includes(clean)) {
     return INTEL_CATEGORIES.includes(fallback) ? fallback : "outros";
   }
+  if (clean === "produto" || clean === "product") return "produtos";
+  if (clean === "barbeiro" || clean === "team") return "equipe";
   return INTEL_CATEGORIES.includes(clean) ? clean : (INTEL_CATEGORIES.includes(fallback) ? fallback : "outros");
 }
 export const ALLOWED_IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
@@ -568,9 +572,92 @@ function parseInstagramPublicHtml(html, profileUrl) {
   };
 }
 
+const AUTO_APPROVE_BLOCKED_CATEGORIES = new Set(["flyer", "horarios", "informativo"]);
+
+function isEligibleForAutoApproval(metrics, semantic) {
+  if (!metrics || metrics.tooSmall || metrics.width < 360 || metrics.height < 360) return false;
+  const cat = String(semantic?.category || "outros").toLowerCase();
+  if (AUTO_APPROVE_BLOCKED_CATEGORIES.has(cat)) return false;
+  if (cat === "outros" && semantic?.confidence === "baixa") return false;
+  return true;
+}
+
+/**
+ * Optional headless Playwright fallback for public Instagram SPA profiles when
+ * simple HTTP fetch returns accessible HTML without rendered post thumbnails.
+ * Never bypasses login walls, CAPTCHAs or private accounts.
+ */
+async function collectInstagramSpaWithPlaywright(profileUrl, { timeoutMs = 12000 } = {}) {
+  const execPath = resolveChromiumExecutablePath();
+  if (!execPath) return { posts: [], ogImage: "", bio: "", isLoginWall: false, isPrivate: false };
+
+  let browser = null;
+  try {
+    const { chromium } = await import("playwright-core");
+    browser = await chromium.launch({
+      headless: true,
+      executablePath: execPath,
+      timeout: timeoutMs,
+      args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
+    });
+    const context = await browser.newContext({
+      locale: "pt-BR",
+      userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(timeoutMs);
+
+    await page.goto(profileUrl, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    await page.waitForSelector("article img, main img", { timeout: Math.min(5000, timeoutMs) }).catch(() => {});
+
+    const currentUrl = page.url();
+    const extracted = await page.evaluate((srcProfileUrl) => {
+      const bodyText = String(document.body?.innerText || "");
+      const isPrivate = /this account is private|esta conta é privada/i.test(bodyText);
+      const ogImage = document.querySelector('meta[property="og:image"]')?.getAttribute("content") || "";
+      const bio = document.querySelector('meta[property="og:description"]')?.getAttribute("content") || "";
+      const imgs = Array.from(document.querySelectorAll("article img, main img"));
+      const seen = new Set();
+      const posts = [];
+      for (const img of imgs) {
+        if (posts.length >= 8) break;
+        const src = String(img.getAttribute("src") || img.currentSrc || "").trim();
+        if (!/^https?:\/\//i.test(src) || seen.has(src)) continue;
+        const w = img.naturalWidth || img.width || 0;
+        const h = img.naturalHeight || img.height || 0;
+        if ((w > 0 && w < 160) || (h > 0 && h < 160)) continue;
+        seen.add(src);
+        posts.push({
+          imageUrl: src,
+          caption: String(img.getAttribute("alt") || "").trim(),
+          sourceUrl: srcProfileUrl,
+          publishedAt: null,
+        });
+      }
+      return { isPrivate, ogImage, bio, posts };
+    }, profileUrl);
+
+    const isLoginWall = /\/accounts\/login/i.test(currentUrl) && extracted.posts.length === 0;
+    return {
+      isLoginWall,
+      isPrivate: Boolean(extracted.isPrivate),
+      ogImage: extracted.ogImage || "",
+      bio: extracted.bio || "",
+      posts: isLoginWall || extracted.isPrivate ? [] : extracted.posts,
+    };
+  } catch {
+    return { posts: [], ogImage: "", bio: "", isLoginWall: false, isPrivate: false };
+  } finally {
+    if (browser) {
+      await browser.close().catch(() => {});
+    }
+  }
+}
+
 /**
  * Collects public Instagram intelligence without bypassing login walls, CAPTCHAs or private accounts.
- * Preserves existing human approvals (approved: true / confirmed: true) on re-collection.
+ * Persists og:image locally, uses optional Playwright SPA fallback for public profiles,
+ * runs semantic classification + smart auto-approval, and preserves existing human edits/rejections.
  */
 export async function collectInstagramIntel({
   lead,
@@ -578,6 +665,7 @@ export async function collectInstagramIntel({
   demoDir,
   fetchFn = fetch,
   htmlFetcher = null,
+  playwrightCollector = null,
   allowPrivateRemoteInTest = false,
 } = {}) {
   const existing = loadIntelDossier(demoDir) || emptyDossier(lead);
@@ -651,9 +739,14 @@ export async function collectInstagramIntel({
     accessNote = "Instagram exigiu login para exibir publicações. Sem contorno de login wall; utilize revisão/edição manual.";
   }
 
-  const prevApprovedByHash = new Map(
-    (existing.photos || []).map((p) => [p.sha256 || p.sourceUrl, Boolean(p.approved)])
-  );
+  const prevPhotoByHash = new Map();
+  const prevPhotoByUrl = new Map();
+  for (const p of existing.photos || []) {
+    if (p.sha256) prevPhotoByHash.set(p.sha256, p);
+    if (p.imageUrl) prevPhotoByUrl.set(p.imageUrl, p);
+    else if (p.sourceUrl) prevPhotoByUrl.set(p.sourceUrl, p);
+  }
+
   const seenUrls = new Set();
   const seenHashes = new Set();
   const collectedPhotos = [];
@@ -662,51 +755,186 @@ export async function collectInstagramIntel({
     fs.mkdirSync(path.join(demoDir, "intel-raw"), { recursive: true });
   }
 
-  for (let i = 0; i < parsed.posts.length && collectedPhotos.length < 16; i += 1) {
-    const post = parsed.posts[i];
-    if (!post.imageUrl || seenUrls.has(post.imageUrl)) continue;
-    if (!allowPrivateRemoteInTest && isBlockedRemoteHost(post.imageUrl)) continue;
-    seenUrls.add(post.imageUrl);
+  const processCandidatePosts = async (postsList, maxPhotos = 16) => {
+    for (let i = 0; i < postsList.length && collectedPhotos.length < maxPhotos; i += 1) {
+      const post = postsList[i];
+      if (!post.imageUrl || seenUrls.has(post.imageUrl)) continue;
+      if (!allowPrivateRemoteInTest && isBlockedRemoteHost(post.imageUrl)) continue;
+      seenUrls.add(post.imageUrl);
 
-    try {
-      const imgRes = await fetchFn(post.imageUrl, { signal: AbortSignal.timeout(6000) });
-      if (!imgRes.ok) continue;
-      const buf = Buffer.from(await imgRes.arrayBuffer());
-      if (buf.length <= 0 || buf.length > 5 * 1024 * 1024) continue;
-      const hash = sha256Buffer(buf);
-      if (seenHashes.has(hash)) continue;
-      seenHashes.add(hash);
+      try {
+        const imgRes = await fetchFn(post.imageUrl, { signal: AbortSignal.timeout(6000) });
+        if (!imgRes.ok) continue;
+        const buf = Buffer.from(await imgRes.arrayBuffer());
+        if (buf.length <= 0 || buf.length > 5 * 1024 * 1024) continue;
+        const hash = sha256Buffer(buf);
+        if (seenHashes.has(hash)) continue;
+        seenHashes.add(hash);
 
-      const metrics = await analyzeImageMetrics(buf);
-      if (metrics.width < 360 || metrics.height < 360) continue;
+        const metrics = await analyzeImageMetrics(buf);
+        if (metrics.width < 360 || metrics.height < 360) continue;
 
-      const rawFileName = `ig-${hash.slice(0, 12)}.jpg`;
-      if (demoDir) {
-        fs.writeFileSync(path.join(demoDir, "intel-raw", rawFileName), buf);
+        const rawFileName = `ig-${hash.slice(0, 12)}.jpg`;
+        if (demoDir) {
+          fs.writeFileSync(path.join(demoDir, "intel-raw", rawFileName), buf);
+        }
+
+        const semantic = await classifyImageWithSemantics({
+          bufferOrPath: buf,
+          caption: post.caption || "",
+          filename: rawFileName,
+        });
+
+        const prev = prevPhotoByHash.get(hash) || prevPhotoByUrl.get(post.imageUrl) || null;
+        const category = prev?.manuallyReviewed && prev?.category
+          ? sanitizeMediaCategory(prev.category, semantic.category)
+          : sanitizeMediaCategory(semantic.category, classifyPhotoCategory(post.caption));
+
+        let approved;
+        let autoApproved;
+        let rejected;
+        if (prev) {
+          rejected = Boolean(prev.rejected);
+          approved = rejected ? false : Boolean(prev.approved);
+          autoApproved = Boolean(prev.autoApproved);
+        } else {
+          rejected = false;
+          autoApproved = isEligibleForAutoApproval(metrics, { ...semantic, category });
+          approved = autoApproved;
+        }
+
+        collectedPhotos.push({
+          id: prev?.id || `photo-${hash.slice(0, 10)}`,
+          category,
+          origin: "instagram",
+          caption: prev?.manuallyReviewed && prev?.caption ? prev.caption : (post.caption || ""),
+          description: semantic.description || prev?.description || "",
+          extractedText: semantic.extractedText || prev?.extractedText || "",
+          detectedEntities: semantic.detectedEntities || prev?.detectedEntities || null,
+          isGraphicArt: Boolean(semantic.isGraphicArt),
+          classificationConfidence: semantic.confidence || "baixa",
+          classificationSource: semantic.source || "visual_signals",
+          sourceUrl: post.sourceUrl,
+          imageUrl: post.imageUrl,
+          rawFile: demoDir ? `intel-raw/${rawFileName}` : "",
+          localPath: demoDir ? `intel-raw/${rawFileName}` : "",
+          sha256: hash,
+          width: metrics.width,
+          height: metrics.height,
+          format: metrics.format || "jpeg",
+          capturedAt: prev?.capturedAt || new Date().toISOString(),
+          publishedAt: post.publishedAt,
+          qualityMetrics: metrics,
+          slot: prev?.slot || undefined,
+          approved,
+          autoApproved,
+          manuallyReviewed: Boolean(prev?.manuallyReviewed),
+          rejected,
+        });
+      } catch {
+        // Ignore individual image fetch/parse errors cleanly
       }
+    }
+  };
 
-      const category = classifyPhotoCategory(post.caption);
-      collectedPhotos.push({
-        id: `photo-${hash.slice(0, 10)}`,
-        category,
-        origin: "instagram",
-        caption: post.caption || "",
-        sourceUrl: post.sourceUrl,
-        imageUrl: post.imageUrl,
-        rawFile: demoDir ? `intel-raw/${rawFileName}` : "",
-        localPath: demoDir ? `intel-raw/${rawFileName}` : "",
-        sha256: hash,
-        width: metrics.width,
-        height: metrics.height,
-        format: metrics.format || "jpeg",
-        capturedAt: new Date().toISOString(),
-        publishedAt: post.publishedAt,
-        qualityMetrics: metrics,
-        approved: prevApprovedByHash.get(hash) ?? prevApprovedByHash.get(post.sourceUrl) ?? false,
-        rejected: false,
-      });
-    } catch {
-      // Ignore individual image fetch/parse errors cleanly
+  await processCandidatePosts(parsed.posts, 16);
+
+  // Playwright SPA fallback for public profiles when simple HTTP fetch returned 0 photos
+  if (accessible && collectedPhotos.length === 0 && (typeof playwrightCollector === "function" || typeof htmlFetcher !== "function")) {
+    const spaCollector = typeof playwrightCollector === "function"
+      ? playwrightCollector
+      : collectInstagramSpaWithPlaywright;
+    const spaResult = await spaCollector(profileInfo.url, { timeoutMs: 12000 }).catch(() => null);
+    if (spaResult) {
+      if (spaResult.isPrivate) {
+        accessible = false;
+        accessStatus = "private_profile";
+        accessNote = "Perfil privado no Instagram. Coleta bloqueada por respeito à privacidade.";
+      } else if (spaResult.isLoginWall && (!spaResult.posts || spaResult.posts.length === 0)) {
+        accessible = false;
+        accessStatus = "login_wall";
+        accessNote = "Instagram exigiu login para exibir publicações. Sem contorno de login wall; utilize revisão/edição manual.";
+      } else {
+        if (!parsed.ogImage && spaResult.ogImage) parsed.ogImage = spaResult.ogImage;
+        if (!parsed.bio && spaResult.bio) parsed.bio = spaResult.bio;
+        if (Array.isArray(spaResult.posts) && spaResult.posts.length > 0) {
+          parsed.posts.push(...spaResult.posts.slice(0, 8));
+          await processCandidatePosts(spaResult.posts.slice(0, 8), 8);
+        }
+      }
+    }
+  }
+
+  // Physical persistence of og:image logo (>= 160x160 via Sharp)
+  let persistedLogo = existing.logo || null;
+  let autoLogoPhoto = null;
+  if (parsed.ogImage) {
+    persistedLogo = {
+      sourceUrl: parsed.ogImage,
+      origin: "instagram",
+      capturedAt: new Date().toISOString(),
+    };
+    const canFetchLogo = allowPrivateRemoteInTest || !isBlockedRemoteHost(parsed.ogImage);
+    if (canFetchLogo) {
+      try {
+        const logoRes = await fetchFn(parsed.ogImage, { signal: AbortSignal.timeout(6000) });
+        if (logoRes.ok) {
+          const logoBuf = Buffer.from(await logoRes.arrayBuffer());
+          if (logoBuf.length > 0 && logoBuf.length <= 5 * 1024 * 1024) {
+            const logoMetrics = await analyzeImageMetrics(logoBuf);
+            if (logoMetrics.width >= 160 && logoMetrics.height >= 160) {
+              const logoHash = sha256Buffer(logoBuf);
+              const logoFileName = `ig-logo-${logoHash.slice(0, 12)}.jpg`;
+              const logoRel = demoDir ? `intel-raw/${logoFileName}` : "";
+              if (demoDir) {
+                fs.writeFileSync(path.join(demoDir, "intel-raw", logoFileName), logoBuf);
+              }
+              persistedLogo = {
+                sourceUrl: parsed.ogImage,
+                rawFile: logoRel,
+                localPath: logoRel,
+                origin: "instagram",
+                sha256: logoHash,
+                width: logoMetrics.width,
+                height: logoMetrics.height,
+                format: logoMetrics.format || "jpeg",
+                capturedAt: new Date().toISOString(),
+              };
+
+              const hasManualApprovedLogo = (existing.photos || []).some(
+                (p) => p.category === "logo" && p.approved === true && !p.autoApproved && p.sha256 !== logoHash
+              );
+              const prevLogoPhoto = prevPhotoByHash.get(logoHash) || null;
+              if (!hasManualApprovedLogo && !seenHashes.has(logoHash)) {
+                seenHashes.add(logoHash);
+                autoLogoPhoto = {
+                  id: prevLogoPhoto?.id || `logo-${logoHash.slice(0, 10)}`,
+                  category: prevLogoPhoto?.manuallyReviewed && prevLogoPhoto?.category ? prevLogoPhoto.category : "logo",
+                  origin: "instagram",
+                  caption: prevLogoPhoto?.caption || "Logomarca oficial do perfil Instagram",
+                  sourceUrl: profileInfo.url,
+                  imageUrl: parsed.ogImage,
+                  rawFile: logoRel,
+                  localPath: logoRel,
+                  sha256: logoHash,
+                  width: logoMetrics.width,
+                  height: logoMetrics.height,
+                  format: logoMetrics.format || "jpeg",
+                  capturedAt: prevLogoPhoto?.capturedAt || new Date().toISOString(),
+                  publishedAt: null,
+                  qualityMetrics: logoMetrics,
+                  approved: prevLogoPhoto ? (!prevLogoPhoto.rejected && Boolean(prevLogoPhoto.approved)) : true,
+                  autoApproved: prevLogoPhoto ? Boolean(prevLogoPhoto.autoApproved) : true,
+                  manuallyReviewed: Boolean(prevLogoPhoto?.manuallyReviewed),
+                  rejected: prevLogoPhoto ? Boolean(prevLogoPhoto.rejected) : false,
+                };
+              }
+            }
+          }
+        }
+      } catch {
+        // Keep metadata-only logo if download/Sharp validation fails
+      }
     }
   }
 
@@ -739,10 +967,14 @@ export async function collectInstagramIntel({
     return merged;
   };
 
+  const allCollected = autoLogoPhoto ? [autoLogoPhoto, ...collectedPhotos] : collectedPhotos;
   const manualExisting = (existing.photos || []).filter(
-    (p) => (p.origin === "client_upload" || p.origin === "manual_import") && !collectedPhotos.some((c) => c.sha256 && c.sha256 === p.sha256)
+    (p) => (p.origin === "client_upload" || p.origin === "manual_import" || p.origin === "clipboard" || p.origin === "file_upload" || p.origin === "drag_drop") && !allCollected.some((c) => c.sha256 && c.sha256 === p.sha256)
   );
-  const mergedPhotos = [...manualExisting, ...(collectedPhotos.length > 0 ? collectedPhotos : (existing.photos || []).filter((p) => p.origin !== "client_upload" && p.origin !== "manual_import"))];
+  const priorIgRemaining = allCollected.length > 0
+    ? []
+    : (existing.photos || []).filter((p) => !["client_upload", "manual_import", "clipboard", "file_upload", "drag_drop"].includes(p.origin));
+  const mergedPhotos = [...manualExisting, ...(allCollected.length > 0 ? allCollected : priorIgRemaining)];
 
   const limitationReason = !accessible
     ? accessNote
@@ -764,9 +996,7 @@ export async function collectInstagramIntel({
       accessNote,
       bio: parsed.bio || existing.profile?.bio || "",
     },
-    logo: parsed.ogImage
-      ? { sourceUrl: parsed.ogImage, origin: "instagram", capturedAt: new Date().toISOString() }
-      : existing.logo,
+    logo: persistedLogo,
     photos: mergedPhotos,
     commercial: {
       services: mergeList(existing.commercial?.services, extractedCommercial.services),
@@ -989,8 +1219,11 @@ export async function applyIntelReview({ demoDir, photoUpdates = [], commercialU
       const updatedPhoto = {
         ...p,
         approved: typeof upd.approved === "boolean" ? upd.approved : wantsReject ? false : p.approved,
+        autoApproved: false,
+        manuallyReviewed: true,
         rejected: typeof upd.rejected === "boolean" ? upd.rejected : upd.approved === false ? true : upd.approved === true ? false : Boolean(p.rejected),
         category: nextCategory,
+        ...(upd.slot !== undefined ? { slot: String(upd.slot || "").trim() || undefined } : {}),
       };
       nextPhotos.push(updatedPhoto);
 
@@ -1035,11 +1268,79 @@ export async function applyIntelReview({ demoDir, photoUpdates = [], commercialU
   return dossier;
 }
 
+export function deleteIntelAssets({
+  demoDir,
+  assetIds = [],
+  pruneUnapproved = false,
+  protectedPhotoIds = [],
+} = {}) {
+  const dossier = loadIntelDossier(demoDir);
+  if (!dossier) {
+    return { ok: false, error: "dossier_not_found", deletedCount: 0, deletedIds: [], dossier: null };
+  }
+  const intelRawDir = path.resolve(demoDir, "intel-raw");
+  const idSet = new Set((Array.isArray(assetIds) ? assetIds : []).map((x) => String(x || "").trim()).filter(Boolean));
+  const protectedSet = new Set((Array.isArray(protectedPhotoIds) ? protectedPhotoIds : []).map((x) => String(x || "").trim()).filter(Boolean));
+
+  const kept = [];
+  const removed = [];
+  const skippedProtectedIds = [];
+
+  for (const p of dossier.photos || []) {
+    const shouldTarget = pruneUnapproved ? p.approved !== true : idSet.has(p.id);
+    if (!shouldTarget) {
+      kept.push(p);
+      continue;
+    }
+    if (protectedSet.has(p.id)) {
+      kept.push(p);
+      skippedProtectedIds.push(p.id);
+      continue;
+    }
+    removed.push(p);
+  }
+
+  dossier.photos = kept;
+  const stillReferencedFiles = new Set(
+    kept.map((p) => p.rawFile || p.localPath).filter(Boolean).map((rel) => path.resolve(demoDir, rel))
+  );
+  if (dossier.logo?.rawFile || dossier.logo?.localPath) {
+    stillReferencedFiles.add(path.resolve(demoDir, dossier.logo.rawFile || dossier.logo.localPath));
+  }
+
+  for (const p of removed) {
+    const rel = p.rawFile || p.localPath || "";
+    if (!rel) continue;
+    const absFile = path.resolve(demoDir, rel);
+    if (
+      absFile.startsWith(intelRawDir + path.sep) &&
+      !stillReferencedFiles.has(absFile) &&
+      fs.existsSync(absFile)
+    ) {
+      try {
+        fs.unlinkSync(absFile);
+      } catch {
+        // ignore unlink errors on locked files
+      }
+    }
+  }
+
+  dossier.updatedAt = new Date().toISOString();
+  saveIntelDossier(demoDir, dossier);
+  return {
+    ok: true,
+    deletedCount: removed.length,
+    deletedIds: removed.map((p) => p.id),
+    skippedProtectedIds,
+    dossier,
+  };
+}
+
 export function categoryToSlot(cat = "") {
   const c = String(cat || "").trim().toLowerCase();
   if (c === "logo") return "logo";
-  if (c === "equipe") return "team";
-  if (c === "produtos") return "products";
+  if (c === "equipe" || c === "team") return "team";
+  if (c === "produtos" || c === "produto" || c === "product") return "products";
   if (c === "cortes" || c === "barbas" || c === "transformacoes") return "gallery";
   if (c === "ambiente" || c === "atendimento" || c === "experiencia") return "experienceList";
   if (c === "flyer" || c === "horarios" || c === "informativo") return "commercialInfo";
@@ -1052,7 +1353,36 @@ export function categoryToSlot(cat = "") {
  */
 export async function prepareApprovedV3Assets({ dossier, demoDir } = {}) {
   const outDir = path.join(demoDir, "assets", "enhanced");
-  const approvedPhotos = (dossier?.photos || []).filter((p) => p.approved === true && p.category !== "logo");
+  if (Array.isArray(dossier?.photos)) {
+    const knownServiceNames = (dossier?.commercial?.services || []).map((s) => s?.name || "").filter(Boolean);
+    let sanitizedAny = false;
+    for (const p of dossier.photos) {
+      if (
+        p &&
+        p.category !== "logo" &&
+        isServiceThumbnailCandidate({
+          alt: p.caption,
+          caption: p.caption,
+          url: p.imageUrl || p.rawFile,
+          width: p.width,
+          height: p.height,
+          knownServiceNames,
+        })
+      ) {
+        if (p.approved !== false || p.rejected !== true) {
+          p.approved = false;
+          p.rejected = true;
+          sanitizedAny = true;
+        }
+      }
+    }
+    if (sanitizedAny && demoDir && fs.existsSync(path.join(demoDir, "intel-dossier.json"))) {
+      saveIntelDossier(demoDir, dossier);
+    }
+  }
+  const approvedPhotos = (dossier?.photos || [])
+    .filter((p) => p.approved === true && p.category !== "logo")
+    .sort((a, b) => (b.slot === "hero" ? 1 : 0) - (a.slot === "hero" ? 1 : 0));
 
   const slotMap = {
     hero: null,
@@ -1069,7 +1399,12 @@ export async function prepareApprovedV3Assets({ dossier, demoDir } = {}) {
 
   for (let i = 0; i < approvedPhotos.length; i += 1) {
     const p = approvedPhotos[i];
-    const srcPath = p.rawFile ? path.join(demoDir, p.rawFile) : "";
+    const enhancedCand = p.enhancedJpgFile && fs.existsSync(path.join(demoDir, p.enhancedJpgFile))
+      ? path.join(demoDir, p.enhancedJpgFile)
+      : p.enhancedFile && fs.existsSync(path.join(demoDir, p.enhancedFile))
+        ? path.join(demoDir, p.enhancedFile)
+        : "";
+    const srcPath = enhancedCand || (p.rawFile ? path.join(demoDir, p.rawFile) : "");
     if (!srcPath || !fs.existsSync(srcPath)) continue;
 
     // Try hero slot first if landscape & semantically appropriate (ambiente, atendimento, experiencia, cortes)

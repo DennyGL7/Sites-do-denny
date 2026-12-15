@@ -35,6 +35,10 @@ function makeTmpWorkspace(prefix = "site-denny-edv3-") {
 test("AppBarber URL validation, public extraction, block/timeout handling and correspondence", async () => {
   assert.equal(validateAppBarberUrl("https://sites.appbarber.com.br/barbeariamatheu-po85").ok, true);
   assert.equal(validateAppBarberUrl("sites.appbarber.com.br/donmurilos").ok, true);
+  const deepUrl = validateAppBarberUrl("https://sites.appbarber.com.br/minha-barbearia/?service=12345&utm_source=ig#top");
+  assert.equal(deepUrl.ok, true);
+  assert.equal(deepUrl.url, "https://sites.appbarber.com.br/minha-barbearia");
+  assert.equal(deepUrl.slug, "minha-barbearia");
   assert.equal(validateAppBarberUrl("https://sites.appbarber.com.br/").ok, false);
   assert.equal(validateAppBarberUrl("https://example.com/fake").ok, false);
   assert.equal(validateAppBarberUrl("http://127.0.0.1/appbarber").ok, false);
@@ -77,6 +81,44 @@ test("AppBarber URL validation, public extraction, block/timeout handling and co
   });
   assert.equal(blockedRes.ok, false);
   assert.equal(blockedRes.status, "blocked");
+
+  // HTTP 429 with mock fetchFn and no spaCollector -> blocked
+  const rateLimitedNoSpa = await collectAppBarberData({
+    lead: { nome: "Barbearia Alfa" },
+    url: "https://sites.appbarber.com.br/barbeariaalfa",
+    fetchFn: async () => ({ status: 429, ok: false, text: async () => "Too Many Requests" }),
+  });
+  assert.equal(rateLimitedNoSpa.ok, false);
+  assert.equal(rateLimitedNoSpa.status, "blocked");
+  assert.equal(rateLimitedNoSpa.httpStatus, 429);
+
+  // HTTP 429 with spaCollector succeeding -> collected
+  const rateLimitedWithSpa = await collectAppBarberData({
+    lead: { nome: "Barbearia Alfa" },
+    url: "https://sites.appbarber.com.br/barbeariaalfa?service=999",
+    fetchFn: async () => ({ status: 429, ok: false, text: async () => "Too Many Requests" }),
+    spaCollector: async (targetUrl) => ({
+      businessName: "Barbearia Alfa",
+      hoursSummary: "Seg a Sáb 09h às 19h",
+      services: [{ id: "ab-svc-1", name: "Corte Degradê", price: 40, duration: 35, bookingUrl: targetUrl, source: "appbarber", status: "collected" }],
+      professionals: [{ id: "ab-pro-1", name: "Murilo", role: "Barbeiro", photoUrl: "", source: "appbarber", status: "collected" }],
+      galleryPhotos: [],
+    }),
+  });
+  assert.equal(rateLimitedWithSpa.ok, true);
+  assert.equal(rateLimitedWithSpa.status, "collected");
+  assert.equal(rateLimitedWithSpa.data.url, "https://sites.appbarber.com.br/barbeariaalfa");
+  assert.equal(rateLimitedWithSpa.data.services.length, 1);
+
+  // HTTP 429 where spaCollector also hits block/null -> blocked
+  const rateLimitedSpaBlocked = await collectAppBarberData({
+    lead: { nome: "Barbearia Alfa" },
+    url: "https://sites.appbarber.com.br/barbeariaalfa",
+    fetchFn: async () => ({ status: 429, ok: false, text: async () => "Too Many Requests" }),
+    spaCollector: async () => null,
+  });
+  assert.equal(rateLimitedSpaBlocked.ok, false);
+  assert.equal(rateLimitedSpaBlocked.status, "blocked");
 
   const timeoutRes = await collectAppBarberData({
     lead: { nome: "Barbearia Alfa" },
@@ -190,7 +232,9 @@ test("9 Editorial Scenarios + 3-Layer Persistence + History/Undo + Lead Isolatio
     assert.ok(html2.includes("Estilo de Respeito"));
     assert.ok(html2.includes('id="equipe"') && html2.includes("Murilo"));
     assert.ok(html2.includes('id="produtos"') && html2.includes("Pomada Matte"));
-    assert.ok(html2.includes('id="avaliacoes"') && html2.includes("Excelente corte!"));
+    assert.ok(html2.includes('id="avaliacoes"'), "Bottom #avaliacoes section must be rendered for real testimonials");
+  assert.ok(html2.indexOf('id="agendamento"') < html2.indexOf('id="avaliacoes"') && html2.indexOf('id="avaliacoes"') < html2.indexOf('id="localizacao"'));
+  assert.ok(!html2.includes('b-hero-review-micro') && html2.includes("Excelente corte!"));
     assert.ok(html2.includes("https://sites.appbarber.com.br/donteste"));
     assert.ok(html2.includes("R$ 40,00") && html2.includes("45 min"));
     assert.ok(html2.includes("Desde 2018"));

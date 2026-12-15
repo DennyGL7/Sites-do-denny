@@ -299,13 +299,23 @@ try {
     allowPrivateRemoteInTest: true,
   });
   assert.equal(richDossier.profile.accessStatus, "accessible");
-  // gal1 and gal1-dup share the same SHA-256 -> deduplicated!
-  assert.equal(richDossier.photos.length, 2);
-  assert.ok(richDossier.photos.every((p) => p.approved === false));
+  // gal1 and gal1-dup share the same SHA-256 -> deduplicated! Plus persisted og:image logo entry -> 3 total.
+  assert.equal(richDossier.photos.length, 3);
+  const autoLogo = richDossier.photos.find((p) => p.category === "logo");
+  assert.ok(autoLogo && autoLogo.approved === true && autoLogo.autoApproved === true);
   assert.equal(richDossier.logo.sourceUrl, "https://cdn.example.com/logo.png");
+  assert.ok(richDossier.logo.rawFile && richDossier.logo.rawFile.startsWith("intel-raw/ig-logo-"));
+  assert.ok(fs.existsSync(path.join(richDemoDir, richDossier.logo.rawFile)));
+  const nonLogoPhotos = richDossier.photos.filter((p) => p.category !== "logo");
+  assert.equal(nonLogoPhotos.length, 2);
+  assert.ok(nonLogoPhotos.every((p) => p.approved === true && p.autoApproved === true));
 
   // Unapproved photos MUST NOT enter V3 output
-  const unapprovedAssets = await prepareApprovedV3Assets({ dossier: richDossier, demoDir: richDemoDir });
+  const forcedUnapprovedDossier = {
+    ...richDossier,
+    photos: richDossier.photos.map((p) => ({ ...p, approved: false })),
+  };
+  const unapprovedAssets = await prepareApprovedV3Assets({ dossier: forcedUnapprovedDossier, demoDir: richDemoDir });
   assert.equal(unapprovedAssets.hero, null);
   assert.equal(unapprovedAssets.gallery.length, 0);
 
@@ -351,19 +361,26 @@ try {
   assert.ok(privDossier.limitation_reason.length > 0);
 
   // 6. Approve rich dossier items + commercial items -> buildBarbeariaDemoForLead
+  let nonLogoIdx = 0;
   const updatedDossier = await applyIntelReview({
     demoDir: richDemoDir,
-    photoUpdates: richDossier.photos.map((p, idx) => ({
-      id: p.id,
-      approved: true,
-      slot: idx === 0 ? "hero" : "gallery",
-      category: idx === 0 ? "ambiente" : "barbas",
-    })),
+    photoUpdates: richDossier.photos.map((p) => {
+      if (p.category === "logo") {
+        return { id: p.id, approved: true, category: "logo" };
+      }
+      const idx = nonLogoIdx++;
+      return {
+        id: p.id,
+        approved: true,
+        slot: idx === 0 ? "hero" : "gallery",
+        category: idx === 0 ? "ambiente" : "barbas",
+      };
+    }),
     commercialUpdates: {
       plans: (richDossier.commercial.plans || []).map((c) => ({ ...c, confirmed: true })),
     },
   });
-  assert.equal(updatedDossier.photos.filter((p) => p.approved).length, 2);
+  assert.equal(updatedDossier.photos.filter((p) => p.approved).length, 3);
 
   const wsRoot = path.join(TMP, "ws");
   fs.mkdirSync(path.join(wsRoot, "sites"), { recursive: true });

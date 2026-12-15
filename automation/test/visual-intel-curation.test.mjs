@@ -194,7 +194,7 @@ test("Real Don Murilo's assets pipeline in isolated temp dir (without touching s
       assert.equal(built.ok, true);
       const html = fs.readFileSync(path.join(built.dir, "index.html"), "utf8");
       assert.ok(html.includes("Desde 2017"), `${dir}: missing Desde 2017`);
-      assert.ok(html.includes("b-hero-proof-strip"), `${dir}: missing hero proof strip`);
+      assert.ok(html.includes("b-hero-hospitality"), `${dir}: missing hero hospitality seals`);
       assert.ok(html.includes("Matheus") && html.includes("Murilo"), `${dir}: missing real team names`);
       assert.ok(html.includes("Pasta Premium Fox For Men") && html.includes("Kit Minoxidil Dom Pelo"), `${dir}: missing real products`);
       assert.ok(html.includes("SEG A SÁB"), `${dir}: missing extracted schedule hours`);

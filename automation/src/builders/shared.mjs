@@ -184,6 +184,7 @@ export function buildBrandThemeCss(palette) {
   --brand-accent-rgb: ${palette.rgb};
   --brand-accent-ink: ${palette.accentInk || palette.soft || palette.accent};
   --brand-on-accent: ${palette.onAccent || "#0A0A0B"};
+  --accent-ink: ${palette.onAccent || "#0A0A0B"};
 ${extraLines.length ? `${extraLines.join("\n")}\n` : ""}}
 `;
 }

@@ -21,3 +21,9 @@ prospects/leads.json
 .DS_Store
 Thumbs.db
 sites/demo-*/
+.env
+auth_info/
+*.sqlite
+*.db
+*.db-wal
+*.db-shm

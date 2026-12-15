@@ -3,8 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%238061D9'/%3E%3C/svg%3E">
   <title>Site-Denny — Central de Prospecção &amp; Negociação IA</title>
   <style>
+    [hidden] { display: none !important; }
+    .studio-paste-picker {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.72);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .studio-paste-picker.is-open {
+      display: flex;
+    }
+    .studio-paste-picker select,
+    .studio-paste-picker option {
+      color: #f3f4f6;
+      background-color: #161920;
+    }
     :root {
       --sidebar-bg: #171525;
       --sidebar-active: #3A2D59;
@@ -700,6 +720,376 @@
       .niche-bar, .kpi-grid, .layout, .container-pad { padding-left: 16px; padding-right: 16px; }
       .qr-panel { margin-left: 16px; margin-right: 16px; }
     }
+    /* === ESTUDIO VISUAL SPLIT-SCREEN (V3 STUDIO) === */
+    .studio-open-btn {
+      background: linear-gradient(135deg, #1E212B 0%, #141720 100%);
+      color: #F3D98B !important;
+      border: 1px solid rgba(212, 175, 55, 0.45) !important;
+      font-weight: 700 !important;
+    }
+    .studio-open-btn:hover {
+      border-color: #D4AF37 !important;
+      background: #232734 !important;
+    }
+    .studio-overlay[hidden] { display: none !important; }
+    .studio-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10020;
+      background: rgba(7, 9, 13, 0.86);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: #F3F4F6;
+    }
+    .studio-shell {
+      width: min(1440px, 100%);
+      height: 92vh;
+      background: #0F1115;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .studio-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: #161920;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .studio-topbar-left, .studio-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .studio-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #F3F4F6;
+      letter-spacing: 0.01em;
+    }
+    .studio-title span { color: #D4AF37; }
+    .studio-shell select,
+    .studio-shell input[type="text"],
+    .studio-shell input[type="number"],
+    .studio-shell input[type="url"],
+    .studio-shell textarea {
+      background: #0F1115;
+      color: #F3F4F6;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-family: inherit;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .studio-shell select:focus,
+    .studio-shell input:focus,
+    .studio-shell textarea:focus {
+      outline: none;
+      border-color: #D4AF37;
+    }
+    .studio-shell label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #9CA3AF;
+    }
+    .studio-btn {
+      background: #1D212B;
+      color: #E5E7EB;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .studio-btn:hover:not(:disabled) {
+      background: #262B38;
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    .studio-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .studio-btn-gold {
+      background: #D4AF37;
+      color: #111318;
+      border-color: #D4AF37;
+      font-weight: 700;
+    }
+    .studio-btn-gold:hover:not(:disabled) {
+      background: #E2BE4A;
+      border-color: #E2BE4A;
+    }
+    .studio-btn.is-active {
+      background: rgba(212, 175, 55, 0.16);
+      color: #F3D98B;
+      border-color: rgba(212, 175, 55, 0.55);
+    }
+    .studio-body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 52%) minmax(0, 48%);
+    }
+    .studio-left {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      background: #0F1115;
+    }
+    .studio-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: #13161D;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .studio-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .studio-card {
+      background: #161920;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .studio-card-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #F3F4F6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .studio-dir-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+    }
+    .studio-dir-card {
+      background: #0F1115;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px;
+      padding: 9px 10px;
+      text-align: left;
+      cursor: pointer;
+      color: #E5E7EB;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .studio-dir-card strong { font-size: 12px; color: #F9FAFB; }
+    .studio-dir-card span { font-size: 10.5px; color: #9CA3AF; line-height: 1.3; }
+    .studio-dir-card.is-selected {
+      border-color: #D4AF37;
+      background: rgba(212, 175, 55, 0.1);
+    }
+    .studio-dir-card.is-selected strong { color: #F3D98B; }
+    .studio-dropzone {
+      border: 1.5px dashed rgba(212, 175, 55, 0.45);
+      border-radius: 10px;
+      padding: 14px;
+      background: rgba(212, 175, 55, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .studio-dropzone.is-dragover {
+      background: rgba(212, 175, 55, 0.14);
+      border-color: #D4AF37;
+    }
+    .studio-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .studio-slot-card {
+      background: #0F1115;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .studio-slot-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 6px;
+      background: #1B1F28;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6B7280;
+      font-size: 11px;
+    }
+    .studio-slot-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .studio-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+    }
+    .studio-gal-card {
+      background: #0F1115;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .studio-gal-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #1B1F28;
+    }
+    .studio-gal-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
+    .studio-dossier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .studio-dossier-card {
+      background: #0F1115;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .studio-dossier-thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #1B1F28;
+    }
+    .studio-dossier-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .studio-team-grid, .studio-prod-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .studio-team-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #1B1F28;
+    }
+    .studio-team-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
+    .studio-prod-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #F3F1EC;
+    }
+    .studio-prod-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .studio-right {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: #12141A;
+    }
+    .studio-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: #161920;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .studio-preview-stage {
+      flex: 1;
+      min-height: 0;
+      padding: 12px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      overflow: auto;
+      background: #0B0D11;
+    }
+    .studio-preview-frame {
+      width: 100%;
+      height: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      background: #FFFFFF;
+      transition: width 180ms ease;
+    }
+    .studio-preview-frame.is-mobile {
+      width: 390px;
+      max-width: 390px;
+      flex: 0 0 390px;
+      border-radius: 18px;
+      border: 4px solid #262A36;
+    }
+    .studio-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: #161920;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .studio-lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      background: rgba(212, 175, 55, 0.14);
+      color: #F3D98B;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+    }
+    @media (max-width: 1023px) {
+      .studio-body { grid-template-columns: 1fr; overflow-y: auto; }
+      .studio-left { border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+      .studio-preview-stage { min-height: 460px; }
+    }
   </style>
 </head>
 <body>
@@ -881,6 +1271,7 @@
             </div>
             <div class="filter-row" id="lead-filters">
               <button type="button" class="filter-chip active" data-filter="todos">Todos</button>
+              <button type="button" class="filter-chip" data-filter="prontos_disparar">🚀 Prontos para Disparar</button>
               <button type="button" class="filter-chip" data-filter="aprovacao">Aprovar</button>
               <button type="button" class="filter-chip" data-filter="negociacao">Negociação</button>
               <button type="button" class="filter-chip" data-filter="handoff">Handoff</button>
@@ -908,7 +1299,7 @@
             <div data-ig-intel="art-direction-bar" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 14px; border-bottom:1px solid var(--border); background:var(--surface-2); font-size:12px;">
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <label style="font-size:12px; font-weight:700; color:var(--text);">Direção visual do site</label>
-                <select data-ig-intel="art-direction" style="min-width:190px; font-size:12px; padding:4px 8px;">
+                <select data-ig-intel="art-direction" style="min-width:165px; font-size:12px; padding:4px 8px;">
                   <option value="">Automático</option>
                   <option value="heritage">Heritage</option>
                   <option value="street-dark">Street Dark</option>
@@ -916,6 +1307,13 @@
                   <option value="industrial-craft">Industrial Craft</option>
                 </select>
                 <span data-ig-intel="art-direction-badge" style="font-size:11.5px; color:var(--muted);">Ativa: Automático</span>
+                <span style="display:inline-flex; align-items:center; gap:5px; padding-left:6px; border-left:1px solid var(--border);">
+                  <label style="font-size:11.5px; font-weight:600; color:var(--text);">Cor</label>
+                  <input type="color" data-v3-quick="brand-accent" value="#C8A46B" title="Cor principal (brand_accent)" style="width:28px; height:24px; padding:1px; border:1px solid var(--border); border-radius:4px; cursor:pointer; background:transparent;">
+                  <button type="button" class="btn btn-sm" data-v3-quick="restore-logo-color" title="Remove trava manual de cor e extrai automaticamente da logomarca">Restaurar cor da logo</button>
+                </span>
+                <button type="button" class="btn btn-sm btn-primary" data-v3-quick="autofill-ig" title="Coleta dados reais do Instagram e atualiza apenas os blocos não travados manualmente">Auto-Preencher do Instagram</button>
+                <button type="button" class="btn btn-sm studio-open-btn" data-studio-open="true" title="Abrir Estúdio Visual Split-Screen (Galeria, Dados e Preview ao Vivo)">Estúdio Visual (Split-Screen)</button>
               </div>
               <span data-ig-intel="art-direction-feedback" style="font-size:11.5px; color:var(--muted);"></span>
             </div>
@@ -1048,6 +1446,37 @@
                   </div>
 
                   <div data-v3-editor="feedback" hidden style="padding:7px 10px; border-radius:8px; font-size:12px;"></div>
+                  <div data-v3-editor="locked-bar" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11.5px; color:var(--muted);"></div>
+
+                  <!-- Quick Photo Slot Switcher (Logo, Hero, Galeria, Equipe, Produtos) -->
+                  <div data-v3-editor="quick-slots" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:6px; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2);">
+                    <div style="grid-column:1 / -1; font-weight:600; font-size:11.5px; color:var(--text);">Troca Rápida de Fotos por Slot (dossiê ou upload)</div>
+                    <div data-v3-slot-card="logo" style="display:flex; flex-direction:column; gap:4px;">
+                      <label style="font-size:11px; font-weight:600;">Logo</label>
+                      <select data-v3-slot-select="logo" style="font-size:11.5px; padding:3px 6px;"><option value="">Selecionar do dossiê...</option></select>
+                      <input type="file" accept="image/*" data-v3-slot-upload="logo" style="font-size:10.5px;">
+                    </div>
+                    <div data-v3-slot-card="hero" style="display:flex; flex-direction:column; gap:4px;">
+                      <label style="font-size:11px; font-weight:600;">Hero</label>
+                      <select data-v3-slot-select="hero" style="font-size:11.5px; padding:3px 6px;"><option value="">Selecionar do dossiê...</option></select>
+                      <input type="file" accept="image/*" data-v3-slot-upload="hero" style="font-size:10.5px;">
+                    </div>
+                    <div data-v3-slot-card="gallery" style="display:flex; flex-direction:column; gap:4px;">
+                      <label style="font-size:11px; font-weight:600;">Galeria</label>
+                      <select data-v3-slot-select="gallery" style="font-size:11.5px; padding:3px 6px;"><option value="">Selecionar do dossiê...</option></select>
+                      <input type="file" accept="image/*" data-v3-slot-upload="gallery" style="font-size:10.5px;">
+                    </div>
+                    <div data-v3-slot-card="team" style="display:flex; flex-direction:column; gap:4px;">
+                      <label style="font-size:11px; font-weight:600;">Equipe</label>
+                      <select data-v3-slot-select="team" style="font-size:11.5px; padding:3px 6px;"><option value="">Selecionar do dossiê...</option></select>
+                      <input type="file" accept="image/*" data-v3-slot-upload="team" style="font-size:10.5px;">
+                    </div>
+                    <div data-v3-slot-card="products" style="display:flex; flex-direction:column; gap:4px;">
+                      <label style="font-size:11px; font-weight:600;">Produtos</label>
+                      <select data-v3-slot-select="products" style="font-size:11.5px; padding:3px 6px;"><option value="">Selecionar do dossiê...</option></select>
+                      <input type="file" accept="image/*" data-v3-slot-upload="products" style="font-size:10.5px;">
+                    </div>
+                  </div>
 
                   <!-- Tab 1: Identidade -->
                   <div data-v3-pane="identity" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;">
@@ -1126,7 +1555,8 @@
                   </div>
 
                   <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; border-top:1px solid var(--border); padding-top:8px;">
-                    <button type="button" class="btn btn-sm btn-primary" data-v3-action="save">Salvar edição</button>
+                    <button type="button" class="btn btn-sm btn-primary" data-v3-action="save-and-regen">Salvar &amp; Regenerar Site</button>
+                    <button type="button" class="btn btn-sm" data-v3-action="save">Salvar edição</button>
                     <button type="button" class="btn btn-sm" data-v3-action="preview">Pré-visualizar</button>
                     <button type="button" class="btn btn-sm" data-v3-action="cancel">Cancelar alterações</button>
                     <button type="button" class="btn btn-sm" data-v3-action="regen">Regerar Demo Localmente</button>
@@ -1142,6 +1572,249 @@
                     <button type="button" class="btn btn-sm" data-v3-action="close-preview">Fechar</button>
                   </div>
                   <iframe data-v3-editor="preview-frame" sandbox="" style="flex:1; width:100%; border:0; background:#fff;" title="Prévia do site V3"></iframe>
+                </div>
+              </div>
+
+              <!-- ESTÚDIO VISUAL SPLIT-SCREEN (GALERIA & DADOS) -->
+              <div class="studio-overlay" data-studio="overlay" hidden>
+                <div class="studio-shell" role="dialog" aria-modal="true" aria-label="Estúdio Visual de Edição de Sites">
+                  <div class="studio-topbar">
+                    <div class="studio-topbar-left">
+                      <span class="studio-title">Estúdio Visual <span>Barbearia V3</span></span>
+                      <select data-studio="lead-select" style="width:auto; min-width:210px;" aria-label="Selecionar barbearia"></select>
+                      <button type="button" class="studio-btn studio-btn-gold" data-studio="autofill-ig">Auto-Preencher do Instagram</button>
+                      <button type="button" class="studio-btn" data-studio="sync-appbarber">Sincronizar AppBarber</button>
+                      <button type="button" class="studio-btn" data-studio="download-preview-card">📸 Baixar Print WhatsApp</button>
+                      <button type="button" class="studio-btn" data-studio="copy-outreach">💬 Copiar Abordagem Personalizada</button>
+                    </div>
+                    <div class="studio-topbar-right">
+                      <div data-studio="locked-badges" style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;"></div>
+                      <button type="button" class="studio-btn" data-studio="close">Fechar</button>
+                    </div>
+                  </div>
+
+                  <div class="studio-body">
+                    <!-- Coluna Esquerda (52%) -->
+                    <div class="studio-left">
+                      <div class="studio-tabs" role="tablist">
+                        <button type="button" class="studio-btn is-active" data-studio-tab="visual">1. Visual &amp; Identidade</button>
+                        <button type="button" class="studio-btn" data-studio-tab="media">2. Galeria &amp; Mídia</button>
+                        <button type="button" class="studio-btn" data-studio-tab="catalog">3. Cortes, Equipe &amp; Produtos</button>
+                        <button type="button" class="studio-btn" data-studio-tab="location">4. Localização &amp; Agendamento</button>
+                      </div>
+
+                      <div class="studio-scroll">
+                        <!-- Aba 1: Visual & Identidade -->
+                        <div data-studio-pane="visual" style="display:flex; flex-direction:column; gap:12px;">
+                          <div class="studio-card">
+                            <div class="studio-card-title"><span>Direção de Arte</span><span style="font-size:11px; color:#9CA3AF;" data-studio="dir-badge">Automático</span></div>
+                            <div class="studio-dir-grid" data-studio="dir-cards">
+                              <button type="button" class="studio-dir-card" data-studio-dir="heritage"><strong>Heritage</strong><span>Papel quente &amp; menu clássico</span></button>
+                              <button type="button" class="studio-dir-card" data-studio-dir="street-dark"><strong>Street Dark</strong><span>Escuro urbano &amp; lookbook</span></button>
+                              <button type="button" class="studio-dir-card" data-studio-dir="grooming-minimal"><strong>Grooming Minimal</strong><span>Limpo, objetivo &amp; tabela</span></button>
+                              <button type="button" class="studio-dir-card" data-studio-dir="industrial-craft"><strong>Industrial Craft</strong><span>Concreto, selo &amp; indexação</span></button>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding-top:4px;">
+                              <label style="flex-direction:row; align-items:center; gap:8px;">Cor principal
+                                <input type="color" data-studio="brand-accent" value="#C8A46B" style="width:36px; height:28px; padding:2px; border-radius:6px; border:1px solid rgba(255,255,255,0.2); background:transparent; cursor:pointer;">
+                              </label>
+                              <button type="button" class="studio-btn" data-studio="restore-logo-color">Restaurar cor da logo</button>
+                            </div>
+                          </div>
+
+                          <div class="studio-card">
+                            <div class="studio-card-title">Identidade &amp; Hero</div>
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px;">
+                              <label>Nome da Marca<input type="text" data-studio-field="identity.brandName" placeholder="Ex.: Barbearia Atlas"></label>
+                              <label>Slogan / Subtítulo curto<input type="text" data-studio-field="identity.slogan" placeholder="Ex.: Tradição desde 2017"></label>
+                              <label>Título principal (Hero)<input type="text" data-studio-field="identity.heroTitle" placeholder="Deixe vazio para usar o nome"></label>
+                              <label>Ano de Fundação<input type="text" data-studio-field="about.foundedYear" placeholder="Ex.: 2017"></label>
+                              <label style="grid-column:1 / -1;">Subtítulo do Hero<textarea rows="2" data-studio-field="identity.heroSubtitle" placeholder="Resumo contextual do atendimento..."></textarea></label>
+                              <label style="grid-column:1 / -1;">Descrição "Sobre"<textarea rows="2" data-studio-field="about.description" placeholder="História e estrutura da unidade..."></textarea></label>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Aba 2: Galeria & Mídia -->
+                        <div data-studio-pane="media" hidden style="display:flex; flex-direction:column; gap:12px;">
+                          <!-- Barra Fixa de Upload & Colar Print no Topo -->
+                          <div class="studio-card" data-studio="top-upload-bar" style="position:sticky; top:0; z-index:4; border-color:rgba(212,175,55,0.48); background:#161920;">
+                            <div class="studio-card-title" style="flex-wrap:wrap; gap:8px;">
+                              <span style="color:#F3D98B;">Envio Rápido &amp; Colar Print</span>
+                              <select data-studio="paste-target-default" style="width:auto; min-width:190px;" aria-label="Destino padrão ao enviar ou colar">
+                                <option value="ask">Destino: Perguntar ao colar</option>
+                                <option value="gallery">Destino: Galeria de Cortes</option>
+                                <option value="product">Destino: + Novo Produto</option>
+                                <option value="hero">Destino: Hero (Capa)</option>
+                                <option value="logo">Destino: Logo</option>
+                                <option value="team">Destino: Barbeiro</option>
+                                <option value="location">Destino: Estrutura</option>
+                              </select>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                              <button type="button" class="studio-btn studio-btn-gold" data-studio="upload-pc-btn">📁 Enviar Fotos do PC</button>
+                              <button type="button" class="studio-btn" data-studio="paste-clipboard-btn">📋 Colar Print (Ctrl+V)</button>
+                            </div>
+                            <div class="studio-dropzone" data-studio="dropzone" tabindex="0" style="padding:10px 12px;">
+                              <strong style="font-size:12px; color:#F3D98B;">Arraste fotos para cá ou pressione Ctrl+V em qualquer lugar do Estúdio</strong>
+                              <span style="font-size:11px; color:#9CA3AF;">JPG, PNG ou WebP · aplicadas imediatamente no destino selecionado</span>
+                              <input type="file" accept="image/*" multiple data-studio="file-input" style="display:none;">
+                            </div>
+                          </div>
+
+                          <!-- Bloco A — Identidade Principal (Hero & Logo) -->
+                          <div class="studio-card" data-studio="block-a-identity">
+                            <div class="studio-card-title">
+                              <span style="color:#F3D98B;">Bloco A — Identidade Principal (Hero &amp; Logo)</span>
+                              <span style="font-size:11px; color:#9CA3AF;">Capa, enquadramento &amp; marca</span>
+                            </div>
+                            <div class="studio-slots-grid" data-studio="main-slots" style="grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));"></div>
+                          </div>
+
+                          <!-- Bloco B — Galeria de Cortes -->
+                          <div class="studio-card" data-studio="block-b-gallery">
+                            <div class="studio-card-title">
+                              <span style="color:#F3D98B;">Bloco B — Galeria de Cortes (<span data-studio="gallery-count-label">0 fotos ativas</span>)</span>
+                              <span style="font-size:11px; color:#9CA3AF;">Arraste para reordenar · ← →</span>
+                            </div>
+                            <div class="studio-gallery-grid" data-studio="gallery-grid"></div>
+                          </div>
+
+                          <!-- Bloco C — Produtos -->
+                          <div class="studio-card" data-studio="block-c-products">
+                            <div class="studio-card-title">
+                              <span style="color:#F3D98B;">Bloco C — Produtos (<span data-studio="products-count-label">0 produtos cadastrados</span>)</span>
+                              <span style="font-size:11px; color:#9CA3AF;">Arraste para reordenar</span>
+                            </div>
+                            <div class="studio-prod-grid" data-studio="active-products-grid"></div>
+                          </div>
+
+                          <!-- Bloco D — Ambiente / Estrutura -->
+                          <div class="studio-card" data-studio="block-d-structure">
+                            <div class="studio-card-title" style="flex-wrap:wrap; gap:8px;">
+                              <span style="color:#F3D98B;">Bloco D — Ambiente / Estrutura (<span data-studio="structure-count-label">0 fotos ativas</span>)</span>
+                              <span style="font-size:11px; color:#9CA3AF;">Alimenta a vitrine e o mosaico da seção Estrutura no site · Arraste para reordenar · ← →</span>
+                            </div>
+                            <div class="studio-gallery-grid" data-studio="structure-grid"></div>
+                          </div>
+
+                          <!-- Bloco E — Acervo Disponível / Não Aprovadas -->
+                          <div class="studio-card" data-studio="block-e-dossier">
+                            <div class="studio-card-title" style="flex-wrap:wrap; gap:8px;">
+                              <span>Bloco E — Acervo Disponível / Não Aprovadas (<span data-studio="dossier-count-label">0 fotos pendentes</span>)</span>
+                              <div style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;">
+                                <button type="button" class="studio-btn is-active" data-studio-dossier-filter="all" style="padding:3px 8px; font-size:11px;">Todas</button>
+                                <button type="button" class="studio-btn" data-studio-dossier-filter="uploaded" style="padding:3px 8px; font-size:11px;">Fotos Enviadas</button>
+                                <button type="button" class="studio-btn" data-studio-dossier-filter="external" style="padding:3px 8px; font-size:11px;">Instagram/Maps</button>
+                                <button type="button" class="studio-btn" data-studio="prune-unapproved" style="color:#FCA5A5; border-color:rgba(248,113,113,0.35);">🧹 Limpar Não Aprovadas</button>
+                              </div>
+                            </div>
+                            <div class="studio-dossier-grid" data-studio="dossier-grid"></div>
+                          </div>
+                        </div>
+
+                        <!-- Aba 3: Cortes, Equipe & Produtos -->
+                        <div data-studio-pane="catalog" hidden style="display:flex; flex-direction:column; gap:12px;">
+                          <div class="studio-card">
+                            <div class="studio-card-title">
+                              <span>Catálogo de Serviços &amp; Cortes <small data-studio="services-counter" style="font-size:11px; color:#D4AF37; margin-left:6px;">0 / 10 serviços</small></span>
+                              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="studio-btn" data-studio="bulk-services-toggle">Colar lista de serviços</button>
+                                <button type="button" class="studio-btn studio-btn-gold" data-studio="add-service">+ Adicionar Corte</button>
+                              </div>
+                            </div>
+                            <div data-studio="bulk-services-box" hidden style="display:flex; flex-direction:column; gap:6px; padding:8px; border-radius:8px; background:#0F1115; border:1px solid rgba(255,255,255,0.08);">
+                              <textarea rows="3" data-studio="bulk-services-text" placeholder="Cole uma linha por serviço, ex.:&#10;Corte Degradê - R$ 35&#10;Barboterapia R$ 30&#10;Corte + Barba 55"></textarea>
+                              <div style="display:flex; gap:6px; justify-content:flex-end;">
+                                <button type="button" class="studio-btn studio-btn-gold" data-studio="bulk-services-apply">Converter em itens</button>
+                              </div>
+                            </div>
+                            <div data-studio="services-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                          </div>
+
+                          <div class="studio-card">
+                            <div class="studio-card-title">
+                              <span>Equipe (Barbeiros)</span>
+                              <button type="button" class="studio-btn" data-studio="add-team">+ Adicionar Barbeiro</button>
+                            </div>
+                            <div class="studio-team-grid" data-studio="team-list"></div>
+                          </div>
+
+                          <div class="studio-card">
+                            <div class="studio-card-title">
+                              <span>Produtos</span>
+                              <button type="button" class="studio-btn" data-studio="add-product">+ Adicionar Produto</button>
+                            </div>
+                            <div class="studio-prod-grid" data-studio="products-list"></div>
+                          </div>
+                        </div>
+
+                        <!-- Aba 4: Localização & Agendamento -->
+                        <div data-studio-pane="location" hidden style="display:flex; flex-direction:column; gap:12px;">
+                          <div class="studio-card">
+                            <div class="studio-card-title">Localização, Contato &amp; Agendamento</div>
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;">
+                              <label style="grid-column:1 / -1;">Endereço completo<input type="text" data-studio-field="location.address" placeholder="Rua, número, bairro, cidade - UF"></label>
+                              <label>WhatsApp<input type="text" data-studio-field="location.whatsapp" placeholder="(81) 99999-9999"></label>
+                              <label>@Instagram<input type="text" data-studio-field="location.instagram" placeholder="@barbearia"></label>
+                              <div style="grid-column:1 / -1; display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
+                                <label style="flex:1; min-width:220px;">URL do AppBarber<input type="url" data-studio-field="booking.appbarberUrl" placeholder="https://sites.appbarber.com.br/..."></label>
+                                <button type="button" class="studio-btn studio-btn-gold" data-studio="sync-appbarber-inline">Sincronizar AppBarber</button>
+                              </div>
+                              <label style="grid-column:1 / -1;">Resumo de Horários de Funcionamento<input type="text" data-studio-field="location.hoursSummary" placeholder="Seg a Sáb 08h às 19h · Dom 08h às 12h"></label>
+                              <label>Texto CTA Principal<input type="text" data-studio-field="identity.primaryCtaText" placeholder="Ex.: Agendar pelo WhatsApp ↗"></label>
+                              <label>Texto CTA Secundário<input type="text" data-studio-field="identity.secondaryCtaText" placeholder="Ex.: Ver serviços e estilos"></label>
+                              <label style="grid-column:1 / -1;">CTA Agendamento<input type="text" data-studio-field="booking.ctaLabel" placeholder="Ex.: Confirmar horário"></label>
+                            </div>
+                          </div>
+
+                          <div class="studio-card">
+                            <div class="studio-card-title">
+                              <span>Avaliações Verificadas</span>
+                              <button type="button" class="studio-btn" data-studio="add-review">+ Adicionar Avaliação</button>
+                            </div>
+                            <div data-studio="reviews-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Coluna Direita (48%) — Preview Ao Vivo -->
+                    <div class="studio-right">
+                      <div class="studio-preview-bar">
+                        <div style="display:flex; gap:6px; align-items:center;">
+                          <button type="button" class="studio-btn is-active" data-studio-viewport="desktop">Desktop</button>
+                          <button type="button" class="studio-btn" data-studio-viewport="mobile">Celular (390px)</button>
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                          <span class="studio-lock-pill" data-studio="score-badge">Completude: -</span>
+                          <button type="button" class="studio-btn" data-studio="refresh-preview">Atualizar Prévia</button>
+                        </div>
+                      </div>
+                      <div class="studio-preview-stage">
+                        <iframe class="studio-preview-frame" data-studio="preview-frame" sandbox="" title="Preview ao vivo do Estúdio Visual"></iframe>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="studio-footer">
+                    <div data-studio="feedback" style="font-size:12px; color:#9CA3AF;">Pronto para edição local (sem publicação externa).</div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                      <button type="button" class="studio-btn" data-studio="discard">Descartar alterações</button>
+                      <button type="button" class="studio-btn studio-btn-gold" data-studio="save-and-regen">Salvar &amp; Regenerar Site</button>
+                    </div>
+                  </div>
+                  <div class="studio-paste-picker" data-studio="paste-picker" hidden>
+                    <div style="width:100%; max-width:400px; background:#161920; border:1px solid #D4AF37; border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:10px; color:#F3F4F6;">
+                      <strong style="font-size:13.5px; color:#F3D98B;">Colar Print — Onde aplicar esta imagem?</strong>
+                      <img data-studio="paste-preview" alt="Prévia da imagem colada" hidden style="width:100%; max-height:180px; object-fit:contain; border-radius:8px; background:#0F1115; border:1px solid rgba(255,255,255,0.1);">
+                      <select data-studio="paste-target" style="width:100%; padding:8px; border-radius:8px; background-color:#161920; color:#f3f4f6; border:1px solid rgba(255,255,255,0.16);"></select>
+                      <div style="display:flex; gap:8px; justify-content:flex-end;">
+                        <button type="button" class="studio-btn" data-studio="paste-cancel">Cancelar</button>
+                        <button type="button" class="studio-btn studio-btn-gold" data-studio="paste-confirm">Enviar &amp; Aplicar</button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div class="notice" id="notice-box"></div>
@@ -1575,6 +2248,11 @@
       return state.leads.filter((l) => {
         if (state.filter === "barbearias") {
           return /barbear|barber/i.test(`${l.subnicho || ""} ${l.nome || ""}`);
+        }
+        if (state.filter === "prontos_disparar") {
+          const hasSite = Boolean(l.demo_url) || l.demo_status === "criada" || l.demo_status === "publicada";
+          const notContacted = !l.last_contact_at && !["em_negociacao", "aguardando_resposta", "handoff_fechamento", "venda_concluida"].includes(l.stage);
+          return hasSite && notContacted && !l.opt_out;
         }
         if (state.filter === "aprovacao") {
           return (l.proposal_status === "pendente_aprovacao" || l.proposal_status === "rascunho") && !l.opt_out;
@@ -2151,6 +2829,10 @@
         if (artBar) artBar.style.display = isBarber ? "flex" : "none";
         if (igEl("art-direction")) {
           igEl("art-direction").value = data.lead?.art_direction || "";
+        }
+        const quickAccentEl = document.querySelector('[data-v3-quick="brand-accent"]');
+        if (quickAccentEl && /^#[0-9a-f]{6}$/i.test(data.lead?.brand_accent || "")) {
+          quickAccentEl.value = data.lead.brand_accent;
         }
         updateArtDirectionBadge(data.lead?.art_direction || "", data.inferredArtDirection || "");
         if (igEl("art-direction-feedback")) igEl("art-direction-feedback").textContent = "";
@@ -4052,8 +4734,54 @@
     })();
 
     // === V3 3-LAYER CONTENT EDITOR & APPBARBER CONTROLLER ===
-    let v3EditorState = { leadId: null, original: null, draft: null, dirty: false, revision: 0, completeness: null, divergences: [], history: [], sources: {} };
+    let v3EditorState = { leadId: null, original: null, draft: null, dirty: false, revision: 0, completeness: null, divergences: [], history: [], sources: {}, lockedFields: {}, dossierPhotos: [] };
     const v3El = (k) => document.querySelector(`[data-v3-editor="${k}"]`);
+    const v3QuickEl = (k) => document.querySelector(`[data-v3-quick="${k}"]`);
+
+    function renderV3LockedBar() {
+      const bar = v3El("locked-bar");
+      if (!bar) return;
+      const locks = v3EditorState.lockedFields || {};
+      const active = Object.keys(locks).filter((k) => locks[k] === true);
+      if (active.length === 0) {
+        bar.textContent = "Modo híbrido: nenhum bloco travado manualmente ainda (auto-preenchimento livre).";
+      } else {
+        bar.innerHTML = `<span>Blocos blindados (lockedFields):</span>` +
+          active.map((k) => `<span class="badge" style="font-size:10.5px;">🔒 ${escapeHtml(k)}</span>`).join("");
+      }
+    }
+
+    function renderV3QuickSlots() {
+      const photos = Array.isArray(v3EditorState.dossierPhotos) ? v3EditorState.dossierPhotos : [];
+      const slotCategoryMap = {
+        logo: ["logo"],
+        hero: ["ambiente", "atendimento", "experiencia", "cortes"],
+        gallery: ["cortes", "barbas", "transformacoes"],
+        team: ["equipe"],
+        products: ["produtos"],
+      };
+      Object.keys(slotCategoryMap).forEach((slotKey) => {
+        const sel = document.querySelector(`[data-v3-slot-select="${slotKey}"]`);
+        if (!sel) return;
+        const currentVal = sel.value;
+        sel.replaceChildren();
+        const defOpt = document.createElement("option");
+        defOpt.value = "";
+        defOpt.textContent = photos.length > 0 ? `Escolher foto (${photos.length} no dossiê)...` : "Sem fotos no dossiê";
+        sel.appendChild(defOpt);
+        photos.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          const mark = p.approved ? "✓" : p.rejected ? "✕" : "•";
+          const label = `${mark} [${p.category}] ${(p.caption || p.id).slice(0, 32)}`;
+          opt.textContent = label;
+          if (slotKey === "hero" && p.slot === "hero") opt.selected = true;
+          else if (slotKey === "logo" && p.category === "logo" && p.approved) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        if (currentVal && photos.some((p) => p.id === currentVal)) sel.value = currentVal;
+      });
+    }
 
     function setV3Feedback(msg, tone = "info") {
       const el = v3El("feedback");
@@ -4243,6 +4971,15 @@
       const res = await api(`/api/leads/${encodeURIComponent(leadId)}/site-editor`);
       if (!res.ok) return;
       const editable = res.editable || {};
+      if (!editable.booking) editable.booking = {};
+      if (!editable.booking.appbarberUrl && res.lead) {
+        const abSourceText = [res.lead.external_booking_url, res.lead.appbarber_url, res.lead.website, res.lead.motivo_selecao].filter(Boolean).join(" ");
+        const abMatch = abSourceText.match(/https?:\/\/(?:[a-z0-9-]+\.)*appbarber\.com\.br\/[^\s"'<>)]+/i)
+          || abSourceText.match(/(?:sites\.)?appbarber\.com\.br\/[a-z0-9_-]+/i);
+        if (abMatch) {
+          editable.booking.appbarberUrl = /^https?:\/\//i.test(abMatch[0]) ? abMatch[0] : `https://${abMatch[0]}`;
+        }
+      }
       if ((!editable.services || editable.services.length === 0) && Array.isArray(res.resolvedConfig?.services)) {
         editable.services = res.resolvedConfig.services.map((s, i) => ({
           id: s.id || `svc-${i + 1}`, name: s.name, description: s.description || "", category: s.category || "cabelo",
@@ -4271,9 +5008,13 @@
         divergences: res.divergences || [],
         history: res.history || [],
         sources: res.sources || {},
+        lockedFields: res.lockedFields || editable.lockedFields || {},
+        dossierPhotos: res.dossierPhotos || [],
       };
       markV3Dirty(false);
       setV3Feedback("");
+      renderV3LockedBar();
+      renderV3QuickSlots();
       const abSt = v3El("appbarber-status");
       if (abSt) {
         const ab = res.sources?.appbarber;
@@ -4332,11 +5073,15 @@
       setV3Feedback("Alterações não salvas descartadas.", "info");
     });
 
-    document.querySelector('[data-v3-action="save"]')?.addEventListener("click", async () => {
+    async function saveV3SiteEditor({ regenerate = false } = {}) {
       if (!v3EditorState.leadId || !v3EditorState.draft) return;
       const res = await api(`/api/leads/${encodeURIComponent(v3EditorState.leadId)}/site-editor`, {
         method: "PUT",
-        body: JSON.stringify({ content: v3EditorState.draft, summary: "Edição salva no Dashboard" }),
+        body: JSON.stringify({
+          content: v3EditorState.draft,
+          summary: regenerate ? "Edição salva e site regenerado no Dashboard" : "Edição salva no Dashboard",
+          regenerate,
+        }),
       });
       if (res.ok) {
         v3EditorState.original = JSON.parse(JSON.stringify(res.editable));
@@ -4345,12 +5090,151 @@
         v3EditorState.history = res.history || [];
         v3EditorState.completeness = res.completeness || null;
         v3EditorState.divergences = res.divergences || [];
+        v3EditorState.lockedFields = res.lockedFields || res.editable?.lockedFields || {};
         markV3Dirty(false);
         hydrateV3FieldsFromDraft();
-        setV3Feedback(`Edição salva com sucesso (Rev #${res.revision}). Nenhuma publicação externa foi feita.`, "success");
+        renderV3LockedBar();
+        setV3Feedback(
+          regenerate
+            ? `Salvo (Rev #${res.revision}) e site regenerado localmente com blocos blindados. Nenhuma publicação externa foi feita.`
+            : `Edição salva com sucesso (Rev #${res.revision}). Blocos alterados foram blindados (lockedFields).`,
+          "success"
+        );
       } else {
         setV3Feedback(`Erro ao salvar: ${res.message || res.error}`, "error");
       }
+    }
+
+    document.querySelector('[data-v3-action="save"]')?.addEventListener("click", () => saveV3SiteEditor({ regenerate: false }));
+    document.querySelector('[data-v3-action="save-and-regen"]')?.addEventListener("click", () => saveV3SiteEditor({ regenerate: true }));
+
+    v3QuickEl("brand-accent")?.addEventListener("change", async (ev) => {
+      if (!state.selectedId) return;
+      const hex = String(ev.target.value || "").trim().toUpperCase();
+      const fb = igEl("art-direction-feedback");
+      if (fb) fb.textContent = "Aplicando cor principal...";
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/brand-accent`, {
+        method: "POST",
+        body: JSON.stringify({ brandAccent: hex, rebuild: true }),
+      });
+      if (res.ok) {
+        v3EditorState.lockedFields = res.lockedFields || v3EditorState.lockedFields;
+        renderV3LockedBar();
+        if (fb) fb.textContent = `Cor ${hex} travada (palette) e site atualizado localmente.`;
+      } else if (fb) {
+        fb.textContent = `Erro: ${res.message || res.error}`;
+      }
+    });
+
+    v3QuickEl("restore-logo-color")?.addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const fb = igEl("art-direction-feedback");
+      if (fb) fb.textContent = "Restaurando cor da logomarca...";
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/brand-accent`, {
+        method: "POST",
+        body: JSON.stringify({ restoreFromLogo: true, rebuild: true }),
+      });
+      if (res.ok) {
+        if (v3QuickEl("brand-accent") && /^#[0-9a-f]{6}$/i.test(res.brandAccent || "")) {
+          v3QuickEl("brand-accent").value = res.brandAccent;
+        }
+        v3EditorState.lockedFields = res.lockedFields || v3EditorState.lockedFields;
+        renderV3LockedBar();
+        if (fb) fb.textContent = `Cor restaurada da logo (${res.brandAccent || "automática"}).`;
+      } else if (fb) {
+        fb.textContent = `Erro: ${res.message || res.error}`;
+      }
+    });
+
+    v3QuickEl("autofill-ig")?.addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const btn = v3QuickEl("autofill-ig");
+      const fb = igEl("art-direction-feedback");
+      if (btn) btn.disabled = true;
+      if (fb) fb.textContent = "Coletando Instagram e atualizando blocos livres...";
+      try {
+        const igVal = igEl("input")?.value || "";
+        const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/collect`, {
+          method: "POST",
+          body: JSON.stringify({ instagram: igVal, autoRebuild: true }),
+        });
+        if (res.ok) {
+          renderIgDossier(res.dossier);
+          await loadV3SiteEditor(state.selectedId);
+          const count = (res.dossier?.photos || []).filter((p) => p.approved).length;
+          if (fb) fb.textContent = `Auto-preenchimento concluído: ${count} mídia(s) aprovada(s); blocos travados preservados.`;
+        } else if (fb) {
+          fb.textContent = `Falha no auto-preenchimento: ${res.message || res.error}`;
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    const QUICK_SLOT_TO_CATEGORY = {
+      logo: "logo",
+      hero: "ambiente",
+      gallery: "cortes",
+      team: "equipe",
+      products: "produtos",
+    };
+
+    document.querySelectorAll("[data-v3-slot-select]").forEach((sel) => {
+      sel.addEventListener("change", async () => {
+        const slotKey = sel.dataset.v3SlotSelect;
+        const photoId = sel.value;
+        if (!state.selectedId || !photoId) return;
+        const category = QUICK_SLOT_TO_CATEGORY[slotKey] || "cortes";
+        const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/review`, {
+          method: "POST",
+          body: JSON.stringify({
+            photoUpdates: [{ id: photoId, approved: true, category, slot: slotKey === "hero" ? "hero" : "" }],
+          }),
+        });
+        if (res.ok) {
+          renderIgDossier(res.dossier);
+          await loadV3SiteEditor(state.selectedId);
+          setV3Feedback(`Slot "${slotKey}" atualizado com a foto selecionada. Clique em "Salvar & Regenerar Site" para aplicar.`, "success");
+        } else {
+          setV3Feedback(`Erro ao atualizar slot ${slotKey}: ${res.message || res.error}`, "error");
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-v3-slot-upload]").forEach((inp) => {
+      inp.addEventListener("change", async () => {
+        const slotKey = inp.dataset.v3SlotUpload;
+        const file = inp.files?.[0];
+        if (!state.selectedId || !file) return;
+        const category = QUICK_SLOT_TO_CATEGORY[slotKey] || "cortes";
+        const fd = new FormData();
+        fd.append("category", category);
+        fd.append("origin", "file_upload");
+        fd.append("files", file, file.name);
+        const token = localStorage.getItem("dashboardAuthToken") || "";
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const upRes = await fetch(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/upload`, {
+          method: "POST",
+          headers,
+          body: fd,
+        }).then((r) => r.json()).catch(() => ({ ok: false, error: "upload_failed" }));
+        inp.value = "";
+        if (!upRes.ok) {
+          setV3Feedback(`Erro no upload para ${slotKey}: ${upRes.message || upRes.error}`, "error");
+          return;
+        }
+        const added = Array.isArray(upRes.imported) && upRes.imported[0] ? upRes.imported[0] : (upRes.dossier?.photos || []).slice(-1)[0];
+        if (added?.id) {
+          await api(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/review`, {
+            method: "POST",
+            body: JSON.stringify({
+              photoUpdates: [{ id: added.id, approved: true, category, slot: slotKey === "hero" ? "hero" : "" }],
+            }),
+          });
+        }
+        await loadV3SiteEditor(state.selectedId);
+        setV3Feedback(`Nova imagem enviada e aprovada no slot "${slotKey}".`, "success");
+      });
     });
 
     document.querySelector('[data-v3-action="preview"]')?.addEventListener("click", async () => {
@@ -4410,6 +5294,1637 @@
 
     document.querySelector('[data-v3-action="regen"]')?.addEventListener("click", () => {
       igEl("regen")?.click();
+    });
+
+    // === ESTÚDIO VISUAL SPLIT-SCREEN (GALERIA & DADOS) ===
+    const studioQ = (k) => document.querySelector(`[data-studio="${k}"]`);
+    const studioBlobUrls = new Map();
+    let studioPreviewTimer = null;
+
+    function setStudioFeedback(msg, tone = "info") {
+      const el = studioQ("feedback");
+      if (!el) return;
+      el.textContent = msg || "";
+      el.style.color = tone === "error" ? "#FCA5A5" : tone === "success" ? "#86EFAC" : "#9CA3AF";
+    }
+
+    async function loadStudioThumb(photoId, imgEl) {
+      if (!photoId || !state.selectedId || !imgEl) return;
+      const cacheKey = `${state.selectedId}:${photoId}`;
+      if (studioBlobUrls.has(cacheKey)) {
+        imgEl.src = studioBlobUrls.get(cacheKey);
+        return;
+      }
+      try {
+        const token = localStorage.getItem("dashboardAuthToken") || "";
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const r = await fetch(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/media/${encodeURIComponent(photoId)}`, { headers });
+        if (!r.ok) return;
+        const blob = await r.blob();
+        const url = URL.createObjectURL(blob);
+        studioBlobUrls.set(cacheKey, url);
+        imgEl.src = url;
+      } catch {
+        // Ignore thumbnail fetch failure
+      }
+    }
+
+    async function refreshStudioPreview() {
+      const leadId = v3EditorState.leadId || state.selectedId;
+      const frame = studioQ("preview-frame");
+      if (!leadId || !frame) return;
+      const draft = v3EditorState.draft || {};
+      const artDir = draft.appearance?.artDirection || igEl("art-direction")?.value || null;
+      const brandAccent = draft.appearance?.brandAccent || (v3EditorState.lockedFields?.palette ? studioQ("brand-accent")?.value : null) || null;
+      const res = await api(`/api/leads/${encodeURIComponent(leadId)}/site-preview`, {
+        method: "POST",
+        body: JSON.stringify({ content: draft, artDirection: artDir, brandAccent }),
+      });
+      if (res.ok && res.html) {
+        frame.srcdoc = res.html;
+        if (studioQ("score-badge") && res.completeness) {
+          studioQ("score-badge").textContent = `Completude: ${res.completeness.score}%`;
+        }
+        if (!v3EditorState.lockedFields?.palette && !draft.appearance?.brandAccent && res.palette?.accent && /^#[0-9a-f]{6}$/i.test(res.palette.accent)) {
+          if (studioQ("brand-accent")) studioQ("brand-accent").value = res.palette.accent;
+          if (v3QuickEl("brand-accent")) v3QuickEl("brand-accent").value = res.palette.accent;
+        }
+      }
+    }
+
+    async function applyStudioPhotoReview(photoUpdates, feedbackMsg = "") {
+      if (!state.selectedId || !Array.isArray(photoUpdates) || photoUpdates.length === 0) return;
+      const revRes = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/review`, {
+        method: "POST",
+        body: JSON.stringify({ photoUpdates }),
+      });
+      if (!revRes.ok) {
+        setStudioFeedback(`Erro ao atualizar mídia: ${revRes.message || revRes.error}`, "error");
+        return;
+      }
+      if (revRes.dossier) renderIgDossier(revRes.dossier);
+      await loadV3SiteEditor(state.selectedId);
+      hydrateStudioFromState();
+      await refreshStudioPreview();
+      if (feedbackMsg) setStudioFeedback(feedbackMsg, "success");
+    }
+    function scheduleStudioPreview(delayMs = 350) {
+      if (studioPreviewTimer) clearTimeout(studioPreviewTimer);
+      studioPreviewTimer = setTimeout(() => {
+        refreshStudioPreview();
+      }, delayMs);
+    }
+
+    function renderStudioLockedBadges() {
+      const wrap = studioQ("locked-badges");
+      if (!wrap) return;
+      wrap.replaceChildren();
+      const locks = v3EditorState.lockedFields || {};
+      const active = Object.keys(locks).filter((k) => locks[k] === true);
+      if (active.length === 0) {
+        const sp = document.createElement("span");
+        sp.style.cssText = "font-size:11px; color:#9CA3AF;";
+        sp.textContent = "Blocos livres";
+        wrap.appendChild(sp);
+        return;
+      }
+      active.forEach((k) => {
+        const pill = document.createElement("span");
+        pill.className = "studio-lock-pill";
+        pill.textContent = `🔒 ${k}`;
+        wrap.appendChild(pill);
+      });
+    }
+
+    let studioDossierFilter = "all";
+
+    function generateLocalProductDescription(name = "", category = "") {
+      const text = `${name} ${category}`.toLowerCase();
+      if (/pasta/.test(text)) return "Fixação flexível com efeito natural, ideal para modelar sem ressecar os fios.";
+      if (/matte|fosco|seco/.test(text)) return "Fixação média a alta com acabamento fosco natural e controle de frizz o dia todo.";
+      if (/pomada|cera/.test(text)) return "Modela e define o penteado com textura controlada e fácil remoção no banho.";
+      if (/minoxidil/.test(text)) return "Tônico capilar auxiliar para fortalecimento e preenchimento de falhas na barba e cabelo.";
+      if (/óleo|oleo/.test(text)) return "Hidrata, alinha e dá maciez aos fios da barba sem deixar aspecto oleoso.";
+      if (/balm/.test(text)) return "Hidratação diária que acalma a pele, controla fios rebeldes e perfuma suavemente a barba.";
+      if (/shampoo/.test(text)) return "Limpeza profunda e refrescante para couro cabeludo e barba, preservando a hidratação natural.";
+      if (/pós[- ]?barba|pos[- ]?barba|loção|locao/.test(text)) return "Acalma a pele após o barbear, reduz irritações e deixa sensação imediata de frescor.";
+      if (/gel/.test(text)) return "Fixação firme e brilho controlado para penteados estruturados de longa duração.";
+      if (/tônico|tonico/.test(text)) return "Fortalece a raiz dos fios e auxilia na vitalidade do couro cabeludo e da barba.";
+      if (/pente|escova/.test(text)) return "Acessório ergonômico para alinhar, desembaraçar e finalizar cabelo e barba com precisão.";
+      return "Produto profissional selecionado pela barbearia para cuidado e finalização diária.";
+    }
+
+    async function enhanceStudioAsset(photoId) {
+      if (!state.selectedId || !photoId) return;
+      setStudioFeedback("Aplicando Auto-Enhance (Sharp) na imagem...", "info");
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/assets/enhance`, {
+        method: "POST",
+        body: JSON.stringify({ photoId }),
+      });
+      if (res && res.ok) {
+        await loadV3SiteEditor(state.selectedId);
+        hydrateStudioFromState();
+        await refreshStudioPreview();
+        setStudioFeedback(`Imagem melhorada (${res.width}×${res.height}) e prévia atualizada.`, "success");
+      } else {
+        setStudioFeedback(`Falha ao melhorar imagem: ${res?.message || res?.error || "erro"}`, "error");
+      }
+    }
+
+    async function removeStudioProduct(pr, matchedPhoto, realIdx) {
+      if (!state.selectedId) return;
+      const draft = v3EditorState.draft || {};
+      if (Array.isArray(draft.products) && realIdx >= 0) {
+        draft.products.splice(realIdx, 1);
+      }
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/products/remove`, {
+        method: "POST",
+        body: JSON.stringify({
+          productId: pr?.id || "",
+          photoId: matchedPhoto?.id || "",
+          photoSrc: pr?.photoSrc || "",
+          imageUrl: pr?.imageUrl || "",
+          index: realIdx,
+        }),
+      });
+      if (res && res.ok) {
+        await loadV3SiteEditor(state.selectedId);
+        hydrateStudioFromState();
+        await refreshStudioPreview();
+        setStudioFeedback("Produto removido definitivamente.", "success");
+      } else {
+        setStudioFeedback(`Erro ao remover produto: ${res?.message || res?.error || "falha"}`, "error");
+      }
+    }
+
+    function renderStudioMediaPane() {
+      const photos = Array.isArray(v3EditorState.dossierPhotos) ? v3EditorState.dossierPhotos : [];
+      const draft = v3EditorState.draft || {};
+      if (!draft.identity) draft.identity = {};
+
+      // Bloco A — Identidade Principal (Hero & Logo)
+      const slotsWrap = studioQ("main-slots");
+      if (slotsWrap) {
+        slotsWrap.replaceChildren();
+        const activeLogo = photos.find((p) => p.category === "logo" && p.approved) || null;
+        const activeHero = photos.find((p) => p.approved && p.slot === "hero") || photos.find((p) => p.approved && ["ambiente", "atendimento", "experiencia"].includes(p.category)) || null;
+
+        const slotDefs = [
+          { key: "hero", label: "Hero (Capa Principal)", cat: "ambiente", current: activeHero },
+          { key: "logo", label: "Logo da Barbearia", cat: "logo", current: activeLogo },
+        ];
+
+        slotDefs.forEach((slot) => {
+          const card = document.createElement("div");
+          card.className = "studio-slot-card";
+          const title = document.createElement("strong");
+          title.style.cssText = "font-size:11.5px; color:#F3F4F6;";
+          title.textContent = slot.label;
+          const thumb = document.createElement("div");
+          thumb.className = "studio-slot-thumb";
+          if (slot.current) {
+            const img = document.createElement("img");
+            img.alt = slot.label;
+            if (slot.key === "hero") {
+              img.style.objectPosition = draft.identity.heroObjectPosition || "center";
+            }
+            thumb.appendChild(img);
+            loadStudioThumb(slot.current.id, img);
+          } else {
+            thumb.textContent = "Sem foto definida";
+          }
+
+          const sel = document.createElement("select");
+          const opt0 = document.createElement("option");
+          opt0.value = "";
+          opt0.textContent = "Trocar imagem...";
+          sel.appendChild(opt0);
+          photos.forEach((p) => {
+            const o = document.createElement("option");
+            o.value = p.id;
+            o.textContent = `[${p.category}] ${(p.caption || p.id).slice(0, 26)}`;
+            if (slot.current && slot.current.id === p.id) o.selected = true;
+            sel.appendChild(o);
+          });
+          sel.addEventListener("change", async () => {
+            if (!sel.value) return;
+            await applyStudioPhotoReview(
+              [{ id: sel.value, approved: true, category: slot.cat, slot: slot.key === "hero" ? "hero" : "" }],
+              `Slot "${slot.label}" atualizado na prévia.`
+            );
+          });
+
+          const btnBar = document.createElement("div");
+          btnBar.style.cssText = "display:flex; gap:6px;";
+          const hideBtn = document.createElement("button");
+          hideBtn.type = "button";
+          hideBtn.className = "studio-btn";
+          hideBtn.style.flex = "1";
+          hideBtn.textContent = "Remover";
+          hideBtn.disabled = !slot.current;
+          hideBtn.addEventListener("click", async () => {
+            if (!slot.current) return;
+            await applyStudioPhotoReview(
+              [{ id: slot.current.id, approved: false, rejected: false, slot: "" }],
+              `Slot "${slot.label}" removido da prévia.`
+            );
+          });
+          btnBar.appendChild(hideBtn);
+
+          card.append(title, thumb, sel, btnBar);
+
+          if (slot.key === "hero") {
+            const posWrap = document.createElement("div");
+            posWrap.style.cssText = "display:flex; gap:4px; align-items:center; margin-top:2px;";
+            const posLbl = document.createElement("span");
+            posLbl.style.cssText = "font-size:10.5px; color:#9CA3AF; margin-right:2px;";
+            posLbl.textContent = "Foco:";
+            posWrap.appendChild(posLbl);
+            const curPos = draft.identity.heroObjectPosition || "center";
+            [["top", "Topo"], ["center", "Centro"], ["bottom", "Base"]].forEach(([posVal, posText]) => {
+              const pb = document.createElement("button");
+              pb.type = "button";
+              pb.className = "studio-btn" + (curPos === posVal ? " studio-btn-gold" : "");
+              pb.dataset.studioHeroPos = posVal;
+              pb.style.cssText = "padding:3px 7px; font-size:10.5px; flex:1; justify-content:center;";
+              pb.textContent = posText;
+              pb.addEventListener("click", () => {
+                draft.identity.heroObjectPosition = posVal;
+                markV3Dirty(true);
+                renderStudioMediaPane();
+                scheduleStudioPreview(100);
+              });
+              posWrap.appendChild(pb);
+            });
+            card.appendChild(posWrap);
+          }
+
+          slotsWrap.appendChild(card);
+        });
+      }
+
+      // Bloco B — Galeria de Cortes (Drag-and-Drop + setas + Sharp Auto-Enhance)
+      const galWrap = studioQ("gallery-grid");
+      const galCountLbl = studioQ("gallery-count-label");
+      if (galWrap) {
+        galWrap.replaceChildren();
+        const galPhotos = photos.filter((p) => p.approved && ["cortes", "barbas", "transformacoes"].includes(p.category) && p.slot !== "hero");
+        if (galCountLbl) galCountLbl.textContent = `${galPhotos.length} ${galPhotos.length === 1 ? "foto ativa" : "fotos ativas"}`;
+        const editableMap = new Map((draft.gallery || []).map((g) => [g.id, g]));
+        if (galPhotos.length === 0) {
+          galWrap.innerHTML = `<div style="font-size:11.5px; color:#9CA3AF;">Nenhuma foto ativa na Galeria de Cortes. Use a barra acima ou o Bloco E.</div>`;
+        } else {
+          if (!Array.isArray(draft.gallery)) draft.gallery = [];
+          galPhotos.forEach((p, idx) => {
+            if (!editableMap.has(p.id)) {
+              const created = { id: p.id, src: p.rawFile || "", title: p.caption || "", caption: p.caption || "", category: p.category, order: idx, hidden: false };
+              draft.gallery.push(created);
+              editableMap.set(p.id, created);
+            }
+          });
+          const orderedGalPhotos = [...galPhotos].sort((a, b) => (editableMap.get(a.id)?.order ?? 0) - (editableMap.get(b.id)?.order ?? 0));
+
+          orderedGalPhotos.forEach((p, idx) => {
+            const gItem = editableMap.get(p.id);
+            const card = document.createElement("div");
+            card.className = "studio-gal-card";
+            card.draggable = true;
+            card.dataset.galIndex = String(idx);
+            card.addEventListener("dragstart", (e) => {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", `gal:${idx}`);
+              card.style.opacity = "0.55";
+            });
+            card.addEventListener("dragend", () => { card.style.opacity = "1"; });
+            card.addEventListener("dragover", (e) => { e.preventDefault(); });
+            card.addEventListener("drop", (e) => {
+              e.preventDefault();
+              const raw = e.dataTransfer.getData("text/plain") || "";
+              if (!raw.startsWith("gal:")) return;
+              const fromIdx = Number(raw.slice(4));
+              if (!Number.isInteger(fromIdx) || fromIdx === idx || fromIdx < 0 || fromIdx >= orderedGalPhotos.length) return;
+              const reordered = [...orderedGalPhotos];
+              const [moved] = reordered.splice(fromIdx, 1);
+              reordered.splice(idx, 0, moved);
+              reordered.forEach((item, newPos) => {
+                const gi = editableMap.get(item.id);
+                if (gi) gi.order = newPos;
+              });
+              draft.gallery.sort((a, b) => a.order - b.order);
+              markV3Dirty(true);
+              renderStudioMediaPane();
+              scheduleStudioPreview(100);
+            });
+
+            const headRow = document.createElement("div");
+            headRow.style.cssText = "display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#F3D98B; font-weight:700;";
+            headRow.textContent = `#${idx + 1}`;
+
+            const thumb = document.createElement("div");
+            thumb.className = "studio-gal-thumb";
+            const img = document.createElement("img");
+            img.alt = gItem.title || gItem.caption || "Corte";
+            thumb.appendChild(img);
+            loadStudioThumb(p.id, img);
+
+            const titleInp = document.createElement("input");
+            titleInp.type = "text";
+            titleInp.placeholder = "Legenda do corte";
+            titleInp.value = gItem.title || gItem.caption || "";
+            titleInp.addEventListener("input", () => {
+              gItem.title = titleInp.value;
+              gItem.caption = titleInp.value;
+              markV3Dirty(true);
+              scheduleStudioPreview(350);
+            });
+
+            const catSel = document.createElement("select");
+            [
+              ["cortes", "Degradê / Fade"],
+              ["classico", "Corte Clássico"],
+              ["acabamento", "Acabamento"],
+              ["barbas", "Barba"],
+              ["navalhado", "Navalhado"],
+            ].forEach(([val, lbl]) => {
+              const o = document.createElement("option");
+              o.value = val;
+              o.textContent = lbl;
+              if (gItem.category === val) o.selected = true;
+              catSel.appendChild(o);
+            });
+            catSel.addEventListener("change", () => {
+              gItem.category = catSel.value;
+              markV3Dirty(true);
+              scheduleStudioPreview(100);
+            });
+
+            const actions = document.createElement("div");
+            actions.style.cssText = "display:flex; gap:4px; flex-wrap:wrap; align-items:center;";
+            const leftBtn = document.createElement("button");
+            leftBtn.type = "button";
+            leftBtn.className = "studio-btn";
+            leftBtn.textContent = "←";
+            leftBtn.disabled = idx === 0;
+            leftBtn.addEventListener("click", () => {
+              const reordered = [...orderedGalPhotos];
+              [reordered[idx - 1], reordered[idx]] = [reordered[idx], reordered[idx - 1]];
+              reordered.forEach((item, newPos) => { const gi = editableMap.get(item.id); if (gi) gi.order = newPos; });
+              draft.gallery.sort((a, b) => a.order - b.order);
+              markV3Dirty(true);
+              renderStudioMediaPane();
+              scheduleStudioPreview(100);
+            });
+            const rightBtn = document.createElement("button");
+            rightBtn.type = "button";
+            rightBtn.className = "studio-btn";
+            rightBtn.textContent = "→";
+            rightBtn.disabled = idx === orderedGalPhotos.length - 1;
+            rightBtn.addEventListener("click", () => {
+              const reordered = [...orderedGalPhotos];
+              [reordered[idx], reordered[idx + 1]] = [reordered[idx + 1], reordered[idx]];
+              reordered.forEach((item, newPos) => { const gi = editableMap.get(item.id); if (gi) gi.order = newPos; });
+              draft.gallery.sort((a, b) => a.order - b.order);
+              markV3Dirty(true);
+              renderStudioMediaPane();
+              scheduleStudioPreview(100);
+            });
+            const enhBtn = document.createElement("button");
+            enhBtn.type = "button";
+            enhBtn.className = "studio-btn";
+            enhBtn.textContent = "✨ Melhorar Qualidade";
+            enhBtn.addEventListener("click", () => enhanceStudioAsset(p.id));
+
+            const rmBtn = document.createElement("button");
+            rmBtn.type = "button";
+            rmBtn.className = "studio-btn";
+            rmBtn.textContent = "✕ Remover da Galeria";
+            rmBtn.addEventListener("click", async () => {
+              await applyStudioPhotoReview([{ id: p.id, approved: false }], "Foto removida da galeria na prévia.");
+            });
+            actions.append(leftBtn, rightBtn, enhBtn, rmBtn);
+            card.append(headRow, thumb, titleInp, catSel, actions);
+            galWrap.appendChild(card);
+          });
+        }
+      }
+
+      // Bloco C — Produtos (circular + Trocar Foto + Drag-and-Drop + Gerar Descrição + Remover Produto)
+      const activeProdWrap = studioQ("active-products-grid");
+      const prodCountLbl = studioQ("products-count-label");
+      if (activeProdWrap) {
+        activeProdWrap.replaceChildren();
+        if (!Array.isArray(draft.products)) draft.products = [];
+        const hiddenSet = new Set([...(draft.hiddenAssets || []), ...(draft.rejectedAssets || [])]);
+        const approvedProdPhotos = photos.filter((p) => p.approved && (p.category === "produtos" || p.category === "produto" || p.category === "product") && !hiddenSet.has(p.id));
+        approvedProdPhotos.forEach((ap) => {
+          const exists = draft.products.some((pr) => (pr.photoSrc && pr.photoSrc.includes(ap.id)) || (pr.imageUrl && pr.imageUrl.includes(ap.id)) || pr.id === ap.id);
+          if (!exists) {
+            draft.products.push({
+              id: `prod-${ap.id}`,
+              name: ap.caption || `Produto ${draft.products.length + 1}`,
+              description: "",
+              category: "Cuidados",
+              price: 0,
+              photoSrc: `./assets/enhanced/products-${ap.id}-desktop.jpg`,
+              imageUrl: `/api/leads/${encodeURIComponent(state.selectedId || "")}/intel/media/${encodeURIComponent(ap.id)}`,
+              hidden: false,
+              order: draft.products.length,
+              source: "manual",
+            });
+          }
+        });
+        const visibleProducts = draft.products.filter((pr) => !pr.hidden);
+        if (prodCountLbl) prodCountLbl.textContent = `${visibleProducts.length} ${visibleProducts.length === 1 ? "produto cadastrado" : "produtos cadastrados"}`;
+        if (visibleProducts.length === 0) {
+          activeProdWrap.innerHTML = `<div style="font-size:11.5px; color:#9CA3AF;">Nenhum produto cadastrado ainda. Use "+ Novo Produto" acima ou no Bloco E.</div>`;
+        } else {
+          visibleProducts.forEach((pr, idx) => {
+            const realIdx = draft.products.indexOf(pr);
+            const card = document.createElement("div");
+            card.className = "studio-slot-card";
+            card.draggable = true;
+            card.addEventListener("dragstart", (e) => {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", `prod:${realIdx}`);
+              card.style.opacity = "0.55";
+            });
+            card.addEventListener("dragend", () => { card.style.opacity = "1"; });
+            card.addEventListener("dragover", (e) => { e.preventDefault(); });
+            card.addEventListener("drop", (e) => {
+              e.preventDefault();
+              const raw = e.dataTransfer.getData("text/plain") || "";
+              if (!raw.startsWith("prod:")) return;
+              const fromIdx = Number(raw.slice(5));
+              if (!Number.isInteger(fromIdx) || fromIdx === realIdx || fromIdx < 0 || fromIdx >= draft.products.length) return;
+              const [moved] = draft.products.splice(fromIdx, 1);
+              draft.products.splice(realIdx, 0, moved);
+              draft.products.forEach((item, pIdx) => { item.order = pIdx; });
+              markV3Dirty(true);
+              renderStudioMediaPane();
+              renderStudioCatalogPane();
+              scheduleStudioPreview(100);
+            });
+
+            const headRow = document.createElement("div");
+            headRow.style.cssText = "display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#F3D98B; font-weight:700;";
+            headRow.textContent = `Produto #${idx + 1}`;
+
+            const thumb = document.createElement("div");
+            thumb.className = "studio-prod-thumb";
+            thumb.style.borderRadius = "50%";
+            const img = document.createElement("img");
+            img.alt = pr.name || "Produto";
+            img.style.borderRadius = "50%";
+            thumb.appendChild(img);
+            const matchedPhoto = photos.find((dp) => dp.rawFile && ((pr.photoSrc && pr.photoSrc.includes(dp.id)) || (pr.imageUrl && pr.imageUrl.includes(dp.id))));
+            if (matchedPhoto) loadStudioThumb(matchedPhoto.id, img);
+            else if (pr.photoSrc) img.src = pr.photoSrc;
+
+            const swapInput = document.createElement("input");
+            swapInput.type = "file";
+            swapInput.accept = "image/*";
+            swapInput.style.display = "none";
+            swapInput.addEventListener("change", async () => {
+              if (swapInput.files?.length) {
+                await uploadStudioRoleFiles(swapInput.files, "product", realIdx);
+                swapInput.value = "";
+              }
+            });
+            const swapBtn = document.createElement("button");
+            swapBtn.type = "button";
+            swapBtn.className = "studio-btn";
+            swapBtn.textContent = "📷 Trocar Foto";
+            swapBtn.addEventListener("click", () => swapInput.click());
+
+            const nameInp = document.createElement("input");
+            nameInp.type = "text";
+            nameInp.placeholder = "Nome do Produto";
+            nameInp.value = pr.name || "";
+            nameInp.addEventListener("input", () => { pr.name = nameInp.value; markV3Dirty(true); renderStudioCatalogPane(); scheduleStudioPreview(250); });
+
+            const catInp = document.createElement("input");
+            catInp.type = "text";
+            catInp.placeholder = "Categoria (ex.: Finalização)";
+            catInp.value = pr.category || "";
+            catInp.addEventListener("input", () => { pr.category = catInp.value; markV3Dirty(true); renderStudioCatalogPane(); scheduleStudioPreview(250); });
+
+            const descInp = document.createElement("textarea");
+            descInp.rows = 2;
+            descInp.placeholder = "Descrição (o que faz / benefícios)";
+            descInp.value = pr.description || "";
+            descInp.addEventListener("input", () => { pr.description = descInp.value; markV3Dirty(true); renderStudioCatalogPane(); scheduleStudioPreview(250); });
+
+            const genDescBtn = document.createElement("button");
+            genDescBtn.type = "button";
+            genDescBtn.className = "studio-btn";
+            genDescBtn.dataset.studio = "gen-prod-desc";
+            genDescBtn.textContent = "✨ Gerar Descrição";
+            genDescBtn.addEventListener("click", () => {
+              const generated = generateLocalProductDescription(nameInp.value, catInp.value);
+              pr.description = generated;
+              descInp.value = generated;
+              markV3Dirty(true);
+              renderStudioCatalogPane();
+              scheduleStudioPreview(150);
+              setStudioFeedback("Descrição inteligente gerada para o produto.", "success");
+            });
+
+            const rmProdBtn = document.createElement("button");
+            rmProdBtn.type = "button";
+            rmProdBtn.className = "studio-btn";
+            rmProdBtn.style.cssText = "color:#FCA5A5; border-color:rgba(248,113,113,0.35);";
+            rmProdBtn.textContent = "🗑 Remover Produto";
+            rmProdBtn.addEventListener("click", () => removeStudioProduct(pr, matchedPhoto, realIdx));
+
+            card.append(headRow, thumb, swapInput, swapBtn, nameInp, catInp, descInp, genDescBtn, rmProdBtn);
+            activeProdWrap.appendChild(card);
+          });
+        }
+      }
+
+      // Bloco D — Ambiente / Estrutura (mosaico da seção #experiencia)
+      const strWrap = studioQ("structure-grid");
+      const strCountLbl = studioQ("structure-count-label");
+      if (strWrap) {
+        strWrap.replaceChildren();
+        const strPhotos = photos.filter((p) => p.approved && (["ambiente", "atendimento", "experiencia"].includes(p.category) || ["experience", "structure", "estrutura"].includes(p.slot)) && p.slot !== "hero");
+        if (strCountLbl) strCountLbl.textContent = `${strPhotos.length} ${strPhotos.length === 1 ? "foto ativa" : "fotos ativas"}`;
+        const editableStrMap = new Map((draft.structure || []).map((s) => [s.id, s]));
+        if (strPhotos.length === 0) {
+          strWrap.innerHTML = `<div style="font-size:11.5px; color:#9CA3AF;">Nenhuma foto ativa em Ambiente / Estrutura. Use "+ Ambiente" no Bloco E ou selecione "Destino: Estrutura" acima.</div>`;
+        } else {
+          if (!Array.isArray(draft.structure)) draft.structure = [];
+          strPhotos.forEach((p, idx) => {
+            if (!editableStrMap.has(p.id)) {
+              const created = { id: p.id, src: p.rawFile || "", title: p.caption || "", caption: p.caption || "", order: idx, hidden: false };
+              draft.structure.push(created);
+              editableStrMap.set(p.id, created);
+            }
+          });
+          const orderedStrPhotos = [...strPhotos].sort((a, b) => (editableStrMap.get(a.id)?.order ?? 0) - (editableStrMap.get(b.id)?.order ?? 0));
+
+          orderedStrPhotos.forEach((p, idx) => {
+            const sItem = editableStrMap.get(p.id);
+            const card = document.createElement("div");
+            card.className = "studio-gal-card";
+            card.draggable = true;
+            card.dataset.strIndex = String(idx);
+            card.addEventListener("dragstart", (e) => {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", `str:${idx}`);
+              card.style.opacity = "0.55";
+            });
+            card.addEventListener("dragend", () => { card.style.opacity = "1"; });
+            card.addEventListener("dragover", (e) => { e.preventDefault(); });
+            card.addEventListener("drop", (e) => {
+              e.preventDefault();
+              const raw = e.dataTransfer.getData("text/plain") || "";
+              if (!raw.startsWith("str:")) return;
+              const fromIdx = Number(raw.slice(4));
+              if (!Number.isInteger(fromIdx) || fromIdx === idx || fromIdx < 0 || fromIdx >= orderedStrPhotos.length) return;
+              const reordered = [...orderedStrPhotos];
+              const [moved] = reordered.splice(fromIdx, 1);
+              reordered.splice(idx, 0, moved);
+              reordered.forEach((item, newPos) => {
+                const si = editableStrMap.get(item.id);
+                if (si) si.order = newPos;
+              });
+              draft.structure.sort((a, b) => a.order - b.order);
+              markV3Dirty(true);
+              renderStudioMediaPane();
+              scheduleStudioPreview(100);
+            });
+
+            const headRow = document.createElement("div");
+            headRow.style.cssText = "display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#F3D98B; font-weight:700;";
+            headRow.textContent = idx === 0 ? "#1 Principal" : `#${idx + 1}`;
+
+            const thumb = document.createElement("div");
+            thumb.className = "studio-gal-thumb";
+            thumb.style.aspectRatio = "4 / 3";
+            const img = document.createElement("img");
+            img.alt = sItem.title || sItem.caption || "Estrutura";
+            img.style.objectFit = "cover";
+            thumb.appendChild(img);
+            loadStudioThumb(p.id, img);
+
+            const capInp = document.createElement("input");
+            capInp.type = "text";
+            capInp.placeholder = "Legenda opcional da estrutura";
+            capInp.value = sItem.title || sItem.caption || "";
+            capInp.addEventListener("input", () => {
+              sItem.title = capInp.value;
+              sItem.caption = capInp.value;
+              markV3Dirty(true);
+              scheduleStudioPreview(350);
+            });
+
+            const actions = document.createElement("div");
+            actions.style.cssText = "display:flex; gap:4px; flex-wrap:wrap; align-items:center;";
+            const leftBtn = document.createElement("button");
+            leftBtn.type = "button";
+            leftBtn.className = "studio-btn";
+            leftBtn.textContent = "←";
+            leftBtn.disabled = idx === 0;
+            leftBtn.addEventListener("click", () => {
+              const reordered = [...orderedStrPhotos];
+              [reordered[idx - 1], reordered[idx]] = [reordered[idx], reordered[idx - 1]];
+              reordered.forEach((item, newPos) => { const si = editableStrMap.get(item.id); if (si) si.order = newPos; });
+              draft.structure.sort((a, b) => a.order - b.order);
+              markV3Dirty(true);
+              renderStudioMediaPane();
+              scheduleStudioPreview(100);
+            });
+            const rightBtn = document.createElement("button");
+            rightBtn.type = "button";
+            rightBtn.className = "studio-btn";
+            rightBtn.textContent = "→";
+            rightBtn.disabled = idx === orderedStrPhotos.length - 1;
+            rightBtn.addEventListener("click", () => {
+              const reordered = [...orderedStrPhotos];
+              [reordered[idx], reordered[idx + 1]] = [reordered[idx + 1], reordered[idx]];
+              reordered.forEach((item, newPos) => { const si = editableStrMap.get(item.id); if (si) si.order = newPos; });
+              draft.structure.sort((a, b) => a.order - b.order);
+              markV3Dirty(true);
+              renderStudioMediaPane();
+              scheduleStudioPreview(100);
+            });
+            const enhBtn = document.createElement("button");
+            enhBtn.type = "button";
+            enhBtn.className = "studio-btn";
+            enhBtn.textContent = "✨ Melhorar Qualidade";
+            enhBtn.addEventListener("click", () => enhanceStudioAsset(p.id));
+
+            const rmBtn = document.createElement("button");
+            rmBtn.type = "button";
+            rmBtn.className = "studio-btn";
+            rmBtn.textContent = "✕ Remover da Estrutura";
+            rmBtn.addEventListener("click", async () => {
+              await applyStudioPhotoReview([{ id: p.id, approved: false, slot: "" }], "Foto removida da estrutura na prévia.");
+            });
+            actions.append(leftBtn, rightBtn, enhBtn, rmBtn);
+            card.append(headRow, thumb, capInp, actions);
+            strWrap.appendChild(card);
+          });
+        }
+      }
+
+      // Bloco E — Acervo Disponível / Não Aprovadas
+      const dosWrap = studioQ("dossier-grid");
+      const dosCountLbl = studioQ("dossier-count-label");
+      if (dosWrap) {
+        dosWrap.replaceChildren();
+        const unapprovedAll = photos.filter((p) => p.approved !== true);
+        if (dosCountLbl) dosCountLbl.textContent = `${unapprovedAll.length} ${unapprovedAll.length === 1 ? "foto pendente" : "fotos pendentes"}`;
+        const unapprovedPhotos = unapprovedAll.filter((p) => {
+          const isUploaded = ["manual_import", "drag_drop", "clipboard", "instagram_clipboard"].includes(String(p.origin || ""));
+          if (studioDossierFilter === "uploaded") return isUploaded;
+          if (studioDossierFilter === "external") return !isUploaded;
+          return true;
+        });
+        if (unapprovedPhotos.length === 0) {
+          dosWrap.innerHTML = `<div style="font-size:11.5px; color:#9CA3AF;">Nenhuma mídia pendente neste filtro.</div>`;
+        } else {
+          unapprovedPhotos.forEach((p) => {
+            const card = document.createElement("div");
+            card.className = "studio-dossier-card";
+            const thumb = document.createElement("div");
+            thumb.className = "studio-dossier-thumb";
+            const img = document.createElement("img");
+            img.alt = p.caption || p.category;
+            thumb.appendChild(img);
+            loadStudioThumb(p.id, img);
+
+            const status = document.createElement("span");
+            status.style.cssText = "font-size:10px; font-weight:700; color:" + (p.rejected ? "#FCA5A5" : "#FCD34D");
+            status.textContent = p.rejected ? "IGNORADA" : "PENDENTE";
+
+            const btnRow = document.createElement("div");
+            btnRow.style.cssText = "display:grid; grid-template-columns:1fr 1fr; gap:4px;";
+            const mkQuick = (lbl, payload) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "studio-btn";
+              b.style.cssText = "padding:4px 5px; font-size:10px; justify-content:center;";
+              b.textContent = lbl;
+              b.addEventListener("click", async () => {
+                await applyStudioPhotoReview([{ id: p.id, ...payload }], `Ação "${lbl}" aplicada e prévia atualizada.`);
+              });
+              return b;
+            };
+            const addProdBtn = document.createElement("button");
+            addProdBtn.type = "button";
+            addProdBtn.className = "studio-btn";
+            addProdBtn.style.cssText = "padding:4px 5px; font-size:10px; justify-content:center;";
+            addProdBtn.textContent = "+ Produto";
+            addProdBtn.addEventListener("click", async () => {
+              if (!state.selectedId) return;
+              await api(`/api/leads/${encodeURIComponent(state.selectedId)}/assets/assign`, {
+                method: "POST",
+                body: JSON.stringify({ photoId: p.id, role: "product" }),
+              });
+              await loadV3SiteEditor(state.selectedId);
+              hydrateStudioFromState();
+              await refreshStudioPreview();
+              setStudioFeedback("Foto adicionada como novo produto e prévia atualizada.", "success");
+            });
+
+            const enhBtn = document.createElement("button");
+            enhBtn.type = "button";
+            enhBtn.className = "studio-btn";
+            enhBtn.style.cssText = "padding:4px 5px; font-size:10px; justify-content:center; grid-column:1 / -1;";
+            enhBtn.textContent = "✨ Melhorar Qualidade";
+            enhBtn.addEventListener("click", () => enhanceStudioAsset(p.id));
+
+            const delAssetBtn = document.createElement("button");
+            delAssetBtn.type = "button";
+            delAssetBtn.className = "studio-btn";
+            delAssetBtn.style.cssText = "padding:4px 5px; font-size:10px; justify-content:center; grid-column:1 / -1; color:#FCA5A5; border-color:rgba(248,113,113,0.35);";
+            delAssetBtn.textContent = "🗑 Excluir";
+            delAssetBtn.addEventListener("click", async () => {
+              if (!state.selectedId) return;
+              const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/assets/delete`, {
+                method: "POST",
+                body: JSON.stringify({ assetIds: [p.id] }),
+              });
+              if (res.ok) {
+                await loadV3SiteEditor(state.selectedId);
+                hydrateStudioFromState();
+                setStudioFeedback("Foto excluída definitivamente do dossiê e do disco.", "success");
+              } else {
+                setStudioFeedback(`Não foi possível excluir: ${res.error || "erro"}`, "error");
+              }
+            });
+
+            btnRow.append(
+              mkQuick("Usar Hero", { approved: true, rejected: false, category: "ambiente", slot: "hero" }),
+              mkQuick("Logo", { approved: true, rejected: false, category: "logo", slot: "" }),
+              mkQuick("+ Galeria", { approved: true, rejected: false, category: "cortes", slot: "" }),
+              mkQuick("+ Ambiente", { approved: true, rejected: false, category: "ambiente", slot: "experience" }),
+              addProdBtn,
+              enhBtn,
+              delAssetBtn
+            );
+            card.append(thumb, status, btnRow);
+            dosWrap.appendChild(card);
+          });
+        }
+      }
+    }
+
+    function renderStudioCatalogPane() {
+      const draft = v3EditorState.draft || {};
+      const photos = Array.isArray(v3EditorState.dossierPhotos) ? v3EditorState.dossierPhotos : [];
+
+      // Services
+      const svcWrap = studioQ("services-list");
+      const svcCounter = studioQ("services-counter");
+      if (svcCounter) {
+        const count = Array.isArray(draft.services) ? draft.services.length : 0;
+        svcCounter.textContent = `${count} / 10 serviços`;
+      }
+      if (svcWrap) {
+        svcWrap.replaceChildren();
+        const items = Array.isArray(draft.services) ? draft.services : [];
+        items.forEach((svc, idx) => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:grid; grid-template-columns:1.5fr 0.9fr 0.6fr 0.5fr auto auto auto auto; gap:5px; align-items:center; padding:6px; border-radius:8px; background:#0F1115; border:1px solid rgba(255,255,255,0.08);";
+          row.innerHTML = `<input type="text" value="${escapeHtml(svc.name || "")}" placeholder="Nome do Corte/Serviço" data-st-svc-name="${idx}">` +
+            `<select data-st-svc-cat="${idx}">
+              <option value="cabelo" ${svc.category === "cabelo" ? "selected" : ""}>Cabelo</option>
+              <option value="barba" ${svc.category === "barba" ? "selected" : ""}>Barba &amp; Combo</option>
+              <option value="acabamento" ${svc.category === "acabamento" ? "selected" : ""}>Acabamento</option>
+            </select>` +
+            `<input type="number" step="0.01" min="0" value="${svc.price || ""}" placeholder="R$" data-st-svc-price="${idx}">` +
+            `<input type="number" min="0" value="${svc.duration || ""}" placeholder="Min" data-st-svc-dur="${idx}">` +
+            `<label style="flex-direction:row; align-items:center; gap:4px; white-space:nowrap;"><input type="checkbox" ${svc.featured ? "checked" : ""} data-st-svc-feat="${idx}"> Destaque</label>` +
+            `<button type="button" class="studio-btn" data-st-svc-up="${idx}" ${idx === 0 ? "disabled" : ""} title="Subir">↑</button>` +
+            `<button type="button" class="studio-btn" data-st-svc-down="${idx}" ${idx === items.length - 1 ? "disabled" : ""} title="Descer">↓</button>` +
+            `<button type="button" class="studio-btn" data-st-svc-del="${idx}" title="Remover">×</button>`;
+          row.querySelector(`[data-st-svc-name="${idx}"]`)?.addEventListener("input", (e) => { svc.name = e.target.value; markV3Dirty(true); scheduleStudioPreview(); });
+          row.querySelector(`[data-st-svc-cat="${idx}"]`)?.addEventListener("change", (e) => { svc.category = e.target.value; markV3Dirty(true); scheduleStudioPreview(100); });
+          row.querySelector(`[data-st-svc-price="${idx}"]`)?.addEventListener("input", (e) => { svc.price = Number(e.target.value || 0); markV3Dirty(true); scheduleStudioPreview(); });
+          row.querySelector(`[data-st-svc-dur="${idx}"]`)?.addEventListener("input", (e) => { svc.duration = Number(e.target.value || 0); markV3Dirty(true); scheduleStudioPreview(); });
+          row.querySelector(`[data-st-svc-feat="${idx}"]`)?.addEventListener("change", (e) => { svc.featured = e.target.checked; markV3Dirty(true); scheduleStudioPreview(100); });
+          row.querySelector(`[data-st-svc-up="${idx}"]`)?.addEventListener("click", () => {
+            if (idx <= 0) return;
+            const prev = draft.services[idx - 1];
+            draft.services[idx - 1] = svc;
+            draft.services[idx] = prev;
+            markV3Dirty(true);
+            renderStudioCatalogPane();
+            scheduleStudioPreview(100);
+          });
+          row.querySelector(`[data-st-svc-down="${idx}"]`)?.addEventListener("click", () => {
+            if (idx >= draft.services.length - 1) return;
+            const next = draft.services[idx + 1];
+            draft.services[idx + 1] = svc;
+            draft.services[idx] = next;
+            markV3Dirty(true);
+            renderStudioCatalogPane();
+            scheduleStudioPreview(100);
+          });
+          row.querySelector(`[data-st-svc-del="${idx}"]`)?.addEventListener("click", () => {
+            draft.services.splice(idx, 1);
+            markV3Dirty(true);
+            renderStudioCatalogPane();
+            scheduleStudioPreview(100);
+          });
+          svcWrap.appendChild(row);
+        });
+      }
+
+      // Team
+      const teamWrap = studioQ("team-list");
+      if (teamWrap) {
+        teamWrap.replaceChildren();
+        const items = Array.isArray(draft.team) ? draft.team : [];
+        items.forEach((m, idx) => {
+          const card = document.createElement("div");
+          card.className = "studio-slot-card";
+          const thumb = document.createElement("div");
+          thumb.className = "studio-team-thumb";
+          const img = document.createElement("img");
+          img.alt = m.name || "Barbeiro";
+          thumb.appendChild(img);
+          const matchedPhoto = photos.find((p) => p.rawFile && m.photoSrc && m.photoSrc.includes(p.id));
+          if (matchedPhoto) loadStudioThumb(matchedPhoto.id, img);
+          else if (m.photoSrc) img.src = m.photoSrc;
+
+          const nameInp = document.createElement("input");
+          nameInp.type = "text";
+          nameInp.placeholder = "Nome do Barbeiro";
+          nameInp.value = m.name || "";
+          nameInp.addEventListener("input", () => { m.name = nameInp.value; markV3Dirty(true); scheduleStudioPreview(); });
+
+          const roleInp = document.createElement("input");
+          roleInp.type = "text";
+          roleInp.placeholder = "Função / Especialidade";
+          roleInp.value = m.role || "";
+          roleInp.addEventListener("input", () => { m.role = roleInp.value; markV3Dirty(true); scheduleStudioPreview(); });
+
+          const bioInp = document.createElement("input");
+          bioInp.type = "text";
+          bioInp.placeholder = "Bio curta";
+          bioInp.value = m.bio || "";
+          bioInp.addEventListener("input", () => { m.bio = bioInp.value; markV3Dirty(true); scheduleStudioPreview(); });
+
+          const photoSel = document.createElement("select");
+          photoSel.innerHTML = `<option value="">Foto do dossiê...</option>` + photos.map((p) => `<option value="${escapeHtml(p.id)}">[${escapeHtml(p.category)}] ${escapeHtml((p.caption || p.id).slice(0, 24))}</option>`).join("");
+          photoSel.addEventListener("change", () => {
+            const hit = photos.find((p) => p.id === photoSel.value);
+            if (hit) {
+              m.photoSrc = hit.rawFile ? `./assets/enhanced/team-${hit.id}-desktop.jpg` : "";
+              loadStudioThumb(hit.id, img);
+              markV3Dirty(true);
+              scheduleStudioPreview(100);
+            }
+          });
+
+          const teamPhotoInput = document.createElement("input");
+          teamPhotoInput.type = "file";
+          teamPhotoInput.accept = "image/*";
+          teamPhotoInput.style.display = "none";
+          teamPhotoInput.addEventListener("change", async () => {
+            if (teamPhotoInput.files?.length) {
+              await uploadStudioRoleFiles(teamPhotoInput.files, "team", idx);
+              teamPhotoInput.value = "";
+            }
+          });
+          const teamPhotoBtn = document.createElement("button");
+          teamPhotoBtn.type = "button";
+          teamPhotoBtn.className = "studio-btn studio-btn-gold";
+          teamPhotoBtn.textContent = "📷 Foto";
+          teamPhotoBtn.addEventListener("click", () => teamPhotoInput.click());
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "studio-btn";
+          delBtn.textContent = "Remover";
+          delBtn.addEventListener("click", () => {
+            draft.team.splice(idx, 1);
+            markV3Dirty(true);
+            renderStudioCatalogPane();
+            scheduleStudioPreview(100);
+          });
+          card.append(thumb, nameInp, roleInp, bioInp, photoSel, teamPhotoInput, teamPhotoBtn, delBtn);
+          teamWrap.appendChild(card);
+        });
+      }
+
+      // Products
+      const prodWrap = studioQ("products-list");
+      if (prodWrap) {
+        prodWrap.replaceChildren();
+        const items = Array.isArray(draft.products) ? draft.products : [];
+        items.forEach((p, idx) => {
+          const card = document.createElement("div");
+          card.className = "studio-slot-card";
+          const thumb = document.createElement("div");
+          thumb.className = "studio-prod-thumb";
+          thumb.style.borderRadius = "50%";
+          const img = document.createElement("img");
+          img.alt = p.name || "Produto";
+          img.style.borderRadius = "50%";
+          thumb.appendChild(img);
+          const matchedPhoto = photos.find((dp) => dp.rawFile && ((p.photoSrc && p.photoSrc.includes(dp.id)) || (p.imageUrl && p.imageUrl.includes(dp.id))));
+          if (matchedPhoto) loadStudioThumb(matchedPhoto.id, img);
+          else if (p.photoSrc) img.src = p.photoSrc;
+
+          const nameInp = document.createElement("input");
+          nameInp.type = "text";
+          nameInp.placeholder = "Nome do Produto";
+          nameInp.value = p.name || "";
+          nameInp.addEventListener("input", () => { p.name = nameInp.value; markV3Dirty(true); scheduleStudioPreview(); });
+
+          const catInp = document.createElement("input");
+          catInp.type = "text";
+          catInp.placeholder = "Categoria";
+          catInp.value = p.category || "";
+          catInp.addEventListener("input", () => { p.category = catInp.value; markV3Dirty(true); renderStudioMediaPane(); scheduleStudioPreview(); });
+
+          const descInp = document.createElement("textarea");
+          descInp.rows = 2;
+          descInp.placeholder = "Descrição (o que faz / benefícios)";
+          descInp.value = p.description || "";
+          descInp.addEventListener("input", () => { p.description = descInp.value; markV3Dirty(true); renderStudioMediaPane(); scheduleStudioPreview(); });
+
+          const genDescBtn = document.createElement("button");
+          genDescBtn.type = "button";
+          genDescBtn.className = "studio-btn";
+          genDescBtn.textContent = "✨ Gerar Descrição";
+          genDescBtn.addEventListener("click", () => {
+            const generated = generateLocalProductDescription(nameInp.value, catInp.value);
+            p.description = generated;
+            descInp.value = generated;
+            markV3Dirty(true);
+            renderStudioMediaPane();
+            scheduleStudioPreview(150);
+            setStudioFeedback("Descrição inteligente gerada para o produto.", "success");
+          });
+
+          const priceInp = document.createElement("input");
+          priceInp.type = "number";
+          priceInp.step = "0.01";
+          priceInp.min = "0";
+          priceInp.placeholder = "Preço R$";
+          priceInp.value = p.price || "";
+          priceInp.addEventListener("input", () => { p.price = Number(priceInp.value || 0); markV3Dirty(true); scheduleStudioPreview(); });
+
+          const prodPhotoInput = document.createElement("input");
+          prodPhotoInput.type = "file";
+          prodPhotoInput.accept = "image/*";
+          prodPhotoInput.style.display = "none";
+          prodPhotoInput.addEventListener("change", async () => {
+            if (prodPhotoInput.files?.length) {
+              await uploadStudioRoleFiles(prodPhotoInput.files, "product", idx);
+              prodPhotoInput.value = "";
+            }
+          });
+          const prodPhotoBtn = document.createElement("button");
+          prodPhotoBtn.type = "button";
+          prodPhotoBtn.className = "studio-btn studio-btn-gold";
+          prodPhotoBtn.textContent = "📷 Trocar Foto";
+          prodPhotoBtn.addEventListener("click", () => prodPhotoInput.click());
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "studio-btn";
+          delBtn.style.cssText = "color:#FCA5A5; border-color:rgba(248,113,113,0.35);";
+          delBtn.textContent = "🗑 Remover Produto";
+          delBtn.addEventListener("click", () => removeStudioProduct(p, matchedPhoto, idx));
+          card.append(thumb, nameInp, catInp, descInp, genDescBtn, priceInp, prodPhotoInput, prodPhotoBtn, delBtn);
+          prodWrap.appendChild(card);
+        });
+      }
+    }
+
+    function renderStudioReviewsPane() {
+      const wrap = studioQ("reviews-list");
+      if (!wrap) return;
+      wrap.replaceChildren();
+      const draft = v3EditorState.draft || {};
+      const items = Array.isArray(draft.reviews) ? draft.reviews : [];
+      items.forEach((rev, idx) => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:grid; grid-template-columns:1fr 2fr auto; gap:6px; align-items:center; padding:6px; border-radius:8px; background:#0F1115; border:1px solid rgba(255,255,255,0.08);";
+        row.innerHTML = `<input type="text" value="${escapeHtml(rev.author || "")}" placeholder="Autor" data-st-rev-author="${idx}">` +
+          `<input type="text" value="${escapeHtml(rev.text || "")}" placeholder="Depoimento real" data-st-rev-text="${idx}">` +
+          `<button type="button" class="studio-btn" data-st-rev-del="${idx}">Excluir</button>`;
+        row.querySelector(`[data-st-rev-author="${idx}"]`)?.addEventListener("input", (e) => { rev.author = e.target.value; markV3Dirty(true); scheduleStudioPreview(); });
+        row.querySelector(`[data-st-rev-text="${idx}"]`)?.addEventListener("input", (e) => { rev.text = e.target.value; markV3Dirty(true); scheduleStudioPreview(); });
+        row.querySelector(`[data-st-rev-del="${idx}"]`)?.addEventListener("click", () => {
+          draft.reviews.splice(idx, 1);
+          markV3Dirty(true);
+          renderStudioReviewsPane();
+          scheduleStudioPreview(100);
+        });
+        wrap.appendChild(row);
+      });
+    }
+
+    function hydrateStudioFromState() {
+      const draft = v3EditorState.draft || {};
+      const selLead = studioQ("lead-select");
+      if (selLead) {
+        selLead.replaceChildren();
+        (state.leads || []).filter((l) => (l.niche || "barbearia") === "barbearia").forEach((l) => {
+          const opt = document.createElement("option");
+          opt.value = l.id;
+          opt.textContent = `${l.nome}${l.cidade ? ` (${l.cidade})` : ""}`;
+          if (l.id === (v3EditorState.leadId || state.selectedId)) opt.selected = true;
+          selLead.appendChild(opt);
+        });
+      }
+
+      const activeDir = draft.appearance?.artDirection || igEl("art-direction")?.value || "";
+      document.querySelectorAll("[data-studio-dir]").forEach((btn) => {
+        btn.classList.toggle("is-selected", btn.dataset.studioDir === activeDir);
+      });
+      if (studioQ("dir-badge")) studioQ("dir-badge").textContent = activeDir || "Automático";
+
+      const accent = draft.appearance?.brandAccent || v3QuickEl("brand-accent")?.value || "#C8A46B";
+      if (studioQ("brand-accent") && /^#[0-9a-f]{6}$/i.test(accent)) {
+        studioQ("brand-accent").value = accent;
+      }
+
+      document.querySelectorAll("[data-studio-field]").forEach((inp) => {
+        inp.value = getNested(draft, inp.dataset.studioField) || "";
+      });
+
+      renderStudioLockedBadges();
+      renderStudioMediaPane();
+      renderStudioCatalogPane();
+      renderStudioReviewsPane();
+    }
+
+    async function uploadStudioFiles(fileList) {
+      const files = Array.from(fileList || []).filter((f) => f && f.size > 0);
+      if (!state.selectedId || files.length === 0) return;
+      const defaultTarget = studioQ("paste-target-default")?.value || "ask";
+      if (defaultTarget === "ask") {
+        openStudioPastePicker(files);
+        return;
+      }
+      await uploadStudioRoleFiles(files, defaultTarget, -1);
+      return;
+      const category = studioQ("upload-target")?.value || "cortes";
+      if (category === "produtos") {
+        await uploadStudioRoleFiles(files, "product", -1);
+        return;
+      }
+      const fd = new FormData();
+      fd.append("category", category);
+      fd.append("origin", "drag_drop");
+      files.forEach((f) => fd.append("files", f, f.name || `upload-${Date.now()}.png`));
+      const token = localStorage.getItem("dashboardAuthToken") || "";
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      setStudioFeedback(`Enviando ${files.length} imagem(ns)...`, "info");
+      const upRes = await fetch(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/upload`, {
+        method: "POST",
+        headers,
+        body: fd,
+      }).then((r) => r.json()).catch(() => ({ ok: false, error: "upload_failed" }));
+      if (!upRes.ok) {
+        setStudioFeedback(`Erro no upload: ${upRes.message || upRes.error}`, "error");
+        return;
+      }
+      const added = Array.isArray(upRes.imported) ? upRes.imported : [];
+      if (added.length > 0) {
+        await api(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/review`, {
+          method: "POST",
+          body: JSON.stringify({
+            photoUpdates: added.map((a, idx) => ({
+              id: a.id,
+              approved: true,
+              category,
+              slot: category === "ambiente" && idx === 0 ? "hero" : "",
+            })),
+          }),
+        });
+      }
+      await loadV3SiteEditor(state.selectedId);
+      hydrateStudioFromState();
+      await refreshStudioPreview();
+      setStudioFeedback(`${added.length || files.length} imagem(ns) importada(s) e aprovada(s) em "${category}".`, "success");
+    }
+
+    document.querySelector('[data-studio-open="true"]')?.addEventListener("click", async () => {
+      if (!state.selectedId) {
+        setStudioFeedback("Selecione uma barbearia primeiro.", "error");
+        return;
+      }
+      const ov = studioQ("overlay");
+      if (!ov) return;
+      ov.hidden = false;
+      await loadV3SiteEditor(state.selectedId);
+      hydrateStudioFromState();
+      await refreshStudioPreview();
+    });
+
+    studioQ("close")?.addEventListener("click", () => {
+      const ov = studioQ("overlay");
+      if (ov) ov.hidden = true;
+    });
+
+    studioQ("lead-select")?.addEventListener("change", async (e) => {
+      const nextId = e.target.value;
+      if (!nextId) return;
+      await selectLead(nextId);
+      await loadV3SiteEditor(nextId);
+      hydrateStudioFromState();
+      await refreshStudioPreview();
+    });
+
+    document.querySelectorAll("[data-studio-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.studioTab;
+        document.querySelectorAll("[data-studio-tab]").forEach((b) => b.classList.toggle("is-active", b === btn));
+        document.querySelectorAll("[data-studio-pane]").forEach((p) => { p.hidden = p.dataset.studioPane !== target; });
+      });
+    });
+
+    document.querySelectorAll("[data-studio-dir]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const dir = btn.dataset.studioDir;
+        if (!v3EditorState.draft) v3EditorState.draft = {};
+        if (!v3EditorState.draft.appearance) v3EditorState.draft.appearance = {};
+        v3EditorState.draft.appearance.artDirection = dir;
+        if (igEl("art-direction")) igEl("art-direction").value = dir;
+        markV3Dirty(true);
+        hydrateStudioFromState();
+        await refreshStudioPreview();
+      });
+    });
+
+    studioQ("brand-accent")?.addEventListener("input", (e) => {
+      if (!v3EditorState.draft) v3EditorState.draft = {};
+      if (!v3EditorState.draft.appearance) v3EditorState.draft.appearance = {};
+      v3EditorState.draft.appearance.brandAccent = String(e.target.value || "").toUpperCase();
+      if (v3QuickEl("brand-accent")) v3QuickEl("brand-accent").value = e.target.value;
+      markV3Dirty(true);
+      scheduleStudioPreview(120);
+    });
+
+    studioQ("restore-logo-color")?.addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/brand-accent`, {
+        method: "POST",
+        body: JSON.stringify({ restoreFromLogo: true, rebuild: true }),
+      });
+      if (res.ok) {
+        await loadV3SiteEditor(state.selectedId);
+        hydrateStudioFromState();
+        await refreshStudioPreview();
+        setStudioFeedback(`Cor restaurada da logomarca (${res.brandAccent || "automática"}).`, "success");
+      }
+    });
+
+    async function runStudioAppBarberSync() {
+      if (!state.selectedId) return;
+      const btnTop = studioQ("sync-appbarber");
+      const btnInline = studioQ("sync-appbarber-inline");
+      if (btnTop) btnTop.disabled = true;
+      if (btnInline) btnInline.disabled = true;
+      setStudioFeedback("Sincronizando dados, fotos e serviços do AppBarber...", "info");
+      try {
+        const urlVal = getNested(v3EditorState.draft || {}, "booking.appbarberUrl") || "";
+        const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/sources/appbarber`, {
+          method: "POST",
+          body: JSON.stringify({ url: urlVal, rebuild: true }),
+        });
+        if (res.ok) {
+          await loadV3SiteEditor(state.selectedId);
+          hydrateStudioFromState();
+          await refreshStudioPreview();
+          const svcCount = res.collection?.data?.services?.length || 0;
+          const proCount = res.collection?.data?.professionals?.length || 0;
+          const imgCount = res.assetSync?.downloadedCount || 0;
+          setStudioFeedback(`AppBarber sincronizado: ${svcCount} serviço(s), ${proCount} profissional(is), ${imgCount} mídia(s) baixada(s).`, "success");
+        } else {
+          setStudioFeedback(`Falha no AppBarber: ${res.collection?.reason || res.message || res.error}`, "error");
+        }
+      } finally {
+        if (btnTop) btnTop.disabled = false;
+        if (btnInline) btnInline.disabled = false;
+      }
+    }
+
+    studioQ("sync-appbarber")?.addEventListener("click", runStudioAppBarberSync);
+    studioQ("sync-appbarber-inline")?.addEventListener("click", runStudioAppBarberSync);
+
+    studioQ("autofill-ig")?.addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const btn = studioQ("autofill-ig");
+      if (btn) btn.disabled = true;
+      setStudioFeedback("Coletando Instagram e atualizando blocos livres...", "info");
+      try {
+        const igVal = igEl("input")?.value || "";
+        const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/intel/collect`, {
+          method: "POST",
+          body: JSON.stringify({ instagram: igVal, autoRebuild: true }),
+        });
+        if (res.ok) {
+          renderIgDossier(res.dossier);
+          await loadV3SiteEditor(state.selectedId);
+          hydrateStudioFromState();
+          await refreshStudioPreview();
+          setStudioFeedback("Auto-preenchimento concluído; blocos travados foram preservados.", "success");
+        } else {
+          setStudioFeedback(`Falha no auto-preenchimento: ${res.message || res.error}`, "error");
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    document.querySelectorAll("[data-studio-field]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        if (!v3EditorState.draft) v3EditorState.draft = {};
+        setNested(v3EditorState.draft, inp.dataset.studioField, inp.value);
+        markV3Dirty(true);
+        hydrateV3FieldsFromDraft();
+        scheduleStudioPreview(350);
+      });
+    });
+
+    // Dropzone & Ctrl+V Paste
+    const dz = studioQ("dropzone");
+    const dzInput = studioQ("file-input");
+    if (dz && dzInput) {
+      dz.addEventListener("click", () => dzInput.click());
+      dzInput.addEventListener("change", () => { uploadStudioFiles(dzInput.files); dzInput.value = ""; });
+      dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("is-dragover"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("is-dragover"));
+      dz.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dz.classList.remove("is-dragover");
+        if (e.dataTransfer?.files?.length) uploadStudioFiles(e.dataTransfer.files);
+      });
+    }
+    async function uploadStudioRoleFiles(fileList, role, targetIndex = -1) {
+      const files = Array.from(fileList || []).filter((f) => f && f.size > 0);
+      if (!state.selectedId || files.length === 0) return;
+      const fd = new FormData();
+      fd.append("role", role || "gallery");
+      if (Number.isInteger(Number(targetIndex)) && Number(targetIndex) >= 0) {
+        fd.append("targetIndex", String(targetIndex));
+      }
+      fd.append("origin", "drag_drop");
+      files.forEach((f) => fd.append("files", f, f.name || `upload-${Date.now()}.png`));
+      const token = localStorage.getItem("dashboardAuthToken") || "";
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      setStudioFeedback(`Enviando ${files.length} imagem(ns)...`, "info");
+      const upRes = await fetch(`/api/leads/${encodeURIComponent(state.selectedId)}/assets/upload`, {
+        method: "POST",
+        headers,
+        body: fd,
+      }).then((r) => r.json()).catch(() => ({ ok: false, error: "upload_failed" }));
+      if (!upRes.ok) {
+        setStudioFeedback(`Erro no upload: ${upRes.message || upRes.error}`, "error");
+        return;
+      }
+      await loadV3SiteEditor(state.selectedId);
+      hydrateStudioFromState();
+      await refreshStudioPreview();
+      setStudioFeedback(`Imagem aplicada em "${role}" e prévia atualizada.`, "success");
+    }
+
+    let pendingPasteFiles = [];
+    let pendingPastePreviewUrl = "";
+
+    function closeStudioPastePicker() {
+      pendingPasteFiles = [];
+      if (pendingPastePreviewUrl) {
+        URL.revokeObjectURL(pendingPastePreviewUrl);
+        pendingPastePreviewUrl = "";
+      }
+      const picker = studioQ("paste-picker");
+      const previewImg = studioQ("paste-preview");
+      if (previewImg) {
+        previewImg.removeAttribute("src");
+        previewImg.hidden = true;
+      }
+      if (picker) {
+        picker.classList.remove("is-open");
+        picker.style.display = "none";
+        picker.hidden = true;
+      }
+    }
+
+    function openStudioPastePicker(files) {
+      const validFiles = Array.from(files || []).filter((f) => f && (!f.type || f.type.startsWith("image/")));
+      const picker = studioQ("paste-picker");
+      const sel = studioQ("paste-target");
+      const previewImg = studioQ("paste-preview");
+      if (!picker || !sel || validFiles.length === 0) return;
+
+      pendingPasteFiles = validFiles;
+      if (pendingPastePreviewUrl) URL.revokeObjectURL(pendingPastePreviewUrl);
+      pendingPastePreviewUrl = URL.createObjectURL(validFiles[0]);
+      if (previewImg) {
+        previewImg.src = pendingPastePreviewUrl;
+        previewImg.hidden = false;
+      }
+
+      const draft = v3EditorState.draft || {};
+      sel.replaceChildren();
+      const opts = [
+        ["hero", "Hero (Capa Principal)"],
+        ["logo", "Logo da Marca"],
+        ["gallery", "Galeria de Cortes"],
+        ["product", "+ Novo Produto (criar card com esta foto)"],
+        ["location", "Estrutura / Localização"],
+      ];
+      (draft.products || []).forEach((pr, i) => opts.push([`product:${i}`, `Produto #${i + 1}${pr.name ? ` — ${pr.name}` : ""}`]));
+      (draft.team || []).forEach((tm, i) => opts.push([`team:${i}`, `Barbeiro #${i + 1}${tm.name ? ` — ${tm.name}` : ""}`]));
+      opts.forEach(([val, lbl]) => {
+        const o = document.createElement("option");
+        o.value = val;
+        o.textContent = lbl;
+        o.style.color = "#f3f4f6";
+        o.style.backgroundColor = "#161920";
+        sel.appendChild(o);
+      });
+      picker.hidden = false;
+      picker.style.display = "flex";
+      picker.classList.add("is-open");
+    }
+
+    studioQ("paste-cancel")?.addEventListener("click", closeStudioPastePicker);
+    studioQ("paste-picker")?.addEventListener("click", (e) => {
+      if (e.target === studioQ("paste-picker")) closeStudioPastePicker();
+    });
+    document.addEventListener("keydown", (e) => {
+      const picker = studioQ("paste-picker");
+      if (e.key === "Escape" && picker && !picker.hidden) {
+        e.preventDefault();
+        closeStudioPastePicker();
+      }
+    });
+
+    studioQ("paste-confirm")?.addEventListener("click", async () => {
+      const sel = studioQ("paste-target");
+      const files = [...pendingPasteFiles];
+      const rawVal = sel?.value || "gallery";
+      closeStudioPastePicker();
+      if (files.length === 0) return;
+      const [role, idxStr] = rawVal.split(":");
+      await uploadStudioRoleFiles(files, role, idxStr !== undefined ? Number(idxStr) : -1);
+    });
+
+    studioQ("prune-unapproved")?.addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      if (!window.confirm("Remover definitivamente todas as fotos não aprovadas deste dossiê?")) return;
+      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/assets/delete`, {
+        method: "POST",
+        body: JSON.stringify({ pruneUnapproved: true }),
+      });
+      if (res.ok) {
+        await loadV3SiteEditor(state.selectedId);
+        hydrateStudioFromState();
+        setStudioFeedback(`${res.deletedCount || 0} foto(s) não aprovada(s) removida(s) definitivamente.`, "success");
+      }
+    });
+
+    studioQ("download-preview-card")?.addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const token = localStorage.getItem("dashboardAuthToken") || "";
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      setStudioFeedback("Gerando Print WhatsApp (720x1280)...", "info");
+      try {
+        const resp = await fetch(`/api/leads/${encodeURIComponent(state.selectedId)}/preview-card`, { headers });
+        if (!resp.ok) {
+          setStudioFeedback("Falha ao gerar Print WhatsApp.", "error");
+          return;
+        }
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `print-whatsapp-${state.selectedId}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        setStudioFeedback("Print WhatsApp baixado com sucesso!", "success");
+      } catch {
+        setStudioFeedback("Erro ao baixar Print WhatsApp.", "error");
+      }
+    });
+
+    studioQ("upload-pc-btn")?.addEventListener("click", () => {
+      studioQ("file-input")?.click();
+    });
+
+    studioQ("paste-clipboard-btn")?.addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      if (navigator.clipboard && typeof navigator.clipboard.read === "function") {
+        try {
+          const clipItems = await navigator.clipboard.read();
+          const files = [];
+          for (const item of clipItems) {
+            const imgType = item.types.find((t) => t.startsWith("image/"));
+            if (imgType) {
+              const blob = await item.getType(imgType);
+              const ext = imgType.split("/")[1] || "png";
+              files.push(new File([blob], `clipboard-${Date.now()}.${ext}`, { type: imgType }));
+            }
+          }
+          if (files.length > 0) {
+            const defTarget = studioQ("paste-target-default")?.value || "ask";
+            if (defTarget === "ask") openStudioPastePicker(files);
+            else await uploadStudioRoleFiles(files, defTarget, -1);
+            return;
+          }
+        } catch {
+          // Fallback message below if clipboard read permission denied or empty
+        }
+      }
+      setStudioFeedback("Nenhuma imagem detectada via API. Pressione Ctrl+V diretamente para colar seu print.", "info");
+    });
+
+    document.querySelectorAll("[data-studio-dossier-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        studioDossierFilter = btn.dataset.studioDossierFilter || "all";
+        document.querySelectorAll("[data-studio-dossier-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+        renderStudioMediaPane();
+      });
+    });
+
+    function buildStudioOutreachMessage() {
+      const lead = state.selectedLead || {};
+      const draft = v3EditorState.draft || {};
+      const brandName = draft.identity?.brandName || lead.nome || "sua barbearia";
+      const localParts = [lead.bairro, lead.cidade].filter(Boolean);
+      const localStr = localParts.length > 0 ? ` em ${localParts.join(" - ")}` : "";
+      const ratingStr = lead.rating
+        ? ` Vi que vocês têm nota ${lead.rating}★${lead.reviews_count ? ` com ${lead.reviews_count} avaliações` : ""} no Google.`
+        : "";
+      const activeServices = (draft.services || []).filter((s) => !s.hidden).length;
+      const activeProducts = (draft.products || []).filter((p) => !p.hidden).length;
+      const appBarberUrl = draft.booking?.appbarberUrl || "";
+      const catalogBits = [];
+      if (appBarberUrl) catalogBits.push("agendamento integrado ao AppBarber");
+      else if (activeServices > 0) catalogBits.push(`${activeServices} serviços organizados`);
+      if (activeProducts > 0) catalogBits.push(`vitrine com ${activeProducts} produto(s)`);
+      const catalogStr = catalogBits.length > 0 ? ` Já deixei montado com ${catalogBits.join(" e ")}.` : "";
+      const liveUrl = lead.demo_url && /^https?:\/\//i.test(lead.demo_url) ? `\n\nDá uma olhada aqui: ${lead.demo_url}` : "";
+
+      return `Fala, pessoal da ${brandName}! Tudo certo?${ratingStr} Montei uma prévia exclusiva do site oficial de vocês${localStr} para transformar essas buscas e visitas do Instagram em agendamentos diretos.${catalogStr}${liveUrl}\n\nSe curtir o visual, posso ajustar qualquer detalhe na hora!`;
+    }
+
+    studioQ("copy-outreach")?.addEventListener("click", async () => {
+      const msg = buildStudioOutreachMessage();
+      let copied = false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(msg);
+          copied = true;
+        }
+      } catch {
+        copied = false;
+      }
+      if (!copied) {
+        const ta = document.createElement("textarea");
+        ta.value = msg;
+        ta.style.cssText = "position:fixed; left:-9999px; top:0;";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          copied = document.execCommand("copy");
+        } catch {
+          copied = false;
+        }
+        ta.remove();
+      }
+      const btn = studioQ("copy-outreach");
+      if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = "✓ Abordagem copiada!";
+        setTimeout(() => { btn.textContent = prev; }, 2200);
+      }
+      setStudioFeedback(copied ? "Abordagem copiada!" : "Abordagem pronta (copie manualmente se o navegador bloqueou).", copied ? "success" : "info");
+    });
+
+    studioQ("overlay")?.addEventListener("paste", (e) => {
+      const items = Array.from(e.clipboardData?.items || []);
+      const imgFiles = items.filter((it) => it.type && it.type.startsWith("image/")).map((it) => it.getAsFile()).filter(Boolean);
+      if (imgFiles.length > 0) {
+        e.preventDefault();
+        const defTarget = studioQ("paste-target-default")?.value || "ask";
+        if (defTarget === "ask") {
+          openStudioPastePicker(imgFiles);
+        } else {
+          uploadStudioRoleFiles(imgFiles, defTarget, -1);
+        }
+      }
+    });
+
+    // Bulk services paste
+    studioQ("bulk-services-toggle")?.addEventListener("click", () => {
+      const box = studioQ("bulk-services-box");
+      if (box) box.hidden = !box.hidden;
+    });
+    studioQ("bulk-services-apply")?.addEventListener("click", () => {
+      const raw = String(studioQ("bulk-services-text")?.value || "");
+      if (!raw.trim()) return;
+      if (!v3EditorState.draft) v3EditorState.draft = {};
+      if (!Array.isArray(v3EditorState.draft.services)) v3EditorState.draft.services = [];
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      let addedCount = 0;
+      lines.forEach((line) => {
+        const m = line.match(/^(.+?)(?:\s*[-–:]\s*|\s+)(?:R\$\s*)?(\d+(?:[.,]\d{1,2})?)\s*$/i);
+        const name = (m ? m[1] : line).replace(/[-–:]+$/, "").trim();
+        const price = m ? Number(String(m[2]).replace(",", ".")) : 0;
+        if (!name) return;
+        const cat = /barba|bigode/i.test(name) ? "barba" : /sobrancelha|acabamento|pezinho/i.test(name) ? "acabamento" : "cabelo";
+        v3EditorState.draft.services.push({
+          id: `svc-${Date.now()}-${addedCount}`,
+          name,
+          description: "",
+          category: cat,
+          price: Number.isFinite(price) ? price : 0,
+          duration: 0,
+          featured: false,
+          hidden: false,
+          order: v3EditorState.draft.services.length,
+          source: "manual",
+        });
+        addedCount += 1;
+      });
+      if (addedCount > 0) {
+        markV3Dirty(true);
+        if (studioQ("bulk-services-text")) studioQ("bulk-services-text").value = "";
+        if (studioQ("bulk-services-box")) studioQ("bulk-services-box").hidden = true;
+        renderStudioCatalogPane();
+        scheduleStudioPreview(100);
+        setStudioFeedback(`${addedCount} serviço(s) adicionado(s) ao catálogo.`, "success");
+      }
+    });
+
+    studioQ("add-service")?.addEventListener("click", () => {
+      if (!v3EditorState.draft) v3EditorState.draft = {};
+      if (!Array.isArray(v3EditorState.draft.services)) v3EditorState.draft.services = [];
+      v3EditorState.draft.services.push({ id: `svc-${Date.now()}`, name: "", description: "", category: "cabelo", price: 0, duration: 0, featured: false, hidden: false, order: v3EditorState.draft.services.length, source: "manual" });
+      markV3Dirty(true);
+      renderStudioCatalogPane();
+    });
+    studioQ("add-team")?.addEventListener("click", () => {
+      if (!v3EditorState.draft) v3EditorState.draft = {};
+      if (!Array.isArray(v3EditorState.draft.team)) v3EditorState.draft.team = [];
+      v3EditorState.draft.team.push({ id: `pro-${Date.now()}`, name: "", role: "Barbeiro", bio: "", photoSrc: "", hidden: false, order: v3EditorState.draft.team.length, source: "manual" });
+      markV3Dirty(true);
+      renderStudioCatalogPane();
+    });
+    studioQ("add-product")?.addEventListener("click", () => {
+      if (!v3EditorState.draft) v3EditorState.draft = {};
+      if (!Array.isArray(v3EditorState.draft.products)) v3EditorState.draft.products = [];
+      v3EditorState.draft.products.push({ id: `prod-${Date.now()}`, name: "", category: "Cuidados", description: "", price: 0, photoSrc: "", hidden: false, order: v3EditorState.draft.products.length, source: "manual" });
+      markV3Dirty(true);
+      renderStudioCatalogPane();
+    });
+    studioQ("add-review")?.addEventListener("click", () => {
+      if (!v3EditorState.draft) v3EditorState.draft = {};
+      if (!Array.isArray(v3EditorState.draft.reviews)) v3EditorState.draft.reviews = [];
+      v3EditorState.draft.reviews.push({ id: `rev-${Date.now()}`, author: "Cliente verificado", text: "", rating: 5, source: "Google", hidden: false });
+      markV3Dirty(true);
+      renderStudioReviewsPane();
+    });
+
+    document.querySelectorAll("[data-studio-viewport]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const vp = btn.dataset.studioViewport;
+        document.querySelectorAll("[data-studio-viewport]").forEach((b) => b.classList.toggle("is-active", b === btn));
+        studioQ("preview-frame")?.classList.toggle("is-mobile", vp === "mobile");
+      });
+    });
+
+    studioQ("refresh-preview")?.addEventListener("click", () => refreshStudioPreview());
+
+    studioQ("discard")?.addEventListener("click", () => {
+      if (!v3EditorState.original) return;
+      v3EditorState.draft = JSON.parse(JSON.stringify(v3EditorState.original));
+      markV3Dirty(false);
+      hydrateV3FieldsFromDraft();
+      hydrateStudioFromState();
+      refreshStudioPreview();
+      setStudioFeedback("Alterações não salvas descartadas.", "info");
+    });
+
+    studioQ("save-and-regen")?.addEventListener("click", async () => {
+      const btn = studioQ("save-and-regen");
+      if (btn) btn.disabled = true;
+      setStudioFeedback("Salvando e regenerando site localmente...", "info");
+      try {
+        await saveV3SiteEditor({ regenerate: true });
+        await loadV3SiteEditor(state.selectedId);
+        hydrateStudioFromState();
+        await refreshStudioPreview();
+        setStudioFeedback(`Salvo (Rev #${v3EditorState.revision}) e site regenerado localmente com todas as mídias aprovadas.`, "success");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     });
   </script>
 </body>
