@@ -1133,6 +1133,18 @@ export async function startLeadOutreach({
     }
   }
 
+  if (provider?.mode === "baileys" && provider?.allowRealSend === true) {
+    const health = typeof provider.healthCheck === "function" ? await provider.healthCheck() : null;
+    if (!health || health.state !== "open") {
+      return {
+        ok: false,
+        statusCode: 409,
+        error: "whatsapp_not_connected",
+        message: "WhatsApp não conectado — abra Conectar QR Code e pareie antes de enviar.",
+      };
+    }
+  }
+
   const dossie = loadLeadDossie(workspaceRoot, lead);
   const text = buildInitialOutreachMessage(lead, dossie, playbook);
 
@@ -1156,12 +1168,15 @@ export async function startLeadOutreach({
     };
   }
 
+  const isSimulated = Boolean(sendRes?.simulatedGuard || !provider?.allowRealSend || provider?.mode === "mock");
+
   addMessage(db, {
     lead_id: lead.id,
     direction: "out",
     body: text,
     provider_msg_id: sendRes?.id ?? null,
     author: "agente_ia",
+    simulated: isSimulated ? 1 : 0,
   });
 
   const now = new Date().toISOString();
@@ -1191,15 +1206,52 @@ export async function startLeadOutreach({
     level: "info",
     category: "outreach",
     lead_id: lead.id,
-    message: isFollowup ? "Follow-up enviado." : "1º contato enviado.",
+    message: isSimulated
+      ? isFollowup
+        ? "Follow-up simulado (Modo Seguro)."
+        : "1º contato simulado (Modo Seguro)."
+      : isFollowup
+        ? "Follow-up enviado."
+        : "1º contato enviado.",
   });
 
   return {
     ok: true,
+    simulated: isSimulated,
     lead: updated,
     text,
     providerResult: sendRes,
+    message: isSimulated
+      ? "Simulação registrada (Modo Seguro ativo — nenhuma mensagem real foi enviada ao WhatsApp)"
+      : "Mensagem real enviada via WhatsApp!",
   };
+}
+
+const WA_BUSINESS_AUTOREPLY_PATTERNS = [
+  /\bagradece\s+(?:o\s+|seu\s+)?contato\b/i,
+  /\bagradecemos\s+(?:o\s+|seu\s+)?contato\b/i,
+  /\bobrigado\s+por\s+entrar\s+em\s+contato\b/i,
+  /\batendemos\s+por\s+ordem\s+de\s+chegada\b/i,
+  /\bem\s+breve\s+responderemos\b/i,
+  /\bresponderemos\s+em\s+breve\b/i,
+  /\bretornaremos\s+em\s+breve\b/i,
+  /\bja\s+vamos\s+(?:te|lhe)\s+atender\b/i,
+  /\bno\s+momento\s+nao\s+podemos\s+responder\b/i,
+  /\bnao\s+estamos\s+disponiveis\s+no\s+momento\b/i,
+  /\bmensagem\s+automatica\b/i,
+  /\bresposta\s+automatica\b/i,
+  /\batendimento\s+automatico\b/i,
+  /(?:\bhorario\s+de\s+(?:atendimento|funcionamento)\b[\s\S]*\b(?:ola|bem[- ]vindo|agradec|atender|segunda|sabado|domingo)\b|\b(?:ola|bem[- ]vindo|agradec|atender)\b[\s\S]*\bhorario\s+de\s+(?:atendimento|funcionamento)\b)/i,
+];
+
+export function isWhatsAppBusinessAutoReply(text = "") {
+  const norm = String(text || "")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
+  if (!norm) return false;
+  return WA_BUSINESS_AUTOREPLY_PATTERNS.some((re) => re.test(norm));
 }
 
 /**
@@ -1212,6 +1264,7 @@ export async function handleIncomingMessage({
   config,
   workspaceRoot,
   incoming,
+  postOutreachCooldownMs = null,
 }) {
   const lead = findLeadByPhone(db, incoming.phone);
   if (!lead) {
@@ -1234,16 +1287,69 @@ export async function handleIncomingMessage({
     return { handled: false, reason: "no_prior_contact", lead_id: lead.id };
   }
 
+  const isAutoReplyText = isWhatsAppBusinessAutoReply(incoming.text);
+  const priorInboundCount =
+    db
+      .prepare("SELECT COUNT(*) AS c FROM messages WHERE lead_id = ? AND direction = 'in' AND COALESCE(author, '') NOT IN ('Auto-resposta WhatsApp Business', 'cliente (cooldown)')")
+      .get(lead.id)?.c || 0;
+
+  const effectiveCooldownMs =
+    typeof postOutreachCooldownMs === "number"
+      ? postOutreachCooldownMs
+      : provider?.mode !== "mock"
+        ? 15000
+        : 0;
+  const lastOutTs = lead.last_outbound_at ? new Date(lead.last_outbound_at).getTime() : 0;
+  const elapsedSinceOutreachMs = lastOutTs > 0 ? Date.now() - lastOutTs : Infinity;
+  const inPostOutreachCooldown =
+    effectiveCooldownMs > 0 && elapsedSinceOutreachMs >= 0 && elapsedSinceOutreachMs < effectiveCooldownMs;
+
+  const isFirstAutoReply = priorInboundCount === 0 && isAutoReplyText;
+
   const saved = addMessage(db, {
     lead_id: lead.id,
     direction: "in",
     body: incoming.text,
     provider_msg_id: incoming.msgId ?? null,
-    author: "cliente",
+    author: isFirstAutoReply || (inPostOutreachCooldown && isAutoReplyText)
+      ? "Auto-resposta WhatsApp Business"
+      : inPostOutreachCooldown
+        ? "cliente (cooldown)"
+        : "cliente",
   });
 
   if (!saved.inserted) {
     return { handled: false, reason: "duplicate_message", lead_id: lead.id };
+  }
+
+  if (inPostOutreachCooldown) {
+    addAuditLog(db, {
+      level: "info",
+      category: "incoming_ignored_post_outreach_cooldown",
+      lead_id: lead.id,
+      message: `Mensagem recebida em ${Math.round(elapsedSinceOutreachMs)}ms após 1º contato (< ${effectiveCooldownMs}ms): registrada sem acionar IA.`,
+    });
+    return {
+      handled: false,
+      reason: "post_outreach_cooldown",
+      isAutoReply: isAutoReplyText,
+      lead_id: lead.id,
+    };
+  }
+
+  if (isFirstAutoReply) {
+    addAuditLog(db, {
+      level: "info",
+      category: "incoming_ignored_wa_business_autoreply",
+      lead_id: lead.id,
+      message: "Auto-resposta do WhatsApp Business detectada na 1ª resposta: registrada no histórico sem acionar IA.",
+    });
+    return {
+      handled: false,
+      reason: "whatsapp_business_autoreply",
+      isAutoReply: true,
+      lead_id: lead.id,
+    };
   }
 
   const settings = getAutomationSettings(db);
@@ -1483,6 +1589,18 @@ export async function sendManualMessage({
     };
   }
 
+  if (provider?.mode === "baileys" && provider?.allowRealSend === true) {
+    const health = typeof provider.healthCheck === "function" ? await provider.healthCheck() : null;
+    if (!health || health.state !== "open") {
+      return {
+        ok: false,
+        statusCode: 409,
+        error: "whatsapp_not_connected",
+        message: "WhatsApp não conectado — abra Conectar QR Code e pareie antes de enviar.",
+      };
+    }
+  }
+
   const sendRes = await provider.sendText(lead.whatsapp_digits, cleanText);
   if (sendRes?.simulatedGuard) {
     return {
@@ -1493,12 +1611,14 @@ export async function sendManualMessage({
       message: sendRes.message || "Envio real bloqueado (ALLOW_REAL_WHATSAPP_SEND=false).",
     };
   }
+  const isManualSimulated = Boolean(!provider?.allowRealSend || provider?.mode === "mock");
   addMessage(db, {
     lead_id: lead.id,
     direction: "out",
     body: cleanText,
     provider_msg_id: sendRes?.id ?? null,
     author,
+    simulated: isManualSimulated ? 1 : 0,
   });
 
   const now = new Date().toISOString();
@@ -1526,7 +1646,16 @@ export async function sendManualMessage({
     message: `Resposta manual enviada por ${author}; IA pausada.`,
   });
 
-  return { ok: true, lead: updated, text: cleanText, providerResult: sendRes };
+  return {
+    ok: true,
+    simulated: isManualSimulated,
+    lead: updated,
+    text: cleanText,
+    providerResult: sendRes,
+    message: isManualSimulated
+      ? "Simulação registrada (Modo Seguro ativo — nenhuma mensagem real foi enviada ao WhatsApp)"
+      : "Mensagem manual enviada via WhatsApp!",
+  };
 }
 
 /**

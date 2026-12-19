@@ -2242,9 +2242,15 @@ html[data-art-direction="industrial-craft"] .b-product-card {
 }
 
 .b-team-media {
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   background: var(--surface-dark);
+}
+
+.b-team-media picture {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .b-product-media {
@@ -2256,7 +2262,6 @@ html[data-art-direction="industrial-craft"] .b-product-card {
 .b-team-media img {
   width: 100%;
   height: 100%;
-  aspect-ratio: 3 / 4;
   object-fit: cover;
   object-position: center 15%;
   display: block;
@@ -2694,14 +2699,14 @@ html[data-art-direction="industrial-craft"] .b-copy-address-btn {
 }
 
 .b-team-solo .b-team-media {
-  aspect-ratio: 3 / 4;
-  max-height: 360px;
+  aspect-ratio: 4 / 5;
 }
 
 .b-team-solo .b-team-media img,
 .b-team-media img {
-  aspect-ratio: 3 / 4;
-  max-height: 340px;
+  width: 100%;
+  height: 100%;
+  display: block;
   object-fit: cover;
   object-position: center 15%;
 }
@@ -2787,6 +2792,10 @@ html[data-art-direction="industrial-craft"] .b-copy-address-btn {
     display: grid;
     grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
     align-items: stretch;
+  }
+
+  .b-team-solo .b-team-media {
+    max-height: 360px;
   }
 
   .b-team-solo .b-team-body {

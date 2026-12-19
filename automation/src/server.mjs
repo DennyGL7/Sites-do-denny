@@ -26,6 +26,7 @@ import {
   listProspectingRuns,
   removeFromBlocklist,
   resetConsecutiveErrors,
+  resetSimulatedOutreachForLead,
   restoreLeadSiteContentRevision,
   saveLeadSiteContent,
   setSetting,
@@ -677,6 +678,30 @@ export function createAutomationServer({
         return;
       }
 
+      if (method === "POST" && pathname === "/api/config/safe-mode") {
+        const body = await readJsonBody(req);
+        const nextAllowRealSend = body?.allowRealSend === true;
+        provider.allowRealSend = nextAllowRealSend;
+        config.allowRealWhatsappSend = nextAllowRealSend;
+        addAuditLog(db, {
+          level: nextAllowRealSend ? "warn" : "info",
+          category: "safe_mode_toggle",
+          message: nextAllowRealSend
+            ? "Modo Real ativado na sessão do painel (envio individual liberado)."
+            : "Modo Seguro ativado (envios reais bloqueados).",
+          details: { allowRealSend: nextAllowRealSend, provider: provider.mode },
+        });
+        sendJson(res, 200, {
+          ok: true,
+          allowRealSend: Boolean(provider.allowRealSend),
+          mode: provider.mode,
+          message: nextAllowRealSend
+            ? "Modo Real ativo nesta sessão: envios individuais serão entregues no WhatsApp conectado."
+            : "Modo Seguro ativo: nenhuma mensagem real será enviada ao WhatsApp.",
+        });
+        return;
+      }
+
       if (method === "GET" && pathname === "/api/config/whatsapp") {
         const providerHealth = await provider.healthCheck();
         const hasSession =
@@ -779,6 +804,12 @@ export function createAutomationServer({
           connectedUser: health.connectedUser || null,
           base64: provider.latestQrDataUrl || null,
           lastError: health.lastError || null,
+          message:
+            health.state === "open"
+              ? `WhatsApp conectado (${health.connectedUser || "sessão ativa"}).`
+              : provider.latestQrDataUrl
+                ? "Escaneie este QR Code no WhatsApp (Aparelhos conectados)."
+                : health.lastError || "Aguardando QR Code do WhatsApp...",
         });
         return;
       }
@@ -2999,7 +3030,29 @@ export function createAutomationServer({
           force: wantsForce,
           skipCooldown: wantsSkipCooldown,
         });
-        sendJson(res, result.ok ? 200 : 400, result);
+        const status = result.ok ? 200 : result.statusCode || 400;
+        sendJson(res, status, result);
+        return;
+      }
+
+      const resetOutreachMatch = pathname.match(/^\/api\/leads\/([^/]+)\/reset-outreach$/);
+      if (method === "POST" && resetOutreachMatch) {
+        const leadId = decodeURIComponent(resetOutreachMatch[1]);
+        const resetRes = resetSimulatedOutreachForLead(db, leadId);
+        if (!resetRes.ok) {
+          sendJson(res, 404, resetRes);
+          return;
+        }
+        addAuditLog(db, {
+          level: "info",
+          category: "outreach_reset",
+          lead_id: leadId,
+          message: `Simulação limpa (${resetRes.removedCount} mensagem(ns) simulada(s) removida(s)).`,
+        });
+        sendJson(res, 200, {
+          ...resetRes,
+          messages: getMessages(db, leadId, 100),
+        });
         return;
       }
 

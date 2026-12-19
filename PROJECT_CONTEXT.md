@@ -768,3 +768,33 @@ Status: ✅ implementado na arquitetura compartilhada (`automation/src/seo/`), v
 - **Backend & Dashboard (`automation/src/server.mjs`, `automation/dashboard/index.html`):**
   - Novas rotas `GET /api/seo/overview`, `GET/PUT /api/leads/:id/seo` e `POST /api/leads/:id/seo/verify-domain`.
   - Nova aba global `SEO & Visibilidade` (`[data-tab="seo"]` / `[data-tab-panel="seo"]`) e aba `5. SEO & Visibilidade` (`data-studio-tab="seo"`) no Estúdio Visual, preservando os `119/119` IDs únicos originais do Dashboard.
+
+## 78. Correção Cirúrgica de CSS Mobile — Retratos da Equipe (concluída em 2026-12-15)
+Status: ✅ implementado em `templates/barbearia-padrao/styles.css`, validado no Playwright nas 4 direções de arte (`heritage`, `street-dark`, `grooming-minimal`, `industrial-craft`) em `360×800`, `390×844` e `1440×900` (`brokenImgs: 0`, `overflowX: false`, `0px` de faixa preta, `object-position: 50% 15%`, `aspect-ratio: 4/5`), aprovado nas suítes principais (`smoke`, `security`, `seo-engine`, `barbearia-v3-hybrid`, `emil-v3-polish`, `art-direction`), `87/87` arquivos protegidos intactos (`Diffs: 0`) e container `site-denny-agent` reconstruído (`healthy`, `allowRealSend: false`).
+- **Causa raiz corrigida (`templates/barbearia-padrao/styles.css`):** `.b-team-media` usava `aspect-ratio: 3 / 4` com fundo `var(--surface-dark)`, enquanto `.b-team-media img` limitava `max-height: 340px`, criando faixa escura abaixo da foto no mobile (`360px–430px`).
+- **Ajuste aplicado:** `.b-team-media` e `.b-team-solo .b-team-media` padronizados com `aspect-ratio: 4 / 5` (mantendo `max-height: 360px` apenas em `@media (min-width: 768px)`), `.b-team-media picture` com `width: 100%; height: 100%; display: block;` e `.b-team-media img` com `width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 15%;`.
+
+## 79. Diagnóstico e Correção da Geração de QR Code Baileys (concluída em 2026-12-15)
+Status: ✅ implementado em `automation/src/whatsapp-provider.mjs`, `automation/src/server.mjs` e `automation/dashboard/index.html`, aprovado nas suítes principais (`smoke`, `security`, `seo-engine`, `barbearia-v3-hybrid`), `87/87` arquivos protegidos intactos (`Diffs: 0`) e container `site-denny-agent` reconstruído (`healthy`).
+- **Correções (`automation/src/whatsapp-provider.mjs`):**
+  - Timeout de `4s` em `fetchLatestBaileysVersion()` com fallback seguro (`[2, 3000, 1023223821]`) para impedir travamento antes de `makeWASocket()`.
+  - Logs explícitos no ciclo do Baileys (`[baileys] connecting...`, `[baileys] qr ready`, `[baileys] connected (...)`, `[baileys] disconnected: ...`, `[baileys] connect error: ...`) e notificação de `_qrWaiters` também em erros/fechamento.
+  - Confirmado que `allowRealSend=false` bloqueia exclusivamente `sendText()`, mantendo conexão, pareamento QR e `verifyWhatsAppAccount()` operacionais.
+- **API & Modal (`automation/src/server.mjs`, `automation/dashboard/index.html`):**
+  - `GET /api/whatsapp/qr` passou a retornar `message` claro conforme o estado.
+  - Handler `#btn-qr` no dashboard agora aplica `try/catch` + `AbortSignal.timeout(15000)` no `/api/whatsapp/connect`, exibe erros de autenticação/rede/timeout no modal e encerra o polling após `15s` caso não haja QR nem conexão aberta.
+
+## 80. Fluxo de Envio Real WhatsApp, Modo Seguro & Reenvio Manual (concluída em 2026-12-15)
+Status: ✅ implementado em `automation/src/db.mjs`, `automation/src/negotiator.mjs`, `automation/src/server.mjs` e `automation/dashboard/index.html`, validado via `whatsapp-safe-send.test.mjs` + suítes principais (`smoke` `35/35`, `security`, `seo-engine`, `barbearia-v3-hybrid` `19/19`), `87/87` arquivos protegidos intactos (`Diffs: 0`) e container `site-denny-agent` reconstruído (`healthy`, `allowRealSend: false` no boot).
+- **Persistência & Diferenciação (`automation/src/db.mjs`, `automation/src/negotiator.mjs`):**
+  - Coluna idempotente `messages.simulated` (`INTEGER NOT NULL DEFAULT 0`), `resetSimulatedOutreachForLead()` e retorno explícito `simulated: true/false` em `startLeadOutreach()` e `sendManualMessage()`.
+  - Com `provider.mode === "baileys"` e `allowRealSend === true`, exige `health.state === "open"` antes de disparar `sendText()`, retornando **409 `whatsapp_not_connected`** sem gravar mensagem falsa no histórico.
+- **Rotas & Painel (`automation/src/server.mjs`, `automation/dashboard/index.html`):**
+  - `POST /api/config/safe-mode` alterna `allowRealSend` em memória na sessão ativa (mantendo `ALLOW_REAL_WHATSAPP_SEND=false` como padrão no boot); `POST /api/leads/:id/reset-outreach` limpa mensagens simuladas e retorna o lead para `site_pronto` preservando proposta e demo.
+  - Dashboard exibe badge **`[SIMULADO • MODO SEGURO]`** nas mensagens simuladas, botão de alternância **`Modo Seguro (Simulação)` / `Modo Real (WhatsApp Ativo)`** com `confirm()`, bloqueio anti-duplo-clique (`"Enviando..."`) em `#btn-outreach` / `#manual-form` e botão **`Resetar Contato / Reenviar`**, preservando os `119` IDs HTML únicos.
+
+## 81. Trava Anti-Saudação Automática do WhatsApp Business (concluída em 2026-12-15)
+Status: ✅ implementado em `automation/src/negotiator.mjs` e `automation/dashboard/index.html`, aprovado em `whatsapp-safe-send.test.mjs` (`2/2`) e suítes principais (`smoke` `35/35`, `security`, `seo-engine`, `barbearia-v3-hybrid` `19/19`), `87/87` arquivos protegidos intactos (`Diffs: 0`) e container `site-denny-agent` reconstruído (`healthy`).
+- **Cooldown pós-outreach (15s) (`handleIncomingMessage` em `negotiator.mjs`):** mensagens recebidas em menos de `15000ms` após `lead.last_outbound_at` no provider `baileys` são registradas no histórico sem acionar o Gemini e sem mudar o estágio para `em_negociacao` (`reason: "post_outreach_cooldown"`).
+- **Filtro heurístico de auto-reply (`isWhatsAppBusinessAutoReply`):** detecta saudações/ausências automáticas (`agradece seu contato`, `atendemos por ordem de chegada`, `em breve responderemos`, `já vamos te atender`, `mensagem automática`, `horário de atendimento`, etc.) na primeira interação pós-outreach, grava com `author: "Auto-resposta WhatsApp Business"` e aguarda mensagem humana real antes de disparar o Gemini ou informar `R$ 297`.
+- **Dashboard (`automation/dashboard/index.html`):** exibe o badge **`Auto-resposta WhatsApp Business`** nos balões correspondentes.

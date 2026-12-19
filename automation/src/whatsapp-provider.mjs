@@ -170,14 +170,19 @@ export class BaileysWhatsAppProvider {
         }
         this.state = "connecting";
         this.lastError = null;
+        console.log("[baileys] connecting...");
         fs.mkdirSync(this.authDir, { recursive: true });
 
         const { state, saveCreds } = await useMultiFileAuthState(this.authDir);
         let version;
         try {
-          const latest = await fetchLatestBaileysVersion();
-          version = latest?.version;
-        } catch {
+          const latest = await Promise.race([
+            fetchLatestBaileysVersion(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("fetchLatestBaileysVersion timeout")), 4000)),
+          ]);
+          version = latest?.version || [2, 3000, 1023223821];
+        } catch (verErr) {
+          console.warn("[baileys] version fetch fallback:", verErr?.message || "timeout");
           version = [2, 3000, 1023223821];
         }
 
@@ -200,9 +205,12 @@ export class BaileysWhatsAppProvider {
             try {
               this.latestQrDataUrl = await QRCode.toDataURL(qr, { width: 280, margin: 2 });
               this.state = "qr_ready";
+              console.log("[baileys] qr ready");
               this._notifyQrWaiters();
             } catch (err) {
               this.lastError = err.message;
+              console.error("[baileys] qr encode error:", err.message);
+              this._notifyQrWaiters();
             }
           }
 
@@ -211,11 +219,13 @@ export class BaileysWhatsAppProvider {
             this.latestQrDataUrl = null;
             this.connectedUser = sock.user?.id || null;
             this.lastError = null;
+            console.log(`[baileys] connected (${this.connectedUser || "session"})`);
             this._notifyQrWaiters();
           } else if (connection === "close") {
             const statusCode = lastDisconnect?.error?.output?.statusCode;
             const errMsg = lastDisconnect?.error?.message || "";
             this.sock = null;
+            console.warn(`[baileys] disconnected: code=${statusCode ?? "unknown"} msg=${errMsg || "closed"}`);
 
             if (statusCode === DisconnectReason.loggedOut) {
               this.state = "logged_out";
@@ -226,6 +236,7 @@ export class BaileysWhatsAppProvider {
             } else {
               this.state = "reconnecting";
               this.lastError = errMsg || null;
+              this._notifyQrWaiters();
               this._reconnectTimer = setTimeout(() => {
                 this._reconnectTimer = null;
                 this.connect().catch(() => {});
@@ -253,6 +264,7 @@ export class BaileysWhatsAppProvider {
       } catch (err) {
         this.state = "disconnected";
         this.lastError = err.message;
+        console.error("[baileys] connect error:", err.message);
         this._notifyQrWaiters();
         return { ok: false, state: this.state, error: err.message };
       } finally {
@@ -288,6 +300,7 @@ export class BaileysWhatsAppProvider {
       state: this.state,
       base64: this.latestQrDataUrl,
       connectedUser: this.connectedUser,
+      lastError: this.lastError,
       message:
         this.state === "open"
           ? `WhatsApp já conectado (${this.connectedUser || "sessão ativa"}).`

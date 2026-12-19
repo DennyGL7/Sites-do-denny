@@ -761,7 +761,8 @@ test("gallery horizontal carousel structure, object-fit cover framing CSS, and J
   assert.ok(css.includes("flex: 0 0 clamp(200px, 22vw, 250px);"));
   assert.ok(!css.includes(".b-gallery-lookbook .b-gallery-item:first-child"));
   assert.match(css, /\.b-gallery-item img\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5;[^}]*object-fit:\s*cover;[^}]*object-position:\s*center 20%;/s);
-  assert.match(css, /\.b-team-media img\s*\{[^}]*aspect-ratio:\s*3\s*\/\s*4;[^}]*object-fit:\s*cover;[^}]*object-position:\s*center 15%;/s);
+  assert.match(css, /\.b-team-media\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5;/s);
+  assert.match(css, /\.b-team-media img\s*\{[^}]*width:\s*100%;[^}]*height:\s*100%;[^}]*object-fit:\s*cover;[^}]*object-position:\s*center 15%;/s);
   assert.match(css, /#b-products-grid \.b-product-media\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1;[^}]*max-height:\s*170px;[^}]*border-radius:\s*14px;[^}]*background:\s*#f3f4f6;/s);
 
   const js = fs.readFileSync(path.join(WORKSPACE_ROOT, "templates", "barbearia-padrao", "script.js"), "utf8");

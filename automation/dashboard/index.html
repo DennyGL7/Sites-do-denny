@@ -1173,6 +1173,7 @@
               <button type="button" class="btn btn-sm btn-success" id="btn-mode-safe" title="Agentes 1-3 rodam sozinhos; 1º disparo aguarda seu clique; Agente 4 responde automaticamente.">Modo Seguro</button>
               <button type="button" class="btn btn-sm" id="btn-mode-auto" title="Dispara o 1º contato automaticamente a cada 45s-90s entre 09h e 18h.">Piloto Automático Total</button>
             </div>
+            <button type="button" class="btn btn-sm" data-whatsapp-safe-toggle="true" title="Alterna entre Modo Seguro (simulação) e Modo Real (envio individual no WhatsApp conectado).">Modo Seguro (Simulação)</button>
             <button type="button" class="btn btn-sm" id="btn-pipeline-tick">Rodar Ciclo</button>
             <button type="button" class="btn btn-sm btn-danger" id="btn-global-pause">Pausar Automação</button>
             <div class="header-utils">
@@ -1926,6 +1927,9 @@
               <button type="button" class="btn btn-primary" id="btn-outreach" style="width:100%; justify-content:center;">
                 Enviar 1º Contato (WhatsApp)
               </button>
+              <button type="button" class="btn btn-sm" data-lead-reset-outreach="true" style="width:100%; justify-content:center;" title="Remove mensagens simuladas e retorna o lead para site_pronto para reenvio real.">
+                Resetar Contato / Reenviar
+              </button>
             </div>
 
             <div class="panel-head" style="border-top:1px solid var(--border);">
@@ -2312,6 +2316,12 @@
       $("pill-prospect-cap").textContent = `Prospecção hoje: ${s.prospectedToday}/${s.dailyProspectLimit}`;
 
       const opMode = s.operationMode || "modo_seguro";
+      const safeSendBtn = document.querySelector('[data-whatsapp-safe-toggle="true"]');
+      if (safeSendBtn) {
+        const realActive = Boolean(s.provider?.allowRealSend);
+        safeSendBtn.textContent = realActive ? "Modo Real (WhatsApp Ativo)" : "Modo Seguro (Simulação)";
+        safeSendBtn.className = realActive ? "btn btn-sm btn-success" : "btn btn-sm";
+      }
       const safeBtn = $("btn-mode-safe");
       const autoBtn = $("btn-mode-auto");
       if (opMode === "piloto_automatico") {
@@ -2696,7 +2706,25 @@
       for (const m of messages) {
         const bubble = document.createElement("div");
         bubble.className = `msg ${m.direction === "out" ? "out" : "in"}`;
-        bubble.textContent = m.body;
+        const isSimulated = Boolean(
+          m.simulated === 1 ||
+            m.simulated === true ||
+            /^(?:guarded-sim-|mock-)/i.test(String(m.provider_msg_id || ""))
+        );
+        if (isSimulated) {
+          const simBadge = document.createElement("div");
+          simBadge.style.cssText = "display:inline-block; font-size:10px; font-weight:700; letter-spacing:0.03em; padding:2px 6px; border-radius:4px; background:rgba(245, 158, 11, 0.2); color:#B45309; margin-bottom:4px;";
+          simBadge.textContent = "[SIMULADO • MODO SEGURO]";
+          bubble.appendChild(simBadge);
+        } else if (m.direction === "in" && m.author === "Auto-resposta WhatsApp Business") {
+          const autoBadge = document.createElement("div");
+          autoBadge.style.cssText = "display:inline-block; font-size:10px; font-weight:700; letter-spacing:0.03em; padding:2px 6px; border-radius:4px; background:rgba(100, 116, 139, 0.16); color:#475569; margin-bottom:4px;";
+          autoBadge.textContent = "Auto-resposta WhatsApp Business";
+          bubble.appendChild(autoBadge);
+        }
+        const bodyEl = document.createElement("div");
+        bodyEl.textContent = m.body;
+        bubble.appendChild(bodyEl);
 
         const ts = document.createElement("span");
         ts.className = "msg-time";
@@ -4610,15 +4638,71 @@
 
     $("btn-outreach").addEventListener("click", async () => {
       if (!state.selectedId) return;
-      const force = $("chk-force-hours").checked && state.status?.provider?.mode === "mock";
-      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/outreach`, {
+      const btn = $("btn-outreach");
+      const prevLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Enviando...";
+      try {
+        const force = $("chk-force-hours").checked && state.status?.provider?.mode === "mock";
+        const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/outreach`, {
+          method: "POST",
+          body: JSON.stringify({ force }),
+        });
+        if (res.ok) {
+          setNotice(
+            res.simulated
+              ? res.message || "Simulação registrada (Modo Seguro ativo — nenhuma mensagem real foi enviada ao WhatsApp)."
+              : res.message || "Contato real enviado via WhatsApp com sucesso."
+          );
+        } else {
+          setNotice(`Bloqueado: ${res.message || res.error}`);
+        }
+        await refreshAll();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevLabel;
+      }
+    });
+
+    document.querySelector('[data-lead-reset-outreach="true"]')?.addEventListener("click", async () => {
+      if (!state.selectedId) return;
+      const btn = document.querySelector('[data-lead-reset-outreach="true"]');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/reset-outreach`, {
+          method: "POST",
+          body: "{}",
+        });
+        if (res.ok) {
+          setNotice(`Simulação limpa (${res.removedCount || 0} mensagem(ns) removida(s)). Lead pronto para reenvio.`);
+        } else {
+          setNotice(`Erro ao resetar contato: ${res.message || res.error}`);
+        }
+        await refreshAll();
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    document.querySelector('[data-whatsapp-safe-toggle="true"]')?.addEventListener("click", async () => {
+      const currentReal = Boolean(state.status?.provider?.allowRealSend);
+      const nextReal = !currentReal;
+      if (
+        nextReal &&
+        !window.confirm(
+          "ATENÇÃO: Ativar o Modo Real liberará o envio REAL de mensagens no WhatsApp conectado ao clicar em 'Enviar 1º Contato (WhatsApp)' ou 'Enviar'. Deseja continuar?"
+        )
+      ) {
+        return;
+      }
+      const res = await api("/api/config/safe-mode", {
         method: "POST",
-        body: JSON.stringify({ force }),
+        body: JSON.stringify({ allowRealSend: nextReal }),
       });
       if (res.ok) {
-        setNotice("Contato enviado com sucesso.");
+        setNotice(res.message || (res.allowRealSend ? "Modo Real ativado." : "Modo Seguro ativado."));
       } else {
-        setNotice(`Bloqueado: ${res.message || res.error}`);
+        setNotice(`Erro ao alternar modo: ${res.message || res.error}`);
       }
       await refreshAll();
     });
@@ -4639,19 +4723,35 @@
       e.preventDefault();
       if (!state.selectedId) return;
       const input = $("manual-input");
+      const submitBtn = $("manual-form").querySelector('button[type="submit"]');
       const text = input.value.trim();
       if (!text) return;
-      input.value = "";
-      const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/manual-reply`, {
-        method: "POST",
-        body: JSON.stringify({ text }),
-      });
-      if (res.ok) {
-        setNotice("Mensagem manual enviada e IA pausada para este contato.");
-      } else {
-        setNotice(`Erro: ${res.error}`);
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Enviando...";
       }
-      await refreshAll();
+      try {
+        const res = await api(`/api/leads/${encodeURIComponent(state.selectedId)}/manual-reply`, {
+          method: "POST",
+          body: JSON.stringify({ text }),
+        });
+        if (res.ok) {
+          input.value = "";
+          setNotice(
+            res.simulated
+              ? res.message || "Simulação registrada (Modo Seguro ativo — nenhuma mensagem real foi enviada ao WhatsApp)."
+              : "Mensagem manual enviada via WhatsApp e IA pausada para este contato."
+          );
+        } else {
+          setNotice(`Bloqueado: ${res.message || res.error}`);
+        }
+        await refreshAll();
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Enviar";
+        }
+      }
     });
 
     $("sim-form").addEventListener("submit", async (e) => {
@@ -4780,18 +4880,52 @@
       $("qr-img").style.display = "none";
       $("qr-text").textContent = "Gerando QR Code no WhatsApp via Baileys...";
 
-      const res = await api("/api/whatsapp/connect", { method: "POST", body: "{}" });
+      stopQrPolling();
+      let res = null;
+      try {
+        const signal = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+          ? AbortSignal.timeout(15000)
+          : undefined;
+        res = await api("/api/whatsapp/connect", { method: "POST", body: "{}", ...(signal ? { signal } : {}) });
+      } catch (err) {
+        $("qr-text").textContent =
+          err?.name === "TimeoutError" || err?.name === "AbortError"
+            ? "Tempo limite (15s) ao gerar QR Code via Baileys. Verifique a conexão do container ou tente novamente."
+            : `Erro ao conectar no Baileys: ${err?.message || "falha de rede"}`;
+        return;
+      }
+
+      if (!res || res.ok === false) {
+        $("qr-text").textContent = res?.message || res?.error || "Falha de autenticação ou erro ao iniciar sessão WhatsApp.";
+        return;
+      }
+
       applyQrState(res?.qr);
 
-      stopQrPolling();
       if (res?.mode === "baileys" && res?.qr?.state !== "open") {
+        const startedAt = Date.now();
         qrPollTimer = setInterval(async () => {
           if (!panel.classList.contains("open")) {
             stopQrPolling();
             return;
           }
-          const poll = await api("/api/whatsapp/qr");
-          applyQrState(poll);
+          try {
+            const poll = await api("/api/whatsapp/qr");
+            if (!poll || poll.ok === false) {
+              $("qr-text").textContent = poll?.message || poll?.error || "Erro ao consultar status do QR Code.";
+              stopQrPolling();
+              return;
+            }
+            applyQrState(poll);
+            if (!poll.base64 && poll.state !== "open" && Date.now() - startedAt > 15000) {
+              $("qr-text").textContent =
+                poll.lastError || "Tempo limite (15s) aguardando QR Code do WhatsApp Web. Tente novamente ou limpe a sessão.";
+              stopQrPolling();
+            }
+          } catch (pollErr) {
+            $("qr-text").textContent = `Erro ao atualizar QR Code: ${pollErr?.message || "falha de rede"}`;
+            stopQrPolling();
+          }
         }, 3000);
       }
     });

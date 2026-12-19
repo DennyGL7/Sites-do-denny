@@ -294,6 +294,7 @@ export function initDb(dbPath) {
   `);
 
   ensureColumn(db, "messages", "author", "TEXT");
+  ensureColumn(db, "messages", "simulated", "INTEGER NOT NULL DEFAULT 0");
   ensureColumn(db, "handoffs", "resolved_at", "TEXT");
 
   // 3-layer Barbearia V3 content persistence (Layer 1: sources, Layer 2: editable/approved + history)
@@ -897,7 +898,7 @@ export function updateLeadState(db, id, patch) {
   return getLeadById(db, id);
 }
 
-export function addMessage(db, { lead_id, direction, body, provider_msg_id = null, author = null }) {
+export function addMessage(db, { lead_id, direction, body, provider_msg_id = null, author = null, simulated = 0 }) {
   if (provider_msg_id) {
     const dup = db
       .prepare("SELECT id FROM messages WHERE provider_msg_id = ? LIMIT 1")
@@ -907,25 +908,62 @@ export function addMessage(db, { lead_id, direction, body, provider_msg_id = nul
     }
   }
   const now = new Date().toISOString();
+  const simFlag = simulated ? 1 : 0;
   const info = db
     .prepare(
-      `INSERT INTO messages (lead_id, direction, body, provider_msg_id, author, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`
+      `INSERT INTO messages (lead_id, direction, body, provider_msg_id, author, simulated, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
     )
-    .run(lead_id, direction, body, provider_msg_id, author, now);
+    .run(lead_id, direction, body, provider_msg_id, author, simFlag, now);
   return { inserted: true, id: Number(info.lastInsertRowid) };
 }
 
 export function getMessages(db, leadId, limit = 50) {
   return db
     .prepare(
-      `SELECT id, lead_id, direction, body, provider_msg_id, author, created_at
+      `SELECT id, lead_id, direction, body, provider_msg_id, author, simulated, created_at
          FROM messages
         WHERE lead_id = ?
         ORDER BY id ASC
         LIMIT ?`
     )
     .all(leadId, limit);
+}
+
+export function resetSimulatedOutreachForLead(db, leadId) {
+  const lead = getLeadById(db, leadId);
+  if (!lead) return { ok: false, error: "lead_not_found" };
+
+  const delInfo = db
+    .prepare(
+      `DELETE FROM messages
+        WHERE lead_id = ?
+          AND (simulated = 1 OR provider_msg_id LIKE 'guarded-sim-%' OR provider_msg_id LIKE 'mock-%')`
+    )
+    .run(leadId);
+
+  const remainingOut = db
+    .prepare("SELECT COUNT(*) AS c FROM messages WHERE lead_id = ? AND direction = 'out'")
+    .get(leadId)?.c || 0;
+
+  let updatedLead = lead;
+  if (remainingOut === 0) {
+    updatedLead = updateLeadState(db, leadId, {
+      stage: lead.demo_url ? "site_pronto" : "qualificado",
+      outreach_count: 0,
+      followup_count: 0,
+      last_contact_at: null,
+      last_outbound_at: null,
+      bot_paused: 0,
+    });
+  }
+
+  return {
+    ok: true,
+    removedCount: Number(delInfo.changes || 0),
+    remainingOutbound: remainingOut,
+    lead: updatedLead,
+  };
 }
 
 export function createHandoff(db, { lead_id, reason, summary }) {
