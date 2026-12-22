@@ -34,3 +34,6 @@ auth_info/
 *.db
 *.db-wal
 *.db-shm
+
+# Cache temporario do Chrome (taste-skill)
+**/.taste-skill/chrome-shoot/
