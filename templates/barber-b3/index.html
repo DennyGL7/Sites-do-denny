@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Golden Blend Barbers | Jardim Botânico, Ribeirão Preto - SP</title>
+  <meta name="description" content="Golden Blend Barbers no Jardim Botânico, Ribeirão Preto - SP. Barbearia clássica de alto padrão com corte executivo, barba real na navalha e atendimento reservado.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Google Fonts: Cinzel (títulos clássicos), Cormorant Garamond (editorial) & Plus Jakarta Sans (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Schema.org JSON-LD (BarberShop - Ribeirão Preto/SP) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BarberShop",
+    "name": "Golden Blend Barbers",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Av. Wladimir Meirelles Ferreira, 1450",
+      "addressLocality": "Ribeirão Preto",
+      "addressRegion": "SP",
+      "postalCode": "14021-630",
+      "addressCountry": "BR"
+    },
+    "telephone": "+55 16 99714-5200",
+    "priceRange": "$$$",
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "20:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "18:00" }
+    ]
+  }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. TOKENS — PRETO OBSIDIANA & OURO CLÁSSICO (MODELO B3)
+       ========================================================================== */
+    :root {
+      --bg: #070708;
+      --surface: #0F0F11;
+      --surface-2: #161619;
+      --gold: #C8A252;
+      --gold-light: #DFBE73;
+      --gold-ink: #070708;
+      --gold-line: rgba(200, 162, 82, 0.34);
+      --gold-line-soft: rgba(200, 162, 82, 0.16);
+      --text: #F5F1E8;
+      --muted: #9D978C;
+      --line: rgba(245, 241, 232, 0.09);
+
+      --font-regal: 'Cinzel', Georgia, serif;
+      --font-editorial: 'Cormorant Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --container: 1180px;
+      --header-h: 78px;
+      --radius: 2px;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Botões clássicos com aresta precisa */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 28px;
+      border-radius: var(--radius);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--gold-ink);
+    }
+    .btn-gold:hover {
+      background: var(--gold-light);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--gold-line);
+      color: var(--gold);
+    }
+    .btn-outline:hover {
+      border-color: var(--gold);
+      background: rgba(200, 162, 82, 0.10);
+    }
+
+    .btn-sm {
+      padding: 9px 18px;
+      font-size: 0.7rem;
+    }
+
+    /* ==========================================================================
+       3. HEADER LUXO CLÁSSICO
+       ========================================================================== */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      z-index: 80;
+      background: rgba(7, 7, 8, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--gold-line-soft);
+      transition: background-color 0.25s ease;
+    }
+
+    .site-header.is-scrolled {
+      background: rgba(7, 7, 8, 0.94);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.05;
+    }
+
+    .brand strong {
+      font-family: var(--font-regal);
+      font-size: 1.02rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .brand span {
+      font-size: 0.6rem;
+      letter-spacing: 0.34em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .header-nav {
+      display: none;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .header-nav a {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(245, 241, 232, 0.74);
+      padding-bottom: 4px;
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .header-nav a:hover {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .menu-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius);
+      border: 1px solid var(--gold-line);
+      background: transparent;
+      display: grid;
+      place-items: center;
+    }
+    .menu-toggle svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--gold);
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    /* Drawer Mobile */
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: var(--bg);
+      padding: 26px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+    .mobile-drawer.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .drawer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .drawer-nav a {
+      font-family: var(--font-regal);
+      font-size: 1.6rem;
+      letter-spacing: 0.08em;
+      border-bottom: 1px solid var(--gold-line-soft);
+      padding-bottom: 12px;
+    }
+
+    /* ==========================================================================
+       4. HERO 100% CENTRALIZADA (ASSINATURA GOLDEN BLEND)
+       ========================================================================== */
+    .hero {
+      position: relative;
+      min-height: max(88svh, 600px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: calc(var(--header-h) + 56px) 24px 80px;
+      overflow: hidden;
+      border-bottom: 1px solid var(--gold-line-soft);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 40%;
+      filter: brightness(0.46) contrast(1.08) sepia(0.18);
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background:
+        radial-gradient(circle at center, rgba(7, 7, 8, 0.26) 0%, rgba(7, 7, 8, 0.84) 100%),
+        linear-gradient(180deg, rgba(7, 7, 8, 0.65) 0%, transparent 28%, #070708 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .hero-crest-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.7rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+    }
+
+    .hero-crest-line::before,
+    .hero-crest-line::after {
+      content: '';
+      width: 28px;
+      height: 1px;
+      background: var(--gold-line);
+    }
+
+    .hero-title {
+      font-family: var(--font-regal);
+      font-weight: 400;
+      font-size: clamp(2.25rem, 5.4vw, 4.15rem);
+      line-height: 1.14;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-editorial);
+      font-size: clamp(1.18rem, 2.2vw, 1.45rem);
+      color: #DDD6C8;
+      max-width: 50ch;
+      margin: 0 auto 34px;
+      line-height: 1.5;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #807B72;
+    }
+    .status-dot.is-open {
+      background: #4ADE80;
+    }
+
+    /* ==========================================================================
+       5. BLOCO EDITORIAL DIVIDIDO ("O LOUNGE")
+       ========================================================================== */
+    .lounge-section {
+      padding: 92px 0 80px;
+      background: var(--bg);
+    }
+
+    .lounge-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .ornament-drops {
+      display: inline-flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      color: var(--gold);
+    }
+    .ornament-drops svg {
+      width: 12px;
+      height: 16px;
+      fill: var(--gold);
+    }
+
+    .section-title {
+      font-family: var(--font-regal);
+      font-weight: 400;
+      font-size: clamp(1.85rem, 3.5vw, 2.65rem);
+      line-height: 1.2;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .lounge-text {
+      font-family: var(--font-editorial);
+      font-size: 1.18rem;
+      color: var(--muted);
+      max-width: 48ch;
+      margin-bottom: 28px;
+      line-height: 1.65;
+    }
+
+    .lounge-media {
+      position: relative;
+      border: 1px solid var(--gold-line-soft);
+      padding: 8px;
+      background: var(--surface);
+    }
+
+    .lounge-media img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: center 30%;
+    }
+
+    /* ==========================================================================
+       6. 3 CARDS VERTICAIS P&B COM SELO CIRCULAR DOURADO
+       ========================================================================== */
+    .signatures-section {
+      padding: 20px 0 92px;
+      background: var(--bg);
+    }
+
+    .cards-trio {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 26px;
+    }
+
+    .sig-card {
+      background: var(--surface);
+      border: 1px solid var(--gold-line-soft);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .sig-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-3px);
+    }
+
+    .sig-card__media {
+      position: relative;
+      aspect-ratio: 4 / 4.2;
+      overflow: hidden;
+      background: #111;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .sig-card__media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+      filter: grayscale(100%) contrast(1.16);
+      transition: filter 0.4s ease, transform 0.45s ease;
+    }
+
+    .sig-card:hover .sig-card__media img {
+      filter: grayscale(18%) contrast(1.05);
+      transform: scale(1.04);
+    }
+
+    .sig-card__body {
+      position: relative;
+      padding: 32px 24px 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .sig-card__chevron {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--gold-ink);
+      border: 3px solid var(--surface);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .sig-card:hover .sig-card__chevron {
+      background: var(--gold-light);
+      transform: translateX(-50%) scale(1.06);
+    }
+
+    .sig-card__title {
+      font-family: var(--font-regal);
+      font-size: 1.18rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .sig-card__desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .sig-card__foot {
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+    }
+
+    .sig-card__price {
+      font-family: var(--font-regal);
+      font-size: 1.05rem;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+    }
+
+    .sig-card__book {
+      background: none;
+      border: none;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .sig-card__book:hover {
+      color: var(--gold);
+    }
+
+    /* Tabela Complementar Discreta (Expansível) */
+    .extra-menu-wrap {
+      margin-top: 40px;
+      text-align: center;
+    }
+
+    .extra-menu-panel {
+      display: none;
+      margin-top: 26px;
+      text-align: left;
+      border: 1px solid var(--gold-line-soft);
+      background: var(--surface);
+      padding: 26px 28px;
+    }
+    .extra-menu-panel.is-open {
+      display: block;
+    }
+
+    .extra-menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px 40px;
+    }
+
+    .extra-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .extra-row strong {
+      font-family: var(--font-regal);
+      font-size: 0.92rem;
+      letter-spacing: 0.05em;
+      display: block;
+    }
+    .extra-row span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .extra-row__right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .extra-price {
+      font-family: var(--font-regal);
+      color: var(--gold);
+      font-size: 0.96rem;
+    }
+
+    /* ==========================================================================
+       7. PLACAS ORNAMENTADAS DE DEPOIMENTOS (DUPLA MOLDURA DOURADA)
+       ========================================================================== */
+    .plaques-section {
+      padding: 16px 0 96px;
+      background: var(--bg);
+    }
+
+    .plaques-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    .ornate-plaque {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--gold-line);
+      padding: 44px 30px 38px;
+      text-align: center;
+    }
+
+    /* Moldura interna fina simulando cantos clássicos */
+    .ornate-plaque::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid var(--gold-line-soft);
+      pointer-events: none;
+    }
+
+    .plaque-icon {
+      width: 28px;
+      height: 28px;
+      margin: 0 auto 20px;
+      stroke: var(--gold);
+      stroke-width: 1.3;
+      fill: none;
+    }
+
+    .plaque-quote {
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-size: 1.32rem;
+      line-height: 1.55;
+      color: var(--text);
+      max-width: 44ch;
+      margin: 0 auto 18px;
+    }
+
+    .plaque-author {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    /* ==========================================================================
+       8. CONCIERGE & RODAPÉ LUXUOSO (RIBEIRÃO PRETO - SP)
+       ========================================================================== */
+    .site-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--gold-line);
+      padding: 64px 0 32px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding-bottom: 44px;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+
+    .crest-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .crest-badge {
+      width: 54px;
+      height: 54px;
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-regal);
+      font-size: 1.15rem;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+    }
+
+    .concierge-box {
+      text-align: left;
+    }
+
+    .concierge-title {
+      font-family: var(--font-regal);
+      font-size: 1rem;
+      letter-spacing: 0.12em;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .concierge-title span {
+      color: var(--gold);
+    }
+
+    .concierge-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .concierge-select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--gold-line);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .hours-compact {
+      list-style: none;
+      margin-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .hours-row.is-today {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .today-tag {
+      color: var(--gold);
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-left: 6px;
+    }
+
+    .footer-bottom {
+      padding-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       9. MODAL CENTRAL DE RESERVA CONCIERGE (<dialog>)
+       ========================================================================== */
+    dialog.concierge-modal {
+      margin: auto;
+      width: calc(100% - 28px);
+      max-width: 540px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--gold);
+      outline: 1px solid var(--gold-line-soft);
+      outline-offset: -7px;
+      padding: 32px 26px;
+    }
+
+    dialog.concierge-modal::backdrop {
+      background: rgba(3, 3, 4, 0.84);
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--gold-line-soft);
+    }
+
+    .modal-head h3 {
+      font-family: var(--font-regal);
+      font-size: 1.4rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--gold-line);
+      background: transparent;
+      color: var(--gold);
+      font-size: 1.15rem;
+    }
+
+    .modal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .m-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--gold-line-soft);
+      padding: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .mode-btn.is-active {
+      background: var(--gold);
+      color: var(--gold-ink);
+    }
+
+    .barber-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .chip-btn {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 9px 6px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+    .chip-btn:hover:not(:disabled) {
+      border-color: var(--gold-line);
+      color: var(--text);
+    }
+    .chip-btn.is-selected {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--gold-ink);
+      font-weight: 600;
+    }
+    .chip-btn:disabled {
+      opacity: 0.4;
+      border-style: dashed;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    .dates-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .modal-total-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-top: 14px;
+      border-top: 1px solid var(--gold-line-soft);
+    }
+    .modal-total-bar strong {
+      font-family: var(--font-regal);
+      font-size: 1.45rem;
+      color: var(--gold);
+    }
+
+    .modal-error {
+      font-size: 0.76rem;
+      color: #F87171;
+      min-height: 1.15em;
+    }
+
+    .modal-confirmed {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-confirmed.is-visible {
+      display: flex;
+    }
+
+    .wa-box {
+      background: var(--bg);
+      border: 1px solid var(--gold-line-soft);
+      padding: 14px;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVIDADE (TABLET & DESKTOP)
+       ========================================================================== */
+    @media (min-width: 768px) {
+      .header-nav {
+        display: flex;
+      }
+      .menu-toggle {
+        display: none;
+      }
+      .lounge-grid {
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: 60px;
+      }
+      .cards-trio {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .extra-menu-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .plaques-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .footer-grid {
+        grid-template-columns: 0.9fr 1.2fr 1fr;
+      }
+      .concierge-bar {
+        flex-direction: row;
+      }
+      .footer-bottom {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. HEADER LUXO CLÁSSICO -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand" aria-label="Golden Blend Barbers">
+        <strong>Golden Blend</strong>
+        <span>Barbers · SP</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Navegação principal">
+        <a href="#inicio">Início</a>
+        <a href="#lounge">O Lounge</a>
+        <a href="#assinaturas">Assinaturas</a>
+        <a href="#depoimentos">Depoimentos</a>
+        <a href="#contato">Contato</a>
+      </nav>
+
+      <div class="header-right">
+        <button type="button" class="btn btn-outline btn-sm" data-open-modal>Reservar</button>
+        <button type="button" class="menu-toggle" id="mob-open" aria-label="Abrir menu">
+          <svg viewBox="0 0 24 24"><line x1="5" y1="8" x2="19" y2="8"></line><line x1="5" y1="16" x2="19" y2="16"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE DRAWER -->
+  <div class="mobile-drawer" id="mob-drawer" aria-hidden="true">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div class="brand"><strong>Golden Blend</strong><span>Barbers</span></div>
+      <button type="button" class="modal-close" id="mob-close" aria-label="Fechar">&times;</button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="#inicio" data-mob-link>Início</a>
+      <a href="#lounge" data-mob-link>O Lounge</a>
+      <a href="#assinaturas" data-mob-link>Assinaturas</a>
+      <a href="#depoimentos" data-mob-link>Depoimentos</a>
+      <a href="#contato" data-mob-link>Contato</a>
+    </nav>
+    <button type="button" class="btn btn-gold" style="width: 100%;" data-open-modal data-mob-link>Reservar Atendimento</button>
+  </div>
+
+  <main id="inicio">
+    <!-- 2. HERO 100% CENTRALIZADA -->
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <img
+          src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1600&q=85"
+          alt="Lounge clássico da Golden Blend Barbers no Jardim Botânico, Ribeirão Preto"
+          fetchpriority="high"
+          onerror="this.onerror=null;this.src='https://placehold.co/1600x900/0F0F11/C8A252?text=Golden+Blend+Barbers';"
+        >
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="hero-content">
+        <span class="hero-crest-line">Jardim Botânico &bull; Ribeirão Preto, SP</span>
+        <h1 class="hero-title">Grooming Refinado Para Cavalheiros Modernos</h1>
+        <p class="hero-subtitle">
+          Serviços clássicos de barbearia em uma atmosfera silenciosa, construída em torno da precisão na lâmina, sofisticação e pontualidade.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-gold" data-open-modal>Reservar Atendimento</button>
+          <span class="hero-status">
+            <span class="status-dot" id="live-dot" aria-hidden="true"></span>
+            <span id="live-text">Verificando horário em Ribeirão Preto...</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BLOCO EDITORIAL DIVIDIDO ("O LOUNGE") -->
+    <section class="lounge-section" id="lounge">
+      <div class="container lounge-grid">
+        <div>
+          <div class="ornament-drops" aria-hidden="true">
+            <svg viewBox="0 0 12 16"><path d="M6 1C6 1 1 7.2 1 10.5C1 13.3 3.2 15 6 15C8.8 15 11 13.3 11 10.5C11 7.2 6 1 6 1Z"/></svg>
+            <svg viewBox="0 0 12 16"><path d="M6 1C6 1 1 7.2 1 10.5C1 13.3 3.2 15 6 15C8.8 15 11 13.3 11 10.5C11 7.2 6 1 6 1Z"/></svg>
+            <svg viewBox="0 0 12 16"><path d="M6 1C6 1 1 7.2 1 10.5C1 13.3 3.2 15 6 15C8.8 15 11 13.3 11 10.5C11 7.2 6 1 6 1Z"/></svg>
+          </div>
+          <h2 class="section-title">Tradição Clássica,<br>Acabamento Impecável</h2>
+          <p class="lounge-text">
+            Na Av. Wladimir Meirelles, cada cadeira opera com agenda individual. Navalha de precisão, toalha quente com óleos botânicos e uma seleção curada de cafés especiais e destilados para desacelerar no meio do dia.
+          </p>
+          <a href="#assinaturas" class="btn btn-gold btn-sm">Explorar Assinaturas</a>
+        </div>
+
+        <div class="lounge-media">
+          <img
+            src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=1000&q=85"
+            alt="Barbeiro mestre preparando o acabamento na navalha na Golden Blend em Ribeirão Preto"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/960x600/0F0F11/C8A252?text=Oficio+na+Navalha';"
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. OS 3 CARDS VERTICAIS P&B (ASSINATURAS DA CASA) -->
+    <section class="signatures-section" id="assinaturas">
+      <div class="container">
+        <div class="cards-trio" id="signature-cards">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <div class="extra-menu-wrap">
+          <button type="button" class="btn btn-outline btn-sm" id="toggle-extra-btn" aria-expanded="false">
+            Ver Tabela Completa de Serviços
+          </button>
+
+          <div class="extra-menu-panel" id="extra-menu-panel">
+            <div class="extra-menu-grid" id="extra-menu-grid">
+              <!-- Serviços complementares via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PLACAS ORNAMENTADAS DE DEPOIMENTOS -->
+    <section class="plaques-section" id="depoimentos" aria-label="Depoimentos de membros">
+      <div class="container">
+        <div class="plaques-grid">
+          <article class="ornate-plaque">
+            <svg class="plaque-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="6" cy="6" r="2.5"></circle>
+              <circle cx="6" cy="18" r="2.5"></circle>
+              <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+              <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+            </svg>
+            <p class="plaque-quote">
+              “Ambiente silencioso, pontualidade britânica e o único lugar em Ribeirão onde o corte na tesoura mantém o caimento perfeito por quatro semanas.”
+            </p>
+            <p class="plaque-author">Henrique Vasconcelos &bull; Jardim Botânico</p>
+            <button type="button" class="btn btn-gold btn-sm" data-open-modal="executivo">Agendar Experiência</button>
+          </article>
+
+          <article class="ornate-plaque">
+            <svg class="plaque-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 19L19 5"></path>
+              <path d="M14 5h5v5"></path>
+              <path d="M4 14l6 6"></path>
+            </svg>
+            <p class="plaque-quote">
+              “A Barba Real com toalha quente e óleos essenciais é outro nível. Saio pronto para reunião sem um único sinal de irritação na pele.”
+            </p>
+            <p class="plaque-author">Eduardo Nogueira &bull; Fiúsa, Ribeirão Preto</p>
+            <button type="button" class="btn btn-gold btn-sm" data-open-modal="barba-real">Reservar Barba Real</button>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 6. CONCIERGE & RODAPÉ LUXUOSO -->
+  <footer class="site-footer" id="contato">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Coluna 1: Brasão -->
+        <div class="crest-box">
+          <div class="crest-badge">GB</div>
+          <div class="brand">
+            <strong>Golden Blend</strong>
+            <span>Barbers · Est. 2019</span>
+          </div>
+          <p style="font-size: 0.82rem; color: var(--muted); max-width: 28ch;">
+            Av. Wladimir Meirelles Ferreira, 1450<br>
+            Jardim Botânico · Ribeirão Preto, SP<br>
+            WhatsApp: (16) 99714-5200
+          </p>
+        </div>
+
+        <!-- Coluna 2: Concierge Rápido -->
+        <div class="concierge-box">
+          <h3 class="concierge-title">Reserva <span>Concierge</span></h3>
+          <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 14px;">
+            Escolha seu serviço abaixo e abra a agenda em tempo real para travar seu horário com nossos barbeiros mestres.
+          </p>
+          <div class="concierge-bar">
+            <select id="footer-service-select" class="concierge-select" aria-label="Escolher serviço rápido"></select>
+            <button type="button" class="btn btn-gold btn-sm" id="footer-book-btn">Consultar Horários</button>
+          </div>
+          <div style="display: flex; gap: 16px; font-size: 0.78rem; color: var(--muted);">
+            <a href="https://www.google.com/maps/search/?api=1&query=Av.+Wladimir+Meirelles+Ferreira+1450+Ribeirao+Preto+SP" target="_blank" rel="noopener noreferrer" style="color: var(--gold);">Ver no Google Maps &rarr;</a>
+            <button type="button" id="copy-addr-btn" style="background:none;border:none;color:var(--muted);text-decoration:underline;font-size:0.78rem;">Copiar Endereço</button>
+          </div>
+        </div>
+
+        <!-- Coluna 3: Horários -->
+        <div>
+          <h3 class="concierge-title">Horários <span>SP</span></h3>
+          <ul class="hours-compact" id="hours-list"></ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Golden Blend Barbers &bull; Ribeirão Preto, SP.</span>
+        <span>Atendimento exclusivo com hora marcada</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MODAL CENTRAL DE RESERVA CONCIERGE (<dialog>)
+       ======================================================================== -->
+  <dialog class="concierge-modal" id="concierge-modal" aria-labelledby="modal-heading">
+    <div class="modal-head">
+      <div>
+        <span style="font-size: 0.66rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted);">GOLDEN BLEND CONCIERGE</span>
+        <h3 id="modal-heading">RESERVAR ATENDIMENTO</h3>
+      </div>
+      <button type="button" class="modal-close" id="modal-close" aria-label="Fechar">&times;</button>
+    </div>
+
+    <!-- Formulário -->
+    <div class="modal-form" id="modal-form">
+      <div class="mode-switch" role="group" aria-label="Sistema de agenda">
+        <button type="button" class="mode-btn is-active" data-mode="micro">Micro-Agenda Própria</button>
+        <button type="button" class="mode-btn" data-mode="appbarber">Link AppBarber</button>
+      </div>
+
+      <div>
+        <label class="m-label" for="modal-service-select">1. Serviço</label>
+        <select id="modal-service-select" class="concierge-select"></select>
+      </div>
+
+      <div>
+        <span class="m-label">2. Barbeiro Mestre</span>
+        <div class="barber-row" id="modal-barbers"></div>
+      </div>
+
+      <div>
+        <span class="m-label">3. Data</span>
+        <div class="dates-row" id="modal-dates"></div>
+      </div>
+
+      <div>
+        <div class="m-label">
+          <span>4. Horário Disponível</span>
+          <button type="button" id="reset-locks-btn" style="background:none;border:none;color:var(--muted);font-size:0.68rem;letter-spacing:0;text-transform:none;text-decoration:underline;">Resetar teste</button>
+        </div>
+        <div class="slots-grid" id="modal-slots"></div>
+      </div>
+
+      <div class="modal-total-bar">
+        <span style="font-size: 0.82rem; color: var(--muted);" id="modal-duration-line">45 min</span>
+        <strong id="modal-price-line">R$ 85</strong>
+      </div>
+
+      <p class="modal-error" id="modal-error" role="status"></p>
+
+      <button type="button" class="btn btn-gold" id="modal-confirm-btn" style="width: 100%;">Confirmar Reserva</button>
+    </div>
+
+    <!-- Confirmação -->
+    <div class="modal-confirmed" id="modal-confirmed">
+      <span style="font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold);" id="conf-kicker">HORÁRIO RESERVADO</span>
+      <p style="font-size: 0.85rem; color: var(--muted);" id="conf-desc"></p>
+      <div class="wa-box" id="conf-msg-box"></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" id="conf-new-btn">Nova Reserva</button>
+        <button type="button" class="btn btn-outline btn-sm" id="conf-copy-btn">Copiar Mensagem</button>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm" id="conf-wa-link">Enviar no WhatsApp</a>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. DADOS GOLDEN BLEND BARBERS (RIBEIRÃO PRETO - SP)
+         ======================================================================== */
+      const STORAGE_KEY = 'golden_blend_b3_locks_v1';
+      const WA_NUMBER = '5516997145200';
+
+      const SIGNATURES = [
+        {
+          id: 'executivo',
+          name: 'Corte Executivo',
+          price: 85,
+          duration: 45,
+          desc: 'Consultoria de visagismo, corte estruturado na tesoura fio navalha, lavagem e finalização impecável.',
+          img: 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=800&q=85'
+        },
+        {
+          id: 'barba-real',
+          name: 'Barba Real',
+          price: 65,
+          duration: 35,
+          desc: 'Ritual de barboterapia com toalha quente, óleos botânicos, espuma aquecida e lâmina de precisão.',
+          img: 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=800&q=85'
+        },
+        {
+          id: 'assinatura',
+          name: 'Estilo Assinatura',
+          price: 135,
+          duration: 75,
+          desc: 'Nosso ritual completo: Corte Executivo + Barba Real + limpeza de sobrancelha e bebida cortesia.',
+          img: 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=800&q=85'
+        }
+      ];
+
+      const EXTRA_SERVICES = [
+        { id: 'fade-clube', name: 'Skin Fade de Precisão', price: 85, duration: 45, desc: 'Transição gradual na shaver e acabamento limpo.' },
+        { id: 'camuflagem', name: 'Camuflagem de Fios Brancos', price: 75, duration: 30, desc: 'Tonalização discreta sem amônia para efeito natural.' },
+        { id: 'sobrancelha', name: 'Design Masculino de Sobrancelha', price: 35, duration: 15, desc: 'Limpeza na pinça ou navalha mantendo traços naturais.' },
+        { id: 'pai-filho', name: 'Sessão Pai & Filho', price: 145, duration: 80, desc: 'Dois cortes clássicos em sequência no lounge.' }
+      ];
+
+      const ALL_SERVICES = [...SIGNATURES, ...EXTRA_SERVICES];
+
+      const BARBERS = [
+        { id: 'arthur', name: 'Arthur Prado' },
+        { id: 'vinicius', name: 'Vinícius Neri' },
+        { id: 'renan', name: 'Renan Costa' }
+      ];
+
+      const SLOTS = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
+
+      const SCHEDULE = [
+        { day: 1, label: 'Segunda', open: null, close: null, text: 'Fechado' },
+        { day: 2, label: 'Terça',   open: 9,    close: 20,   text: '09h – 20h' },
+        { day: 3, label: 'Quarta',  open: 9,    close: 20,   text: '09h – 20h' },
+        { day: 4, label: 'Quinta',  open: 9,    close: 20,   text: '09h – 20h' },
+        { day: 5, label: 'Sexta',   open: 9,    close: 20,   text: '09h – 20h' },
+        { day: 6, label: 'Sábado',  open: 9,    close: 18,   text: '09h – 18h' },
+        { day: 0, label: 'Domingo', open: null, close: null, text: 'Fechado' }
+      ];
+
+      /* ========================================================================
+         2. UTILITÁRIOS (AMERICA/SAO_PAULO, DATAS & STORAGE)
+         ======================================================================== */
+      function getSpNow() {
+        try {
+          const now = new Date();
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Sao_Paulo',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+          }).formatToParts(now);
+          const m = {};
+          parts.forEach(p => { m[p.type] = p.value; });
+          const dMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+          return {
+            year: parseInt(m.year, 10),
+            month: parseInt(m.month, 10) - 1,
+            day: parseInt(m.day, 10),
+            weekday: dMap[m.weekday] ?? now.getDay(),
+            hour: parseInt(m.hour, 10) || 0,
+            minute: parseInt(m.minute, 10) || 0
+          };
+        } catch (e) {
+          const now = new Date();
+          return { year: now.getFullYear(), month: now.getMonth(), day: now.getDate(), weekday: now.getDay(), hour: now.getHours(), minute: now.getMinutes() };
+        }
+      }
+
+      const spNow = getSpNow();
+
+      function buildUpcomingDays() {
+        const list = [];
+        const base = new Date(spNow.year, spNow.month, spNow.day);
+        const wd = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+        let i = 0;
+        while (list.length < 8 && i < 20) {
+          const d = new Date(base);
+          d.setDate(base.getDate() + i);
+          i++;
+          if (d.getDay() === 0 || d.getDay() === 1) continue;
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          list.push({
+            key,
+            wd: wd[d.getDay()],
+            day: String(d.getDate()).padStart(2, '0'),
+            label: `${wd[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
+          });
+        }
+        return list;
+      }
+
+      const upcomingDays = buildUpcomingDays();
+      const firstKey = upcomingDays[0] ? upcomingDays[0].key : '2026-12-22';
+
+      const DEFAULT_LOCKS = [
+        `arthur|${firstKey}|10:00`,
+        `arthur|${firstKey}|15:00`,
+        `vinicius|${firstKey}|11:00`,
+        `renan|${firstKey}|16:00`
+      ];
+
+      function loadLocks() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (Array.isArray(raw)) return new Set(raw);
+        } catch (e) {}
+        return new Set(DEFAULT_LOCKS);
+      }
+
+      function saveLocks(set) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+      }
+
+      function copySafe(text, btn, label) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          btn.textContent = 'Copiado ✓';
+          setTimeout(() => { btn.textContent = label; }, 1800);
+        } catch (e) {
+          btn.textContent = 'Erro ao copiar';
+          setTimeout(() => { btn.textContent = label; }, 1800);
+        }
+      }
+
+      /* ========================================================================
+         3. ESTADO
+         ======================================================================== */
+      const state = {
+        serviceId: 'executivo',
+        barberId: 'arthur',
+        dateKey: firstKey,
+        slot: '14:00',
+        mode: 'micro',
+        locks: loadLocks()
+      };
+
+      /* ========================================================================
+         4. RENDERIZAÇÃO
+         ======================================================================== */
+      function renderLiveStatusAndHours() {
+        const today = SCHEDULE.find(s => s.day === spNow.weekday);
+        const dec = spNow.hour + spNow.minute / 60;
+        const isOpen = today && today.open !== null && dec >= today.open && dec < today.close;
+
+        document.getElementById('live-dot').classList.toggle('is-open', Boolean(isOpen));
+        document.getElementById('live-text').textContent = isOpen
+          ? `Aberto agora em Ribeirão Preto · até ${today.close}h`
+          : 'Atendimento Ter–Sex 09h–20h · Sáb 09h–18h';
+
+        document.getElementById('hours-list').innerHTML = SCHEDULE.map(row => {
+          const isToday = row.day === spNow.weekday;
+          return `
+            <li class="hours-row ${isToday ? 'is-today' : ''}">
+              <span>${row.label}${isToday ? '<span class="today-tag">Hoje</span>' : ''}</span>
+              <span>${row.text}</span>
+            </li>
+          `;
+        }).join('');
+      }
+
+      function renderSignaturesAndExtras() {
+        document.getElementById('signature-cards').innerHTML = SIGNATURES.map(s => `
+          <article class="sig-card">
+            <div class="sig-card__media">
+              <img
+                src="${s.img}"
+                alt="${s.name} na Golden Blend Barbers em Ribeirão Preto"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/700x740/161619/C8A252?text=${encodeURIComponent(s.name)}';"
+              >
+            </div>
+            <div class="sig-card__body">
+              <button type="button" class="sig-card__chevron" data-open-modal="${s.id}" aria-label="Reservar ${s.name}">&rsaquo;</button>
+              <div>
+                <h3 class="sig-card__title">${s.name}</h3>
+                <p class="sig-card__desc">${s.desc}</p>
+              </div>
+              <div class="sig-card__foot">
+                <span class="sig-card__price">R$ ${s.price} &middot; ${s.duration}m</span>
+                <button type="button" class="sig-card__book" data-open-modal="${s.id}">Reservar &rarr;</button>
+              </div>
+            </div>
+          </article>
+        `).join('');
+
+        document.getElementById('extra-menu-grid').innerHTML = EXTRA_SERVICES.map(s => `
+          <div class="extra-row">
+            <div>
+              <strong>${s.name}</strong>
+              <span>${s.desc} (${s.duration} min)</span>
+            </div>
+            <div class="extra-row__right">
+              <span class="extra-price">R$ ${s.price}</span>
+              <button type="button" class="btn btn-outline btn-sm" data-open-modal="${s.id}">Reservar</button>
+            </div>
+          </div>
+        `).join('');
+
+        const optionsHtml = ALL_SERVICES.map(s =>
+          `<option value="${s.id}">${s.name} — R$ ${s.price} (${s.duration} min)</option>`
+        ).join('');
+        document.getElementById('footer-service-select').innerHTML = optionsHtml;
+      }
+
+      function renderModalControls() {
+        const sel = document.getElementById('modal-service-select');
+        sel.innerHTML = ALL_SERVICES.map(s =>
+          `<option value="${s.id}" ${s.id === state.serviceId ? 'selected' : ''}>${s.name} — R$ ${s.price} (${s.duration} min)</option>`
+        ).join('');
+
+        document.getElementById('modal-barbers').innerHTML = BARBERS.map(b => `
+          <button type="button" class="chip-btn ${b.id === state.barberId ? 'is-selected' : ''}" data-m-barber="${b.id}">${b.name}</button>
+        `).join('');
+
+        document.getElementById('modal-dates').innerHTML = upcomingDays.map(d => `
+          <button type="button" class="chip-btn ${d.key === state.dateKey ? 'is-selected' : ''}" data-m-date="${d.key}">
+            ${d.wd} <strong>${d.day}</strong>
+          </button>
+        `).join('');
+
+        if (state.slot && state.locks.has(`${state.barberId}|${state.dateKey}|${state.slot}`)) {
+          state.slot = null;
+        }
+
+        document.getElementById('modal-slots').innerHTML = SLOTS.map(s => {
+          const locked = state.locks.has(`${state.barberId}|${state.dateKey}|${s}`);
+          const active = state.slot === s && !locked;
+          return `
+            <button type="button" class="chip-btn ${active ? 'is-selected' : ''}" data-m-slot="${s}" ${locked ? 'disabled' : ''}>
+              ${locked ? 'Ocupado' : s}
+            </button>
+          `;
+        }).join('');
+
+        const srv = ALL_SERVICES.find(x => x.id === state.serviceId);
+        document.getElementById('modal-duration-line').textContent = `Duração estimada: ${srv.duration} min`;
+        document.getElementById('modal-price-line').textContent = `R$ ${srv.price}`;
+        document.getElementById('modal-confirm-btn').textContent = state.mode === 'appbarber' ? 'Continuar no AppBarber' : 'Confirmar Reserva';
+      }
+
+      /* ========================================================================
+         5. MODAL & EVENTOS
+         ======================================================================== */
+      const modal = document.getElementById('concierge-modal');
+      const formEl = document.getElementById('modal-form');
+      const confEl = document.getElementById('modal-confirmed');
+
+      function openConciergeModal(serviceId) {
+        if (serviceId && ALL_SERVICES.some(s => s.id === serviceId)) {
+          state.serviceId = serviceId;
+        }
+        formEl.style.display = 'flex';
+        confEl.classList.remove('is-visible');
+        document.getElementById('modal-error').textContent = '';
+        renderModalControls();
+        if (!modal.open) modal.showModal();
+      }
+
+      function initEvents() {
+        // Scroll header
+        const header = document.getElementById('site-header');
+        window.addEventListener('scroll', () => {
+          header.classList.toggle('is-scrolled', window.scrollY > 24);
+        }, { passive: true });
+
+        // Mobile drawer
+        const mobDrawer = document.getElementById('mob-drawer');
+        document.getElementById('mob-open').addEventListener('click', () => {
+          mobDrawer.classList.add('is-open');
+          mobDrawer.setAttribute('aria-hidden', 'false');
+        });
+        document.getElementById('mob-close').addEventListener('click', () => {
+          mobDrawer.classList.remove('is-open');
+          mobDrawer.setAttribute('aria-hidden', 'true');
+        });
+        document.querySelectorAll('[data-mob-link]').forEach(el => {
+          el.addEventListener('click', () => {
+            mobDrawer.classList.remove('is-open');
+            mobDrawer.setAttribute('aria-hidden', 'true');
+          });
+        });
+
+        // Toggle tabela complementar
+        const extraBtn = document.getElementById('toggle-extra-btn');
+        const extraPanel = document.getElementById('extra-menu-panel');
+        extraBtn.addEventListener('click', () => {
+          const open = extraPanel.classList.toggle('is-open');
+          extraBtn.setAttribute('aria-expanded', String(open));
+          extraBtn.textContent = open ? 'Ocultar Tabela Completa' : 'Ver Tabela Completa de Serviços';
+        });
+
+        // Delegação global para abrir o modal com serviço opcional
+        document.addEventListener('click', e => {
+          const trigger = e.target.closest('[data-open-modal]');
+          if (!trigger) return;
+          openConciergeModal(trigger.dataset.openModal || null);
+        });
+
+        document.getElementById('footer-book-btn').addEventListener('click', () => {
+          openConciergeModal(document.getElementById('footer-service-select').value);
+        });
+
+        // Fechar modal
+        document.getElementById('modal-close').addEventListener('click', () => modal.close());
+        modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+
+        // Controles dentro do modal
+        document.querySelector('.mode-switch').addEventListener('click', e => {
+          const btn = e.target.closest('[data-mode]');
+          if (!btn) return;
+          state.mode = btn.dataset.mode;
+          document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('is-active', b === btn));
+          renderModalControls();
+        });
+
+        document.getElementById('modal-service-select').addEventListener('change', e => {
+          state.serviceId = e.target.value;
+          renderModalControls();
+        });
+
+        document.getElementById('modal-barbers').addEventListener('click', e => {
+          const btn = e.target.closest('[data-m-barber]');
+          if (!btn) return;
+          state.barberId = btn.dataset.mBarber;
+          renderModalControls();
+        });
+
+        document.getElementById('modal-dates').addEventListener('click', e => {
+          const btn = e.target.closest('[data-m-date]');
+          if (!btn) return;
+          state.dateKey = btn.dataset.mDate;
+          renderModalControls();
+        });
+
+        document.getElementById('modal-slots').addEventListener('click', e => {
+          const btn = e.target.closest('[data-m-slot]');
+          if (!btn || btn.disabled) return;
+          state.slot = btn.dataset.mSlot;
+          document.getElementById('modal-error').textContent = '';
+          renderModalControls();
+        });
+
+        document.getElementById('reset-locks-btn').addEventListener('click', () => {
+          state.locks = new Set(DEFAULT_LOCKS);
+          saveLocks(state.locks);
+          state.slot = '14:00';
+          renderModalControls();
+        });
+
+        // Confirmar
+        document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+          const err = document.getElementById('modal-error');
+          if (!state.slot) {
+            err.textContent = 'Selecione um horário disponível para confirmar.';
+            return;
+          }
+          err.textContent = '';
+
+          const srv = ALL_SERVICES.find(x => x.id === state.serviceId);
+          const barber = BARBERS.find(b => b.id === state.barberId);
+          const dayObj = upcomingDays.find(d => d.key === state.dateKey);
+
+          const msg = `Olá, Golden Blend Barbers! Desejo confirmar minha reserva:\n\n• Serviço: ${srv.name} (R$ ${srv.price})\n• Barbeiro Mestre: ${barber.name}\n• Data: ${dayObj ? dayObj.label : state.dateKey}\n• Horário: ${state.slot}\n• Duração: ${srv.duration} min`;
+
+          if (state.mode === 'micro') {
+            state.locks.add(`${state.barberId}|${state.dateKey}|${state.slot}`);
+            saveLocks(state.locks);
+            document.getElementById('conf-kicker').textContent = 'HORÁRIO TRAVADO NA AGENDA';
+            document.getElementById('conf-desc').textContent = 'Seu horário foi bloqueado para o barbeiro escolhido. Envie a mensagem abaixo no WhatsApp da Golden Blend:';
+            document.getElementById('conf-wa-link').textContent = 'Enviar no WhatsApp';
+            document.getElementById('conf-wa-link').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+          } else {
+            document.getElementById('conf-kicker').textContent = 'INTEGRAÇÃO APPBARBER';
+            document.getElementById('conf-desc').textContent = 'Resumo pronto! Conclua no AppBarber da barbearia ou copie a mensagem abaixo:';
+            document.getElementById('conf-wa-link').textContent = 'Abrir AppBarber';
+            document.getElementById('conf-wa-link').href = `https://sites.appbarber.com.br/?service=${encodeURIComponent(srv.id)}`;
+          }
+
+          document.getElementById('conf-msg-box').textContent = msg;
+          formEl.style.display = 'none';
+          confEl.classList.add('is-visible');
+        });
+
+        document.getElementById('conf-copy-btn').addEventListener('click', function () {
+          copySafe(document.getElementById('conf-msg-box').textContent, this, 'Copiar Mensagem');
+        });
+
+        document.getElementById('conf-new-btn').addEventListener('click', () => openConciergeModal(state.serviceId));
+
+        document.getElementById('copy-addr-btn').addEventListener('click', function () {
+          copySafe('Av. Wladimir Meirelles Ferreira, 1450 - Jardim Botânico, Ribeirão Preto - SP, 14021-630', this, 'Copiar Endereço');
+        });
+      }
+
+      // Inicialização
+      renderLiveStatusAndHours();
+      renderSignaturesAndExtras();
+      initEvents();
+    })();
+  </script>
+</body>
+</html>

@@ -4,6 +4,7 @@ import {
   countProspectedToday,
   getAutomationSettings,
   getLeadById,
+  getSetting,
   listLeads,
   normalizeNiche,
   setSetting,
@@ -17,6 +18,7 @@ import {
   loadLeadDossie,
   startLeadOutreach,
 } from "./negotiator.mjs";
+import { COMIDA_AUTO_ROTATION, getNicheSubcategory } from "./niche-catalog.mjs";
 import { runProspectingBatch } from "./prospector.mjs";
 
 /**
@@ -28,7 +30,7 @@ export function computeRandomAutoDelaySeconds(minSec = 45, maxSec = 90) {
   return Math.floor(min + Math.random() * (max - min + 1));
 }
 
-function formatRecifeDay(date = new Date(), timeZone = "America/Recife") {
+function formatLocalDay(date = new Date(), timeZone = "America/Sao_Paulo") {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
@@ -64,36 +66,79 @@ export async function runPipelineTick({
   }
 
   const guardrails = playbook?.guardrails ?? {};
-  const tz = guardrails.timezone || "America/Recife";
+  const tz = guardrails.timezone || "America/Sao_Paulo";
   const inHours = forceBusinessHours || isWithinBusinessHours(playbook, now);
   const actions = [];
 
-  // 1. Agente Prospector (09h-18h, once per Recife day until minimum daily quota)
-  const todayStr = formatRecifeDay(now, tz);
-  const minDailyProspect = Number(guardrails.limite_prospeccao_dia_min ?? 5);
-  const prospectedToday = countProspectedToday(db, tz, "barbearia");
+  // 1. Agente Prospector (somente quando a chavinha auto_prospect_enabled estiver LIGADA)
+  // Apenas o nicho "comida" está ativo; outros 3 nichos ficam bloqueados.
+  const todayStr = formatLocalDay(now, tz);
+  const autoDailyLimit = Math.max(1, Math.min(15, Number(settings.autoProspectDailyLimit || 6)));
+  const lastComidaDay = getSetting(db, "last_auto_prospect_day_comida", "");
+  const prospectedToday = countProspectedToday(db, tz, "delivery");
+  const remainingToday = Math.max(0, autoDailyLimit - prospectedToday);
 
-  if (inHours && settings.lastAutoProspectDay !== todayStr && prospectedToday < minDailyProspect) {
-    const targetLimit = Number(config?.prospectDailyTarget || guardrails.limite_prospeccao_dia_max || 10);
+  if (inHours && settings.autoProspectEnabled && lastComidaDay !== todayStr && remainingToday > 0) {
+    const startIdx = Number(settings.autoProspectSubIndex || 0) % COMIDA_AUTO_ROTATION.length;
+    const pickedSubs = [0, 1, 2].map(
+      (offset) => COMIDA_AUTO_ROTATION[(startIdx + offset) % COMIDA_AUTO_ROTATION.length]
+    );
     const prospectMode = config?.prospectMode || "google_maps_web";
-    const pRes = await runProspectingBatch({
-      db,
-      playbook,
-      mode: prospectMode,
-      niche: "barbearia",
-      limit: targetLimit,
-      chromiumExecutablePath: config?.chromiumExecutablePath || "",
-      provider,
-      geminiApiKey: config?.geminiApiKey || "",
-      geminiModel: config?.geminiModel || "gemini-3.5-flash-lite",
-      workspaceRoot: config?.rootDir || "",
-    });
-    if (pRes.ok) {
-      setSetting(db, "last_auto_prospect_day", todayStr);
+    const totalPerRun = Math.min(autoDailyLimit, remainingToday);
+    const baseQuota = Math.floor(totalPerRun / pickedSubs.length);
+    const remainder = totalPerRun % pickedSubs.length;
+    let totalQualified = 0;
+    let anyOk = false;
+
+    for (let i = 0; i < pickedSubs.length; i += 1) {
+      const subId = pickedSubs[i];
+      const quota = baseQuota + (i < remainder ? 1 : 0);
+      if (quota <= 0) continue;
+      const subInfo = getNicheSubcategory("comida", subId);
+      const queryTerm = subInfo?.termosBusca?.[0] || subId;
+
+      const pRes = await runProspectingBatch({
+        db,
+        playbook,
+        mode: prospectMode,
+        niche: "delivery",
+        subcategoria: subId,
+        query: queryTerm,
+        limit: quota,
+        chromiumExecutablePath: config?.chromiumExecutablePath || "",
+        provider,
+        geminiApiKey: config?.geminiApiKey || "",
+        geminiModel: config?.geminiModel || "gemini-3.5-flash-lite",
+        workspaceRoot: config?.rootDir || "",
+      });
+      if (pRes.ok) {
+        anyOk = true;
+        totalQualified += Number(pRes.qualifiedCount || 0);
+        if (Array.isArray(pRes.inserted)) {
+          for (const item of pRes.inserted) {
+            if (item?.id) {
+              updateLeadState(db, item.id, {
+                categoria: "comida",
+                subcategoria: subId,
+                builder_key: subInfo?.builderKey || "delivery",
+                schema_json_ld: subInfo?.schemaJsonLd || "Restaurant",
+              });
+            }
+          }
+        }
+      }
+    }
+
+    if (anyOk) {
+      setSetting(db, "last_auto_prospect_day_comida", todayStr);
+      setSetting(db, "auto_prospect_sub_index", String((startIdx + 1) % COMIDA_AUTO_ROTATION.length));
       actions.push({
         agent: "prospector",
+        pillar: "comida",
+        niche: "delivery",
+        subcategorias: pickedSubs,
         mode: prospectMode,
-        qualifiedCount: pRes.qualifiedCount,
+        qualifiedCount: totalQualified,
       });
     }
   }
@@ -204,27 +249,32 @@ export async function runPipelineTick({
     const outreachToday = countOutreachToday(db, tz);
 
     if (now.getTime() >= nextAllowedMs && outreachToday < dailyLimit) {
+      // TRAVA DE SEGURANÇA: nunca auto-aprovar a 1ª proposta e só disparar leads marcados com ★ Pronto (ready_for_sale = 1).
+      const requireHumanApproval = guardrails.aprovacao_humana_obrigatoria !== false;
       const toSend = db
         .prepare(
           `SELECT *
              FROM leads
             WHERE stage = 'site_pronto'
+              AND ready_for_sale = 1
               AND copy_generated_at IS NOT NULL
               AND copy_generated_at != ''
               AND opt_out = 0
               AND bot_paused = 0
               AND outreach_count = 0
-              AND proposal_status != 'rejeitada'
+              ${requireHumanApproval ? "AND proposal_status = 'aprovada'" : "AND proposal_status != 'rejeitada'"}
             ORDER BY updated_at ASC
             LIMIT 1`
         )
         .get();
 
       if (toSend) {
-        updateLeadState(db, toSend.id, {
-          proposal_status: "aprovada",
-          proposal_approved_at: now.toISOString(),
-        });
+        if (!requireHumanApproval && toSend.proposal_status !== "aprovada") {
+          updateLeadState(db, toSend.id, {
+            proposal_status: "aprovada",
+            proposal_approved_at: now.toISOString(),
+          });
+        }
 
         const sendRes = await startLeadOutreach({
           db,

@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumière Estética &amp; Face | Clínica de Estética Facial no Cambuí, Campinas - SP</title>
+  <meta name="description" content="Clínica de estética facial avançada, harmonização natural, sobrancelhas e spa no Cambuí, Campinas - SP. Conheça os protocolos e reserve seu horário online.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Google Fonts: Cormorant Garamond (editorial luxo) & Plus Jakarta Sans (UI limpa) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Schema.org JSON-LD (MedicalClinic / BeautySalon - Campinas/SP) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BeautySalon",
+    "name": "Lumière Estética & Face",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Rua Coronel Quirino, 1420",
+      "addressLocality": "Campinas",
+      "addressRegion": "SP",
+      "postalCode": "13025-002",
+      "addressCountry": "BR"
+    },
+    "telephone": "+55 19 99740-3180",
+    "priceRange": "$$$",
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "19:30" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "16:00" }
+    ]
+  }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. TOKENS — LUXURY MEDSPA (ESPRESSO AVELUDADO, PORCELANA & CHAMPAGNE)
+       ========================================================================== */
+    :root {
+      --dark: #161110;
+      --dark-2: #211A18;
+      --dark-3: #2B221F;
+      --plum: #4E1F2A;
+      --plum-hover: #3D1720;
+      --champagne: #C9A172;
+      --champagne-soft: #E5CCB0;
+      --white: #FFFFFF;
+      --alabaster: #F7F4F0;
+      --stone: #EDE7DF;
+      --ink: #1A1514;
+      --ink-soft: #59504C;
+      --muted-light: #B8ACA4;
+      --line-light: rgba(26, 21, 20, 0.10);
+      --line-dark: rgba(255, 255, 255, 0.12);
+      --green: #2E8B57;
+
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --container: 1220px;
+      --header-h: 76px;
+      --radius: 8px;
+      --radius-lg: 14px;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--dark);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      background-color: var(--white);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--champagne);
+      margin-bottom: 12px;
+    }
+    .eyebrow--plum {
+      color: var(--plum);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+      line-height: 1.04;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .section-title em {
+      font-style: italic;
+      color: var(--plum);
+    }
+    .section-title--light {
+      color: #FFFFFF;
+    }
+    .section-title--light em {
+      color: var(--champagne-soft);
+    }
+
+    /* Botões luxuosos e limpos */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border: 1.5px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-champagne {
+      background: var(--champagne);
+      border-color: var(--champagne);
+      color: var(--dark);
+    }
+    .btn-champagne:hover {
+      background: var(--champagne-soft);
+      border-color: var(--champagne-soft);
+      transform: translateY(-1px);
+    }
+
+    .btn-plum {
+      background: var(--plum);
+      border-color: var(--plum);
+      color: #FFFFFF;
+    }
+    .btn-plum:hover {
+      background: var(--plum-hover);
+      border-color: var(--plum-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-dark {
+      background: var(--dark);
+      border-color: var(--dark);
+      color: #FFFFFF;
+    }
+    .btn-dark:hover {
+      background: var(--plum);
+      border-color: var(--plum);
+    }
+
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.36);
+      color: #FFFFFF;
+    }
+    .btn-outline-light:hover {
+      background: #FFFFFF;
+      border-color: #FFFFFF;
+      color: var(--dark);
+    }
+
+    .btn-outline-dark {
+      background: transparent;
+      border-color: rgba(26, 21, 20, 0.28);
+      color: var(--ink);
+    }
+    .btn-outline-dark:hover {
+      border-color: var(--dark);
+      background: var(--dark);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      padding: 9px 18px;
+      font-size: 0.74rem;
+    }
+
+    /* ==========================================================================
+       3. HEADER TRANSPARENTE SOBRE A HERO → BRANCO CRISTALINO NO SCROLL
+       ========================================================================== */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      z-index: 80;
+      background: linear-gradient(180deg, rgba(22, 17, 16, 0.68) 0%, rgba(22, 17, 16, 0) 100%);
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease;
+    }
+
+    .site-header.is-scrolled {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ink);
+      border-bottom-color: var(--line-light);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: inline-flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+    .brand strong {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .brand span {
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--champagne);
+      margin-top: 3px;
+    }
+
+    .header-nav {
+      display: none;
+      align-items: center;
+      gap: 30px;
+    }
+    .header-nav a {
+      font-size: 0.8rem;
+      font-weight: 500;
+      opacity: 0.86;
+      transition: opacity 0.18s ease, color 0.18s ease;
+    }
+    .header-nav a:hover {
+      opacity: 1;
+      color: var(--champagne);
+    }
+    .site-header.is-scrolled .header-nav a:hover {
+      color: var(--plum);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-book-btn {
+      background: var(--champagne);
+      color: var(--dark);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .site-header.is-scrolled .header-book-btn {
+      background: var(--plum);
+      color: #FFFFFF;
+    }
+    .header-book-btn:hover {
+      opacity: 0.92;
+    }
+
+    .menu-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      opacity: 0.85;
+    }
+    .menu-toggle svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      fill: none;
+    }
+
+    /* Mobile Drawer */
+    .mobile-nav-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: var(--dark);
+      color: #FFFFFF;
+      padding: 26px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+    .mobile-nav-drawer.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .mob-links {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .mob-links a {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      border-bottom: 1px solid var(--line-dark);
+      padding-bottom: 12px;
+    }
+
+    /* ==========================================================================
+       4. HERO FULL-BLEED DE REVISTA + BARRA RÁPIDA SOBREPOSTA (REF: JECT / TRIBECA)
+       ========================================================================== */
+    .hero {
+      position: relative;
+      min-height: max(88svh, 620px);
+      display: flex;
+      align-items: center;
+      padding: calc(var(--header-h) + 56px) 0 132px;
+      background: var(--dark);
+      color: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 68% 18%;
+    }
+
+    /* Scrim luxuoso direcional para leitura impecável sem matar a foto */
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background:
+        linear-gradient(90deg, rgba(22, 17, 16, 0.90) 0%, rgba(22, 17, 16, 0.72) 40%, rgba(22, 17, 16, 0.24) 72%, rgba(22, 17, 16, 0.12) 100%),
+        linear-gradient(180deg, rgba(22, 17, 16, 0.48) 0%, transparent 25%, rgba(22, 17, 16, 0.78) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      max-width: 600px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: #F4EFEA;
+      margin-bottom: 22px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9E948C;
+    }
+    .live-dot.is-open {
+      background: #4ADE80;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(3rem, 7vw, 5.4rem);
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--champagne-soft);
+    }
+
+    .hero-lead {
+      font-size: 1rem;
+      color: #E3DAD2;
+      max-width: 45ch;
+      margin-bottom: 30px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Barra Flutuante Sobreposta de Agendamento Rápido (Luxury Concierge Bar) */
+    .concierge-wrap {
+      position: relative;
+      z-index: 15;
+      margin-top: -64px;
+      padding-bottom: 28px;
+    }
+
+    .concierge-bar {
+      background: var(--white);
+      border: 1px solid rgba(26, 21, 20, 0.10);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: 0 24px 52px rgba(22, 17, 16, 0.14);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: end;
+    }
+
+    .c-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .c-field label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .c-select {
+      width: 100%;
+      background: var(--alabaster);
+      border: 1px solid rgba(26, 21, 20, 0.14);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .c-select:focus {
+      outline: none;
+      border-color: var(--plum);
+      background: var(--white);
+    }
+
+    /* ==========================================================================
+       5. VITRINE FOTOGRÁFICA DE PROTOCOLOS (CARDS VISUAIS NO BRANCO PORCELANA)
+       ========================================================================== */
+    .treatments-section {
+      padding: 64px 0 92px;
+      background: var(--white);
+    }
+
+    .section-head-row {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      justify-content: space-between;
+      margin-bottom: 36px;
+    }
+
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cat-pill {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line-light);
+      background: var(--alabaster);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      transition: all 0.18s ease;
+    }
+    .cat-pill:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .cat-pill.is-active {
+      background: var(--dark);
+      border-color: var(--dark);
+      color: #FFFFFF;
+    }
+
+    .treatments-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .t-card {
+      background: var(--white);
+      border: 1px solid var(--line-light);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    .t-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(78, 31, 42, 0.26);
+      box-shadow: 0 20px 38px rgba(22, 17, 16, 0.08);
+    }
+
+    .t-card__media {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: var(--stone);
+    }
+    .t-card__media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      transition: transform 0.45s ease;
+    }
+    .t-card:hover .t-card__media img {
+      transform: scale(1.05);
+    }
+
+    .t-card__tag {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .t-card__body {
+      padding: 22px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .t-card__meta {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--plum);
+      margin-bottom: 5px;
+    }
+
+    .t-card__name {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 500;
+      line-height: 1.12;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .t-card__desc {
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+
+    .t-card__foot {
+      padding-top: 16px;
+      border-top: 1px solid var(--line-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .t-card__price span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--ink-soft);
+    }
+    .t-card__price strong {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       6. FAIXA ESCURA AVELUDADA: CORPO CLÍNICO (FOTOS + CRBM) & AUTORIDADE
+       ========================================================================== */
+    .clinic-dark-band {
+      background: var(--dark);
+      color: #FFFFFF;
+      padding: 96px 0;
+    }
+
+    .clinic-top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+      align-items: end;
+      margin-bottom: 56px;
+    }
+
+    .clinic-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line-dark);
+    }
+
+    .c-metric strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.8vw, 2.8rem);
+      font-weight: 500;
+      color: var(--champagne-soft);
+      line-height: 1;
+    }
+    .c-metric span {
+      font-size: 0.74rem;
+      color: var(--muted-light);
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .doc-card {
+      background: var(--dark-2);
+      border: 1px solid var(--line-dark);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.22s ease;
+    }
+    .doc-card:hover {
+      border-color: var(--champagne);
+    }
+
+    .doc-card__photo {
+      aspect-ratio: 4 / 4.4;
+      overflow: hidden;
+      background: var(--dark-3);
+    }
+    .doc-card__photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+    }
+
+    .doc-card__body {
+      padding: 22px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .doc-card__cred {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--champagne);
+      margin-bottom: 4px;
+    }
+
+    .doc-card__name {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 500;
+      color: #FFFFFF;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .doc-card__bio {
+      font-size: 0.84rem;
+      color: var(--muted-light);
+      line-height: 1.55;
+    }
+
+    /* ==========================================================================
+       7. FAIXA ALABASTRO: PLANOS & DAY SPA + RESULTADOS REAIS (ANTES/DEPOIS)
+       ========================================================================== */
+    .packages-section {
+      background: var(--alabaster);
+      padding: 92px 0;
+      border-bottom: 1px solid var(--line-light);
+    }
+
+    .packages-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      margin-top: 40px;
+    }
+
+    .pkg-card {
+      position: relative;
+      background: var(--white);
+      border: 1px solid var(--line-light);
+      border-radius: var(--radius-lg);
+      padding: 32px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .pkg-card.is-featured {
+      background: var(--dark);
+      color: #FFFFFF;
+      border-color: var(--champagne);
+    }
+
+    .pkg-tag {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--plum);
+      margin-bottom: 8px;
+    }
+    .pkg-card.is-featured .pkg-tag {
+      color: var(--champagne);
+    }
+
+    .pkg-name {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      font-weight: 500;
+      line-height: 1.08;
+      margin-bottom: 8px;
+    }
+
+    .pkg-sub {
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      margin-bottom: 20px;
+    }
+    .pkg-card.is-featured .pkg-sub {
+      color: var(--muted-light);
+    }
+
+    .pkg-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line-light);
+    }
+    .pkg-card.is-featured .pkg-list {
+      border-top-color: var(--line-dark);
+    }
+    .pkg-list li {
+      display: flex;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+    .pkg-check {
+      color: var(--plum);
+      font-weight: 700;
+    }
+    .pkg-card.is-featured .pkg-check {
+      color: var(--champagne);
+    }
+
+    .pkg-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-top: 18px;
+      border-top: 1px solid var(--line-light);
+      margin-bottom: 14px;
+    }
+    .pkg-card.is-featured .pkg-price-row {
+      border-top-color: var(--line-dark);
+    }
+    .pkg-price {
+      font-family: var(--font-display);
+      font-size: 2.15rem;
+      font-weight: 600;
+    }
+    .pkg-card.is-featured .pkg-price {
+      color: var(--champagne-soft);
+    }
+
+    /* Resultados + Avaliações Verificadas */
+    .results-section {
+      background: var(--white);
+      padding: 92px 0;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .ba-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 4.6;
+      max-height: 520px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--line-light);
+      user-select: none;
+      touch-action: pan-y;
+      cursor: ew-resize;
+      background: var(--stone);
+    }
+    .ba-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      pointer-events: none;
+    }
+    .ba-before { filter: saturate(0.70) contrast(0.92) brightness(0.94); }
+    .ba-after-wrap { position: absolute; inset: 0; clip-path: inset(0 0 0 50%); }
+    .ba-after { filter: saturate(1.06) contrast(1.04) brightness(1.03); }
+    .ba-line {
+      position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 1.5px; background: rgba(255, 255, 255, 0.94); pointer-events: none;
+    }
+    .ba-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--white); color: var(--dark);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+      display: grid; place-items: center; font-size: 0.9rem; pointer-events: none;
+    }
+    .ba-pill {
+      position: absolute; bottom: 14px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(22, 17, 16, 0.76); color: #FFFFFF;
+      font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; pointer-events: none;
+    }
+    .ba-pill--left { left: 14px; }
+    .ba-pill--right { right: 14px; }
+
+    .reviews-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 26px;
+    }
+
+    .review-card {
+      background: var(--alabaster);
+      border: 1px solid var(--line-light);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+    }
+    .review-stars {
+      color: var(--champagne);
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+    .review-text {
+      font-size: 0.9rem;
+      color: var(--ink);
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+    .review-meta {
+      font-size: 0.76rem;
+      color: var(--ink-soft);
+    }
+    .review-meta strong {
+      color: var(--plum);
+    }
+
+    /* ==========================================================================
+       8. RODAPÉ ESCURO LUXUOSO + HORÁRIOS (CAMBUÍ, CAMPINAS - SP)
+       ========================================================================== */
+    .site-footer {
+      background: var(--dark);
+      color: #FFFFFF;
+      padding: 72px 0 32px;
+      border-top: 1px solid var(--line-dark);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding-bottom: 44px;
+      border-bottom: 1px solid var(--line-dark);
+    }
+
+    .footer-col h4 {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--champagne);
+      margin-bottom: 16px;
+    }
+
+    .hours-list {
+      list-style: none;
+    }
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line-dark);
+      font-size: 0.84rem;
+      color: var(--muted-light);
+    }
+    .hours-row.is-today {
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .today-tag {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--champagne);
+      margin-left: 8px;
+    }
+
+    .footer-bottom {
+      padding-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted-light);
+    }
+
+    /* ==========================================================================
+       9. GAVETA LATERAL DE AGENDAMENTO (COM TRAVA REAL EM LOCALSTORAGE)
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(22, 17, 16, 0.64);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .booking-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 470px;
+      z-index: 100;
+      background: var(--white);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(104%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: -16px 0 44px rgba(0, 0, 0, 0.24);
+    }
+    .booking-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      padding: 22px 24px;
+      background: var(--dark);
+      color: #FFFFFF;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .drawer-head h3 {
+      font-family: var(--font-display);
+      font-size: 1.85rem;
+      font-weight: 500;
+      line-height: 1;
+    }
+    .drawer-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: transparent;
+      color: #FFFFFF;
+      font-size: 1.2rem;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .d-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--plum);
+      margin-bottom: 8px;
+    }
+
+    .d-input {
+      width: 100%;
+      background: var(--alabaster);
+      border: 1px solid rgba(26, 21, 20, 0.16);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+    .d-input:focus {
+      outline: none;
+      border-color: var(--plum);
+      background: var(--white);
+    }
+
+    .chip-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .chip-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .d-chip {
+      padding: 10px 8px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(26, 21, 20, 0.18);
+      background: var(--alabaster);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+    .d-chip:hover:not(:disabled) {
+      border-color: var(--plum);
+      color: var(--plum);
+    }
+    .d-chip.is-selected {
+      background: var(--plum);
+      border-color: var(--plum);
+      color: #FFFFFF;
+    }
+    .d-chip:disabled {
+      opacity: 0.4;
+      border-style: dashed;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    .drawer-foot {
+      padding: 16px 24px 22px;
+      background: var(--alabaster);
+      border-top: 1px solid var(--line-light);
+    }
+    .drawer-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .drawer-total strong {
+      font-family: var(--font-display);
+      font-size: 1.95rem;
+      color: var(--plum);
+    }
+
+    .wa-box {
+      background: var(--alabaster);
+      border: 1px solid rgba(26, 21, 20, 0.2);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVIDADE (TABLET & DESKTOP)
+       ========================================================================== */
+    @media (min-width: 768px) {
+      .header-nav {
+        display: flex;
+      }
+      .menu-toggle {
+        display: none;
+      }
+
+      .concierge-bar {
+        grid-template-columns: 1fr 1.35fr 1fr auto;
+        padding: 22px 26px;
+      }
+
+      .section-head-row {
+        flex-direction: row;
+        align-items: flex-end;
+      }
+
+      .treatments-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .clinic-top-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 56px;
+      }
+
+      .team-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .packages-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .results-grid {
+        grid-template-columns: 0.92fr 1.08fr;
+        gap: 56px;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1.15fr 1fr 1fr;
+      }
+
+      .footer-bottom {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    @media (min-width: 1060px) {
+      .treatments-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. HEADER TRANSPARENTE SOBRE A HERO -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#topo" class="brand" aria-label="Lumière Estética & Face">
+        <strong>LUMIÈRE</strong>
+        <span>Estética &amp; Face &middot; SP</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Navegação principal">
+        <a href="#protocolos">Protocolos</a>
+        <a href="#especialistas">Especialistas</a>
+        <a href="#planos">Day Spa</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#contato">Cambuí</a>
+      </nav>
+
+      <div class="header-right">
+        <button type="button" class="header-book-btn" id="header-book-btn">Agendar Horário</button>
+        <button type="button" class="menu-toggle" id="mob-open" aria-label="Abrir menu">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="8" x2="20" y2="8"></line><line x1="4" y1="16" x2="20" y2="16"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE DRAWER -->
+  <div class="mobile-nav-drawer" id="mob-drawer" aria-hidden="true">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <span class="brand"><strong>LUMIÈRE</strong><span>Cambuí</span></span>
+      <button type="button" class="drawer-close" id="mob-close" aria-label="Fechar">&times;</button>
+    </div>
+    <nav class="mob-links">
+      <a href="#protocolos" data-mob-link>Protocolos</a>
+      <a href="#especialistas" data-mob-link>Especialistas</a>
+      <a href="#planos" data-mob-link>Planos &amp; Day Spa</a>
+      <a href="#resultados" data-mob-link>Resultados</a>
+      <a href="#contato" data-mob-link>Contato &amp; Horários</a>
+    </nav>
+    <button type="button" class="btn btn-champagne" style="width: 100%;" id="mob-book-btn" data-mob-link>Agendar Horário</button>
+  </div>
+
+  <main id="topo">
+    <!-- 2. HERO FULL-BLEED DE REVISTA -->
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <img
+          src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1600&q=85"
+          alt="Pele iluminada e cuidado facial de alto padrão na Lumière Estética em Campinas"
+          fetchpriority="high"
+          onerror="this.onerror=null;this.src='https://placehold.co/1600x950/161110/C9A172?text=Lumiere+Estetica';"
+        >
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="hero-content">
+          <span class="hero-pill">
+            <span class="live-dot" id="live-dot" aria-hidden="true"></span>
+            <span id="live-text">Cambuí &bull; Campinas, SP</span>
+          </span>
+          <h1 class="hero-title">Sua pele no seu<br><em>melhor momento.</em></h1>
+          <p class="hero-lead">
+            Estética facial avançada, sobrancelhas naturais e harmonização sutil em uma clínica boutique no Cambuí. Resultados leves, técnica biomédica e hora marcada de verdade.
+          </p>
+          <div class="hero-actions">
+            <a href="#protocolos" class="btn btn-champagne">Explorar Protocolos</a>
+            <button type="button" class="btn btn-outline-light" id="hero-book-btn">Consultar Agenda</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BARRA FLUTUANTE DE AGENDAMENTO RÁPIDO SOBREPOSTA -->
+    <section class="concierge-wrap" aria-label="Agendamento rápido de protocolo">
+      <div class="container">
+        <form class="concierge-bar" id="concierge-form">
+          <div class="c-field">
+            <label for="c-cat">1. O que deseja realçar?</label>
+            <select id="c-cat" class="c-select">
+              <option value="todos">Todos os protocolos</option>
+              <option value="facial">Pele &amp; Rejuvenescimento</option>
+              <option value="olhar">Sobrancelhas &amp; Cílios</option>
+              <option value="labios">Lábios &amp; Harmonização</option>
+            </select>
+          </div>
+
+          <div class="c-field">
+            <label for="c-proc">2. Protocolo desejado</label>
+            <select id="c-proc" class="c-select"></select>
+          </div>
+
+          <div class="c-field">
+            <label for="c-spec">3. Especialista</label>
+            <select id="c-spec" class="c-select">
+              <option value="any">Primeira disponível</option>
+              <option value="clara">Dra. Clara Mendes (CRBM)</option>
+              <option value="beatriz">Beatriz Lima (Brow &amp; Lash)</option>
+              <option value="sofia">Sofia Alencar (Facial &amp; Spa)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-plum" style="height: 46px;">
+            Ver Horários &rarr;
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. VITRINE FOTOGRÁFICA DE PROTOCOLOS (CARDS REAIS NO BRANCO) -->
+    <section class="treatments-section" id="protocolos">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <span class="eyebrow eyebrow--plum">PROTOCOLOS ASSINATURA</span>
+            <h2 class="section-title">Cuidado sob medida<br>para <em>cada detalhe</em></h2>
+          </div>
+
+          <div class="cat-pills" id="cat-pills" role="tablist" aria-label="Filtrar protocolos">
+            <button type="button" class="cat-pill is-active" data-cat="todos">Todos</button>
+            <button type="button" class="cat-pill" data-cat="facial">Estética Facial</button>
+            <button type="button" class="cat-pill" data-cat="olhar">Olhar &amp; Fios</button>
+            <button type="button" class="cat-pill" data-cat="labios">Lábios &amp; Harmonização</button>
+          </div>
+        </div>
+
+        <div class="treatments-grid" id="treatments-grid">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FAIXA ESCURA AVELUDADA: CORPO CLÍNICO & CREDENCIAIS (CRBM) -->
+    <section class="clinic-dark-band" id="especialistas">
+      <div class="container">
+        <div class="clinic-top-grid">
+          <div>
+            <span class="eyebrow">CORPO CLÍNICO &bull; BIOSSEGURANÇA</span>
+            <h2 class="section-title section-title--light">Mãos especializadas,<br><em>beleza sem exageros.</em></h2>
+          </div>
+
+          <div>
+            <p style="font-size: 0.92rem; color: var(--muted-light); margin-bottom: 20px; line-height: 1.65;">
+              Cada atendimento começa com avaliação individual da sua pele e anatomia. Trabalhamos apenas com ativos dermocosméticos e injetáveis registrados na Anvisa.
+            </p>
+            <div class="clinic-metrics">
+              <div class="c-metric">
+                <strong>+3.200</strong>
+                <span>atendimentos no Cambuí</span>
+              </div>
+              <div class="c-metric">
+                <strong>4.9★</strong>
+                <span>nota no Google Campinas</span>
+              </div>
+              <div class="c-metric">
+                <strong>100%</strong>
+                <span>salas individuais</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-grid">
+          <article class="doc-card">
+            <div class="doc-card__photo">
+              <img
+                src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=700&q=85"
+                alt="Dra. Clara Mendes — Biomédica Esteta na Lumière em Campinas"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/600x660/211A18/C9A172?text=Dra.+Clara+Mendes';"
+              >
+            </div>
+            <div class="doc-card__body">
+              <div>
+                <p class="doc-card__cred">BIOMÉDICA ESTETA &bull; CRBM 41.892</p>
+                <h3 class="doc-card__name">Dra. Clara Mendes</h3>
+                <p class="doc-card__bio">Especialista em harmonização facial natural, bioestimuladores de colágeno e protocolos de pele Glass Skin.</p>
+              </div>
+              <button type="button" class="btn btn-outline-light btn-sm" data-book-spec="clara">Agendar com Dra. Clara</button>
+            </div>
+          </article>
+
+          <article class="doc-card">
+            <div class="doc-card__photo">
+              <img
+                src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=700&q=85"
+                alt="Beatriz Lima — Brow & Lash Artist na Lumière em Campinas"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/600x660/211A18/C9A172?text=Beatriz+Lima';"
+              >
+            </div>
+            <div class="doc-card__body">
+              <div>
+                <p class="doc-card__cred">BROW &amp; LASH ARTIST &bull; VISAGISMO</p>
+                <h3 class="doc-card__name">Beatriz Lima</h3>
+                <p class="doc-card__bio">Referência em Brow Lamination natural, reconstrução de sobrancelhas e Lash Lifting nutritivo sem danos aos fios.</p>
+              </div>
+              <button type="button" class="btn btn-outline-light btn-sm" data-book-spec="beatriz">Agendar com Beatriz</button>
+            </div>
+          </article>
+
+          <article class="doc-card">
+            <div class="doc-card__photo">
+              <img
+                src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=700&q=85"
+                alt="Sofia Alencar — Fisioterapeuta Dermatofuncional na Lumière"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/600x660/211A18/C9A172?text=Sofia+Alencar';"
+              >
+            </div>
+            <div class="doc-card__body">
+              <div>
+                <p class="doc-card__cred">DERMATOFUNCIONAL &bull; CREFITO 3</p>
+                <h3 class="doc-card__name">Sofia Alencar</h3>
+                <p class="doc-card__bio">Especialista em limpeza profunda sem marcas, drenagem facial escultora Kobido e rituais de spa relaxante.</p>
+              </div>
+              <button type="button" class="btn btn-outline-light btn-sm" data-book-spec="sofia">Agendar com Sofia</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. EXPERIÊNCIAS & DAY SPA (3 PACOTES CLAROS) -->
+    <section class="packages-section" id="planos">
+      <div class="container">
+        <div style="max-width: 580px;">
+          <span class="eyebrow eyebrow--plum">EXPERIÊNCIAS COMBINADAS</span>
+          <h2 class="section-title">Combos &amp; <em>Day Spa</em></h2>
+          <p style="font-size: 0.92rem; color: var(--ink-soft); margin-top: 10px;">
+            Combine protocolos em uma única visita com condição especial e sala reservada com chá botânico.
+          </p>
+        </div>
+
+        <div class="packages-grid">
+          <article class="pkg-card">
+            <div>
+              <span class="pkg-tag">MANUTENÇÃO MENSAL &bull; 1H15</span>
+              <h3 class="pkg-name">Glow Express</h3>
+              <p class="pkg-sub">Para renovar o olhar e a luminosidade antes da semana ou de um evento.</p>
+              <ul class="pkg-list">
+                <li><span class="pkg-check">&#10003;</span><span>Design Estratégico com Visagismo</span></li>
+                <li><span class="pkg-check">&#10003;</span><span>Peeling Enzimático + Vitamina C</span></li>
+                <li><span class="pkg-check">&#10003;</span><span>Máscara de LED calmante</span></li>
+              </ul>
+            </div>
+            <div>
+              <div class="pkg-price-row">
+                <span class="pkg-price">R$ 265</span>
+                <span style="font-size: 0.76rem; color: var(--ink-soft);">75 min</span>
+              </div>
+              <button type="button" class="btn btn-outline-dark" style="width: 100%;" data-open-proc="pkg-glow">Reservar Glow Express</button>
+            </div>
+          </article>
+
+          <article class="pkg-card is-featured">
+            <div>
+              <span class="pkg-tag">MAIS PROCURADO &bull; 2H</span>
+              <h3 class="pkg-name">Assinatura Lumière</h3>
+              <p class="pkg-sub">Nosso combo completo de pele descansada e olhar naturalmente emoldurado.</p>
+              <ul class="pkg-list">
+                <li><span class="pkg-check">&#10003;</span><span>Limpeza de Pele Glass Skin</span></li>
+                <li><span class="pkg-check">&#10003;</span><span>Brow Lamination &amp; Reconstrução</span></li>
+                <li><span class="pkg-check">&#10003;</span><span>Hidragloss Labial com Hialurônico</span></li>
+                <li><span class="pkg-check">&#10003;</span><span>Massagem relaxante crânio-facial</span></li>
+              </ul>
+            </div>
+            <div>
+              <div class="pkg-price-row">
+                <span class="pkg-price">R$ 490</span>
+                <span style="font-size: 0.76rem; color: var(--muted-light);">Economia de R$ 145</span>
+              </div>
+              <button type="button" class="btn btn-champagne" style="width: 100%;" data-open-proc="pkg-lumiere">Reservar Assinatura &rarr;</button>
+            </div>
+          </article>
+
+          <article class="pkg-card">
+            <div>
+              <span class="pkg-tag">PAUSA COMPLETA &bull; 2H30</span>
+              <h3 class="pkg-name">Day Spa Cambuí</h3>
+              <p class="pkg-sub">Imersão sensorial de desaceleração, ideal também como vale-presente.</p>
+              <ul class="pkg-list">
+                <li><span class="pkg-check">&#10003;</span><span>Escalda-pés aromático + chá botânico</span></li>
+                <li><span class="pkg-check">&#10003;</span><span>Drenagem Facial Esculpidora (Kobido)</span></li>
+                <li><span class="pkg-check">&#10003;</span><span>Revitalização Glass Skin + Hidragloss</span></li>
+              </ul>
+            </div>
+            <div>
+              <div class="pkg-price-row">
+                <span class="pkg-price">R$ 560</span>
+                <span style="font-size: 0.76rem; color: var(--ink-soft);">150 min</span>
+              </div>
+              <button type="button" class="btn btn-outline-dark" style="width: 100%;" data-open-proc="pkg-dayspa">Reservar Day Spa</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. RESULTADOS REAIS (ANTES & DEPOIS + AVALIAÇÕES GOOGLE) -->
+    <section class="results-section" id="resultados">
+      <div class="container results-grid">
+        <div>
+          <div class="ba-frame" id="ba-slider" role="slider" aria-label="Comparador antes e depois do protocolo Glass Skin" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+            <img
+              class="ba-img ba-before"
+              src="https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85"
+              alt="Pele antes da primeira sessão de Glass Skin na Lumière"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/700x800/EDE7DF/59504C?text=Antes';"
+            >
+            <div class="ba-after-wrap" id="ba-after-wrap">
+              <img
+                class="ba-img ba-after"
+                src="https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85"
+                alt="Pele viçosa após a primeira sessão de Glass Skin na Lumière"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/700x800/FFFFFF/4E1F2A?text=Apos+1a+Sessao';"
+              >
+            </div>
+            <div class="ba-line" id="ba-line"></div>
+            <div class="ba-knob" id="ba-knob" aria-hidden="true">&lsaquo; &rsaquo;</div>
+            <span class="ba-pill ba-pill--left">Antes</span>
+            <span class="ba-pill ba-pill--right">Após 1ª sessão</span>
+          </div>
+          <p style="text-align: center; font-size: 0.78rem; color: var(--ink-soft); margin-top: 12px;">
+            Arraste sobre a imagem &middot; Protocolo Limpeza Glass Skin + Ácido Hialurônico
+          </p>
+        </div>
+
+        <div>
+          <span class="eyebrow eyebrow--plum">AVALIAÇÕES VERIFICADAS NO GOOGLE</span>
+          <h2 class="section-title">A confiança de quem <em>escolhe a Lumière</em></h2>
+
+          <div class="reviews-stack">
+            <article class="review-card">
+              <div class="review-stars" aria-label="5 de 5 estrelas">★★★★★</div>
+              <p class="review-text">“Fiz o combo Assinatura Lumière antes do meu casamento. A Dra. Clara e a Beatriz têm uma sensibilidade absurda — zero vermelhidão e resultado super natural.”</p>
+              <p class="review-meta"><strong>Fernanda S.</strong> &middot; Cambuí, Campinas &middot; Assinatura Lumière</p>
+            </article>
+
+            <article class="review-card">
+              <div class="review-stars" aria-label="5 de 5 estrelas">★★★★★</div>
+              <p class="review-text">“A clínica é linda, cheirosa e pontual. Agendei direto pelo site em menos de 1 minuto e já cheguei com a sala preparada.”</p>
+              <p class="review-meta"><strong>Juliana M.</strong> &middot; Nova Campinas &middot; Limpeza Glass Skin</p>
+            </article>
+
+            <article class="review-card">
+              <div class="review-stars" aria-label="5 de 5 estrelas">★★★★★</div>
+              <p class="review-text">“Finalmente encontrei um lugar em Campinas que faz Brow Lamination e Hidragloss sem aspecto artificial. Virei cliente fixa todo mês.”</p>
+              <p class="review-meta"><strong>Camila R.</strong> &middot; Taquaral, Campinas &middot; Brow Lamination</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. RODAPÉ ESCURO LUXUOSO (CAMBUÍ, CAMPINAS - SP) -->
+  <footer class="site-footer" id="contato">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand" style="margin-bottom: 16px;">
+            <strong>LUMIÈRE</strong>
+            <span>Estética &amp; Face &middot; Campinas</span>
+          </div>
+          <p style="font-size: 0.86rem; color: var(--muted-light); line-height: 1.7; margin-bottom: 18px;">
+            Rua Coronel Quirino, 1420 &mdash; Cambuí<br>
+            Campinas, SP &middot; CEP 13025-002<br>
+            Estacionamento conveniado ao lado<br>
+            WhatsApp: (19) 99740-3180
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a href="https://www.google.com/maps/search/?api=1&query=Rua+Coronel+Quirino+1420+Cambui+Campinas+SP" target="_blank" rel="noopener noreferrer" class="btn btn-champagne btn-sm">Google Maps</a>
+            <button type="button" class="btn btn-outline-light btn-sm" id="copy-addr-btn">Copiar Endereço</button>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Horários de Atendimento (SP)</h4>
+          <ul class="hours-list" id="hours-list"></ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Protocolos Principais</h4>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 0.86rem; color: var(--muted-light);">
+            <li><a href="#protocolos">Limpeza de Pele Glass Skin</a></li>
+            <li><a href="#protocolos">Brow Lamination &amp; Visagismo</a></li>
+            <li><a href="#protocolos">Lash Lifting Nutritivo</a></li>
+            <li><a href="#protocolos">Hidragloss &amp; Harmonização Natural</a></li>
+            <li><a href="#planos">Day Spa Cambuí</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 LUMIÈRE ESTÉTICA &amp; FACE &middot; CAMBUÍ, CAMPINAS - SP</span>
+        <span>AGENDAMENTO ONLINE &middot; FUSO AMERICA/SAO_PAULO</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       GAVETA LATERAL DE AGENDAMENTO (COM TRAVA REAL EM LOCALSTORAGE)
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="booking-drawer" id="booking-drawer" aria-label="Agendar horário na Lumière" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <span style="font-size: 0.66rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--champagne);">AGENDA CAMBUÍ</span>
+        <h3>Reservar Horário</h3>
+      </div>
+      <button type="button" class="drawer-close" id="drawer-close" aria-label="Fechar">&times;</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Vista 1: Seleção -->
+      <div id="drawer-form-view" style="display: flex; flex-direction: column; gap: 16px;">
+        <div>
+          <label class="d-label" for="d-proc-select">1. Protocolo ou Experiência</label>
+          <select id="d-proc-select" class="d-input"></select>
+        </div>
+
+        <div>
+          <span class="d-label">2. Especialista</span>
+          <div class="chip-grid-2" id="d-specs"></div>
+        </div>
+
+        <div>
+          <span class="d-label">3. Dia disponível</span>
+          <div class="chip-grid-3" id="d-dates"></div>
+        </div>
+
+        <div>
+          <div class="d-label">
+            <span>4. Horário livre</span>
+            <button type="button" id="reset-locks-btn" style="background:none;border:none;color:var(--ink-soft);font-size:0.66rem;text-transform:none;letter-spacing:0;text-decoration:underline;">Resetar teste</button>
+          </div>
+          <div class="chip-grid-3" id="d-slots"></div>
+        </div>
+
+        <div>
+          <label class="d-label" for="d-name">5. Seu nome *</label>
+          <input type="text" id="d-name" class="d-input" placeholder="Ex: Marina Oliveira">
+        </div>
+      </div>
+
+      <!-- Vista 2: Confirmação pronta para o WhatsApp -->
+      <div id="drawer-conf-view" style="display: none; flex-direction: column; gap: 14px;">
+        <span style="font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green);">
+          &#10003; Horário travado na agenda da clínica
+        </span>
+        <p style="font-size: 0.85rem; color: var(--ink-soft);">
+          Confira os detalhes da sua reserva abaixo e clique para enviar no WhatsApp da Lumière:
+        </p>
+        <div class="wa-box" id="wa-box"></div>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-plum" id="send-wa-link" style="width: 100%;">
+          Confirmar no WhatsApp &rarr;
+        </a>
+        <button type="button" class="btn btn-outline-dark btn-sm" id="copy-wa-btn" style="width: 100%;">Copiar Mensagem</button>
+        <button type="button" class="btn btn-outline-dark btn-sm" id="back-form-btn" style="width: 100%;">&larr; Nova Reserva</button>
+      </div>
+    </div>
+
+    <div class="drawer-foot" id="drawer-foot">
+      <div class="drawer-total">
+        <span style="font-size: 0.78rem; color: var(--ink-soft);" id="d-dur">60 min</span>
+        <strong id="d-price">R$ 240</strong>
+      </div>
+      <p id="d-err" style="font-size: 0.76rem; font-weight: 600; color: var(--plum); min-height: 1.15em; margin-bottom: 6px;" role="status"></p>
+      <button type="button" class="btn btn-plum" id="d-confirm-btn" style="width: 100%;">
+        Confirmar &amp; Enviar no WhatsApp &rarr;
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. DADOS — LUMIÈRE ESTÉTICA & FACE (CAMBUÍ, CAMPINAS - SP)
+         ======================================================================== */
+      const WA_NUMBER = '5519997403180';
+      const STORAGE_KEY = 'lumiere_estetica_e1_locks_v2';
+
+      const PROTOCOLS = [
+        {
+          id: 'glass-skin',
+          cat: 'facial',
+          tag: 'Mais Procurado',
+          catLabel: 'Estética Facial · 75 min',
+          name: 'Limpeza de Pele Glass Skin',
+          price: 240,
+          duration: 75,
+          desc: 'Extração delicada sem marcas, peeling enzimático e máscara calmante de ácido hialurônico para efeito pele descansada.',
+          img: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=85'
+        },
+        {
+          id: 'brow-lamination',
+          cat: 'olhar',
+          tag: 'Efeito Natural',
+          catLabel: 'Olhar & Fios · 50 min',
+          name: 'Brow Lamination & Visagismo',
+          price: 185,
+          duration: 50,
+          desc: 'Alinhamento leve dos fios naturais com nutrição reconstrutora e mapeamento sob medida para o seu olhar.',
+          img: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=85'
+        },
+        {
+          id: 'hidragloss',
+          cat: 'labios',
+          tag: 'Zero Downtime',
+          catLabel: 'Lábios & Viço · 40 min',
+          name: 'Hidragloss Labial Regenerador',
+          price: 210,
+          duration: 40,
+          desc: 'Hidratação profunda com ácido hialurônico não reticulado que devolve maciez, cor saudável e contorno suave.',
+          img: 'https://images.unsplash.com/photo-1519415510236-718bdfcd89c8?auto=format&fit=crop&w=800&q=85'
+        },
+        {
+          id: 'lash-lifting',
+          cat: 'olhar',
+          tag: 'Dura 7 Semanas',
+          catLabel: 'Olhar & Fios · 60 min',
+          name: 'Lash Lifting com Tintura',
+          price: 195,
+          duration: 60,
+          desc: 'Curvatura natural dos próprios cílios com queratina e tintura suave — praticidade diária sem extensões pesadas.',
+          img: 'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=800&q=85'
+        },
+        {
+          id: 'bioestimulador',
+          cat: 'facial',
+          tag: 'Colágeno',
+          catLabel: 'Estética Avançada · 60 min',
+          name: 'Revitalização & Drug Delivery',
+          price: 380,
+          duration: 60,
+          desc: 'Protocolo biomédico com ativos estéreis clareadores e estímulo de colágeno para firmeza e textura uniforme.',
+          img: 'https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=800&q=85'
+        },
+        {
+          id: 'harmonizacao-avaliacao',
+          cat: 'labios',
+          tag: 'Dra. Clara',
+          catLabel: 'Planejamento Facial · 45 min',
+          name: 'Consulta Harmonização Natural',
+          price: 150,
+          duration: 45,
+          desc: 'Avaliação facial completa com a Dra. Clara Mendes (valor 100% abatido no protocolo escolhido em até 30 dias).',
+          img: 'https://images.unsplash.com/photo-1552693673-1bf958298935?auto=format&fit=crop&w=800&q=85'
+        }
+      ];
+
+      const PACKAGES = [
+        { id: 'pkg-glow',    cat: 'combo', name: 'Combo Glow Express',        price: 265, duration: 75 },
+        { id: 'pkg-lumiere', cat: 'combo', name: 'Combo Assinatura Lumière',  price: 490, duration: 120 },
+        { id: 'pkg-dayspa',  cat: 'combo', name: 'Experiência Day Spa Cambuí', price: 560, duration: 150 }
+      ];
+
+      const ALL_OFFERS = [...PROTOCOLS, ...PACKAGES];
+
+      const SPECIALISTS = [
+        { id: 'any',     name: 'Primeira disponível' },
+        { id: 'clara',   name: 'Dra. Clara Mendes' },
+        { id: 'beatriz', name: 'Beatriz Lima' },
+        { id: 'sofia',   name: 'Sofia Alencar' }
+      ];
+
+      const SLOTS = ['09:00', '10:30', '12:00', '14:00', '15:30', '17:00', '18:30'];
+
+      const SCHEDULE = [
+        { day: 1, label: 'Segunda-feira', open: 9, close: 19.5, text: '09h00 – 19h30' },
+        { day: 2, label: 'Terça-feira',   open: 9, close: 19.5, text: '09h00 – 19h30' },
+        { day: 3, label: 'Quarta-feira',  open: 9, close: 19.5, text: '09h00 – 19h30' },
+        { day: 4, label: 'Quinta-feira',  open: 9, close: 19.5, text: '09h00 – 19h30' },
+        { day: 5, label: 'Sexta-feira',   open: 9, close: 19.5, text: '09h00 – 19h30' },
+        { day: 6, label: 'Sábado',        open: 9, close: 16,   text: '09h00 – 16h00' },
+        { day: 0, label: 'Domingo',       open: null, close: null, text: 'Fechado' }
+      ];
+
+      /* ========================================================================
+         2. UTILITÁRIOS (AMERICA/SAO_PAULO, DATAS & STORAGE)
+         ======================================================================== */
+      function getSpNow() {
+        try {
+          const now = new Date();
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Sao_Paulo',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+          }).formatToParts(now);
+          const m = {};
+          parts.forEach(p => { m[p.type] = p.value; });
+          const dMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+          return {
+            year: parseInt(m.year, 10),
+            month: parseInt(m.month, 10) - 1,
+            day: parseInt(m.day, 10),
+            weekday: dMap[m.weekday] ?? now.getDay(),
+            hour: parseInt(m.hour, 10) || 0,
+            minute: parseInt(m.minute, 10) || 0
+          };
+        } catch (e) {
+          const now = new Date();
+          return { year: now.getFullYear(), month: now.getMonth(), day: now.getDate(), weekday: now.getDay(), hour: now.getHours(), minute: now.getMinutes() };
+        }
+      }
+
+      const spNow = getSpNow();
+
+      function buildUpcomingDays() {
+        const list = [];
+        const base = new Date(spNow.year, spNow.month, spNow.day);
+        const wds = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+        let i = 0;
+        while (list.length < 6 && i < 16) {
+          const d = new Date(base);
+          d.setDate(base.getDate() + i);
+          i++;
+          if (d.getDay() === 0) continue;
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          list.push({
+            key,
+            label: `${wds[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
+          });
+        }
+        return list;
+      }
+
+      const upcomingDays = buildUpcomingDays();
+      const firstKey = upcomingDays[0] ? upcomingDays[0].key : '2026-12-21';
+      const DEFAULT_LOCKS = [
+        `any|${firstKey}|10:30`,
+        `clara|${firstKey}|10:30`,
+        `clara|${firstKey}|15:30`,
+        `beatriz|${firstKey}|14:00`
+      ];
+
+      function loadLocks() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (Array.isArray(raw)) return new Set(raw);
+        } catch (e) {}
+        return new Set(DEFAULT_LOCKS);
+      }
+
+      function saveLocks(set) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+      }
+
+      function copySafe(text, btn, label) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          btn.textContent = 'Copiado ✓';
+          setTimeout(() => { btn.textContent = label; }, 1800);
+        } catch (e) {
+          btn.textContent = 'Erro ao copiar';
+          setTimeout(() => { btn.textContent = label; }, 1800);
+        }
+      }
+
+      /* ========================================================================
+         3. ESTADO
+         ======================================================================== */
+      const state = {
+        activeCat: 'todos',
+        offerId: 'glass-skin',
+        specialistId: 'any',
+        dateKey: firstKey,
+        slot: '14:00',
+        locks: loadLocks()
+      };
+
+      /* ========================================================================
+         4. RENDERIZAÇÃO
+         ======================================================================== */
+      function renderLiveAndHours() {
+        const today = SCHEDULE.find(s => s.day === spNow.weekday);
+        const dec = spNow.hour + spNow.minute / 60;
+        const isOpen = today && today.open !== null && dec >= today.open && dec < today.close;
+
+        document.getElementById('live-dot').classList.toggle('is-open', Boolean(isOpen));
+        document.getElementById('live-text').textContent = isOpen
+          ? 'Cambuí, Campinas · Aberto agora'
+          : 'Cambuí, Campinas · Agenda online aberta';
+
+        document.getElementById('hours-list').innerHTML = SCHEDULE.map(r => {
+          const isToday = r.day === spNow.weekday;
+          return `
+            <li class="hours-row ${isToday ? 'is-today' : ''}">
+              <span>${r.label}${isToday ? '<span class="today-tag">Hoje</span>' : ''}</span>
+              <span>${r.text}</span>
+            </li>
+          `;
+        }).join('');
+      }
+
+      function renderConciergeSelect(filterCat) {
+        const list = !filterCat || filterCat === 'todos'
+          ? ALL_OFFERS
+          : PROTOCOLS.filter(p => p.cat === filterCat);
+
+        document.getElementById('c-proc').innerHTML = list.map(o =>
+          `<option value="${o.id}">${o.name} — R$ ${o.price}</option>`
+        ).join('');
+      }
+
+      function renderTreatments() {
+        const list = state.activeCat === 'todos'
+          ? PROTOCOLS
+          : PROTOCOLS.filter(p => p.cat === state.activeCat);
+
+        document.getElementById('treatments-grid').innerHTML = list.map(p => `
+          <article class="t-card">
+            <div class="t-card__media">
+              <img
+                src="${p.img}"
+                alt="${p.name} na Lumière Estética em Campinas"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/720x540/EDE7DF/4E1F2A?text=${encodeURIComponent(p.name)}';"
+              >
+              <span class="t-card__tag">${p.tag}</span>
+            </div>
+            <div class="t-card__body">
+              <div>
+                <p class="t-card__meta">${p.catLabel}</p>
+                <h3 class="t-card__name">${p.name}</h3>
+                <p class="t-card__desc">${p.desc}</p>
+              </div>
+              <div class="t-card__foot">
+                <div class="t-card__price">
+                  <span>Sessão</span>
+                  <strong>R$ ${p.price}</strong>
+                </div>
+                <button type="button" class="btn btn-dark btn-sm" data-open-proc="${p.id}">Agendar &rarr;</button>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function renderDrawer() {
+        const sel = document.getElementById('d-proc-select');
+        sel.innerHTML = ALL_OFFERS.map(o =>
+          `<option value="${o.id}" ${o.id === state.offerId ? 'selected' : ''}>${o.name} — R$ ${o.price} (${o.duration} min)</option>`
+        ).join('');
+
+        document.getElementById('d-specs').innerHTML = SPECIALISTS.map(sp => `
+          <button type="button" class="d-chip ${sp.id === state.specialistId ? 'is-selected' : ''}" data-d-sp="${sp.id}">
+            ${sp.name}
+          </button>
+        `).join('');
+
+        document.getElementById('d-dates').innerHTML = upcomingDays.map(d => `
+          <button type="button" class="d-chip ${d.key === state.dateKey ? 'is-selected' : ''}" data-d-date="${d.key}">
+            ${d.label}
+          </button>
+        `).join('');
+
+        if (state.slot && state.locks.has(`${state.specialistId}|${state.dateKey}|${state.slot}`)) {
+          state.slot = null;
+        }
+
+        document.getElementById('d-slots').innerHTML = SLOTS.map(s => {
+          const locked = state.locks.has(`${state.specialistId}|${state.dateKey}|${s}`);
+          const active = state.slot === s && !locked;
+          return `
+            <button type="button" class="d-chip ${active ? 'is-selected' : ''}" data-d-slot="${s}" ${locked ? 'disabled' : ''}>
+              ${locked ? 'Ocupado' : s}
+            </button>
+          `;
+        }).join('');
+
+        const offer = ALL_OFFERS.find(o => o.id === state.offerId) || PROTOCOLS[0];
+        document.getElementById('d-dur').textContent = `Duração estimada: ${offer.duration} min`;
+        document.getElementById('d-price').textContent = `R$ ${offer.price}`;
+      }
+
+      /* ========================================================================
+         5. COMPARADOR ANTES / DEPOIS (MOUSE & TOUCH)
+         ======================================================================== */
+      function initBeforeAfter() {
+        const frame = document.getElementById('ba-slider');
+        const afterWrap = document.getElementById('ba-after-wrap');
+        const line = document.getElementById('ba-line');
+        const knob = document.getElementById('ba-knob');
+        let dragging = false;
+
+        function move(clientX) {
+          const rect = frame.getBoundingClientRect();
+          let pct = ((clientX - rect.left) / rect.width) * 100;
+          pct = Math.max(6, Math.min(94, pct));
+          afterWrap.style.clipPath = `inset(0 0 0 ${pct}%)`;
+          line.style.left = `${pct}%`;
+          knob.style.left = `${pct}%`;
+          frame.setAttribute('aria-valuenow', String(Math.round(pct)));
+        }
+
+        frame.addEventListener('mousedown', e => { dragging = true; move(e.clientX); });
+        window.addEventListener('mousemove', e => { if (dragging) move(e.clientX); });
+        window.addEventListener('mouseup', () => { dragging = false; });
+
+        frame.addEventListener('touchstart', e => { dragging = true; if (e.touches[0]) move(e.touches[0].clientX); }, { passive: true });
+        frame.addEventListener('touchmove', e => { if (dragging && e.touches[0]) move(e.touches[0].clientX); }, { passive: true });
+        window.addEventListener('touchend', () => { dragging = false; });
+      }
+
+      /* ========================================================================
+         6. GAVETA & EVENTOS
+         ======================================================================== */
+      const drawer = document.getElementById('booking-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      const formView = document.getElementById('drawer-form-view');
+      const confView = document.getElementById('drawer-conf-view');
+      const footView = document.getElementById('drawer-foot');
+
+      function openDrawer(opts = {}) {
+        if (opts.offerId && ALL_OFFERS.some(o => o.id === opts.offerId)) {
+          state.offerId = opts.offerId;
+        }
+        if (opts.specialistId && SPECIALISTS.some(s => s.id === opts.specialistId)) {
+          state.specialistId = opts.specialistId;
+        }
+        formView.style.display = 'flex';
+        footView.style.display = 'block';
+        confView.style.display = 'none';
+        document.getElementById('d-err').textContent = '';
+        renderDrawer();
+        drawer.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+      }
+
+      function initEvents() {
+        // Header scroll
+        const header = document.getElementById('site-header');
+        window.addEventListener('scroll', () => {
+          header.classList.toggle('is-scrolled', window.scrollY > 40);
+        }, { passive: true });
+
+        // Mobile Drawer
+        const mobDrawer = document.getElementById('mob-drawer');
+        document.getElementById('mob-open').addEventListener('click', () => {
+          mobDrawer.classList.add('is-open');
+          mobDrawer.setAttribute('aria-hidden', 'false');
+        });
+        document.getElementById('mob-close').addEventListener('click', () => {
+          mobDrawer.classList.remove('is-open');
+          mobDrawer.setAttribute('aria-hidden', 'true');
+        });
+        document.querySelectorAll('[data-mob-link]').forEach(el => {
+          el.addEventListener('click', () => {
+            mobDrawer.classList.remove('is-open');
+            mobDrawer.setAttribute('aria-hidden', 'true');
+          });
+        });
+
+        // Concierge Bar
+        document.getElementById('c-cat').addEventListener('change', e => {
+          renderConciergeSelect(e.target.value);
+        });
+
+        document.getElementById('concierge-form').addEventListener('submit', e => {
+          e.preventDefault();
+          openDrawer({
+            offerId: document.getElementById('c-proc').value,
+            specialistId: document.getElementById('c-spec').value
+          });
+        });
+
+        // Filtros da vitrine
+        document.getElementById('cat-pills').addEventListener('click', e => {
+          const btn = e.target.closest('[data-cat]');
+          if (!btn) return;
+          state.activeCat = btn.dataset.cat;
+          document.querySelectorAll('#cat-pills [data-cat]').forEach(b => b.classList.toggle('is-active', b === btn));
+          renderTreatments();
+        });
+
+        // Abertura da gaveta pelos cards, combos ou especialistas
+        document.addEventListener('click', e => {
+          const procTrigger = e.target.closest('[data-open-proc]');
+          if (procTrigger) {
+            openDrawer({ offerId: procTrigger.dataset.openProc });
+            return;
+          }
+          const specTrigger = e.target.closest('[data-book-spec]');
+          if (specTrigger) {
+            openDrawer({ specialistId: specTrigger.dataset.bookSpec });
+          }
+        });
+
+        ['header-book-btn', 'hero-book-btn', 'mob-book-btn'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('click', () => openDrawer());
+        });
+
+        document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+        backdrop.addEventListener('click', closeDrawer);
+
+        // Controles dentro da gaveta
+        document.getElementById('d-proc-select').addEventListener('change', e => {
+          state.offerId = e.target.value;
+          renderDrawer();
+        });
+
+        document.getElementById('d-specs').addEventListener('click', e => {
+          const btn = e.target.closest('[data-d-sp]');
+          if (!btn) return;
+          state.specialistId = btn.dataset.dSp;
+          renderDrawer();
+        });
+
+        document.getElementById('d-dates').addEventListener('click', e => {
+          const btn = e.target.closest('[data-d-date]');
+          if (!btn) return;
+          state.dateKey = btn.dataset.dDate;
+          renderDrawer();
+        });
+
+        document.getElementById('d-slots').addEventListener('click', e => {
+          const btn = e.target.closest('[data-d-slot]');
+          if (!btn || btn.disabled) return;
+          state.slot = btn.dataset.dSlot;
+          document.getElementById('d-err').textContent = '';
+          renderDrawer();
+        });
+
+        document.getElementById('reset-locks-btn').addEventListener('click', () => {
+          state.locks = new Set(DEFAULT_LOCKS);
+          saveLocks(state.locks);
+          state.slot = '14:00';
+          renderDrawer();
+        });
+
+        // Confirmar -> trava horário e gera WhatsApp
+        document.getElementById('d-confirm-btn').addEventListener('click', () => {
+          const err = document.getElementById('d-err');
+          const name = document.getElementById('d-name').value.trim();
+
+          if (!state.slot) {
+            err.textContent = 'Selecione um horário disponível para continuar.';
+            return;
+          }
+          if (!name) {
+            err.textContent = 'Informe seu nome para travar o horário.';
+            document.getElementById('d-name').focus();
+            return;
+          }
+          err.textContent = '';
+
+          const offer = ALL_OFFERS.find(o => o.id === state.offerId) || PROTOCOLS[0];
+          const sp = SPECIALISTS.find(s => s.id === state.specialistId) || SPECIALISTS[0];
+          const dayObj = upcomingDays.find(d => d.key === state.dateKey);
+
+          state.locks.add(`${state.specialistId}|${state.dateKey}|${state.slot}`);
+          saveLocks(state.locks);
+
+          const msg = [
+            `*RESERVA DE HORÁRIO — LUMIÈRE ESTÉTICA & FACE*`,
+            `Cliente: ${name}`,
+            `------------------------------`,
+            `• Protocolo: ${offer.name} (${offer.duration} min)`,
+            `• Especialista: ${sp.name}`,
+            `• Data e horário: ${dayObj ? dayObj.label : state.dateKey} às ${state.slot}`,
+            `------------------------------`,
+            `*VALOR ESTIMADO: R$ ${offer.price}*`
+          ].join('\n');
+
+          document.getElementById('wa-box').textContent = msg;
+          document.getElementById('send-wa-link').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+
+          formView.style.display = 'none';
+          footView.style.display = 'none';
+          confView.style.display = 'flex';
+        });
+
+        document.getElementById('back-form-btn').addEventListener('click', () => {
+          confView.style.display = 'none';
+          formView.style.display = 'flex';
+          footView.style.display = 'block';
+          renderDrawer();
+        });
+
+        document.getElementById('copy-wa-btn').addEventListener('click', function () {
+          copySafe(document.getElementById('wa-box').textContent, this, 'Copiar Mensagem');
+        });
+
+        document.getElementById('copy-addr-btn').addEventListener('click', function () {
+          copySafe('Rua Coronel Quirino, 1420 - Cambuí, Campinas - SP, 13025-002', this, 'Copiar Endereço');
+        });
+      }
+
+      // Inicialização
+      renderLiveAndHours();
+      renderConciergeSelect('todos');
+      renderTreatments();
+      initBeforeAfter();
+      initEvents();
+    })();
+  </script>
+</body>
+</html>

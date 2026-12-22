@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Detail Studio | Estética Automotiva no Taquaral, Campinas - SP</title>
+  <meta name="description" content="Lavagem técnica, higienização interna, polimento e vitrificação 9H no Taquaral, Campinas - SP. Selecione o porte do seu carro, compare pacotes e agende direto no WhatsApp.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Google Fonts: Barlow Condensed (display automotivo), Inter (leitura) e JetBrains Mono (preços/especificações) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Schema.org JSON-LD (AutoWash / AutomotiveBusiness - Campinas/SP) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AutoWash",
+    "name": "Apex Detail Studio",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Av. Nossa Senhora de Fátima, 1180",
+      "addressLocality": "Campinas",
+      "addressRegion": "SP",
+      "postalCode": "13076-000",
+      "addressCountry": "BR"
+    },
+    "telephone": "+55 19 99834-7710",
+    "priceRange": "$$$",
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "18:30" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "08:00", "closes": "14:00" }
+    ]
+  }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. TOKENS — ESTÚDIO AUTOMOTIVO OBSIDIANA & AMARELO DETAILING (MODELO A1)
+       ========================================================================== */
+    :root {
+      --bg: #08080A;
+      --surface: #111115;
+      --surface-2: #18181E;
+      --yellow: #F2B705;
+      --yellow-hover: #FFD028;
+      --yellow-ink: #08080A;
+      --text: #F4F4F6;
+      --muted: #989AA3;
+      --line: rgba(244, 244, 246, 0.09);
+      --line-strong: rgba(244, 244, 246, 0.20);
+      --yellow-line: rgba(242, 183, 5, 0.45);
+      --green: #34D399;
+
+      --font-display: 'Barlow Condensed', Impact, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --container: 1220px;
+      --header-h: 72px;
+      --radius: 4px;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 10px;
+    }
+    .eyebrow::before {
+      content: '';
+      width: 22px;
+      height: 2px;
+      background: var(--yellow);
+      display: inline-block;
+    }
+
+    .display-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2.1rem, 4.4vw, 3.3rem);
+      line-height: 0.98;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .display-title span {
+      color: var(--yellow);
+    }
+
+    /* Botões precisos */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 24px;
+      border-radius: var(--radius);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1.5px solid transparent;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-yellow {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: var(--yellow-ink);
+    }
+    .btn-yellow:hover {
+      background: var(--yellow-hover);
+      border-color: var(--yellow-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+    .btn-outline:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .btn-sm {
+      padding: 9px 16px;
+      font-size: 0.72rem;
+    }
+
+    /* ==========================================================================
+       3. HEADER DE ESTÚDIO AUTOMOTIVO
+       ========================================================================== */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      z-index: 80;
+      background: rgba(8, 8, 10, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      transition: background-color 0.22s ease;
+    }
+    .site-header.is-scrolled {
+      background: rgba(8, 8, 10, 0.96);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-bar {
+      width: 4px;
+      height: 28px;
+      background: var(--yellow);
+      transform: skewX(-14deg);
+    }
+
+    .brand-copy {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+    .brand-copy strong {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .brand-copy strong b {
+      color: var(--yellow);
+    }
+    .brand-copy span {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-nav {
+      display: none;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .header-nav a {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.16s ease;
+    }
+    .header-nav a:hover {
+      color: var(--yellow);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-status {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6B6D75;
+    }
+    .live-dot.is-open {
+      background: var(--green);
+    }
+
+    .menu-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+    }
+    .menu-toggle svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--text);
+      stroke-width: 1.8;
+      fill: none;
+    }
+
+    /* Drawer Mobile */
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: var(--bg);
+      padding: 24px 22px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .mobile-drawer.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .drawer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .drawer-nav a {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+    }
+
+    /* ==========================================================================
+       4. HERO FULL-BLEED CINEMATOGRÁFICA (REF: SHINEWORX)
+       ========================================================================== */
+    .hero {
+      position: relative;
+      min-height: max(86svh, 580px);
+      display: flex;
+      align-items: center;
+      padding: calc(var(--header-h) + 52px) 0 74px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 68% center;
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background:
+        linear-gradient(90deg, #08080A 0%, rgba(8, 8, 10, 0.92) 34%, rgba(8, 8, 10, 0.48) 64%, rgba(8, 8, 10, 0.16) 100%),
+        linear-gradient(180deg, rgba(8, 8, 10, 0.55) 0%, transparent 25%, #08080A 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      max-width: 600px;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(3.1rem, 7.6vw, 5.6rem);
+      line-height: 0.92;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+    .hero-title span {
+      display: block;
+      color: var(--yellow);
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+      color: #C7C9D0;
+      max-width: 44ch;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Faixa Técnica Horizontal (4 itens separados por linha vertical, sem caixas) */
+    .tech-strip {
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 26px 0;
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .tech-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tech-icon {
+      width: 24px;
+      height: 24px;
+      stroke: var(--yellow);
+      stroke-width: 1.6;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .tech-item strong {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .tech-item span {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       5. SERVIÇOS FOTOGRÁFICOS 2x3 ("MAIS QUE UMA LAVAGEM")
+       ========================================================================== */
+    .services-section {
+      padding: 84px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .services-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    .services-intro p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin: 14px 0 24px;
+      max-width: 38ch;
+      line-height: 1.65;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .srv-tile {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      text-align: left;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .srv-tile:hover {
+      border-color: var(--yellow);
+      transform: translateY(-2px);
+    }
+
+    .srv-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .srv-tile:hover img {
+      transform: scale(1.05);
+    }
+
+    .srv-tile__scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(8, 8, 10, 0.10) 0%, rgba(8, 8, 10, 0.90) 100%);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .srv-tile__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .srv-tile__name {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .srv-tile__price {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--yellow);
+      font-weight: 600;
+    }
+
+    .srv-tile__desc {
+      font-size: 0.78rem;
+      color: #C4C6CE;
+    }
+
+    /* ==========================================================================
+       6. PACOTES + SELETOR DE PORTE DO VEÍCULO (ASSINATURA COMERCIAL A1)
+       ========================================================================== */
+    .packages-section {
+      padding: 88px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .packages-head {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      justify-content: space-between;
+      margin-bottom: 40px;
+    }
+
+    /* Seletor de Porte (Hatch / Sedan / SUV / Picape) */
+    .vehicle-selector-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vehicle-selector-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .vehicle-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .veh-btn {
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      transition: all 0.16s ease;
+    }
+    .veh-btn:hover {
+      border-color: var(--yellow);
+      color: var(--text);
+    }
+    .veh-btn.is-active {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: var(--yellow-ink);
+    }
+
+    /* Grade 3 Pacotes (Básico / Premium / Deluxe) */
+    .packages-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .pkg-card {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      transition: border-color 0.2s ease;
+    }
+
+    .pkg-card.is-featured {
+      border-color: var(--yellow);
+      background: linear-gradient(180deg, rgba(242, 183, 5, 0.06) 0%, #0B0B0E 40%);
+    }
+
+    .pkg-badge {
+      position: absolute;
+      top: -12px;
+      left: 24px;
+      background: var(--yellow);
+      color: var(--yellow-ink);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 2px;
+    }
+
+    .pkg-name {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .pkg-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .pkg-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .pkg-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: #D7D9E0;
+    }
+
+    .pkg-check {
+      color: var(--yellow);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .pkg-foot {
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .pkg-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .pkg-price {
+      font-family: var(--font-mono);
+      font-size: 1.85rem;
+      font-weight: 600;
+      color: var(--yellow);
+    }
+
+    .pkg-time {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       7. RESULTADOS NO ESTÚDIO & AVALIAÇÕES REAIS
+       ========================================================================== */
+    .proof-section {
+      padding: 84px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .proof-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: center;
+      margin-bottom: 64px;
+    }
+
+    .proof-photos {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .proof-photo {
+      aspect-ratio: 3 / 4;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .proof-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .metric-item strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--yellow);
+      line-height: 1;
+    }
+    .metric-item span {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .review-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+    }
+
+    .review-stars {
+      color: var(--yellow);
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+    }
+
+    .review-text {
+      font-size: 0.86rem;
+      color: #D4D6DE;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .review-author {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .review-author strong {
+      color: var(--text);
+    }
+
+    /* ==========================================================================
+       8. BARRA RÁPIDA DE ORÇAMENTO + HORÁRIOS & RODAPÉ
+       ========================================================================== */
+    .quick-quote-band {
+      background: var(--surface);
+      padding: 64px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .qq-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .qq-form {
+      background: var(--bg);
+      border: 1px solid var(--yellow-line);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .field-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: var(--yellow);
+    }
+
+    .site-footer {
+      background: var(--bg);
+      padding: 56px 0 28px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+      padding-bottom: 36px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 14px;
+    }
+
+    .hours-list {
+      list-style: none;
+    }
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .hours-row.is-today {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .today-tag {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--yellow);
+      text-transform: uppercase;
+      margin-left: 6px;
+    }
+
+    .footer-bottom {
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       9. MODAL DE ORÇAMENTO & AGENDAMENTO COM TRAVA DE HORÁRIO (<dialog>)
+       ========================================================================== */
+    dialog.quote-modal {
+      margin: auto;
+      width: calc(100% - 26px);
+      max-width: 540px;
+      max-height: 92svh;
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--yellow);
+      border-radius: var(--radius);
+      padding: 0;
+      overflow: hidden;
+    }
+    dialog.quote-modal::backdrop {
+      background: rgba(4, 4, 6, 0.82);
+      backdrop-filter: blur(4px);
+    }
+
+    .qm-shell {
+      display: flex;
+      flex-direction: column;
+      max-height: 92svh;
+    }
+
+    .qm-head {
+      padding: 18px 22px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .qm-head h3 {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .qm-close {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.15rem;
+    }
+    .qm-close:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .qm-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .m-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--yellow);
+      margin-bottom: 7px;
+    }
+
+    .addon-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .addon-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .addon-row:hover {
+      border-color: var(--line-strong);
+    }
+    .addon-row input {
+      accent-color: var(--yellow);
+      width: 15px;
+      height: 15px;
+    }
+
+    .slot-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .slot-btn {
+      padding: 9px 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text);
+    }
+    .slot-btn:hover:not(:disabled) {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+    .slot-btn.is-selected {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: var(--yellow-ink);
+      font-weight: 700;
+    }
+    .slot-btn:disabled {
+      opacity: 0.38;
+      border-style: dashed;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    .qm-foot {
+      padding: 16px 22px 20px;
+      background: var(--bg);
+      border-top: 1px solid var(--line);
+    }
+
+    .qm-total-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .qm-total-line strong {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      color: var(--yellow);
+    }
+
+    .wa-box {
+      background: var(--bg);
+      border: 1px solid var(--yellow-line);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVIDADE (TABLET & DESKTOP)
+       ========================================================================== */
+    @media (min-width: 768px) {
+      .header-nav,
+      .live-status {
+        display: inline-flex;
+      }
+      .menu-toggle {
+        display: none;
+      }
+
+      .tech-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+      }
+      .tech-item {
+        padding: 0 20px;
+        border-right: 1px solid var(--line);
+      }
+      .tech-item:first-child { padding-left: 0; }
+      .tech-item:last-child { border-right: none; padding-right: 0; }
+
+      .services-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .packages-head {
+        flex-direction: row;
+        align-items: flex-end;
+      }
+
+      .vehicle-tabs {
+        grid-template-columns: repeat(4, auto);
+      }
+
+      .packages-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .proof-grid {
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 48px;
+      }
+
+      .reviews-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .qq-grid {
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: 48px;
+      }
+
+      .qq-form {
+        grid-template-columns: 1fr 1fr;
+      }
+      .qq-span-2 {
+        grid-column: span 2;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1.1fr 1fr 1fr;
+      }
+      .footer-bottom {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    @media (min-width: 1060px) {
+      .services-layout {
+        grid-template-columns: 0.72fr 1.28fr;
+        gap: 44px;
+      }
+      .services-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. HEADER DE ESTÚDIO -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#topo" class="brand" aria-label="Apex Detail Studio">
+        <span class="brand-bar" aria-hidden="true"></span>
+        <span class="brand-copy">
+          <strong>APEX<b>DETAIL</b></strong>
+          <span>Estética Automotiva &middot; SP</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Navegação principal">
+        <a href="#servicos">Serviços</a>
+        <a href="#pacotes">Pacotes</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#orcamento">Orçamento</a>
+        <a href="#horarios">Contato</a>
+      </nav>
+
+      <div class="header-right">
+        <span class="live-status">
+          <span class="live-dot" id="live-dot" aria-hidden="true"></span>
+          <span id="live-text">Verificando estúdio...</span>
+        </span>
+        <button type="button" class="btn btn-yellow btn-sm" id="header-book-btn">Agendar</button>
+        <button type="button" class="menu-toggle" id="mob-open" aria-label="Abrir menu">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE DRAWER -->
+  <div class="mobile-drawer" id="mob-drawer" aria-hidden="true">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <span class="brand-copy"><strong>APEX<b>DETAIL</b></strong><span>Campinas &middot; SP</span></span>
+      <button type="button" class="qm-close" id="mob-close" aria-label="Fechar">&times;</button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="#servicos" data-mob-link>Serviços</a>
+      <a href="#pacotes" data-mob-link>Pacotes por Porte</a>
+      <a href="#resultados" data-mob-link>Resultados</a>
+      <a href="#orcamento" data-mob-link>Orçamento Rápido</a>
+    </nav>
+    <button type="button" class="btn btn-yellow" style="width: 100%;" id="mob-book-btn" data-mob-link>Agendar Serviço</button>
+  </div>
+
+  <main id="topo">
+    <!-- 2. HERO FULL-BLEED CINEMATOGRÁFICA -->
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <img
+          src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1600&q=85"
+          alt="Lavagem técnica automotiva e detalhamento na Apex Detail Studio em Campinas"
+          fetchpriority="high"
+          onerror="this.onerror=null;this.src='https://placehold.co/1600x900/111115/F2B705?text=Apex+Detail+Studio';"
+        >
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="hero-content">
+          <span class="hero-kicker">Taquaral &bull; Campinas, SP &bull; Estúdio Climatizado</span>
+          <h1 class="hero-title">LAVAGEM TÉCNICA<span>&amp; DETAILING.</span></h1>
+          <p class="hero-subtitle">
+            Proteção real de pintura, higienização profunda e acabamento de vitrine para quem trata o carro como patrimônio. Selecione o porte do seu veículo e receba o valor exato na hora.
+          </p>
+          <div class="hero-actions">
+            <a href="#pacotes" class="btn btn-yellow">Ver Pacotes &amp; Preços &rarr;</a>
+            <a href="#servicos" class="btn btn-outline">Conhecer Serviços</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FAIXA HORIZONTAL TÉCNICA (4 PILARES) -->
+    <section class="tech-strip" aria-label="Padrão técnico do estúdio">
+      <div class="container tech-grid">
+        <div class="tech-item">
+          <svg class="tech-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+          <div>
+            <strong>Química pH Neutro</strong>
+            <span>Vonixx, Koch-Chemie &amp; Gyeon</span>
+          </div>
+        </div>
+
+        <div class="tech-item">
+          <svg class="tech-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <div>
+            <strong>Seguro para Vitrificados</strong>
+            <span>Zero risco de swirl na pintura</span>
+          </div>
+        </div>
+
+        <div class="tech-item">
+          <svg class="tech-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+          <div>
+            <strong>Hora Marcada Real</strong>
+            <span>Box exclusivo sem fila de espera</span>
+          </div>
+        </div>
+
+        <div class="tech-item">
+          <svg class="tech-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <div>
+            <strong>Garantia em Certificado</strong>
+            <span>Até 3 anos em proteção cerâmica</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. GRADE FOTOGRÁFICA DE 6 SERVIÇOS ("MAIS QUE UMA LAVAGEM") -->
+    <section class="services-section" id="servicos">
+      <div class="container services-layout">
+        <div class="services-intro">
+          <span class="eyebrow">NOSSOS SERVIÇOS</span>
+          <h2 class="display-title">MAIS DO QUE<br>UMA <span>LAVAGEM</span></h2>
+          <p>
+            Da manutenção técnica semanal à correção de verniz e vitrificação 9H em cabine iluminada. Toque em qualquer serviço ao lado para incluir no seu orçamento.
+          </p>
+          <a href="#pacotes" class="btn btn-outline btn-sm">Comparar Pacotes Completos &rarr;</a>
+        </div>
+
+        <div class="services-grid" id="services-grid">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PACOTES COM SELETOR DINÂMICO DE PORTE (HATCH / SEDAN / SUV / PICAPE) -->
+    <section class="packages-section" id="pacotes">
+      <div class="container">
+        <div class="packages-head">
+          <div>
+            <span class="eyebrow">TABELA TRANSPARENTE</span>
+            <h2 class="display-title">ESCOLHA O PACOTE<br>PARA O <span>SEU CARRO</span></h2>
+          </div>
+
+          <div class="vehicle-selector-wrap">
+            <span class="vehicle-selector-label">1. Selecione o porte do veículo (atualiza os preços):</span>
+            <div class="vehicle-tabs" id="vehicle-tabs" role="tablist" aria-label="Porte do veículo">
+              <button type="button" class="veh-btn is-active" data-size="hatch">Hatch</button>
+              <button type="button" class="veh-btn" data-size="sedan">Sedan</button>
+              <button type="button" class="veh-btn" data-size="suv">SUV</button>
+              <button type="button" class="veh-btn" data-size="picape">Picape / 4x4</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="packages-grid" id="packages-grid">
+          <!-- Renderizado via JS conforme o porte escolhido -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. RESULTADOS NO ESTÚDIO & AVALIAÇÕES REAIS -->
+    <section class="proof-section" id="resultados">
+      <div class="container">
+        <div class="proof-grid">
+          <div>
+            <span class="eyebrow">PADRÃO APEX</span>
+            <h2 class="display-title">BRILHO. PROTEÇÃO.<br><span>PRECISÃO.</span></h2>
+            <p style="font-size: 0.92rem; color: var(--muted); margin-top: 14px; line-height: 1.65;">
+              Cada carro passa por inspeção luminosa de verniz antes e depois do atendimento. Trabalhamos com panos de microfibra novos por veículo, pincéis de cerdas macias e água filtrada para evitar manchas minerais.
+            </p>
+
+            <div class="metrics-row">
+              <div class="metric-item">
+                <strong>+1.800</strong>
+                <span>carros entregues</span>
+              </div>
+              <div class="metric-item">
+                <strong>4.9★</strong>
+                <span>nota no Google</span>
+              </div>
+              <div class="metric-item">
+                <strong>3 ANOS</strong>
+                <span>garantia 9H</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="proof-photos">
+            <div class="proof-photo">
+              <img
+                src="https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&w=600&q=80"
+                alt="Pré-lavagem com snow foam pH neutro na Apex Detail Studio"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/450x600/111115/F2B705?text=Snow+Foam';"
+              >
+            </div>
+            <div class="proof-photo">
+              <img
+                src="https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=600&q=80"
+                alt="Polimento técnico e remoção de micro-riscos na cabine"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/450x600/111115/F2B705?text=Polimento';"
+              >
+            </div>
+            <div class="proof-photo">
+              <img
+                src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80"
+                alt="Acabamento espelhado após vitrificação cerâmica"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/450x600/111115/F2B705?text=Vitrificacao';"
+              >
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 24px;">
+          <span class="eyebrow">QUEM JÁ TROUXE O CARRO</span>
+          <h2 class="display-title" style="font-size: 2rem;">AVALIAÇÕES EM <span>CAMPINAS</span></h2>
+        </div>
+
+        <div class="reviews-grid">
+          <article class="review-card">
+            <div class="review-stars" aria-label="5 de 5 estrelas">★★★★★</div>
+            <p class="review-text">“Fiz o pacote Deluxe com vitrificação na minha BMW 320i preta. Sumiu completamente os hologramas de lava-jato antigo e a água escorre sozinha na chuva.”</p>
+            <p class="review-author"><strong>Gustavo P.</strong> &middot; BMW 320i &middot; Cambuí</p>
+          </article>
+
+          <article class="review-card">
+            <div class="review-stars" aria-label="5 de 5 estrelas">★★★★★</div>
+            <p class="review-text">“O banco claro da minha Compass voltou a parecer zero km sem ficar melado ou brilhoso. Atendimento pontual e me mandaram fotos de cada etapa pelo WhatsApp.”</p>
+            <p class="review-author"><strong>Renata F.</strong> &middot; Jeep Compass &middot; Taquaral</p>
+          </article>
+
+          <article class="review-card">
+            <div class="review-stars" aria-label="5 de 5 estrelas">★★★★★</div>
+            <p class="review-text">“Mantenho a lavagem técnica mensal aqui há mais de um ano. Preço justo pelo cuidado com rodas, pinças e caixas de roda.”</p>
+            <p class="review-author"><strong>Thiago M.</strong> &middot; Corolla Cross &middot; Barão Geraldo</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. BARRA RÁPIDA DE ORÇAMENTO DIRETO NO WHATSAPP -->
+    <section class="quick-quote-band" id="orcamento">
+      <div class="container qq-grid">
+        <div>
+          <span class="eyebrow">RESERVA DE BOX</span>
+          <h2 class="display-title">PRONTO PARA DAR O<br>CUIDADO QUE SEU CARRO <span>MERECE?</span></h2>
+          <p style="font-size: 0.9rem; color: var(--muted); margin-top: 12px; max-width: 44ch;">
+            Preencha os 4 campos ao lado e o orçamento completo com horário já sai estruturado para enviar no nosso WhatsApp.
+          </p>
+        </div>
+
+        <form class="qq-form" id="quick-quote-form">
+          <input type="text" id="qq-name" class="field-input" placeholder="Seu nome *" required>
+          <input type="text" id="qq-car" class="field-input" placeholder="Modelo do carro * (Ex: Civic 2023)" required>
+          <select id="qq-size" class="field-input" aria-label="Porte do veículo">
+            <option value="hatch">Porte: Hatch / Compacto</option>
+            <option value="sedan">Porte: Sedan</option>
+            <option value="suv">Porte: SUV</option>
+            <option value="picape">Porte: Picape / 4x4</option>
+          </select>
+          <select id="qq-pkg" class="field-input" aria-label="Pacote desejado">
+            <option value="basico">Pacote: Básico (Lavagem Técnica)</option>
+            <option value="premium" selected>Pacote: Premium (Mais Pedido)</option>
+            <option value="deluxe">Pacote: Deluxe (Polimento + Proteção)</option>
+          </select>
+          <button type="submit" class="btn btn-yellow qq-span-2" style="width: 100%;">
+            Escolher Horário &amp; Enviar no WhatsApp &rarr;
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. RODAPÉ & HORÁRIOS (TAQUARAL, CAMPINAS - SP) -->
+  <footer class="site-footer" id="horarios">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand" style="margin-bottom: 14px;">
+            <span class="brand-bar" aria-hidden="true"></span>
+            <span class="brand-copy">
+              <strong>APEX<b>DETAIL</b></strong>
+              <span>Taquaral &middot; Campinas, SP</span>
+            </span>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--muted); line-height: 1.65; margin-bottom: 16px;">
+            Av. Nossa Senhora de Fátima, 1180<br>
+            Taquaral &middot; Campinas, SP &middot; CEP 13076-000<br>
+            WhatsApp: (19) 99834-7710
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a href="https://www.google.com/maps/search/?api=1&query=Av.+Nossa+Senhora+de+Fatima+1180+Campinas+SP" target="_blank" rel="noopener noreferrer" class="btn btn-yellow btn-sm">Google Maps</a>
+            <button type="button" class="btn btn-outline btn-sm" id="copy-addr-btn">Copiar Endereço</button>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Horário do Estúdio (SP)</h4>
+          <ul class="hours-list" id="hours-list"></ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Serviços Principais</h4>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.84rem; color: var(--muted);">
+            <li><a href="#pacotes">Lavagem Técnica Detalhada</a></li>
+            <li><a href="#pacotes">Higienização Interna &amp; Couro</a></li>
+            <li><a href="#pacotes">Polimento Técnico em 2 Etapas</a></li>
+            <li><a href="#pacotes">Vitrificação Cerâmica 9H</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 APEX DETAIL STUDIO &middot; CAMPINAS, SP</span>
+        <span>ORÇAMENTO &amp; AGENDA DIRETA &middot; AMERICA/SAO_PAULO</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MODAL DE ORÇAMENTO & AGENDAMENTO DE BOX (<dialog>)
+       ======================================================================== -->
+  <dialog class="quote-modal" id="quote-modal" aria-labelledby="qm-title">
+    <div class="qm-shell">
+      <div class="qm-head">
+        <div>
+          <span class="mono" style="font-size: 0.66rem; color: var(--yellow); text-transform: uppercase;">RESERVA DE BOX &middot; CAMPINAS</span>
+          <h3 id="qm-title">MONTAR ORÇAMENTO</h3>
+        </div>
+        <button type="button" class="qm-close" id="qm-close" aria-label="Fechar">&times;</button>
+      </div>
+
+      <div class="qm-body">
+        <!-- Vista 1: Configuração -->
+        <div id="qm-form-view" style="display: flex; flex-direction: column; gap: 15px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label class="m-label" for="m-size">Porte do veículo</label>
+              <select id="m-size" class="field-input">
+                <option value="hatch">Hatch / Compacto</option>
+                <option value="sedan">Sedan</option>
+                <option value="suv">SUV</option>
+                <option value="picape">Picape / 4x4</option>
+              </select>
+            </div>
+            <div>
+              <label class="m-label" for="m-pkg">Serviço / Pacote</label>
+              <select id="m-pkg" class="field-input"></select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label class="m-label" for="m-name">Seu nome *</label>
+              <input type="text" id="m-name" class="field-input" placeholder="Ex: Carlos Eduardo">
+            </div>
+            <div>
+              <label class="m-label" for="m-car">Modelo e cor *</label>
+              <input type="text" id="m-car" class="field-input" placeholder="Ex: Corolla Preto 2024">
+            </div>
+          </div>
+
+          <div>
+            <span class="m-label">Adicionais opcionais</span>
+            <div class="addon-list" id="m-addons"></div>
+          </div>
+
+          <div>
+            <div class="m-label">
+              <span>Dia &amp; Horário de entrada no box</span>
+              <button type="button" id="reset-locks-btn" style="background:none;border:none;color:var(--muted);font-size:0.66rem;text-transform:none;text-decoration:underline;">Resetar teste</button>
+            </div>
+            <div class="slot-row" id="m-dates" style="margin-bottom: 8px;"></div>
+            <div class="slot-row" id="m-slots"></div>
+          </div>
+        </div>
+
+        <!-- Vista 2: Resumo pronto pro WhatsApp -->
+        <div id="qm-result-view" style="display: none; flex-direction: column; gap: 12px;">
+          <span class="mono" style="font-size: 0.72rem; color: var(--green); text-transform: uppercase; font-weight: 600;">
+            &#10003; Horário pré-reservado no box
+          </span>
+          <p style="font-size: 0.82rem; color: var(--muted);">
+            Confira o orçamento montado abaixo e clique para enviar direto no WhatsApp da Apex Detail Studio:
+          </p>
+          <div class="wa-box" id="wa-box"></div>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-yellow" id="send-wa-link" style="width: 100%;">
+            Enviar Orçamento no WhatsApp &rarr;
+          </a>
+          <button type="button" class="btn btn-outline btn-sm" id="copy-wa-btn" style="width: 100%;">Copiar Mensagem</button>
+          <button type="button" class="btn btn-outline btn-sm" id="back-form-btn" style="width: 100%;">&larr; Alterar Dados</button>
+        </div>
+      </div>
+
+      <div class="qm-foot" id="qm-foot">
+        <div class="qm-total-line">
+          <span class="mono" style="font-size: 0.76rem; color: var(--muted);" id="m-duration-txt">Estimativa: 2h</span>
+          <strong id="m-total-txt">R$ 0,00</strong>
+        </div>
+        <p id="m-err" style="font-size: 0.76rem; color: #F87171; min-height: 1.15em; margin-bottom: 6px;" role="status"></p>
+        <button type="button" class="btn btn-yellow" id="m-confirm-btn" style="width: 100%;">
+          Reservar Box &amp; Montar WhatsApp &rarr;
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. DADOS — APEX DETAIL STUDIO (TAQUARAL, CAMPINAS - SP)
+         ======================================================================== */
+      const WA_NUMBER = '5519998347710';
+      const STORAGE_KEY = 'apex_detail_a1_locks_v1';
+
+      const VEHICLE_SIZES = {
+        hatch:  { label: 'Hatch / Compacto', mult: 1.00 },
+        sedan:  { label: 'Sedan',            mult: 1.15 },
+        suv:    { label: 'SUV',              mult: 1.32 },
+        picape: { label: 'Picape / 4x4',     mult: 1.50 }
+      };
+
+      const PACKAGES = [
+        {
+          id: 'basico',
+          name: 'Básico',
+          featured: false,
+          sub: 'Lavagem Técnica Externa + Secagem',
+          basePrice: 120,
+          duration: '1h30',
+          features: [
+            'Pré-lavagem com snow foam pH neutro',
+            'Limpeza detalhada de rodas, pinças e caixas',
+            'Lavagem segura método 2 baldes',
+            'Aspiração interna e selante nos pneus',
+            'Cera líquida de proteção 30 dias'
+          ]
+        },
+        {
+          id: 'premium',
+          name: 'Premium',
+          featured: true,
+          badge: 'Mais Pedido',
+          sub: 'Lavagem Técnica + Higienização + Selante',
+          basePrice: 320,
+          duration: '4h',
+          features: [
+            'Tudo do Pacote Básico incluso',
+            'Descontaminação ferrosa e clay bar na pintura',
+            'Higienização interna completa + plásticos UV',
+            'Hidratação de bancos de couro (acabamento fosco)',
+            'Selante cerâmico hidrofóbico (até 6 meses)'
+          ]
+        },
+        {
+          id: 'deluxe',
+          name: 'Deluxe 9H',
+          featured: false,
+          sub: 'Polimento Técnico + Vitrificação Cerâmica',
+          basePrice: 1190,
+          duration: '2 dias',
+          features: [
+            'Tudo do Pacote Premium incluso',
+            'Correção de pintura (polimento em 2 etapas)',
+            'Vitrificação cerâmica 9H (garantia 3 anos)',
+            'Cristalização repelente em todos os vidros',
+            'Detalhamento técnico do cofre do motor'
+          ]
+        }
+      ];
+
+      const SERVICES = [
+        {
+          id: 'srv-lavagem',
+          name: 'Lavagem Técnica',
+          basePrice: 120,
+          duration: '1h30',
+          desc: 'Espuma pH neutro, pincéis macios e zero riscos no verniz.',
+          img: 'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'srv-interna',
+          name: 'Higienização Interna',
+          basePrice: 280,
+          duration: '3h30',
+          desc: 'Extração profunda de tecidos, teto, carpetes e oxi-sanitização.',
+          img: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'srv-polimento',
+          name: 'Polimento & Correção',
+          basePrice: 680,
+          duration: '1 dia',
+          desc: 'Remoção de hologramas, marcas de lavagem e oxidação.',
+          img: 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'srv-vitrificacao',
+          name: 'Vitrificação 9H',
+          basePrice: 950,
+          duration: '2 dias',
+          desc: 'Escudo cerâmico contra raios UV, seiva e chuva ácida.',
+          img: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'srv-couro',
+          name: 'Tratamento de Couro',
+          basePrice: 190,
+          duration: '2h',
+          desc: 'Limpeza suave e hidratação com toque seco original de fábrica.',
+          img: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'srv-motor',
+          name: 'Detalhamento de Motor',
+          basePrice: 160,
+          duration: '1h30',
+          desc: 'Desengraxe técnico seguro com verniz protetivo de alta temperatura.',
+          img: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=700&q=80'
+        }
+      ];
+
+      const ALL_OFFERS = [...PACKAGES, ...SERVICES];
+
+      const ADDONS = [
+        { id: 'vidros', name: 'Remoção de chuva ácida + cristalização de vidros', price: 140 },
+        { id: 'ozonio', name: 'Oxi-sanitização do ar-condicionado (Ozônio)', price: 90 },
+        { id: 'motor',  name: 'Detalhamento técnico do cofre do motor', price: 150 },
+        { id: 'farol',  name: 'Revitalização e vitrificação do par de faróis', price: 180 }
+      ];
+
+      const BOX_SLOTS = ['08:30', '10:30', '13:30', '15:30', '17:00'];
+
+      const SCHEDULE = [
+        { day: 1, label: 'Segunda-feira', open: 8, close: 18.5, text: '08h00 – 18h30' },
+        { day: 2, label: 'Terça-feira',   open: 8, close: 18.5, text: '08h00 – 18h30' },
+        { day: 3, label: 'Quarta-feira',  open: 8, close: 18.5, text: '08h00 – 18h30' },
+        { day: 4, label: 'Quinta-feira',  open: 8, close: 18.5, text: '08h00 – 18h30' },
+        { day: 5, label: 'Sexta-feira',   open: 8, close: 18.5, text: '08h00 – 18h30' },
+        { day: 6, label: 'Sábado',        open: 8, close: 14,   text: '08h00 – 14h00' },
+        { day: 0, label: 'Domingo',       open: null, close: null, text: 'Fechado' }
+      ];
+
+      /* ========================================================================
+         2. UTILITÁRIOS (AMERICA/SAO_PAULO, PREÇO POR PORTE & STORAGE)
+         ======================================================================== */
+      function formatBRL(v) {
+        return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+      }
+
+      function calcPrice(basePrice, sizeKey) {
+        const mult = VEHICLE_SIZES[sizeKey] ? VEHICLE_SIZES[sizeKey].mult : 1;
+        return Math.round((basePrice * mult) / 10) * 10; // Arredonda limpo para dezena (R$ 140, R$ 370...)
+      }
+
+      function getSpNow() {
+        try {
+          const now = new Date();
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Sao_Paulo',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+          }).formatToParts(now);
+          const m = {};
+          parts.forEach(p => { m[p.type] = p.value; });
+          const dMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+          return {
+            year: parseInt(m.year, 10),
+            month: parseInt(m.month, 10) - 1,
+            day: parseInt(m.day, 10),
+            weekday: dMap[m.weekday] ?? now.getDay(),
+            hour: parseInt(m.hour, 10) || 0,
+            minute: parseInt(m.minute, 10) || 0
+          };
+        } catch (e) {
+          const now = new Date();
+          return { year: now.getFullYear(), month: now.getMonth(), day: now.getDate(), weekday: now.getDay(), hour: now.getHours(), minute: now.getMinutes() };
+        }
+      }
+
+      const spNow = getSpNow();
+
+      function buildUpcomingDays() {
+        const list = [];
+        const base = new Date(spNow.year, spNow.month, spNow.day);
+        const wds = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+        let i = 0;
+        while (list.length < 6 && i < 15) {
+          const d = new Date(base);
+          d.setDate(base.getDate() + i);
+          i++;
+          if (d.getDay() === 0) continue;
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          list.push({
+            key,
+            label: `${wds[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
+          });
+        }
+        return list;
+      }
+
+      const upcomingDays = buildUpcomingDays();
+      const firstDayKey = upcomingDays[0] ? upcomingDays[0].key : '2026-12-21';
+
+      const DEFAULT_LOCKS = [
+        `${firstDayKey}|08:30`,
+        `${firstDayKey}|13:30`
+      ];
+
+      function loadLocks() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (Array.isArray(raw)) return new Set(raw);
+        } catch (e) {}
+        return new Set(DEFAULT_LOCKS);
+      }
+
+      function saveLocks(set) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+      }
+
+      function copySafe(text, btn, originalLabel) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          btn.textContent = 'Copiado ✓';
+          setTimeout(() => { btn.textContent = originalLabel; }, 1800);
+        } catch (e) {
+          btn.textContent = 'Erro ao copiar';
+          setTimeout(() => { btn.textContent = originalLabel; }, 1800);
+        }
+      }
+
+      /* ========================================================================
+         3. ESTADO
+         ======================================================================== */
+      const state = {
+        activeSize: 'hatch',
+        modalSize: 'hatch',
+        modalOfferId: 'premium',
+        modalAddons: new Set(),
+        modalDateKey: firstDayKey,
+        modalSlot: '10:30',
+        locks: loadLocks()
+      };
+
+      /* ========================================================================
+         4. RENDERIZAÇÃO
+         ======================================================================== */
+      function renderLiveAndHours() {
+        const today = SCHEDULE.find(s => s.day === spNow.weekday);
+        const dec = spNow.hour + spNow.minute / 60;
+        const isOpen = today && today.open !== null && dec >= today.open && dec < today.close;
+
+        document.getElementById('live-dot').classList.toggle('is-open', Boolean(isOpen));
+        document.getElementById('live-text').textContent = isOpen
+          ? 'Estúdio aberto · Taquaral'
+          : 'Estúdio fechado · Agende online';
+
+        document.getElementById('hours-list').innerHTML = SCHEDULE.map(r => {
+          const isToday = r.day === spNow.weekday;
+          return `
+            <li class="hours-row ${isToday ? 'is-today' : ''}">
+              <span>${r.label}${isToday ? '<span class="today-tag">Hoje</span>' : ''}</span>
+              <span class="mono">${r.text}</span>
+            </li>
+          `;
+        }).join('');
+      }
+
+      function renderServicesGrid() {
+        document.getElementById('services-grid').innerHTML = SERVICES.map(s => `
+          <button type="button" class="srv-tile" data-open-offer="${s.id}">
+            <img
+              src="${s.img}"
+              alt="${s.name} na Apex Detail Studio em Campinas"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/640x400/111115/F2B705?text=${encodeURIComponent(s.name)}';"
+            >
+            <div class="srv-tile__scrim">
+              <div class="srv-tile__top">
+                <span class="srv-tile__name">${s.name}</span>
+                <span class="srv-tile__price">a partir de ${formatBRL(s.basePrice)}</span>
+              </div>
+              <p class="srv-tile__desc">${s.desc}</p>
+            </div>
+          </button>
+        `).join('');
+      }
+
+      function renderPackages() {
+        const sizeObj = VEHICLE_SIZES[state.activeSize];
+        document.getElementById('packages-grid').innerHTML = PACKAGES.map(pkg => {
+          const price = calcPrice(pkg.basePrice, state.activeSize);
+          return `
+            <article class="pkg-card ${pkg.featured ? 'is-featured' : ''}">
+              ${pkg.badge ? `<span class="pkg-badge">${pkg.badge}</span>` : ''}
+              <div>
+                <h3 class="pkg-name">${pkg.name}</h3>
+                <p class="pkg-sub">${pkg.sub}</p>
+                <ul class="pkg-features">
+                  ${pkg.features.map(f => `<li><span class="pkg-check" aria-hidden="true">&#10003;</span><span>${f}</span></li>`).join('')}
+                </ul>
+              </div>
+              <div class="pkg-foot">
+                <div class="pkg-price-row">
+                  <span class="pkg-price">${formatBRL(price)}</span>
+                  <span class="pkg-time">${sizeObj.label} &middot; ${pkg.duration}</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn ${pkg.featured ? 'btn-yellow' : 'btn-outline'}"
+                  style="width: 100%;"
+                  data-open-offer="${pkg.id}"
+                >Agendar ${pkg.name} &rarr;</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderModal() {
+        const sizeSel = document.getElementById('m-size');
+        sizeSel.value = state.modalSize;
+
+        const pkgSel = document.getElementById('m-pkg');
+        pkgSel.innerHTML = ALL_OFFERS.map(o => {
+          const p = calcPrice(o.basePrice, state.modalSize);
+          return `<option value="${o.id}" ${o.id === state.modalOfferId ? 'selected' : ''}>${o.name} — ${formatBRL(p)}</option>`;
+        }).join('');
+
+        document.getElementById('m-addons').innerHTML = ADDONS.map(a => `
+          <label class="addon-row">
+            <span style="display: flex; align-items: center; gap: 9px;">
+              <input type="checkbox" value="${a.id}" data-m-addon ${state.modalAddons.has(a.id) ? 'checked' : ''}>
+              <span>${a.name}</span>
+            </span>
+            <span class="mono" style="color: var(--yellow); font-size: 0.76rem;">+ ${formatBRL(a.price)}</span>
+          </label>
+        `).join('');
+
+        document.getElementById('m-dates').innerHTML = upcomingDays.map(d => `
+          <button type="button" class="slot-btn ${d.key === state.modalDateKey ? 'is-selected' : ''}" data-m-date="${d.key}">
+            ${d.label}
+          </button>
+        `).join('');
+
+        if (state.modalSlot && state.locks.has(`${state.modalDateKey}|${state.modalSlot}`)) {
+          state.modalSlot = null;
+        }
+
+        document.getElementById('m-slots').innerHTML = BOX_SLOTS.map(s => {
+          const locked = state.locks.has(`${state.modalDateKey}|${s}`);
+          const active = state.modalSlot === s && !locked;
+          return `
+            <button type="button" class="slot-btn ${active ? 'is-selected' : ''}" data-m-slot="${s}" ${locked ? 'disabled' : ''}>
+              ${locked ? 'Ocupado' : s}
+            </button>
+          `;
+        }).join('');
+
+        // Totais
+        const offer = ALL_OFFERS.find(o => o.id === state.modalOfferId) || PACKAGES[1];
+        const base = calcPrice(offer.basePrice, state.modalSize);
+        let addonsSum = 0;
+        state.modalAddons.forEach(id => {
+          const a = ADDONS.find(x => x.id === id);
+          if (a) addonsSum += a.price;
+        });
+
+        document.getElementById('m-duration-txt').textContent = `Tempo estimado: ${offer.duration}`;
+        document.getElementById('m-total-txt').textContent = formatBRL(base + addonsSum);
+      }
+
+      /* ========================================================================
+         5. MODAL & EVENTOS
+         ======================================================================== */
+      const modal = document.getElementById('quote-modal');
+      const formView = document.getElementById('qm-form-view');
+      const resultView = document.getElementById('qm-result-view');
+      const footView = document.getElementById('qm-foot');
+
+      function openQuoteModal(opts = {}) {
+        state.modalSize = opts.size || state.activeSize;
+        state.modalOfferId = opts.offerId || 'premium';
+        state.modalAddons = new Set();
+        if (opts.name) document.getElementById('m-name').value = opts.name;
+        if (opts.car) document.getElementById('m-car').value = opts.car;
+        document.getElementById('m-err').textContent = '';
+
+        formView.style.display = 'flex';
+        footView.style.display = 'block';
+        resultView.style.display = 'none';
+        renderModal();
+        if (!modal.open) modal.showModal();
+      }
+
+      function initEvents() {
+        // Header scroll
+        const header = document.getElementById('site-header');
+        window.addEventListener('scroll', () => {
+          header.classList.toggle('is-scrolled', window.scrollY > 24);
+        }, { passive: true });
+
+        // Mobile Drawer
+        const mobDrawer = document.getElementById('mob-drawer');
+        document.getElementById('mob-open').addEventListener('click', () => {
+          mobDrawer.classList.add('is-open');
+          mobDrawer.setAttribute('aria-hidden', 'false');
+        });
+        document.getElementById('mob-close').addEventListener('click', () => {
+          mobDrawer.classList.remove('is-open');
+          mobDrawer.setAttribute('aria-hidden', 'true');
+        });
+        document.querySelectorAll('[data-mob-link]').forEach(el => {
+          el.addEventListener('click', () => {
+            mobDrawer.classList.remove('is-open');
+            mobDrawer.setAttribute('aria-hidden', 'true');
+          });
+        });
+
+        // Seletor de porte na seção de pacotes
+        document.getElementById('vehicle-tabs').addEventListener('click', e => {
+          const btn = e.target.closest('[data-size]');
+          if (!btn) return;
+          state.activeSize = btn.dataset.size;
+          document.querySelectorAll('#vehicle-tabs [data-size]').forEach(b => b.classList.toggle('is-active', b === btn));
+          document.getElementById('qq-size').value = state.activeSize;
+          renderPackages();
+        });
+
+        // Abertura do modal por serviço ou pacote
+        document.addEventListener('click', e => {
+          const trigger = e.target.closest('[data-open-offer]');
+          if (!trigger) return;
+          openQuoteModal({ offerId: trigger.dataset.openOffer, size: state.activeSize });
+        });
+
+        document.getElementById('header-book-btn').addEventListener('click', () => openQuoteModal());
+        document.getElementById('mob-book-btn').addEventListener('click', () => openQuoteModal());
+
+        // Form rápido do rodapé -> abre modal preenchido para escolher horário
+        document.getElementById('quick-quote-form').addEventListener('submit', e => {
+          e.preventDefault();
+          openQuoteModal({
+            name: document.getElementById('qq-name').value.trim(),
+            car: document.getElementById('qq-car').value.trim(),
+            size: document.getElementById('qq-size').value,
+            offerId: document.getElementById('qq-pkg').value
+          });
+        });
+
+        // Controles dentro do modal
+        document.getElementById('qm-close').addEventListener('click', () => modal.close());
+        modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+
+        document.getElementById('m-size').addEventListener('change', e => {
+          state.modalSize = e.target.value;
+          renderModal();
+        });
+
+        document.getElementById('m-pkg').addEventListener('change', e => {
+          state.modalOfferId = e.target.value;
+          renderModal();
+        });
+
+        document.getElementById('m-addons').addEventListener('change', e => {
+          if (!e.target.matches('[data-m-addon]')) return;
+          if (e.target.checked) state.modalAddons.add(e.target.value);
+          else state.modalAddons.delete(e.target.value);
+          renderModal();
+        });
+
+        document.getElementById('m-dates').addEventListener('click', e => {
+          const btn = e.target.closest('[data-m-date]');
+          if (!btn) return;
+          state.modalDateKey = btn.dataset.mDate;
+          renderModal();
+        });
+
+        document.getElementById('m-slots').addEventListener('click', e => {
+          const btn = e.target.closest('[data-m-slot]');
+          if (!btn || btn.disabled) return;
+          state.modalSlot = btn.dataset.mSlot;
+          document.getElementById('m-err').textContent = '';
+          renderModal();
+        });
+
+        document.getElementById('reset-locks-btn').addEventListener('click', () => {
+          state.locks = new Set(DEFAULT_LOCKS);
+          saveLocks(state.locks);
+          state.modalSlot = '10:30';
+          renderModal();
+        });
+
+        // Confirmar orçamento + travar horário
+        document.getElementById('m-confirm-btn').addEventListener('click', () => {
+          const err = document.getElementById('m-err');
+          const name = document.getElementById('m-name').value.trim();
+          const car = document.getElementById('m-car').value.trim();
+
+          if (!name || !car) {
+            err.textContent = 'Preencha seu nome e o modelo do veículo.';
+            return;
+          }
+          if (!state.modalSlot) {
+            err.textContent = 'Escolha um horário livre de entrada no box.';
+            return;
+          }
+          err.textContent = '';
+
+          const offer = ALL_OFFERS.find(o => o.id === state.modalOfferId) || PACKAGES[1];
+          const sizeObj = VEHICLE_SIZES[state.modalSize];
+          const dayObj = upcomingDays.find(d => d.key === state.modalDateKey);
+          const base = calcPrice(offer.basePrice, state.modalSize);
+          const addonsArr = Array.from(state.modalAddons).map(id => ADDONS.find(x => x.id === id)).filter(Boolean);
+          const addonsSum = addonsArr.reduce((s, a) => s + a.price, 0);
+          const total = base + addonsSum;
+
+          // Trava horário do box
+          state.locks.add(`${state.modalDateKey}|${state.modalSlot}`);
+          saveLocks(state.locks);
+
+          const lines = [
+            `*ORÇAMENTO & RESERVA DE BOX — APEX DETAIL STUDIO*`,
+            `Cliente: ${name}`,
+            `Veículo: ${car} (${sizeObj.label})`,
+            `------------------------------`,
+            `• Principal: ${offer.name} — ${formatBRL(base)}`,
+            ...addonsArr.map(a => `• Adicional: ${a.name} — ${formatBRL(a.price)}`),
+            `------------------------------`,
+            `Entrada no box: ${dayObj ? dayObj.label : state.modalDateKey} às ${state.modalSlot}`,
+            `Tempo estimado: ${offer.duration}`,
+            `*TOTAL ESTIMADO: ${formatBRL(total)}*`
+          ].join('\n');
+
+          document.getElementById('wa-box').textContent = lines;
+          document.getElementById('send-wa-link').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines)}`;
+
+          formView.style.display = 'none';
+          footView.style.display = 'none';
+          resultView.style.display = 'flex';
+        });
+
+        document.getElementById('back-form-btn').addEventListener('click', () => {
+          resultView.style.display = 'none';
+          formView.style.display = 'flex';
+          footView.style.display = 'block';
+          renderModal();
+        });
+
+        document.getElementById('copy-wa-btn').addEventListener('click', function () {
+          copySafe(document.getElementById('wa-box').textContent, this, 'Copiar Mensagem');
+        });
+
+        document.getElementById('copy-addr-btn').addEventListener('click', function () {
+          copySafe('Av. Nossa Senhora de Fátima, 1180 - Taquaral, Campinas - SP, 13076-000', this, 'Copiar Endereço');
+        });
+      }
+
+      // Inicialização
+      renderLiveAndHours();
+      renderServicesGrid();
+      renderPackages();
+      initEvents();
+    })();
+  </script>
+</body>
+</html>

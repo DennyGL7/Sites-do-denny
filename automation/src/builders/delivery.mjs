@@ -4,7 +4,7 @@ import { prepareLeadVisualAssets } from "../brand-assets.mjs";
 import { addAuditLog, getLeadSiteContent, updateLeadState } from "../db.mjs";
 import { normalizeEditableContent } from "../editorial-v3.mjs";
 import { buildPersonalizedProposal } from "../negotiator.mjs";
-import { buildSeoBundle } from "../seo/seo-engine.mjs";
+import { buildSeoBundle, buildSemanticImageAlt } from "../seo/seo-engine.mjs";
 import {
   buildBrandThemeCss,
   escapeHtml,
@@ -16,6 +16,11 @@ import {
 } from "./shared.mjs";
 
 export function detectDeliverySubtype(lead) {
+  const explicitSub = String(lead?.subcategoria || "").trim().toLowerCase();
+  if (explicitSub === "pizzaria") return "pizza";
+  if (explicitSub === "hamburgueria") return "burger";
+  if (["sushi", "restaurante", "marmitaria", "acai", "confeitaria"].includes(explicitSub)) return explicitSub;
+
   const blob = [lead?.nome, lead?.subnicho, lead?.reviews_text]
     .filter(Boolean)
     .join(" ")
@@ -34,13 +39,45 @@ function getNeighborhoodSuggestions(cidade) {
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
+  if (c.includes("indaiatuba")) {
+    return ["Centro", "Cidade Nova", "Vila Todos os Santos", "Jardim Morada do Sol", "Jardim Pau Preto", "Itaici"];
+  }
+  if (c.includes("campinas")) {
+    return ["Centro", "Cambuí", "Taquaral", "Barão Geraldo", "Castelo", "Mansões Santo Antônio"];
+  }
+  if (c.includes("jundiai")) {
+    return ["Centro", "Anhangabaú", "Eloy Chaves", "Vila Arens", "Jardim Botânico", "Ponte São João"];
+  }
+  if (c.includes("sao jose dos campos")) {
+    return ["Centro", "Jardim Aquarius", "Vila Adyana", "Vila Ema", "Satélite", "Bosque dos Eucaliptos"];
+  }
+  if (c.includes("ribeirao preto")) {
+    return ["Centro", "Jardim América", "Ribeirânia", "Vila Seixas", "Alto da Boa Vista", "Jardim Paulista"];
+  }
+  if (c.includes("sorocaba")) {
+    return ["Centro", "Campolim", "Vila Santana", "Jardim Faculdade", "Éden", "Wanel Ville"];
+  }
   if (c.includes("igarassu")) {
     return ["Centro", "Cruz de Rebouças", "Saramandaia", "Tabatinga", "Sítio Histórico", "Agamenon"];
   }
   if (c.includes("paulista")) {
     return ["Centro", "Janga", "Maranguape I", "Pau Amarelo", "Nossa Senhora do Ó", "Arthur Lundgren"];
   }
-  return ["Centro", "Caetés I", "Caetés II", "Timbó", "Matinha", "Planalto"];
+  return ["Centro", "Jardim América", "Vila Nova", "Bela Vista", "Parque Central"];
+}
+
+const DELIVERY_DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const DELIVERY_DAY_NAMES = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+
+function buildDeliveryHoursRows(hoursData) {
+  const days = Array.isArray(hoursData?.days) ? hoursData.days : [];
+  if (days.length === 0) return "";
+  const byDay = new Map(days.map((d) => [Number(d.day), d]));
+  return DELIVERY_DAY_ORDER.map((n) => {
+    const d = byDay.get(n);
+    const val = !d || d.closed ? "Fechado" : `${escapeHtml(d.open)} – ${escapeHtml(d.close)}`;
+    return `<div data-day="${n}"><dt>${DELIVERY_DAY_NAMES[n]}</dt><dd>${val}</dd></div>`;
+  }).join("\n              ");
 }
 
 export function buildDeliveryMenuForLead(lead, menuImages = {}) {
@@ -226,6 +263,41 @@ export function buildDeliveryMenuForLead(lead, menuImages = {}) {
   return { subtype, categories, items };
 }
 
+const DELIVERY_FONT_PAIRS = {
+  "serif-sans": {
+    url: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
+    display: '"Instrument Serif", Georgia, serif',
+    text: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
+  },
+  "editorial-clean": {
+    url: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap",
+    display: '"Fraunces", Georgia, serif',
+    text: '"Inter", system-ui, -apple-system, sans-serif',
+  },
+  "grotesk-bold": {
+    url: "https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap",
+    display: '"Oswald", system-ui, sans-serif',
+    text: '"Inter", system-ui, -apple-system, sans-serif',
+  },
+};
+const DELIVERY_VALID_THEMES = new Set(["editorial-dark", "classic-warm", "urban-contrast", "clean-light"]);
+const DELIVERY_RADIUS_MAP = { reto: "0px", medio: "10px", médio: "10px", arredondado: "18px" };
+const DEFAULT_DELIVERY_ORDER = ["hero", "menu", "gallery", "differentials", "hours", "location"];
+
+function resolveDeliveryLayoutPlan(layoutSections) {
+  const raw = layoutSections && typeof layoutSections === "object" ? layoutSections : {};
+  const enabled = {};
+  for (const key of DEFAULT_DELIVERY_ORDER) {
+    const val = raw[key];
+    enabled[key] = typeof val === "object" && val !== null && val.enabled !== undefined ? Boolean(val.enabled) : true;
+  }
+  const custom = Array.isArray(raw.order)
+    ? raw.order.map((k) => String(k || "").trim()).filter((k) => DEFAULT_DELIVERY_ORDER.includes(k))
+    : [];
+  const order = [...custom, ...DEFAULT_DELIVERY_ORDER.filter((k) => !custom.includes(k))];
+  return { order, enabled };
+}
+
 function buildDeliveryDemoHtml({
   lead,
   palette,
@@ -235,6 +307,7 @@ function buildDeliveryDemoHtml({
   mapsEmbedUrl,
   waDirectUrl,
   seoBundle = null,
+  editableContent = null,
 }) {
   const demoMode = Boolean(lead?.demo_mode);
   const nome = escapeHtml(lead.nome);
@@ -257,22 +330,39 @@ function buildDeliveryDemoHtml({
       niche: "delivery",
       assets,
       menu,
+      hoursData: lead?.hours || null,
       subtitle: ogDescription,
       telephone: lead.whatsapp || "",
     });
+  const imageAltBase =
+    effectiveSeo.imageAltBase ||
+    buildSemanticImageAlt({ lead, niche: "delivery" });
+  const logoAlt = buildSemanticImageAlt({ lead, niche: "delivery", detail: "logo" });
+  const heroAlt = buildSemanticImageAlt({ lead, niche: "delivery", detail: "cardápio e ambiente" });
+  const hoursRows = buildDeliveryHoursRows(lead?.hours);
+
+  const appearance = editableContent?.appearance || lead?.appearance || {};
+  const themeKey = DELIVERY_VALID_THEMES.has(appearance.theme) ? appearance.theme : "editorial-dark";
+  const fontPair = DELIVERY_FONT_PAIRS[appearance.fontPair] || DELIVERY_FONT_PAIRS["grotesk-bold"];
+  const radiusVal = DELIVERY_RADIUS_MAP[String(appearance.radius || "").toLowerCase()] || "10px";
+  const heroPos = /^\d{1,3}(\.\d+)?%\s+\d{1,3}(\.\d+)?%$/.test(String(appearance.heroObjectPosition || "").trim())
+    ? String(appearance.heroObjectPosition).trim()
+    : "center";
+  const themeColor = themeKey === "clean-light" ? "#f7f5f0" : "#0b0b0c";
+  const layoutPlan = resolveDeliveryLayoutPlan(editableContent?.layout?.sections || lead?.layout?.sections);
 
   return `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="${escapeHtml(themeKey)}" data-sections-order="${escapeHtml(layoutPlan.order.filter((k) => layoutPlan.enabled[k]).join(","))}" style="--hero-pos: ${escapeHtml(heroPos)}; --radius: ${escapeHtml(radiusVal)}; --font-display: ${escapeHtml(fontPair.display)}; --font-text: ${escapeHtml(fontPair.text)};">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 ${renderSeoHeadTags(effectiveSeo)}
-  <meta name="theme-color" content="#0E0B0A">
+  <meta name="theme-color" content="${themeColor}">
 
   <link rel="icon" href="${escapeHtml(assets.logo)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="${fontPair.url}" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./brand-theme.css">
 </head>
@@ -292,7 +382,7 @@ ${renderSeoHeadTags(effectiveSeo)}
   <header class="site-header" id="topo">
     <div class="container header-inner">
       <a href="#topo" class="brand-lockup">
-        <img src="${escapeHtml(assets.logo)}" alt="Emblema ${nome}" class="brand-logo" width="42" height="42">
+        <img src="${escapeHtml(assets.logo)}" alt="${escapeHtml(logoAlt)}" class="brand-logo" width="42" height="42">
         <span class="brand-text">
           <span class="brand-name">${nome}</span>
           <span class="brand-sub">${local}</span>
@@ -320,9 +410,9 @@ ${renderSeoHeadTags(effectiveSeo)}
   </header>
 
   <main>
-    <section class="hero">
+    <section class="hero" data-studio-section="hero">
       <div class="hero-backdrop" aria-hidden="true">
-        <img src="${escapeHtml(assets.hero)}" alt="${nome} — cardápio e ambiente" class="hero-bg-img" width="1600" height="900" fetchpriority="high">
+        <img src="${escapeHtml(assets.hero)}" alt="${escapeHtml(heroAlt)}" class="hero-bg-img" width="1600" height="900" fetchpriority="high">
         <div class="hero-vignette"></div>
       </div>
 
@@ -379,9 +469,9 @@ ${renderSeoHeadTags(effectiveSeo)}
       </div>
     </div>
 
-    <div class="container" id="menu-sections"></div>
+    <div class="container" id="menu-sections" data-studio-section="menu"></div>
 
-    <section class="location-section" id="localizacao">
+    <section class="location-section" id="localizacao" data-studio-section="location">
       <div class="container location-grid">
         <div class="location-card">
           <div>
@@ -390,8 +480,14 @@ ${renderSeoHeadTags(effectiveSeo)}
             <p style="margin:0; color:var(--muted); font-size:14px;">${endereco}</p>
           </div>
           <div>
-            <span class="field-label">HORÁRIOS DE ATENDIMENTO</span>
-            <p style="margin:4px 0 0; font-size:14px;">${escapeHtml(hoursLabel)}</p>
+            <span class="field-label">Horários de atendimento</span>
+            ${
+              hoursRows
+                ? `<dl class="delivery-hours">
+              ${hoursRows}
+            </dl>`
+                : `<p style="margin:4px 0 0; font-size:14px;">${escapeHtml(hoursLabel)}</p>`
+            }
           </div>
           <div>
             <span class="field-label">WHATSAPP OFICIAL</span>
@@ -579,6 +675,23 @@ export async function buildDeliveryDemoForLead({ db, workspaceRoot, lead, playbo
 
   const menu = buildDeliveryMenuForLead(lead, visual.assets.menuImages);
   const localShort = [lead.bairro, lead.cidade].filter(Boolean).join(", ") || "Delivery Local";
+  const editableRecord = db ? getLeadSiteContent(db, lead.id) : null;
+  const editableContent = editableRecord?.content ? normalizeEditableContent(editableRecord.content) : null;
+  const seoBundle = buildSeoBundle({
+    lead,
+    editableContent,
+    niche: "delivery",
+    segment: lead?.subcategoria || lead?.subnicho || "",
+    assets: visual.assets,
+    menu,
+    hoursData: lead?.hours || null,
+    projectName: workerName,
+    telephone: lead.whatsapp || "",
+  });
+  if (lead?.schema_json_ld && seoBundle?.ldJson) {
+    seoBundle.ldJson["@type"] = String(lead.schema_json_ld);
+  }
+  const imageAltBase = seoBundle.imageAltBase || buildSemanticImageAlt({ lead, niche: "delivery" });
 
   const demoConfig = {
     nome: lead.nome,
@@ -587,13 +700,17 @@ export async function buildDeliveryDemoForLead({ db, workspaceRoot, lead, playbo
     cidade: lead.cidade || "",
     bairro: lead.bairro || "",
     localShort,
+    imageAltBase,
     whatsappDigits: digits,
     demoMode,
     deliveryTime: lead?.delivery_time ? String(lead.delivery_time).trim() : "Consulte no pedido",
     neighborhoods: getNeighborhoodSuggestions(lead.cidade),
     palette,
     categories: menu.categories,
-    items: menu.items,
+    items: menu.items.map((item, idx) => ({
+      ...item,
+      alt: buildSemanticImageAlt({ lead, niche: "delivery", index: idx, detail: item.name }),
+    })),
   };
 
   fs.writeFileSync(path.join(demoDir, "styles.css"), fs.readFileSync(templateCss));
@@ -602,18 +719,6 @@ export async function buildDeliveryDemoForLead({ db, workspaceRoot, lead, playbo
   fs.writeFileSync(path.join(assetsDir, "emblem.svg"), generateMonogramSvg(lead.nome, palette), "utf8");
   fs.writeFileSync(path.join(demoDir, "demo-config.json"), `${JSON.stringify(demoConfig, null, 2)}\n`, "utf8");
   fs.writeFileSync(path.join(demoDir, "demo-config.js"), `window.DEMO_CONFIG = ${JSON.stringify(demoConfig)};\n`, "utf8");
-
-  const editableRecord = db ? getLeadSiteContent(db, lead.id) : null;
-  const editableContent = editableRecord?.content ? normalizeEditableContent(editableRecord.content) : null;
-  const seoBundle = buildSeoBundle({
-    lead,
-    editableContent,
-    niche: "delivery",
-    assets: visual.assets,
-    menu,
-    projectName: workerName,
-    telephone: lead.whatsapp || "",
-  });
 
   const html = buildDeliveryDemoHtml({
     lead,
@@ -624,6 +729,7 @@ export async function buildDeliveryDemoForLead({ db, workspaceRoot, lead, playbo
     mapsEmbedUrl,
     waDirectUrl,
     seoBundle,
+    editableContent,
   });
   fs.writeFileSync(path.join(demoDir, "index.html"), html, "utf8");
 

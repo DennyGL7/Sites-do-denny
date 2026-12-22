@@ -50,13 +50,13 @@ export function detectCaptchaOrBlock({ url = "", title = "", bodyText = "", hasR
 export function parseBrazilAddress(address, fallbackCity = "") {
   const raw = String(address || "").replace(/^Endereço:\s*/i, "").trim();
   if (!raw) {
-    return { bairro: null, cidade: fallbackCity || null, estado: "PE" };
+    return { bairro: null, cidade: fallbackCity || null, estado: "SP" };
   }
 
-  // Pattern: "Rua X, 123 - Bairro, Cidade - PE, 53000-000"
+  // Pattern: "Rua X, 123 - Bairro, Cidade - SP, 13000-000"
   const stateMatch = raw.match(/,\s*([^,-]+?)\s*-\s*([A-Z]{2})(?:\s*,|\s*$)/);
   const cidade = stateMatch ? stateMatch[1].trim() : fallbackCity || null;
-  const estado = stateMatch ? stateMatch[2].trim() : "PE";
+  const estado = stateMatch ? stateMatch[2].trim() : "SP";
 
   let bairro = null;
   const partsBeforeCity = stateMatch ? raw.slice(0, stateMatch.index) : raw;
@@ -139,21 +139,58 @@ export function parseRatingAndReviews(text) {
   };
 }
 
-/**
- * Builds Google Maps search queries for target PE cities and niche ('barbearia' | 'delivery').
- */
-export function buildMapsQueries({ cities = [], query = "", niche = "barbearia", segment = "" } = {}) {
-  const trimmedQuery = String(query || "").trim();
-  if (trimmedQuery) return [trimmedQuery];
+/** Default strategic SP cities (interior / polo). */
+export const DEFAULT_TARGET_CITIES = ["Indaiatuba, SP", "Campinas, SP", "Jundiaí, SP", "São José dos Campos, SP", "Ribeirão Preto, SP", "Sorocaba, SP"];
 
-  const list = Array.isArray(cities) && cities.length > 0 ? cities : ["Abreu e Lima", "Igarassu", "Paulista", "Recife", "Olinda"];
+/** Ensures "City, UF" format; defaults to SP when no state is given. */
+function withState(city) {
+  const c = String(city || "").trim();
+  return /,\s*[A-Za-z]{2}$/.test(c) ? c : `${c}, SP`;
+}
+
+/**
+ * Builds Google Maps search queries for target SP cities and niche ('barbearia' | 'delivery').
+ */
+export function buildMapsQueries({ cities = [], query = "", niche = "barbearia", segment = "", subcategoria = "", termosBusca = [] } = {}) {
+  const list = Array.isArray(cities) && cities.length > 0 ? cities : DEFAULT_TARGET_CITIES;
+  const trimmedQuery = String(query || "").trim();
+  if (trimmedQuery) {
+    // Se a query já especifica cidade ("em ..."), respeita; caso contrário, ancora nas cidades ativas de SP.
+    if (/\bem\s+\S+/i.test(trimmedQuery)) return [trimmedQuery];
+    return list.map((city) => `${trimmedQuery} em ${withState(String(city || "").trim())}`);
+  }
   const normalizedNiche = String(niche || "").toLowerCase().trim();
+  const normalizedSub = String(subcategoria || segment || "").toLowerCase().trim();
+
+  // Quando há subcategoria específica (ex.: sushi) ou termosBusca explícitos, NUNCA cair no genérico pizzaria/hamburgueria
+  if (Array.isArray(termosBusca) && termosBusca.length > 0) {
+    const queries = [];
+    for (const city of list) {
+      const loc = withState(String(city || "").trim());
+      for (const term of termosBusca.slice(0, 3)) {
+        const cleanTerm = String(term || "").trim();
+        if (cleanTerm) queries.push(`${cleanTerm} em ${loc}`);
+      }
+    }
+    if (queries.length > 0) return queries;
+  }
+
+  if (normalizedSub === "sushi") {
+    const queries = [];
+    for (const city of list) {
+      const loc = withState(String(city || "").trim());
+      queries.push(`sushi em ${loc}`);
+      queries.push(`restaurante japonês em ${loc}`);
+      queries.push(`temakeria em ${loc}`);
+    }
+    return queries;
+  }
 
   if (normalizedNiche === "delivery") {
     const queries = [];
     for (const city of list) {
       const c = String(city || "").trim();
-      const loc = /^paulista$/i.test(c) || !/^(abreu e lima|igarassu)$/i.test(c) ? `${c} PE` : c;
+      const loc = withState(c);
       queries.push(`pizzaria em ${loc}`);
       queries.push(`hamburgueria em ${loc}`);
     }
@@ -177,7 +214,7 @@ export function buildMapsQueries({ cities = [], query = "", niche = "barbearia",
     const queries = [];
     for (const city of list) {
       const c = String(city || "").trim();
-      const loc = /^paulista$/i.test(c) || !/^(abreu e lima|igarassu)$/i.test(c) ? `${c} PE` : c;
+      const loc = withState(c);
       for (const term of terms) {
         queries.push(`${term} em ${loc}`);
       }
@@ -185,12 +222,7 @@ export function buildMapsQueries({ cities = [], query = "", niche = "barbearia",
     return queries;
   }
 
-  return list.map((city) => {
-    const c = String(city || "").trim();
-    if (/^paulista$/i.test(c)) return "barbearia em Paulista PE";
-    if (/^(abreu e lima|igarassu)$/i.test(c)) return `barbearia em ${c}`;
-    return `barbearia em ${c} PE`;
-  });
+  return list.map((city) => `barbearia em ${withState(String(city || "").trim())}`);
 }
 
 function slugifyLocal(name) {
@@ -345,10 +377,10 @@ function inferCityFromQuery(q, cities = []) {
   const qNorm = String(q || "").toLowerCase();
   for (const c of cities) {
     if (c && qNorm.includes(String(c).toLowerCase())) {
-      return c;
+      return String(c).replace(/,\s*[A-Za-z]{2}$/, "");
     }
   }
-  return Array.isArray(cities) && cities.length === 1 ? cities[0] : "";
+  return Array.isArray(cities) && cities.length === 1 ? String(cities[0]).replace(/,\s*[A-Za-z]{2}$/, "") : "";
 }
 
 /**
@@ -356,7 +388,7 @@ function inferCityFromQuery(q, cities = []) {
  * until `targetCount` qualified leads are collected or queries are exhausted.
  */
 export async function scrapeGoogleMapsLeads({
-  cities = ["Abreu e Lima", "Igarassu", "Paulista", "Recife", "Olinda"],
+  cities = DEFAULT_TARGET_CITIES,
   query = "",
   niche = "barbearia",
   targetCount = 10,
@@ -399,7 +431,7 @@ export async function scrapeGoogleMapsLeads({
 
     const context = await browser.newContext({
       locale: "pt-BR",
-      timezoneId: "America/Recife",
+      timezoneId: "America/Sao_Paulo",
       viewport: { width: 1366, height: 900 },
       userAgent:
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",

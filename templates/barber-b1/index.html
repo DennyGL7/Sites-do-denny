@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barbearia Exclusiva | Cidade Nova, Indaiatuba - SP</title>
+  <meta name="description" content="Barbearia Exclusiva na Cidade Nova, Indaiatuba - SP. Corte de precisão, barba com toalha quente e agendamento online sem fila.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Google Fonts: Playfair Display (títulos) + Plus Jakarta Sans (interface) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Schema.org JSON-LD (BarberShop - Indaiatuba/SP) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BarberShop",
+    "name": "Barbearia Exclusiva",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Rua dos Andradas, 418",
+      "addressLocality": "Indaiatuba",
+      "addressRegion": "SP",
+      "postalCode": "13334-000",
+      "addressCountry": "BR"
+    },
+    "telephone": "+55 19 99842-1104",
+    "priceRange": "$$",
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        "opens": "09:00",
+        "closes": "20:00"
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. TOKENS DE DESIGN — PRETO PROFUNDO & OURO FOSCO
+       ========================================================================== */
+    :root {
+      --bg: #09090B;
+      --bg-elevated: #121215;
+      --panel: #121216;
+      --panel-card: #18181D;
+      --panel-hover: #1E1E24;
+      --gold: #C99D55;
+      --gold-hover: #D8AD66;
+      --gold-ink: #09090B;
+      --text: #F4F1EA;
+      --muted: #9A958C;
+      --border: rgba(244, 241, 234, 0.09);
+      --border-gold: rgba(201, 157, 85, 0.18);
+      --border-gold-strong: rgba(201, 157, 85, 0.55);
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --radius: 6px;
+      --radius-lg: 10px;
+      --container: 1240px;
+      --header-h: 76px;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ==========================================================================
+       3. BOTÕES & HEADER FIXO LIMPO
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 24px;
+      border-radius: var(--radius);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--gold-ink);
+    }
+
+    .btn-gold:hover {
+      background: var(--gold-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline-gold {
+      background: transparent;
+      border-color: var(--border-gold-strong);
+      color: var(--gold);
+    }
+
+    .btn-outline-gold:hover {
+      background: rgba(201, 157, 85, 0.10);
+      border-color: var(--gold);
+    }
+
+    .btn-sm {
+      padding: 9px 16px;
+      font-size: 0.72rem;
+    }
+
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      z-index: 80;
+      background: rgba(9, 9, 11, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid transparent;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .site-header.is-scrolled {
+      background: rgba(9, 9, 11, 0.94);
+      border-bottom-color: var(--border);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      stroke: var(--gold);
+      stroke-width: 1.5;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand-wordmark strong {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .brand-wordmark span {
+      font-size: 0.62rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .header-nav {
+      display: none;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .header-nav a {
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.2s ease;
+    }
+
+    .header-nav a:hover {
+      color: var(--text);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .menu-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      display: grid;
+      place-items: center;
+    }
+
+    .menu-toggle svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--text);
+      stroke-width: 1.6;
+      fill: none;
+    }
+
+    /* Drawer Mobile */
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: var(--bg);
+      padding: 24px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .mobile-drawer.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .drawer-links a {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    /* ==========================================================================
+       4. HERO FULL-BLEED CINEMATOGRÁFICO
+       ========================================================================== */
+    .hero {
+      position: relative;
+      min-height: max(88svh, 620px);
+      display: flex;
+      align-items: center;
+      padding: calc(var(--header-h) + 48px) 0 80px;
+      overflow: hidden;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-media {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 75% 22%;
+    }
+
+    /* Degradê escuro suave da esquerda para a direita */
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background:
+        linear-gradient(90deg, #09090B 0%, rgba(9, 9, 11, 0.94) 34%, rgba(9, 9, 11, 0.52) 64%, rgba(9, 9, 11, 0.16) 100%),
+        linear-gradient(180deg, rgba(9, 9, 11, 0.55) 0%, transparent 22%, #09090B 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      max-width: 560px;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(2.8rem, 6.2vw, 4.9rem);
+      line-height: 1.04;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    .hero-title span {
+      display: block;
+      color: var(--gold);
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+      color: #C7C2B8;
+      max-width: 44ch;
+      margin-bottom: 32px;
+      line-height: 1.65;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: rgba(18, 18, 21, 0.8);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #7D7870;
+    }
+
+    .status-dot.is-open {
+      background: #4ADE80;
+    }
+
+    /* ==========================================================================
+       5. CONSOLE DE AGENDAMENTO INTERATIVO DE 4 PASSOS (ASSINATURA B1)
+       ========================================================================== */
+    .booking-section {
+      padding: 84px 0 76px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .booking-top {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .booking-heading h2 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(2rem, 3.8vw, 2.75rem);
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .gold-rule {
+      width: 56px;
+      height: 2px;
+      background: var(--gold);
+      margin-top: 12px;
+    }
+
+    .booking-top-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hours-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .hours-indicator svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--gold);
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    .hours-indicator strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Seletor discreto de modo (Micro-Agenda vs Link AppBarber) */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--panel);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn.is-active {
+      background: var(--gold);
+      color: var(--gold-ink);
+    }
+
+    /* Painel principal do Console */
+    .booking-console {
+      background: var(--panel);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+    }
+
+    /* Barra horizontal numerada de 4 passos */
+    .steps-progress {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      padding-bottom: 22px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .step-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border-gold-strong);
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .step-item.is-complete .step-badge {
+      background: var(--gold);
+      color: var(--gold-ink);
+      border-color: var(--gold);
+    }
+
+    .step-text strong {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .step-text span {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Grid de 4 colunas no Desktop */
+    .console-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .console-col {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+    }
+
+    .col-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .col-heading svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--gold);
+      stroke-width: 1.6;
+      fill: none;
+    }
+
+    /* Coluna 1: Serviços */
+    .service-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .service-card {
+      width: 100%;
+      text-align: left;
+      background: var(--panel-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .service-card:hover {
+      border-color: var(--border-gold-strong);
+      background: var(--panel-hover);
+    }
+
+    .service-card.is-selected {
+      border-color: var(--gold);
+      background: rgba(201, 157, 85, 0.08);
+    }
+
+    .service-card__name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .service-card__meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .radio-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid var(--border-gold-strong);
+      display: grid;
+      place-items: center;
+      font-size: 0.68rem;
+      color: transparent;
+      flex-shrink: 0;
+    }
+
+    .service-card.is-selected .radio-dot,
+    .barber-card.is-selected .radio-dot {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--gold-ink);
+    }
+
+    .service-note {
+      margin-top: 12px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Coluna 2: Barbeiros */
+    .barber-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .barber-card {
+      width: 100%;
+      text-align: left;
+      background: var(--panel-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .barber-card:hover {
+      border-color: var(--border-gold-strong);
+      background: var(--panel-hover);
+    }
+
+    .barber-card.is-selected {
+      border-color: var(--gold);
+      background: rgba(201, 157, 85, 0.08);
+    }
+
+    .barber-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .barber-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 15%;
+      border: 1px solid var(--border-gold-strong);
+      flex-shrink: 0;
+    }
+
+    .barber-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .barber-rating {
+      font-size: 0.74rem;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    /* Coluna 3: Calendário Mensal Navegável + Horários */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cal-month-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: capitalize;
+      color: var(--text);
+    }
+
+    .cal-nav-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--panel-card);
+      color: var(--text);
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .cal-nav-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .cal-weekdays,
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      text-align: center;
+    }
+
+    .cal-weekdays span {
+      font-size: 0.64rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding-bottom: 5px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 0.75rem;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .cal-day:hover:not(:disabled) {
+      border-color: var(--border-gold-strong);
+    }
+
+    .cal-day.is-selected {
+      background: var(--gold);
+      color: var(--gold-ink);
+      font-weight: 700;
+    }
+
+    .cal-day:disabled {
+      color: var(--muted);
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    .slots-label {
+      margin: 15px 0 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .slot-btn {
+      padding: 8px 4px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--panel-card);
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.16s ease;
+    }
+
+    .slot-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .slot-btn.is-selected {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--gold-ink);
+      font-weight: 700;
+    }
+
+    .slot-btn:disabled {
+      background: transparent;
+      border-style: dashed;
+      color: var(--muted);
+      opacity: 0.45;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    .reset-slots-link {
+      margin-top: 12px;
+      display: inline-block;
+      background: none;
+      border: none;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .reset-slots-link:hover {
+      color: var(--gold);
+    }
+
+    /* Coluna 4: Resumo do Agendamento */
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .summary-row span {
+      color: var(--muted);
+    }
+
+    .summary-row strong {
+      color: var(--text);
+      text-align: right;
+      font-weight: 500;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+    }
+
+    .summary-total span {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .summary-total strong {
+      font-size: 1.45rem;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .console-feedback {
+      font-size: 0.76rem;
+      color: #F87171;
+      min-height: 1.2em;
+      margin-bottom: 10px;
+    }
+
+    .security-note {
+      margin-top: 12px;
+      font-size: 0.71rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       6. FAIXA DE 4 DIFERENCIAIS (SEM CAIXAS PESADAS)
+       ========================================================================== */
+    .features-strip {
+      padding: 60px 0;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .feature-icon {
+      width: 26px;
+      height: 26px;
+      stroke: var(--gold);
+      stroke-width: 1.4;
+      fill: none;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .feature-item h3 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .feature-item p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       7. GALERIA DE CORTES & AMBIENTE (GRID ASSIMÉTRICO / CARROSSEL MOBILE)
+       ========================================================================== */
+    .gallery-section {
+      padding: 80px 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gallery-head {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 34px;
+    }
+
+    .gallery-head h2 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+    }
+
+    .gallery-track {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .gallery-track::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .gallery-track::-webkit-scrollbar-thumb {
+      background: var(--border-gold-strong);
+      border-radius: 999px;
+    }
+
+    .gallery-item {
+      flex: 0 0 78%;
+      scroll-snap-align: start;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      position: relative;
+      aspect-ratio: 4 / 5;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      transition: transform 0.45s ease;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.04);
+    }
+
+    .gallery-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 28px 16px 14px;
+      background: linear-gradient(180deg, transparent 0%, rgba(9, 9, 11, 0.88) 100%);
+      font-size: 0.78rem;
+      color: var(--text);
+      letter-spacing: 0.04em;
+    }
+
+    /* ==========================================================================
+       8. RODAPÉ ESTRUTURADO EM 4 COLUNAS
+       ========================================================================== */
+    .site-footer {
+      padding: 68px 0 36px;
+      background: var(--bg-elevated);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+      padding-bottom: 44px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .footer-col h4 {
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+
+    .footer-desc {
+      margin-top: 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      max-width: 30ch;
+      line-height: 1.6;
+    }
+
+    .footer-socials {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .social-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .social-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .footer-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .footer-list a:hover {
+      color: var(--text);
+    }
+
+    .footer-hours-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .footer-hours-row.is-today {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .today-badge {
+      color: var(--gold);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-left: 6px;
+    }
+
+    .footer-bottom {
+      padding-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       9. MODAL DE CONFIRMAÇÃO (<dialog>)
+       ========================================================================== */
+    dialog.confirm-modal {
+      margin: auto;
+      width: calc(100% - 32px);
+      max-width: 480px;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border-gold-strong);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+    }
+
+    dialog.confirm-modal::backdrop {
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+
+    .modal-msg-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: var(--text);
+      margin: 14px 0 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVIDADE (TABLET & DESKTOP)
+       ========================================================================== */
+    @media (min-width: 768px) {
+      .header-nav {
+        display: flex;
+      }
+
+      .menu-toggle {
+        display: none;
+      }
+
+      .booking-top {
+        flex-direction: row;
+        align-items: flex-end;
+      }
+
+      .steps-progress {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      /* Grid assimétrico no Desktop */
+      .gallery-track {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr 1fr;
+        grid-template-rows: 250px 250px;
+        overflow: visible;
+        padding-bottom: 0;
+      }
+
+      .gallery-item {
+        flex: none;
+        aspect-ratio: auto;
+      }
+
+      .gallery-item--tall {
+        grid-row: span 2;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1.2fr 0.8fr 0.9fr 1.2fr;
+      }
+
+      .footer-bottom {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    @media (min-width: 1080px) {
+      .console-grid {
+        grid-template-columns: 1.05fr 1fr 1.15fr 1fr;
+      }
+
+      .features-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. HEADER FIXO LIMPO -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand" aria-label="Barbearia Exclusiva">
+        <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="6" cy="6" r="3"></circle>
+          <circle cx="6" cy="18" r="3"></circle>
+          <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+          <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+          <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+        </svg>
+        <span class="brand-wordmark">
+          <strong>Barbearia</strong>
+          <span>Exclusiva</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Navegação principal">
+        <a href="#inicio">Início</a>
+        <a href="#agendar">Serviços</a>
+        <a href="#agendar">Barbeiros</a>
+        <a href="#galeria">Galeria</a>
+        <a href="#contato">Contato</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#agendar" class="btn btn-outline-gold btn-sm">
+          <span>Agendar</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </a>
+        <button type="button" class="menu-toggle" id="menu-open" aria-label="Abrir menu">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- DRAWER MOBILE -->
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <div class="drawer-top">
+      <span class="brand-wordmark">
+        <strong>Barbearia</strong>
+        <span>Exclusiva</span>
+      </span>
+      <button type="button" class="modal-close" id="menu-close" aria-label="Fechar menu">&times;</button>
+    </div>
+    <nav class="drawer-links" aria-label="Menu mobile">
+      <a href="#inicio" data-drawer-link>Início</a>
+      <a href="#agendar" data-drawer-link>Serviços &amp; Barbeiros</a>
+      <a href="#galeria" data-drawer-link>Galeria</a>
+      <a href="#contato" data-drawer-link>Contato &amp; Horários</a>
+    </nav>
+    <a href="#agendar" class="btn btn-gold" style="width: 100%;" data-drawer-link>Agendar Agora</a>
+  </div>
+
+  <main id="inicio">
+    <!-- 2. HERO FULL-BLEED CINEMATOGRÁFICO -->
+    <section class="hero">
+      <div class="hero-media">
+        <img
+          src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=1600&q=85"
+          alt="Barbeiro executando acabamento de precisão na Barbearia Exclusiva em Indaiatuba"
+          fetchpriority="high"
+          onerror="this.onerror=null;this.src='https://placehold.co/1600x900/121215/C99D55?text=Barbearia+Exclusiva';"
+        >
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="hero-content">
+          <span class="hero-eyebrow">ESTILO &bull; CONFIANÇA &bull; ATITUDE</span>
+          <h1 class="hero-title">Seu estilo, <span>nossa paixão.</span></h1>
+          <p class="hero-subtitle">
+            Agende seu horário na Cidade Nova, Indaiatuba, e viva uma experiência de barbearia com técnica clássica, pontualidade e acabamento impecável.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#agendar" class="btn btn-gold">
+              <span>Agendar Agora</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </a>
+            <span class="status-chip">
+              <span class="status-dot" id="live-dot" aria-hidden="true"></span>
+              <span id="live-text">Verificando horário...</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CONSOLE DE AGENDAMENTO INTERATIVO DE 4 PASSOS -->
+    <section class="booking-section" id="agendar">
+      <div class="container">
+        <div class="booking-top">
+          <div class="booking-heading">
+            <h2>Agende seu horário</h2>
+            <div class="gold-rule" aria-hidden="true"></div>
+          </div>
+
+          <div class="booking-top-right">
+            <div class="hours-indicator">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15.5 14"></polyline>
+              </svg>
+              <span>Atendimento: <strong>SEG - SÁB: 09h às 20h</strong></span>
+            </div>
+
+            <div class="mode-switch" role="group" aria-label="Modo de agendamento">
+              <button type="button" class="mode-btn is-active" data-mode="micro">Micro-Agenda Própria</button>
+              <button type="button" class="mode-btn" data-mode="appbarber">Link AppBarber</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-console">
+          <!-- Barra horizontal numerada de 4 passos -->
+          <div class="steps-progress">
+            <div class="step-item is-complete" id="prog-1">
+              <span class="step-badge">1</span>
+              <div class="step-text"><strong>Serviço</strong><span>Escolha o serviço</span></div>
+            </div>
+            <div class="step-item is-complete" id="prog-2">
+              <span class="step-badge">2</span>
+              <div class="step-text"><strong>Barbeiro</strong><span>Escolha o profissional</span></div>
+            </div>
+            <div class="step-item" id="prog-3">
+              <span class="step-badge">3</span>
+              <div class="step-text"><strong>Data e hora</strong><span>Selecione data e horário</span></div>
+            </div>
+            <div class="step-item" id="prog-4">
+              <span class="step-badge">4</span>
+              <div class="step-text"><strong>Confirmar</strong><span>Revise e confirme</span></div>
+            </div>
+          </div>
+
+          <!-- Grid de 4 colunas -->
+          <div class="console-grid">
+            <!-- COLUNA 1: ESCOLHA O SERVIÇO -->
+            <div class="console-col">
+              <h3 class="col-heading">
+                <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line></svg>
+                <span>Escolha o serviço</span>
+              </h3>
+              <div class="service-stack" id="service-stack"></div>
+              <p class="service-note">Todos os serviços incluem toalha quente e finalização.</p>
+            </div>
+
+            <!-- COLUNA 2: ESCOLHA O BARBEIRO -->
+            <div class="console-col">
+              <h3 class="col-heading">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span>Escolha o barbeiro</span>
+              </h3>
+              <div class="barber-stack" id="barber-stack"></div>
+            </div>
+
+            <!-- COLUNA 3: ESCOLHA A DATA E HORÁRIO -->
+            <div class="console-col">
+              <h3 class="col-heading">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <span>Escolha a data</span>
+              </h3>
+
+              <div class="cal-header">
+                <button type="button" class="cal-nav-btn" id="cal-prev" aria-label="Mês anterior">&lsaquo;</button>
+                <span class="cal-month-label" id="cal-month-label"></span>
+                <button type="button" class="cal-nav-btn" id="cal-next" aria-label="Próximo mês">&rsaquo;</button>
+              </div>
+
+              <div class="cal-weekdays">
+                <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+              </div>
+              <div class="cal-grid" id="cal-grid"></div>
+
+              <div class="slots-label">
+                <span>Escolha o horário</span>
+                <span id="slots-date-badge" style="color: var(--gold);"></span>
+              </div>
+              <div class="slots-grid" id="slots-grid"></div>
+
+              <button type="button" class="reset-slots-link" id="reset-slots-btn">Resetar horários de teste</button>
+            </div>
+
+            <!-- COLUNA 4: RESUMO DO AGENDAMENTO -->
+            <div class="console-col">
+              <h3 class="col-heading">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                <span>Resumo do agendamento</span>
+              </h3>
+
+              <div class="summary-list">
+                <div class="summary-row"><span>Serviço</span><strong id="sum-service">—</strong></div>
+                <div class="summary-row"><span>Barbeiro</span><strong id="sum-barber">—</strong></div>
+                <div class="summary-row"><span>Data</span><strong id="sum-date">—</strong></div>
+                <div class="summary-row"><span>Horário</span><strong id="sum-slot">Selecione um horário</strong></div>
+                <div class="summary-row"><span>Duração</span><strong id="sum-duration">—</strong></div>
+              </div>
+
+              <div class="summary-total">
+                <span>Total</span>
+                <strong id="sum-total">R$ 0,00</strong>
+              </div>
+
+              <p class="console-feedback" id="console-feedback" role="status"></p>
+
+              <button type="button" class="btn btn-gold" id="confirm-booking-btn" style="width: 100%;">
+                Confirmar Agendamento
+              </button>
+
+              <p class="security-note">Reserva imediata sem necessidade de cadastro prévio.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FAIXA DE 4 DIFERENCIAIS -->
+    <section class="features-strip" aria-label="Diferenciais da barbearia">
+      <div class="container features-grid">
+        <div class="feature-item">
+          <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <path d="M9 14l2 2 4-4"></path>
+          </svg>
+          <div>
+            <h3>Agendamento rápido</h3>
+            <p>Marque seu horário em poucos cliques, com agenda travada em tempo real.</p>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="5"></circle>
+            <path d="M8.5 12.5L7 22l5-3 5 3-1.5-9.5"></path>
+          </svg>
+          <div>
+            <h3>Profissionais qualificados</h3>
+            <p>Barbeiros experientes em tesoura, degradê navalhado e visagismo.</p>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 10V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"></path>
+            <rect x="3" y="10" width="18" height="7" rx="2"></rect>
+            <line x1="7" y1="17" x2="7" y2="21"></line>
+            <line x1="17" y1="17" x2="17" y2="21"></line>
+          </svg>
+          <div>
+            <h3>Ambiente premium</h3>
+            <p>Espaço climatizado na Cidade Nova com café especial e cerveja gelada.</p>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+          <div>
+            <h3>Pagamento facilitado</h3>
+            <p>Pix, cartões de crédito e débito com atendimento ágil na saída.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. GALERIA DE CORTES & AMBIENTE -->
+    <section class="gallery-section" id="galeria">
+      <div class="container">
+        <div class="gallery-head">
+          <span class="hero-eyebrow" style="margin-bottom: 0;">PORTFÓLIO &amp; ESTRUTURA</span>
+          <h2>Cortes &amp; Ambiente</h2>
+        </div>
+
+        <div class="gallery-track">
+          <figure class="gallery-item gallery-item--tall">
+            <img
+              src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1000&q=80"
+              alt="Bancada clássica e poltronas da Barbearia Exclusiva em Indaiatuba"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/800x1000/121215/C99D55?text=Ambiente+Exclusiva';"
+            >
+            <figcaption class="gallery-caption">Bancada Principal &bull; Cidade Nova</figcaption>
+          </figure>
+
+          <figure class="gallery-item">
+            <img
+              src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=800&q=80"
+              alt="Acabamento de barba na navalha com precisão"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/800x600/121215/C99D55?text=Barba+Navalhada';"
+            >
+            <figcaption class="gallery-caption">Acabamento na Navalha</figcaption>
+          </figure>
+
+          <figure class="gallery-item">
+            <img
+              src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=800&q=80"
+              alt="Corte masculino clássico executado na tesoura"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/800x600/121215/C99D55?text=Corte+Tesoura';"
+            >
+            <figcaption class="gallery-caption">Corte Estruturado</figcaption>
+          </figure>
+
+          <figure class="gallery-item">
+            <img
+              src="https://images.unsplash.com/photo-1593702288056-7927b442d0fa?auto=format&fit=crop&w=800&q=80"
+              alt="Degradê limpo e alinhamento frontal na Barbearia Exclusiva"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/800x600/121215/C99D55?text=Degrade+Limpo';"
+            >
+            <figcaption class="gallery-caption">Degradê de Precisão</figcaption>
+          </figure>
+
+          <figure class="gallery-item">
+            <img
+              src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=800&q=80"
+              alt="Ritual de barboterapia com toalha quente"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/800x600/121215/C99D55?text=Toalha+Quente';"
+            >
+            <figcaption class="gallery-caption">Ritual Toalha Quente</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 6. RODAPÉ ESTRUTURADO EM 4 COLUNAS -->
+  <footer class="site-footer" id="contato">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Coluna 1: Marca -->
+        <div class="footer-col">
+          <div class="brand">
+            <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="6" cy="6" r="3"></circle>
+              <circle cx="6" cy="18" r="3"></circle>
+              <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+              <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+            </svg>
+            <span class="brand-wordmark">
+              <strong>Barbearia</strong>
+              <span>Exclusiva</span>
+            </span>
+          </div>
+          <p class="footer-desc">
+            Mais que um corte, uma experiência. Técnica, pontualidade e cuidado em cada detalhe na Cidade Nova, Indaiatuba.
+          </p>
+          <div class="footer-socials">
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Instagram">IG</a>
+            <a href="https://wa.me/5519998421104" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="WhatsApp">WA</a>
+          </div>
+        </div>
+
+        <!-- Coluna 2: Navegação -->
+        <div class="footer-col">
+          <h4>Navegação</h4>
+          <ul class="footer-list">
+            <li><a href="#inicio">Início</a></li>
+            <li><a href="#agendar">Agendar Horário</a></li>
+            <li><a href="#galeria">Galeria</a></li>
+            <li><a href="#contato">Contato</a></li>
+          </ul>
+        </div>
+
+        <!-- Coluna 3: Serviços -->
+        <div class="footer-col">
+          <h4>Serviços</h4>
+          <ul class="footer-list">
+            <li><a href="#agendar">Corte de Cabelo</a></li>
+            <li><a href="#agendar">Barba com Toalha Quente</a></li>
+            <li><a href="#agendar">Corte + Barba</a></li>
+            <li><a href="#agendar">Sobrancelha</a></li>
+          </ul>
+        </div>
+
+        <!-- Coluna 4: Contato & Horários -->
+        <div class="footer-col">
+          <h4>Contato &amp; Horários</h4>
+          <ul class="footer-list" style="margin-bottom: 14px;">
+            <li>(19) 99842-1104</li>
+            <li>Rua dos Andradas, 418 &bull; Cidade Nova</li>
+            <li>Indaiatuba - SP</li>
+          </ul>
+          <div id="footer-hours"></div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Barbearia Exclusiva &bull; Indaiatuba, SP. Todos os direitos reservados.</span>
+        <span>Fuso horário: America/Sao_Paulo</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL DE CONFIRMAÇÃO -->
+  <dialog class="confirm-modal" id="confirm-modal" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <div>
+        <span class="hero-eyebrow" style="margin-bottom: 4px;" id="modal-kicker">AGENDAMENTO CONFIRMADO</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.55rem;" id="modal-title">Horário reservado</h3>
+      </div>
+      <button type="button" class="modal-close" id="modal-close-btn" aria-label="Fechar">&times;</button>
+    </div>
+    <p style="font-size: 0.84rem; color: var(--muted);" id="modal-desc"></p>
+    <div class="modal-msg-box" id="modal-msg-box"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline-gold btn-sm" id="copy-msg-btn">Copiar Mensagem</button>
+      <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm" id="modal-primary-link">Abrir WhatsApp</a>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. CONFIGURAÇÃO E DADOS
+         ======================================================================== */
+      const STORAGE_KEY = 'barbearia_exclusiva_b1_locks_v1';
+      const WHATSAPP_NUMBER = '5519998421104';
+
+      const SERVICES = [
+        { id: 'corte', name: 'Corte de Cabelo', price: 55, duration: 30 },
+        { id: 'barba', name: 'Barba', price: 45, duration: 30 },
+        { id: 'corte-barba', name: 'Corte + Barba', price: 90, duration: 50 },
+        { id: 'sobrancelha', name: 'Sobrancelha', price: 25, duration: 15 },
+        { id: 'completo', name: 'Corte + Barba + Sobrancelha', price: 110, duration: 60 }
+      ];
+
+      const BARBERS = [
+        { id: 'lucas', name: 'Lucas Ferreira', rating: '4.9', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=180&q=80' },
+        { id: 'gabriel', name: 'Gabriel Santos', rating: '4.8', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=180&q=80' },
+        { id: 'rafael', name: 'Rafael Lima', rating: '4.9', avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=180&q=80' },
+        { id: 'matheus', name: 'Matheus Alves', rating: '4.7', avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=180&q=80' }
+      ];
+
+      const TIME_SLOTS = ['09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
+
+      const SCHEDULE = [
+        { day: 1, label: 'Segunda', open: 9, close: 20, text: '09h – 20h' },
+        { day: 2, label: 'Terça',   open: 9, close: 20, text: '09h – 20h' },
+        { day: 3, label: 'Quarta',  open: 9, close: 20, text: '09h – 20h' },
+        { day: 4, label: 'Quinta',  open: 9, close: 20, text: '09h – 20h' },
+        { day: 5, label: 'Sexta',   open: 9, close: 20, text: '09h – 20h' },
+        { day: 6, label: 'Sábado',  open: 9, close: 20, text: '09h – 20h' },
+        { day: 0, label: 'Domingo', open: null, close: null, text: 'Fechado' }
+      ];
+
+      /* ========================================================================
+         2. UTILITÁRIOS DE DATA (AMERICA/SAO_PAULO) E LOCALSTORAGE
+         ======================================================================== */
+      function getSaoPauloDateParts() {
+        try {
+          const now = new Date();
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Sao_Paulo',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            weekday: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          }).formatToParts(now);
+          const map = {};
+          parts.forEach(p => { map[p.type] = p.value; });
+          const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+          return {
+            year: parseInt(map.year, 10),
+            month: parseInt(map.month, 10) - 1, // 0-11
+            day: parseInt(map.day, 10),
+            weekday: dayMap[map.weekday] ?? now.getDay(),
+            hour: parseInt(map.hour, 10) || 0,
+            minute: parseInt(map.minute, 10) || 0
+          };
+        } catch (e) {
+          const now = new Date();
+          return {
+            year: now.getFullYear(),
+            month: now.getMonth(),
+            day: now.getDate(),
+            weekday: now.getDay(),
+            hour: now.getHours(),
+            minute: now.getMinutes()
+          };
+        }
+      }
+
+      const spNow = getSaoPauloDateParts();
+      const todayDate = new Date(spNow.year, spNow.month, spNow.day);
+
+      // Encontra a primeira data válida (não domingo) a partir de hoje
+      function getFirstValidDate() {
+        const d = new Date(todayDate);
+        if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+        return d;
+      }
+
+      function toDateKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatPtBrLong(dateObj) {
+        return new Intl.DateTimeFormat('pt-BR', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric'
+        }).format(dateObj);
+      }
+
+      function formatPtBrShort(dateObj) {
+        return new Intl.DateTimeFormat('pt-BR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        }).format(dateObj);
+      }
+
+      const initialDate = getFirstValidDate();
+      const initialKey = toDateKey(initialDate);
+
+      const DEFAULT_LOCKS = [
+        `lucas|${initialKey}|10:00`,
+        `lucas|${initialKey}|15:00`,
+        `gabriel|${initialKey}|11:00`,
+        `rafael|${initialKey}|14:00`,
+        `matheus|${initialKey}|17:00`
+      ];
+
+      function loadLocks() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (Array.isArray(raw)) return new Set(raw);
+        } catch (e) {}
+        return new Set(DEFAULT_LOCKS);
+      }
+
+      function saveLocks(set) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set)));
+        } catch (e) {}
+      }
+
+      function copySafe(text, btn, originalLabel) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          btn.textContent = 'Copiado ✓';
+          setTimeout(() => { btn.textContent = originalLabel; }, 1800);
+        } catch (e) {
+          btn.textContent = 'Erro ao copiar';
+          setTimeout(() => { btn.textContent = originalLabel; }, 1800);
+        }
+      }
+
+      /* ========================================================================
+         3. ESTADO DO CONSOLE
+         ======================================================================== */
+      const state = {
+        serviceId: 'corte',
+        barberId: 'lucas',
+        viewYear: initialDate.getFullYear(),
+        viewMonth: initialDate.getMonth(),
+        selectedDate: new Date(initialDate),
+        selectedSlot: '16:00',
+        mode: 'micro', // 'micro' | 'appbarber'
+        locks: loadLocks()
+      };
+
+      /* ========================================================================
+         4. RENDERIZAÇÃO
+         ======================================================================== */
+      function renderLiveStatusAndFooterHours() {
+        const todayRule = SCHEDULE.find(s => s.day === spNow.weekday);
+        const decimal = spNow.hour + spNow.minute / 60;
+        const isOpen = todayRule && todayRule.open !== null && decimal >= todayRule.open && decimal < todayRule.close;
+
+        const dot = document.getElementById('live-dot');
+        const txt = document.getElementById('live-text');
+        dot.classList.toggle('is-open', Boolean(isOpen));
+        txt.textContent = isOpen
+          ? `Aberto agora · até ${todayRule.close}h`
+          : (spNow.weekday === 0 ? 'Fechado hoje · abre seg às 09h' : 'Fechado agora · abre às 09h');
+
+        document.getElementById('footer-hours').innerHTML = SCHEDULE.map(row => {
+          const isToday = row.day === spNow.weekday;
+          return `
+            <div class="footer-hours-row ${isToday ? 'is-today' : ''}">
+              <span>${row.label}${isToday ? '<span class="today-badge">Hoje</span>' : ''}</span>
+              <span>${row.text}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderServices() {
+        document.getElementById('service-stack').innerHTML = SERVICES.map(s => {
+          const active = state.serviceId === s.id;
+          return `
+            <button type="button" class="service-card ${active ? 'is-selected' : ''}" data-service="${s.id}">
+              <div>
+                <div class="service-card__name">${s.name}</div>
+                <div class="service-card__meta">R$ ${s.price},00 &bull; ${s.duration}min</div>
+              </div>
+              <span class="radio-dot" aria-hidden="true">✓</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderBarbers() {
+        document.getElementById('barber-stack').innerHTML = BARBERS.map(b => {
+          const active = state.barberId === b.id;
+          return `
+            <button type="button" class="barber-card ${active ? 'is-selected' : ''}" data-barber="${b.id}">
+              <div class="barber-info">
+                <img
+                  class="barber-avatar"
+                  src="${b.avatar}"
+                  alt="${b.name}"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/120x120/18181D/C99D55?text=${encodeURIComponent(b.name.slice(0, 2))}';"
+                >
+                <div>
+                  <div class="barber-name">${b.name}</div>
+                  <div class="barber-rating">★ ${b.rating}</div>
+                </div>
+              </div>
+              <span class="radio-dot" aria-hidden="true">✓</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderCalendar() {
+        const monthDate = new Date(state.viewYear, state.viewMonth, 1);
+        document.getElementById('cal-month-label').textContent = new Intl.DateTimeFormat('pt-BR', {
+          month: 'long',
+          year: 'numeric'
+        }).format(monthDate);
+
+        const firstWeekday = monthDate.getDay();
+        const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+        const selectedKey = toDateKey(state.selectedDate);
+
+        let html = '';
+        for (let i = 0; i < firstWeekday; i++) {
+          html += '<span></span>';
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const cellDate = new Date(state.viewYear, state.viewMonth, day);
+          const isSunday = cellDate.getDay() === 0;
+          const isPast = cellDate < todayDate;
+          const disabled = isSunday || isPast;
+          const key = toDateKey(cellDate);
+          const active = key === selectedKey;
+
+          html += `
+            <button
+              type="button"
+              class="cal-day ${active ? 'is-selected' : ''}"
+              data-day="${day}"
+              ${disabled ? 'disabled' : ''}
+            >${day}</button>
+          `;
+        }
+
+        document.getElementById('cal-grid').innerHTML = html;
+      }
+
+      function renderSlots() {
+        const dateKey = toDateKey(state.selectedDate);
+        document.getElementById('slots-date-badge').textContent = formatPtBrShort(state.selectedDate);
+
+        if (state.selectedSlot && state.locks.has(`${state.barberId}|${dateKey}|${state.selectedSlot}`)) {
+          state.selectedSlot = null;
+        }
+
+        document.getElementById('slots-grid').innerHTML = TIME_SLOTS.map(slot => {
+          const lockKey = `${state.barberId}|${dateKey}|${slot}`;
+          const locked = state.locks.has(lockKey);
+          const active = state.selectedSlot === slot && !locked;
+
+          return `
+            <button
+              type="button"
+              class="slot-btn ${active ? 'is-selected' : ''}"
+              data-slot="${slot}"
+              ${locked ? 'disabled' : ''}
+            >${locked ? 'Ocupado' : slot}</button>
+          `;
+        }).join('');
+      }
+
+      function renderSummary() {
+        const service = SERVICES.find(s => s.id === state.serviceId);
+        const barber = BARBERS.find(b => b.id === state.barberId);
+
+        document.getElementById('sum-service').textContent = service.name;
+        document.getElementById('sum-barber').textContent = barber.name;
+        document.getElementById('sum-date').textContent = formatPtBrLong(state.selectedDate);
+        document.getElementById('sum-slot').textContent = state.selectedSlot || 'Selecione um horário';
+        document.getElementById('sum-duration').textContent = `${service.duration} min`;
+        document.getElementById('sum-total').textContent = `R$ ${service.price},00`;
+
+        document.getElementById('prog-3').classList.toggle('is-complete', Boolean(state.selectedSlot));
+      }
+
+      function buildWhatsAppText() {
+        const service = SERVICES.find(s => s.id === state.serviceId);
+        const barber = BARBERS.find(b => b.id === state.barberId);
+        return `Olá, Barbearia Exclusiva! Quero confirmar meu agendamento:\n\n• Serviço: ${service.name} (R$ ${service.price},00)\n• Barbeiro: ${barber.name}\n• Data: ${formatPtBrShort(state.selectedDate)}\n• Horário: ${state.selectedSlot}\n• Duração: ${service.duration} min`;
+      }
+
+      /* ========================================================================
+         5. EVENTOS
+         ======================================================================== */
+      function initEvents() {
+        // Scroll do header
+        const header = document.getElementById('site-header');
+        window.addEventListener('scroll', () => {
+          header.classList.toggle('is-scrolled', window.scrollY > 18);
+        }, { passive: true });
+
+        // Drawer Mobile
+        const drawer = document.getElementById('mobile-drawer');
+        document.getElementById('menu-open').addEventListener('click', () => {
+          drawer.classList.add('is-open');
+          drawer.setAttribute('aria-hidden', 'false');
+        });
+        document.getElementById('menu-close').addEventListener('click', () => {
+          drawer.classList.remove('is-open');
+          drawer.setAttribute('aria-hidden', 'true');
+        });
+        document.querySelectorAll('[data-drawer-link]').forEach(link => {
+          link.addEventListener('click', () => {
+            drawer.classList.remove('is-open');
+            drawer.setAttribute('aria-hidden', 'true');
+          });
+        });
+
+        // Seletor de Modo (Micro-Agenda vs AppBarber)
+        document.querySelector('.mode-switch').addEventListener('click', e => {
+          const btn = e.target.closest('[data-mode]');
+          if (!btn) return;
+          state.mode = btn.dataset.mode;
+          document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('is-active', b === btn));
+          document.getElementById('confirm-booking-btn').textContent =
+            state.mode === 'appbarber' ? 'Agendar via AppBarber' : 'Confirmar Agendamento';
+        });
+
+        // Serviços
+        document.getElementById('service-stack').addEventListener('click', e => {
+          const btn = e.target.closest('[data-service]');
+          if (!btn) return;
+          state.serviceId = btn.dataset.service;
+          renderServices();
+          renderSummary();
+        });
+
+        // Barbeiros
+        document.getElementById('barber-stack').addEventListener('click', e => {
+          const btn = e.target.closest('[data-barber]');
+          if (!btn) return;
+          state.barberId = btn.dataset.barber;
+          renderBarbers();
+          renderSlots();
+          renderSummary();
+        });
+
+        // Navegação do Calendário
+        document.getElementById('cal-prev').addEventListener('click', () => {
+          const prev = new Date(state.viewYear, state.viewMonth - 1, 1);
+          const minMonth = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1);
+          if (prev < minMonth) return;
+          state.viewYear = prev.getFullYear();
+          state.viewMonth = prev.getMonth();
+          renderCalendar();
+        });
+
+        document.getElementById('cal-next').addEventListener('click', () => {
+          const next = new Date(state.viewYear, state.viewMonth + 1, 1);
+          state.viewYear = next.getFullYear();
+          state.viewMonth = next.getMonth();
+          renderCalendar();
+        });
+
+        // Seleção de Dia
+        document.getElementById('cal-grid').addEventListener('click', e => {
+          const btn = e.target.closest('[data-day]');
+          if (!btn || btn.disabled) return;
+          const day = parseInt(btn.dataset.day, 10);
+          state.selectedDate = new Date(state.viewYear, state.viewMonth, day);
+          renderCalendar();
+          renderSlots();
+          renderSummary();
+        });
+
+        // Seleção de Horário
+        document.getElementById('slots-grid').addEventListener('click', e => {
+          const btn = e.target.closest('[data-slot]');
+          if (!btn || btn.disabled) return;
+          state.selectedSlot = btn.dataset.slot;
+          document.getElementById('console-feedback').textContent = '';
+          renderSlots();
+          renderSummary();
+        });
+
+        // Resetar horários de teste
+        document.getElementById('reset-slots-btn').addEventListener('click', () => {
+          state.locks = new Set(DEFAULT_LOCKS);
+          saveLocks(state.locks);
+          state.selectedSlot = '16:00';
+          renderSlots();
+          renderSummary();
+        });
+
+        // Confirmar Agendamento
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-booking-btn').addEventListener('click', () => {
+          const feedback = document.getElementById('console-feedback');
+          if (!state.selectedSlot) {
+            feedback.textContent = 'Selecione um horário disponível antes de confirmar.';
+            return;
+          }
+          feedback.textContent = '';
+
+          const service = SERVICES.find(s => s.id === state.serviceId);
+          const msg = buildWhatsAppText();
+          const dateKey = toDateKey(state.selectedDate);
+
+          if (state.mode === 'micro') {
+            state.locks.add(`${state.barberId}|${dateKey}|${state.selectedSlot}`);
+            saveLocks(state.locks);
+            document.getElementById('prog-4').classList.add('is-complete');
+
+            document.getElementById('modal-kicker').textContent = 'HORÁRIO TRAVADO NA AGENDA';
+            document.getElementById('modal-title').textContent = 'Agendamento Confirmado';
+            document.getElementById('modal-desc').textContent = 'Este horário foi bloqueado para o barbeiro escolhido. Envie a mensagem abaixo no WhatsApp da barbearia para concluir:';
+            document.getElementById('modal-primary-link').textContent = 'Abrir WhatsApp';
+            document.getElementById('modal-primary-link').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+
+            renderSlots();
+            renderSummary();
+          } else {
+            document.getElementById('modal-kicker').textContent = 'REDIRECIONAMENTO APPBARBER';
+            document.getElementById('modal-title').textContent = `Serviço: ${service.name}`;
+            document.getElementById('modal-desc').textContent = 'Seu resumo está pronto. Clique abaixo para abrir o agendamento oficial no AppBarber ou copie os detalhes:';
+            document.getElementById('modal-primary-link').textContent = 'Abrir AppBarber';
+            document.getElementById('modal-primary-link').href = `https://sites.appbarber.com.br/?service=${encodeURIComponent(service.id)}`;
+          }
+
+          document.getElementById('modal-msg-box').textContent = msg;
+          modal.showModal();
+        });
+
+        // Copiar Mensagem
+        document.getElementById('copy-msg-btn').addEventListener('click', function () {
+          copySafe(document.getElementById('modal-msg-box').textContent, this, 'Copiar Mensagem');
+        });
+
+        // Fechar Modal
+        document.getElementById('modal-close-btn').addEventListener('click', () => modal.close());
+        modal.addEventListener('click', e => {
+          if (e.target === modal) modal.close();
+        });
+      }
+
+      // Inicialização
+      renderLiveStatusAndFooterHours();
+      renderServices();
+      renderBarbers();
+      renderCalendar();
+      renderSlots();
+      renderSummary();
+      initEvents();
+    })();
+  </script>
+</body>
+</html>

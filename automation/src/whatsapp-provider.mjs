@@ -196,6 +196,24 @@ export class BaileysWhatsAppProvider {
         });
 
         this.sock = sock;
+        this._sentByAutomationIds = this._sentByAutomationIds || new Set();
+        this.markAutomatedSend = (msgId) => {
+          const id = String(msgId || "").trim();
+          if (!id) return;
+          this._sentByAutomationIds.add(id);
+          if (this._sentByAutomationIds.size > 500) {
+            const first = this._sentByAutomationIds.values().next().value;
+            this._sentByAutomationIds.delete(first);
+          }
+        };
+        this.sendPresenceComposing = async (jid, durationMs = 1500) => {
+          if (!this.sock || typeof this.sock.sendPresenceUpdate !== "function" || !jid) return;
+          try {
+            await this.sock.sendPresenceUpdate("composing", jid);
+            await new Promise((r) => setTimeout(r, Math.max(300, Math.min(4000, durationMs))));
+            await this.sock.sendPresenceUpdate("paused", jid);
+          } catch {}
+        };
 
         sock.ev.on("creds.update", saveCreds);
 
@@ -248,6 +266,23 @@ export class BaileysWhatsAppProvider {
         sock.ev.on("messages.upsert", async ({ messages, type }) => {
           if (type !== "notify" || !Array.isArray(messages)) return;
           for (const msg of messages) {
+            const key = msg?.key || {};
+            // Detecção de envio manual pelo próprio WhatsApp conectado (fromMe fora da automação)
+            if (key.fromMe === true) {
+              const msgId = String(key.id || "");
+              const isAutomated = msgId && this._sentByAutomationIds?.has(msgId);
+              if (!isAutomated && typeof this.onManualFromMe === "function") {
+                try {
+                  await this.onManualFromMe({
+                    remoteJid: key.remoteJid || "",
+                    messageId: msgId,
+                  });
+                } catch (err) {
+                  console.error("[baileys] manual fromMe handler error:", err.message);
+                }
+              }
+              continue;
+            }
             const parsed = parseBaileysMessage(msg);
             if (parsed.ignore) continue;
             if (typeof this.onIncomingMessage === "function") {
@@ -328,7 +363,9 @@ export class BaileysWhatsAppProvider {
     this.connectedUser = null;
     this.lastError = null;
     if (clearSession && fs.existsSync(this.authDir)) {
-      fs.rmSync(this.authDir, { recursive: true, force: true });
+      for (const entry of fs.readdirSync(this.authDir)) {
+        fs.rmSync(path.join(this.authDir, entry), { recursive: true, force: true });
+      }
       fs.mkdirSync(this.authDir, { recursive: true });
     }
     return { ok: true, state: this.state, clearedSession: Boolean(clearSession) };
@@ -388,9 +425,13 @@ export class BaileysWhatsAppProvider {
       throw new Error("Número não encontrado no WhatsApp (onWhatsApp=false com e sem 9º dígito).");
     }
     const sent = await this.sock.sendMessage(resolved.jid, { text });
+    const sentId = sent?.key?.id ?? null;
+    if (sentId && typeof this.markAutomatedSend === "function") {
+      this.markAutomatedSend(sentId);
+    }
     return {
       ok: true,
-      id: sent?.key?.id ?? null,
+      id: sentId,
       jid: resolved.jid,
       resolvedDigits: resolved.resolvedDigits,
       raw: sent,

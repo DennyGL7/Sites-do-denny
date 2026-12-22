@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="pt-BR" data-type="place" data-radius="sharp" data-buttons="block" data-motion="" class="m-enter mo-js m-enter-done mo-safe" data-tone="light" data-moments-ready="1" data-ready="1"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Barbearia Cais Alto: cortes e barba na Rua da Hora, Espinheiro</title>
+<meta name="description" content="Cortes masculinos, barba na navalha e toalha quente na Rua da Hora, Espinheiro, em Recife. Atendimento de terça a sábado com hora marcada.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Barbearia Cais Alto: cortes e barba na Rua da Hora, Espinheiro">
+<meta property="og:description" content="Cortes masculinos, barba na navalha e toalha quente na Rua da Hora, Espinheiro, em Recife.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ebe5e3">
+<!-- <link rel="canonical" href="https://caisalto.example/"> -->
+<meta name="site-kind" content="other">
+<meta name="page-type" content="place">
+<meta name="page-kind" content="place">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400..600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<style>
+:root {
+  --p-bg: #ebe5e3; --p-surface: #e1dad7; --p-ink: #2b2622; --p-muted: #655c58;
+  --p-accent: #0f7d45; --p-accent-ink: #ffffff; --p-action: #0f7d45; --p-action-ink: #ffffff;
+  --p-inv-bg: #2b2622; --p-inv-surface: #36312d; --p-inv-ink: #ebe5e3; --p-inv-muted: #a29c99;
+  --p-inv-accent: #ebe5e3; --p-inv-accent-ink: #2b2622; --p-inv-action: #ebe5e3; --p-inv-action-ink: #2b2622;
+  --font-display: "Work Sans", system-ui, sans-serif;
+  --font-text: "Work Sans", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.025em;
+}
+.visit {
+  background: var(--g-alt);
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+.visit__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.visit__cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.visit__address {
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1.45;
+  color: var(--ink);
+  margin: 0;
+}
+.visit__notes {
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.visit__notes li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.rows .rows__name small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+.offer-split {
+  align-items: start;
+}
+.offer-groups {
+  display: grid;
+  gap: 32px;
+}
+.offer-group h3 {
+  margin: 0 0 12px;
+}
+.offer-media {
+  display: grid;
+  gap: 24px;
+}
+.offer-media__tall {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  margin: 0;
+}
+.offer-media__small {
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  margin: 0;
+  width: 68%;
+  justify-self: end;
+}
+.offer-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.booking-panel {
+  background: var(--g-alt);
+  padding: 40px;
+}
+.booking-form .form__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.booking-form .field--full {
+  grid-column: 1 / -1;
+}
+.close__word {
+  font-size: clamp(48px, 11vw, 136px);
+  line-height: 1;
+}
+@media (max-width: 1023px) {
+  .visit { padding: 32px; }
+  .visit__cols { grid-template-columns: 1fr; }
+  .booking-panel { padding: 32px; }
+  .offer-media__small { width: 100%; }
+}
+@media (max-width: 639px) {
+  .visit { padding: 24px; }
+  .visit__address { font-size: 18px; line-height: 1.5; }
+  .booking-panel { padding: 24px; }
+  .booking-form .form__grid { grid-template-columns: 1fr; }
+  .offer-media { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .offer-media__tall, .offer-media__small { width: 100%; aspect-ratio: 1 / 1; }
+}
+</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/photo-chapters/moment.js">
+<link rel="stylesheet" href="http://127.0.0.1:5200/assets/moments/photo-chapters/moment.css"></head>
+<body>
+<!-- type: place
+     deal: palette rose-grey-green (warm stone ground and deep bottle-green accent answer the calm wood, porcelain and tiled walls of a neighbourhood barber room), type work-sans, nav nav-cards, footer footer-visit, rhythm surface-pairs, buttons block, mark stack, offer tall-small, place bleed (via photo-chapters), type-moment name (close-word)
+     moments: photo-chapters in #oficio (three steps of the cut shown full width as the visitor scrolls) -->
+
+<header class="nav" data-m-nav="1">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Pular para o conteúdo</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>Cais Alto</a>
+    <nav class="nav__links" aria-label="Navegação principal">
+      <div class="nav__item"><a class="nav__link" href="#visita">Visita</a></div>
+      <div class="nav__item"><a class="nav__link" href="#servicos">Serviços</a></div>
+      <div class="nav__item"><a class="nav__link" href="#oficio">O corte</a></div>
+      <div class="nav__item"><a class="nav__link" href="#agendamento">Agenda</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#agendamento">Agendar horário</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Abrir menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--place is-still is-entered" data-enter="" aria-labelledby="hero-h">
+    <picture class="hero__bg" data-phone-fill="">
+      <source media="(max-width: 639px)" srcset="assets/img/photo-f101285686-780x975.webp 780w" sizes="100vw">
+      <img src="assets/img/photo-f101285686.webp" srcset="assets/img/photo-f101285686-500.webp 500w, assets/img/photo-f101285686-960.webp 960w, assets/img/photo-f101285686-1280.webp 1280w, assets/img/photo-f101285686.webp 1920w" sizes="100vw" width="1920" height="1280" alt="Salão clássico da Barbearia Cais Alto com duas cadeiras de madeira e espelhos amplos" fetchpriority="high" decoding="async" data-source="stand-in" data-subject="interior">
+    </picture>
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__text">
+        <h1 id="hero-h">Barbearia na Rua da Hora, Espinheiro</h1>
+        <p class="hero__lead">Cortes, barba na navalha e toalha quente de terça a sábado, das 9h às 20h.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#agendamento">Agendar horário</a></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="visita" data-place="visit" aria-labelledby="visita-h" style="--h: 1; --hm: 2;">
+    <div class="wrap grid grid--top">
+      <div class="visit span-6">
+        <div class="visit__head">
+          <h2 id="visita-h">Visita</h2>
+        </div>
+        <div class="visit__cols">
+          <div>
+            <address class="visit__address">
+              <a class="link" href="https://www.openstreetmap.org/search?query=Rua+da+Hora+Espinheiro+Recife" target="_blank" rel="noopener noreferrer">Rua da Hora<br>Espinheiro, Recife</a>
+            </address>
+            <p style="margin-top: 20px;">
+              <a class="btn btn--secondary" href="https://www.openstreetmap.org/search?query=Rua+da+Hora+Espinheiro+Recife" target="_blank" rel="noopener noreferrer">Como chegar</a>
+            </p>
+          </div>
+          <div>
+            <dl class="hours" data-assumed="">
+              <dt>Terça a sexta</dt><dd>9h às 20h</dd>
+              <dt>Sábado</dt><dd>9h às 18h</dd>
+              <dt>Domingo e segunda</dt><dd>Fechado</dd>
+            </dl>
+          </div>
+        </div>
+        <ul class="visit__notes">
+          <li>Atendimento com horário marcado</li>
+          <li>Cadeiras individuais e toalha quente</li>
+        </ul>
+      </div>
+      <figure class="pl-photo pl-photo--end span-6 start-7" style="--pl-r: .85;">
+        <img src="assets/img/pexels-7922651.webp" width="1280" height="1600" alt="Poste de barbearia tradicional instalado na fachada" loading="eager" decoding="async" data-source="stand-in" data-subject="fachada">
+      </figure>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="servicos" aria-labelledby="servicos-h" style="--h: 1; --hm: 2;">
+    <div class="wrap">
+      <div class="section-head--split">
+        <div>
+          <h2 id="servicos-h">Serviços e valores</h2>
+          <p class="t-lead">Tabela direta para corte, barba e acabamento.</p>
+        </div>
+        <a class="link" href="#agendamento">Reservar cadeira</a>
+      </div>
+
+      <div class="grid offer-split" style="margin-top: 40px;">
+        <div class="span-6 offer-groups">
+          <div class="offer-group">
+            <h3 class="t-label">Cortes</h3>
+            <ul class="rows">
+              <li><span class="rows__name">Corte na tesoura<small>45 min · lavagem incluída</small></span><span class="rows__value" data-assumed="">R$ 54</span></li>
+              <li><span class="rows__name">Corte na máquina e degradê<small>35 min · acabamento na navalha</small></span><span class="rows__value" data-assumed="">R$ 48</span></li>
+              <li><span class="rows__name">Acabamento e contorno<small>20 min · nuca e costeletas</small></span><span class="rows__value" data-assumed="">R$ 28</span></li>
+              <li><span class="rows__name">Corte e barba completos<small>70 min · toalha quente</small></span><span class="rows__value" data-assumed="">R$ 86</span></li>
+            </ul>
+          </div>
+          <div class="offer-group">
+            <h3 class="t-label">Barba e cuidados</h3>
+            <ul class="rows">
+              <li><span class="rows__name">Barba na navalha<small>35 min · espuma e toalha quente</small></span><span class="rows__value" data-assumed="">R$ 42</span></li>
+              <li><span class="rows__name">Barboterapia completa<small>50 min · hidratação facial</small></span><span class="rows__value" data-assumed="">R$ 64</span></li>
+              <li><span class="rows__name">Sobrancelha na navalha<small>15 min · limpeza natural</small></span><span class="rows__value" data-assumed="">R$ 22</span></li>
+              <li><span class="rows__name">Hidratação de fios<small>30 min · aplicação na bancada</small></span><span class="rows__value" data-assumed="">R$ 38</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="span-6 start-7 offer-media">
+          <figure class="offer-media__tall">
+            <img src="assets/img/photo-f118131237.webp" srcset="assets/img/photo-f118131237-500.webp 500w, assets/img/photo-f118131237-960.webp 960w, assets/img/photo-f118131237.webp 1280w" sizes="(max-width: 1023px) 100vw, 50vw" width="1280" height="1280" alt="Detalhe de tesoura de aço damasco usada na bancada" loading="eager" decoding="async" data-source="stand-in" data-subject="tesoura">
+          </figure>
+          <figure class="offer-media__small">
+            <img src="assets/img/photo-f32760214.webp" srcset="assets/img/photo-f32760214-500.webp 500w, assets/img/photo-f32760214-960.webp 960w, assets/img/photo-f32760214.webp 1280w" sizes="(max-width: 1023px) 100vw, 35vw" width="1280" height="853" alt="Navalha clássica, pincel e tigela de porcelana sobre bancada" loading="eager" decoding="async" data-source="stand-in" data-subject="navalha">
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section is-live" id="oficio" data-moment="photo-chapters" aria-labelledby="oficio-h" data-moment-mounted="1" style="--mo-hold: 2;">
+    <div class="wrap mo-ph" data-edge-free="">
+      <div class="mo-ph__head">
+        <h2 id="oficio-h">Cada etapa do atendimento</h2>
+        <p>Do desenho inicial na tesoura ao contorno final, tempo dedicado para cada cadeira.</p>
+      </div>
+      
+    <div class="mo-ph__stage"><figure class="mo-ph__pic" style="--mo-c: 0.00%; --mo-z: 1.0000;">
+            <img src="assets/img/pexels-39559306.webp" width="1280" height="853" alt="Mãos do barbeiro trabalhando com tesoura e pente sobre o cabelo" loading="eager" decoding="async" data-source="stand-in" data-subject="corte-tesoura">
+          </figure><figure class="mo-ph__pic" style="--mo-c: 0.00%; --mo-z: 1.0000;">
+            <img src="assets/img/pexels-3998417.webp" width="1280" height="853" alt="Aparação precisa de barba com tesoura profissional" loading="eager" decoding="async" data-source="stand-in" data-subject="barba">
+          </figure><figure class="mo-ph__pic" style="--mo-c: 0.00%; --mo-z: 1.0000;">
+            <img src="assets/img/pexels-12074386.webp" width="1280" height="1024" alt="Perfil de corte masculino com degradê limpo e barba alinhada" loading="eager" decoding="async" data-source="stand-in" data-subject="degrade">
+          </figure><div class="mo-ph__panel"><p class="mo-ph__count" aria-hidden="true">03 / 03</p><ol class="mo-ph__list">
+        <li class="mo-ph__ch">
+          
+          
+          
+        <div class="mo-ph__words"><h3>Tesoura e pente</h3><p>Ajuste do volume e encaixe natural conforme o caimento real dos fios.</p></div></li>
+        <li class="mo-ph__ch">
+          
+          
+          
+        <div class="mo-ph__words"><h3>Barba desenhada</h3><p>Simetria nas laterais e alinhamento da linha do maxilar com toalha quente.</p></div></li>
+        <li class="mo-ph__ch is-on">
+          
+          
+          
+        <div class="mo-ph__words"><h3>Acabamento limpo</h3><p>Transição suave nas laterais e contorno conferido antes de sair da cadeira.</p></div></li>
+      </ol></div></div></div>
+  </section>
+
+  <section class="section" id="agendamento" aria-labelledby="agendamento-h" style="--h: 1; --hm: 2;">
+    <div class="wrap">
+      <div class="section-head--split">
+        <div>
+          <h2 id="agendamento-h">Agendamento</h2>
+          <p class="t-lead">Escolha o serviço e o dia preferido. Respondemos no mesmo dia.</p>
+        </div>
+      </div>
+
+      <div class="grid grid--top" style="margin-top: 32px;">
+        <div class="span-6 booking-panel">
+          <form class="form booking-form" action="mailto:agenda@caisalto.example" method="post" enctype="text/plain" novalidate="">
+            <div class="form__grid">
+              <div class="field">
+                <label for="f-nome">Nome</label>
+                <input id="f-nome" name="nome" type="text" autocomplete="name" required="">
+                <p class="field__error" id="err-nome"></p>
+              </div>
+              <div class="field">
+                <label for="f-email">E-mail</label>
+                <input id="f-email" name="email" type="email" autocomplete="email" required="">
+                <p class="field__error" id="err-email"></p>
+              </div>
+              <div class="field">
+                <label for="f-servico">Serviço</label>
+                <select id="f-servico" name="servico" required="">
+                  <option value="Corte na tesoura">Corte na tesoura (R$ 54)</option>
+                  <option value="Corte na máquina e degradê">Corte na máquina e degradê (R$ 48)</option>
+                  <option value="Corte e barba completos">Corte e barba completos (R$ 86)</option>
+                  <option value="Barba na navalha">Barba na navalha (R$ 42)</option>
+                  <option value="Barboterapia completa">Barboterapia completa (R$ 64)</option>
+                </select>
+                <p class="field__error" id="err-servico"></p>
+              </div>
+              <div class="field">
+                <label for="f-dia">Dia preferido</label>
+                <input id="f-dia" name="dia" type="text" placeholder="Ex.: sexta-feira" required="">
+                <p class="field__error" id="err-dia"></p>
+              </div>
+              <div class="field field--full">
+                <label for="f-periodo">Período</label>
+                <select id="f-periodo" name="periodo">
+                  <option value="Manhã (9h às 12h)">Manhã (9h às 12h)</option>
+                  <option value="Tarde (12h às 17h)">Tarde (12h às 17h)</option>
+                  <option value="Final do dia (17h às 20h)">Final do dia (17h às 20h)</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top: 20px;">
+              <button class="btn btn--primary" type="submit">Agendar horário</button>
+            </div>
+            <p class="form__status" role="status" data-form-status=""></p>
+          </form>
+        </div>
+
+        <figure class="pl-photo span-6 start-7" style="--pl-r: 1.35;">
+          <img src="assets/img/pexels-33448216.webp" width="1280" height="853" alt="Detalhe de máquina de acabamento alinhando a lateral do corte" loading="eager" decoding="async" data-source="stand-in" data-subject="acabamento">
+        </figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--visit" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div>
+          <h2 id="close-h">Reserve sua cadeira</h2>
+          <p class="t-lead">Terça a sexta das 9h às 20h · Sábado das 9h às 18h.</p>
+        </div>
+        <a class="btn btn--primary" href="#agendamento">Agendar horário</a>
+      </div>
+      <p class="close__word">Cais Alto</p>
+    </div>
+
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-4">
+          <address class="footer__address">Rua da Hora, Espinheiro</address>
+          <p><a class="link" href="https://www.openstreetmap.org/search?query=Rua+da+Hora+Espinheiro+Recife" target="_blank" rel="noopener noreferrer">Como chegar</a></p>
+        </div>
+        <div class="span-6 start-7 stack-4">
+          <h3>Horários</h3>
+          <dl class="hours" data-assumed="">
+            <dt>Terça a sexta</dt><dd>9h às 20h</dd>
+            <dt>Sábado</dt><dd>9h às 18h</dd>
+            <dt>Domingo e segunda</dt><dd>Fechado</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="footer__legal">
+        <span>© 2026 Barbearia Cais Alto · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a></span>
+        <details class="credits"><summary>Créditos das fotografias</summary><p>Wikimedia Commons (CC0 / CC BY-SA) e acervo editorial Pexels.</p></details>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Ações rápidas" data-bar="hidden" inert="">
+  <a class="btn btn--secondary" href="https://www.openstreetmap.org/search?query=Rua+da+Hora+Espinheiro+Recife" target="_blank" rel="noopener noreferrer">Como chegar</a>
+  <a class="btn btn--primary" href="#agendamento">Agendar horário</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+
+
+</body></html>

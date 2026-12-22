@@ -23,7 +23,7 @@ import {
   updateLeadState,
   upsertLead,
 } from "./db.mjs";
-import { scrapeGoogleMapsLeads } from "./maps-scraper.mjs";
+import { scrapeGoogleMapsLeads, DEFAULT_TARGET_CITIES } from "./maps-scraper.mjs";
 import { buildPersonalizedProposal, generateCopywriterMessage } from "./negotiator.mjs";
 
 export const AGGREGATOR_DOMAINS = [
@@ -653,9 +653,41 @@ export const SIMULATED_LANDING_PE = [
 /**
  * Evaluates whether a business candidate is active, lacks an own website, and represents a real commercial opportunity.
  */
+const SUSHI_EXCLUDE_RE = /\b(burger|hamburguer|hamburgueria|lanchonete|lanche|pizza|pizzaria|pastel|pastelaria|acai|padaria)\b/i;
+const SUSHI_INCLUDE_RE = /(sushi|jap|japa|temaki|temakeria|izakaya|sashimi|oriental|asian|poke|yakisoba|restaurante japones|culinaria japonesa)/i;
+
+/**
+ * Filtro pós-scraping estrito por subcategoria (ex.: impede hamburguerias/lanchonetes em buscas de sushi).
+ */
+export function matchesSubcategoriaFilter(candidate = {}, subcategoria = "") {
+  const sub = String(subcategoria || "")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
+  if (!sub) return { ok: true };
+
+  const text = [candidate.nome, candidate.subnicho, candidate.categoria, candidate.primaryType, candidate.category]
+    .filter(Boolean)
+    .join(" ")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+
+  if (sub === "sushi") {
+    if (SUSHI_EXCLUDE_RE.test(text)) {
+      return { ok: false, reason: "Descartado pelo filtro pós-scraping: pertence a outro subnicho (não é sushi/japonês)." };
+    }
+    if (!SUSHI_INCLUDE_RE.test(text)) {
+      return { ok: false, reason: "Descartado pelo filtro pós-scraping: nome/categoria não corresponde a culinária japonesa/sushi." };
+    }
+  }
+  return { ok: true };
+}
+
 export function evaluateProspectCandidate(
   candidate,
-  { niche = "barbearia", strictEmptyWebsite = false } = {}
+  { niche = "barbearia", subcategoria = "", strictEmptyWebsite = false } = {}
 ) {
   const status = String(candidate.business_status || "OPERATIONAL").toUpperCase();
   if (status !== "OPERATIONAL") {
@@ -704,13 +736,24 @@ export function evaluateProspectCandidate(
       motivo_selecao: "",
     };
   }
-  if (targetNiche === "delivery" && !isDeliveryLead(candidate)) {
+  if (targetNiche === "delivery" && !subcategoria && !isDeliveryLead(candidate)) {
     return {
       qualified: false,
       score: 0,
       rejection_reason: `Fora do nicho alvo (${targetNiche}).`,
       motivo_selecao: "",
     };
+  }
+  if (subcategoria) {
+    const subCheck = matchesSubcategoriaFilter(candidate, subcategoria);
+    if (!subCheck.ok) {
+      return {
+        qualified: false,
+        score: 0,
+        rejection_reason: subCheck.reason,
+        motivo_selecao: "",
+      };
+    }
   }
   if (targetNiche === "landing") {
     const landingCandidate = {
@@ -935,6 +978,7 @@ export async function runProspectingBatch({
   playbook,
   mode = "auto",
   niche = "barbearia",
+  subcategoria = "",
   city = "",
   limit = 10,
   query = "",
@@ -964,8 +1008,8 @@ export async function runProspectingBatch({
         : "google_maps_web";
 
   const guardrails = playbook?.guardrails ?? {};
-  const maxDaily = Number(guardrails.limite_prospeccao_dia_max ?? 10);
-  const tz = guardrails.timezone || "America/Recife";
+  const maxDaily = Number(guardrails.limite_prospeccao_dia_max ?? 15);
+  const tz = guardrails.timezone || "America/Sao_Paulo";
   const clampedLimit = Math.min(maxDaily, Math.max(1, Number(limit) || maxDaily));
 
   const prospectedToday = countProspectedToday(db, tz, resolvedNiche);
@@ -996,7 +1040,7 @@ export async function runProspectingBatch({
       .trim();
     return !candCity || candCity === cityNorm;
   };
-  const targetCities = city ? [city] : playbook?.regioes_permitidas || ["Abreu e Lima", "Igarassu", "Paulista", "Recife", "Olinda"];
+  const targetCities = city ? [city] : playbook?.regioes_permitidas || DEFAULT_TARGET_CITIES;
   const nicheLabel =
     resolvedNiche === "delivery"
       ? "pizzaria / hamburgueria"
@@ -1004,7 +1048,7 @@ export async function runProspectingBatch({
         ? "prestador de serviços"
         : "barbearia";
   const effectiveQuery =
-    query || (city ? `${nicheLabel} em ${city} PE` : `${nicheLabel} em ${targetCities.join(", ")} PE`);
+    query || (city ? `${nicheLabel} em ${city}${/,\s*[A-Za-z]{2}$/.test(city) ? "" : ", SP"}` : `${nicheLabel} em ${targetCities.join(" | ")}`);
 
   const strictEmptyWebsite = resolvedMode === "google_maps_web" && resolvedNiche === "barbearia";
   const seenPhones = new Set();
@@ -1017,12 +1061,14 @@ export async function runProspectingBatch({
       cities: targetCities,
       query,
       niche: resolvedNiche,
+      subcategoria,
       targetCount,
       executablePath: chromiumExecutablePath,
       shouldAcceptCandidate: async (cand) => {
         if (!matchesRequestedCity(cand)) return false;
         const evalRes = evaluateProspectCandidate(cand, {
           niche: resolvedNiche,
+          subcategoria,
           strictEmptyWebsite,
         });
         if (!evalRes.qualified) return false;

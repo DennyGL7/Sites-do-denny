@@ -1,0 +1,214 @@
+{
+ "url": "http://127.0.0.1:5300/index.html",
+ "views": {
+  "desktop": {
+   "width": 1440,
+   "height": 900,
+   "navH": 72,
+   "scrollHeight": 6300,
+   "screens": 7,
+   "sections": [
+    {
+     "n": 1,
+     "tag": "section",
+     "id": "",
+     "cls": "hero hero--place is-still is-entered",
+     "top": 0,
+     "h": 900,
+     "hScreens": 1,
+     "offGrid": 0,
+     "tiles": [
+      {
+       "file": "desktop-sec-01-a.jpg",
+       "scrollY": 0
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "tag": "section",
+     "id": "visita",
+     "cls": "section",
+     "top": 900,
+     "h": 900,
+     "hScreens": 1,
+     "offGrid": 0,
+     "tiles": [
+      {
+       "file": "desktop-sec-02-a.jpg",
+       "scrollY": 900
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "tag": "section",
+     "id": "servicos",
+     "cls": "section ground-surface",
+     "top": 1800,
+     "h": 900,
+     "hScreens": 1,
+     "offGrid": 0,
+     "tiles": [
+      {
+       "file": "desktop-sec-03-a.jpg",
+       "scrollY": 1800
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "tag": "section",
+     "id": "oficio",
+     "cls": "section is-live",
+     "top": 2700,
+     "h": 2700,
+     "hScreens": 3,
+     "offGrid": 0,
+     "tiles": [
+      {
+       "file": "desktop-sec-04-a.jpg",
+       "scrollY": 2700
+      },
+      {
+       "file": "desktop-sec-04-b.jpg",
+       "scrollY": 3600
+      },
+      {
+       "file": "desktop-sec-04-c.jpg",
+       "scrollY": 4500
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "tag": "footer",
+     "id": "contact",
+     "cls": "footer closing footer--visit",
+     "top": 5400,
+     "h": 900,
+     "hScreens": 1,
+     "offGrid": 0,
+     "tiles": [
+      {
+       "file": "desktop-sec-05-a.jpg",
+       "scrollY": 5400
+      }
+     ]
+    }
+   ],
+   "consoleErrors": []
+  },
+  "mobile": {
+   "width": 390,
+   "height": 844,
+   "navH": 56,
+   "scrollHeight": 6863,
+   "screens": 8.13,
+   "sections": [
+    {
+     "n": 1,
+     "tag": "section",
+     "id": "",
+     "cls": "hero hero--place is-still is-entered",
+     "top": 0,
+     "h": 844,
+     "hScreens": 1,
+     "offGrid": 0,
+     "tiles": [
+      {
+       "file": "mobile-sec-01-a.jpg",
+       "scrollY": 0
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "tag": "section",
+     "id": "visita",
+     "cls": "section",
+     "top": 844,
+     "h": 884,
+     "hScreens": 1.05,
+     "offGrid": 40,
+     "tiles": [
+      {
+       "file": "mobile-sec-02-a.jpg",
+       "scrollY": 844
+      },
+      {
+       "file": "mobile-sec-02-b.jpg",
+       "scrollY": 884
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "tag": "section",
+     "id": "servicos",
+     "cls": "section ground-surface",
+     "top": 1728,
+     "h": 1688,
+     "hScreens": 2,
+     "offGrid": 0,
+     "tiles": [
+      {
+       "file": "mobile-sec-03-a.jpg",
+       "scrollY": 1728
+      },
+      {
+       "file": "mobile-sec-03-b.jpg",
+       "scrollY": 2572
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "tag": "section",
+     "id": "oficio",
+     "cls": "section is-live",
+     "top": 3416,
+     "h": 2532,
+     "hScreens": 3,
+     "offGrid": 0,
+     "tiles": [
+      {
+       "file": "mobile-sec-04-a.jpg",
+       "scrollY": 3416
+      },
+      {
+       "file": "mobile-sec-04-b.jpg",
+       "scrollY": 4260
+      },
+      {
+       "file": "mobile-sec-04-c.jpg",
+       "scrollY": 5104
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "tag": "footer",
+     "id": "contact",
+     "cls": "footer closing footer--visit",
+     "top": 5948,
+     "h": 915,
+     "hScreens": 1.08,
+     "offGrid": 71,
+     "tiles": [
+      {
+       "file": "mobile-sec-05-a.jpg",
+       "scrollY": 5948
+      },
+      {
+       "file": "mobile-sec-05-b.jpg",
+       "scrollY": 6019
+      }
+     ]
+    }
+   ],
+   "consoleErrors": []
+  }
+ },
+ "at": "2026-12-19T05:29:19.072Z"
+}

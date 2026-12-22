@@ -1,0 +1,20 @@
+{
+  "palettes": [
+    "rose-grey-green"
+  ],
+  "types": [
+    "work-sans"
+  ],
+  "dealt": [
+    "work-sans",
+    "zilla",
+    "gabarito"
+  ],
+  "moments": [
+    {
+      "id": "photo-chapters",
+      "at": "2026-12-19T05:13:43.792Z",
+      "seed": "cfb39954"
+    }
+  ]
+}

@@ -10,3 +10,4 @@ Detectar leads com estágio `qualificado`, gerar automaticamente a página demon
    - Usar apenas nome, endereço, mapa, avaliação e WhatsApp/JID verificados.
    - Aplicar CSP estrita (`_headers`), `.assetsignore` (ocultando `dossie.md` e `demo-config.json`) e `cloudflare.config.ts` com `workersDev: true`.
    - Preservar intactos sites piloto já construídos manualmente (ex.: `sites/barbearia-matheus-correia`).
+4. **Card de prévia do WhatsApp (`card-whatsapp-*.png`):** sempre gerar via `automation/src/whatsapp-card.mjs` (`generateWhatsAppCardPng`) usando screenshot mobile REAL (`390×844`) da página inicial, cor primária real do cliente, copys de `automation/src/niche-catalog.mjs`, sem botão falso e seguindo `AGENTS.md`.

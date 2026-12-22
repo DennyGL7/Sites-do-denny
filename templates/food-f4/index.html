@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-art-direction="underground-brass" data-food-v2="true">
+<head>
+  <meta name="sd-template" content="food-f4" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Smash Brothers Burger · Centro · Indaiatuba - SP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Smash Brothers Burger","telephone":"+5519995311857","priceRange":"$$","address":{"@type":"PostalAddress","streetAddress":"R. Candelária, 1891 - Centro, Indaiatuba - SP, 13330-180","addressLocality":"Indaiatuba","addressRegion":"SP","addressCountry":"BR"}}</script>
+  <style>
+    :root { --bg:#0A0807; --bg-2:#120F0D; --card:#171310; --ink:#F4ECE0; --muted:#A6998C; --accent:#E87A35; --accent-ink:#0A0807; --line:rgba(244,236,224,0.09); --line-accent:rgba(232,122,53,0.34); --hdr-bg:rgba(10,8,7,0.88); --hero-ink:#F4ECE0; --hero-muted:#D8CFC2; --kicker-bg:rgba(23,19,16,0.78); --ghost-bg:rgba(10,8,7,0.45); --ghost-border:rgba(244,236,224,0.25); --stat-line:rgba(244,236,224,0.14); --hero-scrim:linear-gradient(90deg,rgba(10,8,7,0.92) 0%,rgba(10,8,7,0.62) 45%,rgba(10,8,7,0.16) 80%),linear-gradient(180deg,rgba(10,8,7,0.5) 0%,rgba(10,8,7,0.1) 30%,rgba(10,8,7,0.85) 82%,#0A0807 100%); --card-radius:18px; --btn-radius:12px; --font-display:'Anton',Impact,sans-serif; --font-serif:'Instrument Serif',Georgia,serif; --font-body:'Plus Jakarta Sans',sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+    body { background: var(--bg); color: var(--ink); overflow-x: hidden; padding-bottom: 86px; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    img { display: block; max-width: 100%; }
+    .container { width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 22px; position: relative; z-index: 2; }
+
+    .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 60; height: 70px; background: var(--hdr-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+    .hdr-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand img { width: 38px; height: 38px; border-radius: 999px; object-fit: cover; border: 1.5px solid var(--accent); flex-shrink: 0; }
+    .seal-mark { width: 34px; height: 34px; border-radius: 4px; background: var(--accent); color: var(--accent-ink); font-family: var(--font-serif); font-size: 18px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand-name { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: 0.03em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+    .nav { display: none; gap: 28px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .nav a:hover { color: var(--accent); }
+    .cart-btn { height: 40px; padding: 0 15px; border-radius: 999px; background: var(--card); border: 1px solid var(--line-accent); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .cart-btn b { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 11px; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+
+    .hero { position: relative; min-height: 92svh; max-height: 880px; display: flex; align-items: flex-end; overflow: hidden; padding: 110px 0 92px; }
+    .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; animation: hZoom 14s ease-out forwards; }
+    @keyframes hZoom { from { transform: scale(1.06); } to { transform: scale(1.0); } }
+    .hero-scrim { position: absolute; inset: 0; z-index: 1; background: var(--hero-scrim); }
+    .hero-inner { position: relative; z-index: 2; max-width: 660px; }
+    .hero-kicker { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px; background: var(--kicker-bg); border: 1px solid var(--line-accent); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+    .hero h1 { font-family: var(--font-display); font-size: clamp(46px, 9.5vw, 92px); line-height: 0.94; letter-spacing: -0.015em; color: var(--hero-ink); margin-bottom: 14px; }
+    .hero h1 em { display: block; font-family: var(--font-serif); font-style: italic; font-weight: 500; font-size: clamp(32px, 6vw, 56px); color: var(--accent); margin-top: 6px; letter-spacing: -0.01em; }
+    .hero-lead { font-size: 15.5px; line-height: 1.55; color: var(--hero-muted); max-width: 46ch; margin-bottom: 24px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .btn-primary { height: 50px; padding: 0 28px; border-radius: var(--btn-radius); border: none; background: var(--accent); color: var(--accent-ink); font-size: 13.5px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; display: inline-flex; align-items: center; }
+    .btn-ghost { height: 50px; padding: 0 22px; border-radius: var(--btn-radius); border: 1px solid var(--ghost-border); background: var(--ghost-bg); color: var(--hero-ink); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; }
+    .hero-stats { display: flex; flex-wrap: wrap; gap: 18px 32px; padding-top: 16px; border-top: 1px solid var(--stat-line); font-size: 12px; color: var(--hero-muted); }
+    .hero-stats strong { display: block; color: var(--hero-ink); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+
+    .spotlight { padding: 64px 0 54px; }
+    .eyebrow-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+    .eyebrow-row::before { content: ""; width: 24px; height: 1.5px; background: var(--accent); }
+    .sec-title { font-family: var(--font-display); font-size: clamp(32px, 5vw, 48px); line-height: 1.0; margin-bottom: 26px; }
+    .sec-title em { font-family: var(--font-serif); font-style: italic; font-weight: 500; color: var(--accent); }
+    .spot-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .spot-card { position: relative; border-radius: var(--card-radius); overflow: hidden; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: flex-end; min-height: 360px; }
+    .spot-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .spot-card:hover img { transform: scale(1.04); }
+    .spot-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.06) 28%, rgba(0,0,0,0.88) 96%); }
+    .spot-badge { position: absolute; top: 14px; left: 14px; z-index: 2; padding: 5px 11px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+    .spot-body { position: relative; z-index: 2; padding: 20px; color: #F7F3EC; }
+    .spot-body h3 { font-family: var(--font-display); font-size: 26px; line-height: 1.05; margin-bottom: 6px; }
+    .spot-body p { font-size: 12.8px; line-height: 1.42; color: #DDD6CB; margin-bottom: 14px; }
+    .spot-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .spot-price { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .spot-add { height: 42px; padding: 0 18px; border-radius: var(--btn-radius); border: none; background: #F7F3EC; color: #12100E; font-size: 12px; font-weight: 800; text-transform: uppercase; }
+
+    .pillars { padding: 48px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg-2); }
+    .pillars-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    .pillar-num { font-family: var(--font-serif); font-style: italic; font-size: 34px; color: var(--accent); line-height: 1; margin-bottom: 6px; }
+    .pillar h4 { font-family: var(--font-display); font-size: 20px; margin-bottom: 5px; }
+    .pillar p { font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 34ch; }
+
+    .menu-wrap { padding: 56px 0 32px; }
+    .controls { position: sticky; top: 70px; z-index: 40; background: var(--bg); padding: 14px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 10px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .pill-tab { flex: 0 0 auto; height: 36px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .pill-tab.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .search { width: 100%; height: 46px; padding: 0 16px; border-radius: var(--btn-radius); border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 16px; }
+    .menu-sec { margin-bottom: 30px; }
+    .menu-sec-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 14px; }
+    .menu-sec-head h3 { font-family: var(--font-display); font-size: 26px; }
+    .menu-sec-head span { font-size: 11.5px; font-weight: 700; color: var(--accent); }
+    .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .m-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px; border-radius: var(--card-radius); background: var(--card); border: 1px solid var(--line); }
+    .m-info { flex: 1; min-width: 0; }
+    .m-info h4 { font-size: 14.8px; font-weight: 800; line-height: 1.25; margin-bottom: 4px; }
+    .m-info p { font-size: 12.2px; color: var(--muted); line-height: 1.4; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .m-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .m-price { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .m-add { width: 40px; height: 40px; border-radius: var(--btn-radius); border: 1px solid var(--line-accent); background: transparent; color: var(--accent); font-size: 20px; font-weight: 700; }
+    .m-add:hover { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .m-photo { width: 92px; height: 92px; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+    .m-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+    .ftr { margin-top: 44px; padding: 42px 0 36px; border-top: 1px solid var(--line-accent); background: var(--bg-2); }
+    .ftr-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .ftr-big { font-family: var(--font-display); font-size: clamp(30px, 5vw, 48px); line-height: 1.02; }
+    .ftr-meta { font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+    .ftr-meta strong { color: var(--ink); }
+
+    .dock { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 70; height: 58px; padding: 0 10px 0 18px; border-radius: 15px; background: var(--card); border: 1px solid var(--line-accent); display: flex; align-items: center; justify-content: space-between; box-shadow: 0 14px 32px rgba(0,0,0,0.45); }
+    .dock strong { display: block; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+    .dock span { font-size: 11px; color: var(--muted); }
+    .dock button { height: 40px; padding: 0 16px; border-radius: var(--btn-radius); border: none; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 800; }
+
+    .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90; display: none; justify-content: flex-end; }
+    .drawer-bg.open { display: flex; }
+    .drawer { width: 100%; max-width: 420px; height: 100%; background: var(--card); border-left: 1px solid var(--line-accent); padding: 22px; display: flex; flex-direction: column; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+    .drawer-head h3 { font-family: var(--font-display); font-size: 24px; }
+    .drawer-close { width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font-size: 20px; }
+    .drawer-items { flex: 1; overflow-y: auto; padding: 14px 0; display: flex; flex-direction: column; gap: 10px; }
+    .btn-app { height: 50px; border-radius: var(--btn-radius); border: none; background: var(--accent); color: var(--accent-ink); font-size: 13.5px; font-weight: 800; }
+
+    @media (min-width: 900px) {
+      .container { padding: 0 56px; }
+      .nav { display: flex; }
+      .hero { padding: 120px 0 64px; }
+      .spot-grid { grid-template-columns: 1.3fr 1fr 1fr; min-height: 430px; }
+      .pillars-grid { grid-template-columns: repeat(3, 1fr); gap: 38px; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .ftr-grid { grid-template-columns: 1.25fr 1fr; align-items: end; }
+      .dock { display: none; }
+      body { padding-bottom: 0; }
+    }
+    @media (min-width: 1220px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
+    
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div class="container hdr-inner">
+      <a class="brand" href="#topo">
+        <img src="./assets/menu/d8940fa0c46a.png" alt="Smash Brothers Burger" />
+        <div>
+          <div class="brand-name">Smash Brothers Burger</div>
+          <div class="brand-sub">Centro · Indaiatuba - SP</div>
+        </div>
+      </a>
+      <nav class="nav">
+        <a href="#destaques">Destaques</a>
+        <a href="#informacoes">Informações</a>
+        <a href="#cardapio">Cardápio</a>
+        <a href="#local">Endereço</a>
+      </nav>
+      <button type="button" class="cart-btn" id="open-cart">Comanda <b id="cart-count">0</b></button>
+    </div>
+  </header>
+
+  <section class="hero" id="topo">
+    <img class="hero-bg" src="./assets/hero-hd.jpg" alt="Smash Brothers Burger" />
+    <div class="hero-scrim"></div>
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-kicker">4.9★ no Google · 247 avaliações</div>
+        <h1>Smash Brothers<em>Centro · Indaiatuba</em></h1>
+        <p class="hero-lead">Burgers smash, burgers 160g, prensados, porções e sobremesas. Monte sua comanda aqui e finalize no InstaDelivery oficial.</p>
+        <div class="hero-ctas">
+          <a class="btn-primary" href="#cardapio">Ver cardápio →</a>
+          <a class="btn-ghost" href="https://instadelivery.com.br/smashbrothersburgers" target="_blank" rel="noopener noreferrer">InstaDelivery ↗</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>4.9★ (247)</strong>Google Maps</div>
+          <div><strong>23 itens</strong>Cardápio oficial</div>
+          <div><strong>(19) 99531-1857</strong>Telefone / Pedido</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spotlight" id="destaques">
+    <div class="container">
+      <div class="eyebrow-row">Principais opções</div>
+      <h2 class="sec-title">Destaques do <em>cardápio</em></h2>
+      <div class="spot-grid">
+    <article class="spot-card">
+      <span class="spot-badge">Nº 1 em vendas</span>
+      <img src="./assets/menu/bbe897bf51ed.jpg" alt="Totoso" />
+      <div class="spot-body">
+        <h3>Totoso</h3>
+        <p>3 carnes de 100g smash, cheddar, bacon e cebola caramelizada no brioche.</p>
+        <div class="spot-foot">
+          <strong class="spot-price">R$ 48,00</strong>
+          <button type="button" class="spot-add" data-add="TOTOSO - O N°1 EM VENDAS DA CASA">+ Comanda</button>
+        </div>
+      </div>
+    </article>
+    <article class="spot-card">
+      <span class="spot-badge">Acompanha fritas</span>
+      <img src="./assets/menu/386c7c1693c5.jpg" alt="Piscininha de Cheddar" />
+      <div class="spot-body">
+        <h3>Piscininha de Cheddar</h3>
+        <p>O favorito para dividir — acompanha porção individual de batata.</p>
+        <div class="spot-foot">
+          <strong class="spot-price">R$ 69,00</strong>
+          <button type="button" class="spot-add" data-add="PISCININHA DE CHEDDAR *Acompanha porção individual de batata.*">+ Comanda</button>
+        </div>
+      </div>
+    </article>
+    <article class="spot-card">
+      <span class="spot-badge">Linha smash</span>
+      <img src="./assets/menu/3a3df74704aa.jpg" alt="Big Smash" />
+      <div class="spot-body">
+        <h3>Big Smash</h3>
+        <p>2 blends smash no brioche da casa, cheddar, alface e molho especial.</p>
+        <div class="spot-foot">
+          <strong class="spot-price">R$ 38,00</strong>
+          <button type="button" class="spot-add" data-add="BIG SMASH">+ Comanda</button>
+        </div>
+      </div>
+    </article></div>
+    </div>
+  </section>
+
+  <section class="pillars" id="informacoes">
+    <div class="container">
+      <div class="pillars-grid">
+    <div class="pillar">
+      <div class="pillar-num">01</div>
+      <h4>Burgers smash e 160g</h4>
+      <p>Opções prensadas na chapa, linha 160g, frango empanado e alternativa vegetariana.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">02</div>
+      <h4>Retirada ou entrega</h4>
+      <p>Unidade na R. Candelária, 1891, atendendo Centro e região em Indaiatuba.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">03</div>
+      <h4>Cardápio oficial integrado</h4>
+      <p>Monte sua lista de itens aqui e finalize direto no InstaDelivery da loja.</p>
+    </div></div>
+    </div>
+  </section>
+
+  <main class="menu-wrap container" id="cardapio">
+    <div class="eyebrow-row">Lista completa</div>
+    <h2 class="sec-title">Cardápio <em>Smash Brothers Burger</em></h2>
+    <div class="controls">
+      <div class="tabs"><button type="button" class="pill-tab active" data-tab="all">Todos</button><button type="button" class="pill-tab" data-tab="entradas">ENTRADAS</button><button type="button" class="pill-tab" data-tab="burgers-smash">BURGERS SMASH</button><button type="button" class="pill-tab" data-tab="burgers-160g">BURGERS 160G</button><button type="button" class="pill-tab" data-tab="prensados">PRENSADOS</button><button type="button" class="pill-tab" data-tab="frango-vege">FRANGO &amp; VEGE</button><button type="button" class="pill-tab" data-tab="sugest-o-kids">SUGESTÃO KIDS</button><button type="button" class="pill-tab" data-tab="sobremesas">SOBREMESAS</button><button type="button" class="pill-tab" data-tab="chopp-drinks">CHOPP &amp; DRINKS</button><button type="button" class="pill-tab" data-tab="bebidas">BEBIDAS</button></div>
+      <input id="search" class="search" type="search" placeholder="Buscar no cardápio..." />
+    </div>
+    
+    <section class="menu-sec" data-cat-sec="entradas">
+      <div class="menu-sec-head">
+        <h3>ENTRADAS</h3>
+        <span>3 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="batata frita porção individual de batatas fritas sequinhas e crocantes. entradas">
+            <div class="m-info">
+              <h4>BATATA FRITA</h4>
+              <p>Porção individual de batatas fritas sequinhas e crocantes.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 14,00</strong>
+                <button type="button" class="m-add" data-add="menu-2c0f6db1" aria-label="Adicionar BATATA FRITA">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/436dc262e19b.jpg" alt="BATATA FRITA" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="nuggets porção com 8 pedaços de nuggets crocantes. entradas">
+            <div class="m-info">
+              <h4>NUGGETS</h4>
+              <p>Porção com 8 pedaços de nuggets crocantes.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 20,00</strong>
+                <button type="button" class="m-add" data-add="menu-afac7c7e" aria-label="Adicionar NUGGETS">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/82fb8691fd2f.jpg" alt="NUGGETS" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="batata frita da casa (com molho de cheddar e farofa de bacon) batatas fritas sequinhas e crocantes com molho de cheddar da casa e farofa de bacon. serve de 2 a 3 pessoas. entradas">
+            <div class="m-info">
+              <h4>BATATA FRITA DA CASA (Com molho de cheddar e farofa de bacon)</h4>
+              <p>Batatas fritas sequinhas e crocantes com molho de cheddar da casa e farofa de bacon. Serve de 2 a 3 pessoas.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 35,00</strong>
+                <button type="button" class="m-add" data-add="menu-92a5ae8d" aria-label="Adicionar BATATA FRITA DA CASA (Com molho de cheddar e farofa de bacon)">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/7fb0c5f37a30.jpg" alt="BATATA FRITA DA CASA (Com molho de cheddar e farofa de bacon)" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="burgers-smash">
+      <div class="menu-sec-head">
+        <h3>BURGERS SMASH</h3>
+        <span>5 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="totoso - o n°1 em vendas da casa pão tipo brioche, 3 carnes de 100g na técnica smash (prensada na chapa), queijo prato, bacon, cebola caramelizada e maionese da tia landa (defumada). burgers smash">
+            <div class="m-info">
+              <h4>TOTOSO - O N°1 EM VENDAS DA CASA</h4>
+              <p>Pão tipo brioche, 3 carnes de 100g na técnica smash (prensada na chapa), queijo prato, bacon, cebola caramelizada e maionese da tia landa (defumada).</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 48,00</strong>
+                <button type="button" class="m-add" data-add="menu-a13a7f90" aria-label="Adicionar TOTOSO - O N°1 EM VENDAS DA CASA">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/bbe897bf51ed.jpg" alt="TOTOSO - O N°1 EM VENDAS DA CASA" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="aclamado pão tipo brioche, 2 carnes de 90g smash, queijo cheddar, alface picadinha, rodela de tomate, cebola roxa, fatias de bacon e maionese de alho. burgers smash">
+            <div class="m-info">
+              <h4>ACLAMADO</h4>
+              <p>Pão tipo brioche, 2 carnes de 90g smash, queijo cheddar, alface picadinha, rodela de tomate, cebola roxa, fatias de bacon e maionese de alho.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 41,00</strong>
+                <button type="button" class="m-add" data-add="menu-a1fffb54" aria-label="Adicionar ACLAMADO">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/399d4854d3dc.jpg" alt="ACLAMADO" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="big smash o famoso sanduíche do palhaço. pão brioche da casa, 2 carnes de blend bovino de 90g prensadas na chapa, alface, fatias de queijo cheddar, molho especial, cebola e picles. burgers smash">
+            <div class="m-info">
+              <h4>BIG SMASH</h4>
+              <p>O famoso sanduíche do palhaço. Pão brioche da casa, 2 carnes de blend bovino de 90g prensadas na chapa, alface, fatias de queijo cheddar, molho especial, cebola e picles.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 38,00</strong>
+                <button type="button" class="m-add" data-add="menu-9d5b3076" aria-label="Adicionar BIG SMASH">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/3a3df74704aa.jpg" alt="BIG SMASH" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="clandestino o clássico daquele fast food famoso. pão de brioche, 2 carnes blend bovino de 90g, 4 fatias de cheddar processado, sweet picles, cebola picadinha, ketchup de picles e mostarda. burgers smash">
+            <div class="m-info">
+              <h4>CLANDESTINO</h4>
+              <p>O clássico daquele fast food famoso. Pão de brioche, 2 carnes blend bovino de 90g, 4 fatias de cheddar processado, sweet picles, cebola picadinha, ketchup de picles e mostarda.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 38,00</strong>
+                <button type="button" class="m-add" data-add="menu-dc52fbf8" aria-label="Adicionar CLANDESTINO">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/c145f17f733a.jpg" alt="CLANDESTINO" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="piscininha de cheddar *acompanha porção individual de batata.* o favorito! atenção: acompanha porção individual de batata. pão de brioche da casa, 2 carnes de blend bovino de 90g prensadas na chapa. lanche cortado ao meio e &quot;mergulhado&quot; em nosso famoso molho de cheddar, finalizado com uma crocante farofa de bacon. burgers smash">
+            <div class="m-info">
+              <h4>PISCININHA DE CHEDDAR *Acompanha porção individual de batata.*</h4>
+              <p>O favorito! ATENÇÃO: Acompanha porção individual de batata. Pão de brioche da casa, 2 carnes de blend bovino de 90g prensadas na chapa. Lanche cortado ao meio e &quot;mergulhado&quot; em nosso famoso molho de cheddar, finalizado com uma crocante farofa de bacon.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 69,00</strong>
+                <button type="button" class="m-add" data-add="menu-b88b68b1" aria-label="Adicionar PISCININHA DE CHEDDAR *Acompanha porção individual de batata.*">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/386c7c1693c5.jpg" alt="PISCININHA DE CHEDDAR *Acompanha porção individual de batata.*" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="burgers-160g">
+      <div class="menu-sec-head">
+        <h3>BURGERS 160G</h3>
+        <span>4 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="520 pão tipo brioche, carne blend bovino 160g, queijo gorgonzola, cebola crispy da casa, geleia de bacon com sweet chilli e maionese de alho. burgers 160g">
+            <div class="m-info">
+              <h4>520</h4>
+              <p>Pão tipo brioche, carne blend bovino 160g, queijo gorgonzola, cebola crispy da casa, geleia de bacon com sweet chilli e maionese de alho.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 52,00</strong>
+                <button type="button" class="m-add" data-add="menu-ede5ff15" aria-label="Adicionar 520">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/ab208ce81a53.jpg" alt="520" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="big teste pão brioche, carne 160g, queijo muçarela, alface picadinha, rodelas de tomate e molho tasty feito na casa. burgers 160g">
+            <div class="m-info">
+              <h4>BIG TESTE</h4>
+              <p>Pão brioche, carne 160g, queijo muçarela, alface picadinha, rodelas de tomate e molho tasty feito na casa.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 40,00</strong>
+                <button type="button" class="m-add" data-add="menu-7258ce9a" aria-label="Adicionar BIG TESTE">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/f90a19633e8b.jpg" alt="BIG TESTE" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="especial pão brioche, carne 160g, queijo cheddar, cebola chapeada com mostarda, bacon crispy, picles e maionese smash. burgers 160g">
+            <div class="m-info">
+              <h4>ESPECIAL</h4>
+              <p>Pão brioche, carne 160g, queijo cheddar, cebola chapeada com mostarda, bacon crispy, picles e maionese smash.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 48,00</strong>
+                <button type="button" class="m-add" data-add="menu-2fc3dec4" aria-label="Adicionar ESPECIAL">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/949a3b6aa035.jpg" alt="ESPECIAL" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="darua pão tipo brioche, 1 carne blend 160g, fatias de cheddar, bacon crocante e maionese branca. burgers 160g">
+            <div class="m-info">
+              <h4>DARUA</h4>
+              <p>Pão tipo brioche, 1 carne blend 160g, fatias de cheddar, bacon crocante e maionese branca.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 37,00</strong>
+                <button type="button" class="m-add" data-add="menu-e5a26ca0" aria-label="Adicionar DARUA">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/c4bc5b0665d7.jpg" alt="DARUA" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="prensados">
+      <div class="menu-sec-head">
+        <h3>PRENSADOS</h3>
+        <span>2 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="saladinha pão de hamburguer, blend bovino da casa de 160g prensado na chapa, queijo muçarela, alface, tomate picadinho, cebola e maionese de alho. prensados">
+            <div class="m-info">
+              <h4>SALADINHA</h4>
+              <p>Pão de hamburguer, blend bovino da casa de 160g prensado na chapa, queijo muçarela, alface, tomate picadinho, cebola e maionese de alho.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 36,00</strong>
+                <button type="button" class="m-add" data-add="menu-6ea54454" aria-label="Adicionar SALADINHA">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/4c45ed09bbe4.jpg" alt="SALADINHA" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="dapraça pão de hamburguer, blend bovino da casa de 160g prensado na chapa , muçarela, alface, tomate picadinho, cebola roxa, catupiry, ovo, muito bacon e maionese de alho. tudo bem prensado na chapa! prensados">
+            <div class="m-info">
+              <h4>DAPRAÇA</h4>
+              <p>Pão de hamburguer, blend bovino da casa de 160g prensado na chapa , muçarela, alface, tomate picadinho, cebola roxa, catupiry, ovo, muito bacon e maionese de alho. Tudo bem prensado na chapa!</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 49,00</strong>
+                <button type="button" class="m-add" data-add="menu-106ebac1" aria-label="Adicionar DAPRAÇA">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/7427146a49c9.jpg" alt="DAPRAÇA" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="frango-vege">
+      <div class="menu-sec-head">
+        <h3>FRANGO &amp; VEGE</h3>
+        <span>2 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="frangolino pão de brioche, frango empanado, alface picadinha, tomate, sweet picles e maionese de alho da casa. frango &amp; vege">
+            <div class="m-info">
+              <h4>FRANGOLINO</h4>
+              <p>Pão de Brioche, frango empanado, alface picadinha, tomate, sweet picles e maionese de alho da casa.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 32,00</strong>
+                <button type="button" class="m-add" data-add="menu-63d49ae9" aria-label="Adicionar FRANGOLINO">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/d9d156a596d7.jpg" alt="FRANGOLINO" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="vegê: contra o file pão tipo brioche, disco de 100g de shimeji, queijo cheddar, alface, tomate e cebola caramelizada finalizado com maionese de alho. frango &amp; vege">
+            <div class="m-info">
+              <h4>VEGÊ: CONTRA O FILE</h4>
+              <p>Pão tipo brioche, disco de 100g de shimeji, queijo cheddar, alface, tomate e cebola caramelizada finalizado com maionese de alho.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 36,00</strong>
+                <button type="button" class="m-add" data-add="menu-4c20402b" aria-label="Adicionar VEGÊ: CONTRA O FILE">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/48c11cb7732b.jpg" alt="VEGÊ: CONTRA O FILE" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="sugest-o-kids">
+      <div class="menu-sec-head">
+        <h3>SUGESTÃO KIDS</h3>
+        <span>2 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="pcq pão tipo brioche, blend bovino 160g e fatias de queijo cheddar processado. sugestão kids">
+            <div class="m-info">
+              <h4>PCQ</h4>
+              <p>Pão tipo brioche, blend bovino 160g e fatias de queijo cheddar processado.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 27,00</strong>
+                <button type="button" class="m-add" data-add="menu-6ca5ff1e" aria-label="Adicionar PCQ">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/ff4739526684.jpg" alt="PCQ" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="pcq smash pão tipo brioche, blend bovino 100g prensado na chapa e fatias de queijo cheddar processado. sugestão kids">
+            <div class="m-info">
+              <h4>PCQ SMASH</h4>
+              <p>Pão tipo brioche, blend bovino 100g prensado na chapa e fatias de queijo cheddar processado.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 25,00</strong>
+                <button type="button" class="m-add" data-add="menu-13893171" aria-label="Adicionar PCQ SMASH">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/604c88fca398.jpg" alt="PCQ SMASH" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="sobremesas">
+      <div class="menu-sec-head">
+        <h3>SOBREMESAS</h3>
+        <span>2 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="pudim das galáxias pudim tradicional ou brigadeiro no copinho americano sobremesas">
+            <div class="m-info">
+              <h4>PUDIM DAS GALÁXIAS</h4>
+              <p>Pudim tradicional ou brigadeiro no copinho americano</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 18,00</strong>
+                <button type="button" class="m-add" data-add="menu-3246b64d" aria-label="Adicionar PUDIM DAS GALÁXIAS">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/b9c7e5c92e95.jpg" alt="PUDIM DAS GALÁXIAS" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="cookie  sobremesas">
+            <div class="m-info">
+              <h4>Cookie</h4>
+              
+              <div class="m-foot">
+                <strong class="m-price">R$ 12,00</strong>
+                <button type="button" class="m-add" data-add="menu-62987879" aria-label="Adicionar Cookie">+</button>
+              </div>
+            </div>
+            
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="chopp-drinks">
+      <div class="menu-sec-head">
+        <h3>CHOPP &amp; DRINKS</h3>
+        <span>1 item</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="heineken long neck  chopp &amp; drinks">
+            <div class="m-info">
+              <h4>HEINEKEN LONG NECK</h4>
+              
+              <div class="m-foot">
+                <strong class="m-price">R$ 14,00</strong>
+                <button type="button" class="m-add" data-add="menu-508c2321" aria-label="Adicionar HEINEKEN LONG NECK">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/b3ccc6a0791d.jpg" alt="HEINEKEN LONG NECK" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="bebidas">
+      <div class="menu-sec-head">
+        <h3>BEBIDAS</h3>
+        <span>2 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="refrigerante lata latas de 350ml. escolha seu favorito ♥ bebidas">
+            <div class="m-info">
+              <h4>REFRIGERANTE LATA</h4>
+              <p>Latas de 350ml. Escolha seu favorito ♥</p>
+              <div class="m-foot">
+                <strong class="m-price">Ver no cardápio</strong>
+                <button type="button" class="m-add" data-add="menu-a5ba5ed4" aria-label="Adicionar REFRIGERANTE LATA">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/c7b4b6e1ec39.jpg" alt="REFRIGERANTE LATA" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="água escolha: com e sem gás. bebidas">
+            <div class="m-info">
+              <h4>ÁGUA</h4>
+              <p>Escolha: COM e SEM Gás.</p>
+              <div class="m-foot">
+                <strong class="m-price">Ver no cardápio</strong>
+                <button type="button" class="m-add" data-add="menu-ddda9753" aria-label="Adicionar ÁGUA">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/e141d02cc7e6.jpg" alt="ÁGUA" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ftr" id="local">
+    <div class="container">
+      <div class="ftr-grid">
+        <div class="ftr-big">Smash Brothers Burger</div>
+        <div class="ftr-meta">
+          <div><strong>Endereço:</strong> R. Candelária, 1891 - Centro, Indaiatuba - SP, 13330-180</div>
+          <div><strong>Telefone:</strong> (19) 99531-1857</div>
+          <div><strong>Pedidos:</strong> InstaDelivery</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="dock">
+    <div><strong id="dock-total">0 itens · R$ 0,00</strong><span>Finalize em InstaDelivery</span></div>
+    <button type="button" id="dock-open">Ver comanda</button>
+  </div>
+
+  <div class="drawer-bg" id="drawer-bg">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h3>Sua comanda</h3>
+        <button type="button" class="drawer-close" id="close-cart">×</button>
+      </div>
+      <div class="drawer-items" id="cart-items"></div>
+      <div style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;"><span>Total</span><span id="cart-total">R$ 0,00</span></div>
+        <div id="copy-toast" style="font-size:12px;text-align:center;min-height:16px;"></div>
+        <button type="button" class="btn-app" id="send-app">Copiar comanda e abrir cardápio oficial →</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="lead-data" type="application/json">{"id":"smash-brothers-burger","templateId":"food-f1","niche":"food","categoria":"comida","subcategoria":"hamburgueria","nome":"Smash Brothers Burger","bairro":"Centro","cidade":"Indaiatuba","estado":"SP","endereco":"R. Candelária, 1891 - Centro, Indaiatuba - SP, 13330-180","whatsapp":"019995311857","whatsappDigits":"5519995311857","instagram":"","logoUrl":"./assets/menu/d8940fa0c46a.png","orderUrl":"https://instadelivery.com.br/smashbrothersburgers","heroImageUrl":"./assets/hero-hd.jpg","subTheme":"","identity":{"brandName":"","slogan":"","heroTitle":"","heroSubtitle":"","heroObjectPosition":"center","primaryCtaText":"","secondaryCtaText":""},"appearance":{"artDirection":"","brandAccent":"","paletteMode":""},"inlineEdits":{},"inlineStyles":{},"timezone":"America/Sao_Paulo","hours":null,"hoursSummary":"Seg–Qui: 18:30 às 22:00 · Sex–Sáb: 18:30 às 23:00 · Dom: 18:30 às 22:00","categories":["ENTRADAS","BURGERS SMASH","BURGERS 160G","PRENSADOS","FRANGO & VEGE","SUGESTÃO KIDS","SOBREMESAS","CHOPP & DRINKS","BEBIDAS"],"services":[{"id":"menu-2c0f6db1","name":"BATATA FRITA","description":"Porção individual de batatas fritas sequinhas e crocantes.","category":"entradas","categoryLabel":"ENTRADAS","price":14,"priceText":"R$ 14,00","duration":0,"imageUrl":"./assets/menu/436dc262e19b.jpg","bookingUrl":"","featured":false,"hidden":false,"order":0,"source":"instadelivery","confirmed":true},{"id":"menu-afac7c7e","name":"NUGGETS","description":"Porção com 8 pedaços de nuggets crocantes.","category":"entradas","categoryLabel":"ENTRADAS","price":20,"priceText":"R$ 20,00","duration":0,"imageUrl":"./assets/menu/82fb8691fd2f.jpg","bookingUrl":"","featured":false,"hidden":false,"order":1,"source":"instadelivery","confirmed":true},{"id":"menu-92a5ae8d","name":"BATATA FRITA DA CASA (Com molho de cheddar e farofa de bacon)","description":"Batatas fritas sequinhas e crocantes com molho de cheddar da casa e farofa de bacon. Serve de 2 a 3 pessoas.","category":"entradas","categoryLabel":"ENTRADAS","price":35,"priceText":"R$ 35,00","duration":0,"imageUrl":"./assets/menu/7fb0c5f37a30.jpg","bookingUrl":"","featured":false,"hidden":false,"order":2,"source":"instadelivery","confirmed":true},{"id":"menu-a13a7f90","name":"TOTOSO - O N°1 EM VENDAS DA CASA","description":"Pão tipo brioche, 3 carnes de 100g na técnica smash (prensada na chapa), queijo prato, bacon, cebola caramelizada e maionese da tia landa (defumada).","category":"burgers-smash","categoryLabel":"BURGERS SMASH","price":48,"priceText":"R$ 48,00","duration":0,"imageUrl":"./assets/menu/bbe897bf51ed.jpg","bookingUrl":"","featured":true,"hidden":false,"order":3,"source":"instadelivery","confirmed":true},{"id":"menu-a1fffb54","name":"ACLAMADO","description":"Pão tipo brioche, 2 carnes de 90g smash, queijo cheddar, alface picadinha, rodela de tomate, cebola roxa, fatias de bacon e maionese de alho.","category":"burgers-smash","categoryLabel":"BURGERS SMASH","price":41,"priceText":"R$ 41,00","duration":0,"imageUrl":"./assets/menu/399d4854d3dc.jpg","bookingUrl":"","featured":false,"hidden":false,"order":4,"source":"instadelivery","confirmed":true},{"id":"menu-9d5b3076","name":"BIG SMASH","description":"O famoso sanduíche do palhaço. Pão brioche da casa, 2 carnes de blend bovino de 90g prensadas na chapa, alface, fatias de queijo cheddar, molho especial, cebola e picles.","category":"burgers-smash","categoryLabel":"BURGERS SMASH","price":38,"priceText":"R$ 38,00","duration":0,"imageUrl":"./assets/menu/3a3df74704aa.jpg","bookingUrl":"","featured":false,"hidden":false,"order":5,"source":"instadelivery","confirmed":true},{"id":"menu-dc52fbf8","name":"CLANDESTINO","description":"O clássico daquele fast food famoso. Pão de brioche, 2 carnes blend bovino de 90g, 4 fatias de cheddar processado, sweet picles, cebola picadinha, ketchup de picles e mostarda.","category":"burgers-smash","categoryLabel":"BURGERS SMASH","price":38,"priceText":"R$ 38,00","duration":0,"imageUrl":"./assets/menu/c145f17f733a.jpg","bookingUrl":"","featured":true,"hidden":false,"order":6,"source":"instadelivery","confirmed":true},{"id":"menu-b88b68b1","name":"PISCININHA DE CHEDDAR *Acompanha porção individual de batata.*","description":"O favorito! ATENÇÃO: Acompanha porção individual de batata. Pão de brioche da casa, 2 carnes de blend bovino de 90g prensadas na chapa. Lanche cortado ao meio e \"mergulhado\" em nosso famoso molho de cheddar, finalizado com uma crocante farofa de bacon.","category":"burgers-smash","categoryLabel":"BURGERS SMASH","price":69,"priceText":"R$ 69,00","duration":0,"imageUrl":"./assets/menu/386c7c1693c5.jpg","bookingUrl":"","featured":true,"hidden":false,"order":7,"source":"instadelivery","confirmed":true},{"id":"menu-ede5ff15","name":"520","description":"Pão tipo brioche, carne blend bovino 160g, queijo gorgonzola, cebola crispy da casa, geleia de bacon com sweet chilli e maionese de alho.","category":"burgers-160g","categoryLabel":"BURGERS 160G","price":52,"priceText":"R$ 52,00","duration":0,"imageUrl":"./assets/menu/ab208ce81a53.jpg","bookingUrl":"","featured":true,"hidden":false,"order":8,"source":"instadelivery","confirmed":true},{"id":"menu-7258ce9a","name":"BIG TESTE","description":"Pão brioche, carne 160g, queijo muçarela, alface picadinha, rodelas de tomate e molho tasty feito na casa.","category":"burgers-160g","categoryLabel":"BURGERS 160G","price":40,"priceText":"R$ 40,00","duration":0,"imageUrl":"./assets/menu/f90a19633e8b.jpg","bookingUrl":"","featured":false,"hidden":false,"order":9,"source":"instadelivery","confirmed":true},{"id":"menu-2fc3dec4","name":"ESPECIAL","description":"Pão brioche, carne 160g, queijo cheddar, cebola chapeada com mostarda, bacon crispy, picles e maionese smash.","category":"burgers-160g","categoryLabel":"BURGERS 160G","price":48,"priceText":"R$ 48,00","duration":0,"imageUrl":"./assets/menu/949a3b6aa035.jpg","bookingUrl":"","featured":false,"hidden":false,"order":10,"source":"instadelivery","confirmed":true},{"id":"menu-e5a26ca0","name":"DARUA","description":"Pão tipo brioche, 1 carne blend 160g, fatias de cheddar, bacon crocante e maionese branca.","category":"burgers-160g","categoryLabel":"BURGERS 160G","price":37,"priceText":"R$ 37,00","duration":0,"imageUrl":"./assets/menu/c4bc5b0665d7.jpg","bookingUrl":"","featured":false,"hidden":false,"order":11,"source":"instadelivery","confirmed":true},{"id":"menu-6ea54454","name":"SALADINHA","description":"Pão de hamburguer, blend bovino da casa de 160g prensado na chapa, queijo muçarela, alface, tomate picadinho, cebola e maionese de alho.","category":"prensados","categoryLabel":"PRENSADOS","price":36,"priceText":"R$ 36,00","duration":0,"imageUrl":"./assets/menu/4c45ed09bbe4.jpg","bookingUrl":"","featured":false,"hidden":false,"order":12,"source":"instadelivery","confirmed":true},{"id":"menu-106ebac1","name":"DAPRAÇA","description":"Pão de hamburguer, blend bovino da casa de 160g prensado na chapa , muçarela, alface, tomate picadinho, cebola roxa, catupiry, ovo, muito bacon e maionese de alho. Tudo bem prensado na chapa!","category":"prensados","categoryLabel":"PRENSADOS","price":49,"priceText":"R$ 49,00","duration":0,"imageUrl":"./assets/menu/7427146a49c9.jpg","bookingUrl":"","featured":true,"hidden":false,"order":13,"source":"instadelivery","confirmed":true},{"id":"menu-63d49ae9","name":"FRANGOLINO","description":"Pão de Brioche, frango empanado, alface picadinha, tomate, sweet picles e maionese de alho da casa.","category":"frango-vege","categoryLabel":"FRANGO & VEGE","price":32,"priceText":"R$ 32,00","duration":0,"imageUrl":"./assets/menu/d9d156a596d7.jpg","bookingUrl":"","featured":false,"hidden":false,"order":14,"source":"instadelivery","confirmed":true},{"id":"menu-4c20402b","name":"VEGÊ: CONTRA O FILE","description":"Pão tipo brioche, disco de 100g de shimeji, queijo cheddar, alface, tomate e cebola caramelizada finalizado com maionese de alho.","category":"frango-vege","categoryLabel":"FRANGO & VEGE","price":36,"priceText":"R$ 36,00","duration":0,"imageUrl":"./assets/menu/48c11cb7732b.jpg","bookingUrl":"","featured":false,"hidden":false,"order":15,"source":"instadelivery","confirmed":true},{"id":"menu-6ca5ff1e","name":"PCQ","description":"Pão tipo brioche, blend bovino 160g e fatias de queijo cheddar processado.","category":"sugestao-kids","categoryLabel":"SUGESTÃO KIDS","price":27,"priceText":"R$ 27,00","duration":0,"imageUrl":"./assets/menu/ff4739526684.jpg","bookingUrl":"","featured":false,"hidden":false,"order":16,"source":"instadelivery","confirmed":true},{"id":"menu-13893171","name":"PCQ SMASH","description":"Pão tipo brioche, blend bovino 100g prensado na chapa e fatias de queijo cheddar processado.","category":"sugestao-kids","categoryLabel":"SUGESTÃO KIDS","price":25,"priceText":"R$ 25,00","duration":0,"imageUrl":"./assets/menu/604c88fca398.jpg","bookingUrl":"","featured":false,"hidden":false,"order":17,"source":"instadelivery","confirmed":true},{"id":"menu-3246b64d","name":"PUDIM DAS GALÁXIAS","description":"Pudim tradicional ou brigadeiro no copinho americano","category":"sobremesas","categoryLabel":"SOBREMESAS","price":18,"priceText":"R$ 18,00","duration":0,"imageUrl":"./assets/menu/b9c7e5c92e95.jpg","bookingUrl":"","featured":false,"hidden":false,"order":18,"source":"instadelivery","confirmed":true},{"id":"menu-62987879","name":"Cookie","description":"","category":"sobremesas","categoryLabel":"SOBREMESAS","price":12,"priceText":"R$ 12,00","duration":0,"imageUrl":"","bookingUrl":"","featured":false,"hidden":false,"order":19,"source":"instadelivery","confirmed":true},{"id":"menu-508c2321","name":"HEINEKEN LONG NECK","description":"","category":"chopp-drinks","categoryLabel":"CHOPP & DRINKS","price":14,"priceText":"R$ 14,00","duration":0,"imageUrl":"./assets/menu/b3ccc6a0791d.jpg","bookingUrl":"","featured":false,"hidden":false,"order":20,"source":"instadelivery","confirmed":true},{"id":"menu-a5ba5ed4","name":"REFRIGERANTE LATA","description":"Latas de 350ml. Escolha seu favorito ♥","category":"bebidas","categoryLabel":"BEBIDAS","price":0,"priceText":"","duration":0,"imageUrl":"./assets/menu/c7b4b6e1ec39.jpg","bookingUrl":"","featured":false,"hidden":false,"order":21,"source":"instadelivery","confirmed":true},{"id":"menu-ddda9753","name":"ÁGUA","description":"Escolha: COM e SEM Gás.","category":"bebidas","categoryLabel":"BEBIDAS","price":0,"priceText":"","duration":0,"imageUrl":"./assets/menu/e141d02cc7e6.jpg","bookingUrl":"","featured":false,"hidden":false,"order":22,"source":"instadelivery","confirmed":true}],"booking":{"appbarberUrl":"","whatsappText":"","ctaLabel":""},"delivery":{"fee":"","eta":""},"couponCode":"","vehicleSizes":[],"specialists":[],"slug":"demo-smash-brothers-burger","art_direction":""}</script>
+  <script>
+    (function(){
+      const ITEMS = [{"id":"menu-2c0f6db1","name":"BATATA FRITA","price":14,"desc":"Porção individual de batatas fritas sequinhas e crocantes.","img":"./assets/menu/436dc262e19b.jpg"},{"id":"menu-afac7c7e","name":"NUGGETS","price":20,"desc":"Porção com 8 pedaços de nuggets crocantes.","img":"./assets/menu/82fb8691fd2f.jpg"},{"id":"menu-92a5ae8d","name":"BATATA FRITA DA CASA (Com molho de cheddar e farofa de bacon)","price":35,"desc":"Batatas fritas sequinhas e crocantes com molho de cheddar da casa e farofa de bacon. Serve de 2 a 3 pessoas.","img":"./assets/menu/7fb0c5f37a30.jpg"},{"id":"menu-a13a7f90","name":"TOTOSO - O N°1 EM VENDAS DA CASA","price":48,"desc":"Pão tipo brioche, 3 carnes de 100g na técnica smash (prensada na chapa), queijo prato, bacon, cebola caramelizada e maionese da tia landa (defumada).","img":"./assets/menu/bbe897bf51ed.jpg"},{"id":"menu-a1fffb54","name":"ACLAMADO","price":41,"desc":"Pão tipo brioche, 2 carnes de 90g smash, queijo cheddar, alface picadinha, rodela de tomate, cebola roxa, fatias de bacon e maionese de alho.","img":"./assets/menu/399d4854d3dc.jpg"},{"id":"menu-9d5b3076","name":"BIG SMASH","price":38,"desc":"O famoso sanduíche do palhaço. Pão brioche da casa, 2 carnes de blend bovino de 90g prensadas na chapa, alface, fatias de queijo cheddar, molho especial, cebola e picles.","img":"./assets/menu/3a3df74704aa.jpg"},{"id":"menu-dc52fbf8","name":"CLANDESTINO","price":38,"desc":"O clássico daquele fast food famoso. Pão de brioche, 2 carnes blend bovino de 90g, 4 fatias de cheddar processado, sweet picles, cebola picadinha, ketchup de picles e mostarda.","img":"./assets/menu/c145f17f733a.jpg"},{"id":"menu-b88b68b1","name":"PISCININHA DE CHEDDAR *Acompanha porção individual de batata.*","price":69,"desc":"O favorito! ATENÇÃO: Acompanha porção individual de batata. Pão de brioche da casa, 2 carnes de blend bovino de 90g prensadas na chapa. Lanche cortado ao meio e \"mergulhado\" em nosso famoso molho de cheddar, finalizado com uma crocante farofa de bacon.","img":"./assets/menu/386c7c1693c5.jpg"},{"id":"menu-ede5ff15","name":"520","price":52,"desc":"Pão tipo brioche, carne blend bovino 160g, queijo gorgonzola, cebola crispy da casa, geleia de bacon com sweet chilli e maionese de alho.","img":"./assets/menu/ab208ce81a53.jpg"},{"id":"menu-7258ce9a","name":"BIG TESTE","price":40,"desc":"Pão brioche, carne 160g, queijo muçarela, alface picadinha, rodelas de tomate e molho tasty feito na casa.","img":"./assets/menu/f90a19633e8b.jpg"},{"id":"menu-2fc3dec4","name":"ESPECIAL","price":48,"desc":"Pão brioche, carne 160g, queijo cheddar, cebola chapeada com mostarda, bacon crispy, picles e maionese smash.","img":"./assets/menu/949a3b6aa035.jpg"},{"id":"menu-e5a26ca0","name":"DARUA","price":37,"desc":"Pão tipo brioche, 1 carne blend 160g, fatias de cheddar, bacon crocante e maionese branca.","img":"./assets/menu/c4bc5b0665d7.jpg"},{"id":"menu-6ea54454","name":"SALADINHA","price":36,"desc":"Pão de hamburguer, blend bovino da casa de 160g prensado na chapa, queijo muçarela, alface, tomate picadinho, cebola e maionese de alho.","img":"./assets/menu/4c45ed09bbe4.jpg"},{"id":"menu-106ebac1","name":"DAPRAÇA","price":49,"desc":"Pão de hamburguer, blend bovino da casa de 160g prensado na chapa , muçarela, alface, tomate picadinho, cebola roxa, catupiry, ovo, muito bacon e maionese de alho. Tudo bem prensado na chapa!","img":"./assets/menu/7427146a49c9.jpg"},{"id":"menu-63d49ae9","name":"FRANGOLINO","price":32,"desc":"Pão de Brioche, frango empanado, alface picadinha, tomate, sweet picles e maionese de alho da casa.","img":"./assets/menu/d9d156a596d7.jpg"},{"id":"menu-4c20402b","name":"VEGÊ: CONTRA O FILE","price":36,"desc":"Pão tipo brioche, disco de 100g de shimeji, queijo cheddar, alface, tomate e cebola caramelizada finalizado com maionese de alho.","img":"./assets/menu/48c11cb7732b.jpg"},{"id":"menu-6ca5ff1e","name":"PCQ","price":27,"desc":"Pão tipo brioche, blend bovino 160g e fatias de queijo cheddar processado.","img":"./assets/menu/ff4739526684.jpg"},{"id":"menu-13893171","name":"PCQ SMASH","price":25,"desc":"Pão tipo brioche, blend bovino 100g prensado na chapa e fatias de queijo cheddar processado.","img":"./assets/menu/604c88fca398.jpg"},{"id":"menu-3246b64d","name":"PUDIM DAS GALÁXIAS","price":18,"desc":"Pudim tradicional ou brigadeiro no copinho americano","img":"./assets/menu/b9c7e5c92e95.jpg"},{"id":"menu-62987879","name":"Cookie","price":12,"desc":"","img":""},{"id":"menu-508c2321","name":"HEINEKEN LONG NECK","price":14,"desc":"","img":"./assets/menu/b3ccc6a0791d.jpg"},{"id":"menu-a5ba5ed4","name":"REFRIGERANTE LATA","price":0,"desc":"Latas de 350ml. Escolha seu favorito ♥","img":"./assets/menu/c7b4b6e1ec39.jpg"},{"id":"menu-ddda9753","name":"ÁGUA","price":0,"desc":"Escolha: COM e SEM Gás.","img":"./assets/menu/e141d02cc7e6.jpg"}];
+      const ORDER_URL = "https://instadelivery.com.br/smashbrothersburgers";
+      const BRAND = "Smash Brothers Burger";
+      const cart = new Map();
+      const fmt = (n) => (Number(n)||0).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+      const find = (id) => ITEMS.find(i => i.id === id || i.name === id);
+      function render(){
+        let cnt = 0, tot = 0;
+        const el = document.getElementById('cart-items');
+        el.innerHTML = '';
+        if(!cart.size){ el.innerHTML = '<p style="color:var(--muted);font-size:14px;">Sua comanda está vazia.</p>'; }
+        else {
+          for (const [id,q] of cart.entries()){
+            const it = find(id); if(!it) continue;
+            cnt += q; tot += it.price * q;
+            const d = document.createElement('div');
+            d.style.cssText = 'padding:12px;border-radius:10px;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;';
+            d.innerHTML = '<div><div style="font-weight:700;font-size:13.5px;">'+it.name+'</div><div style="color:var(--muted);font-size:12px;">'+(it.price>0?fmt(it.price*q):'Ver no cardápio')+'</div></div><strong style="color:var(--accent);">'+q+'×</strong>';
+            el.appendChild(d);
+          }
+        }
+        document.getElementById('cart-count').textContent = String(cnt);
+        document.getElementById('cart-total').textContent = fmt(tot);
+        document.getElementById('dock-total').textContent = cnt + (cnt===1?' item · ':' itens · ') + fmt(tot);
+      }
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-add]');
+        if (a){ const id = a.getAttribute('data-add'); cart.set(id, (cart.get(id)||0)+1); render(); }
+        const t = e.target.closest('.pill-tab');
+        if (t){
+          document.querySelectorAll('.pill-tab').forEach(x=>x.classList.remove('active'));
+          t.classList.add('active');
+          const k = t.getAttribute('data-tab');
+          document.querySelectorAll('.menu-sec').forEach(s=>{ s.style.display = (k==='all'||s.getAttribute('data-cat-sec')===k)?'':'none'; });
+        }
+      });
+      document.getElementById('search').addEventListener('input', (e)=>{
+        const q = String(e.target.value||'').trim().toLowerCase();
+        document.querySelectorAll('.m-card').forEach(c=>{ c.style.display = (!q || (c.getAttribute('data-search')||'').includes(q)) ? '' : 'none'; });
+      });
+      const bg = document.getElementById('drawer-bg');
+      document.getElementById('open-cart').onclick = () => bg.classList.add('open');
+      document.getElementById('dock-open').onclick = () => bg.classList.add('open');
+      document.getElementById('close-cart').onclick = () => bg.classList.remove('open');
+      bg.onclick = (e) => { if(e.target === bg) bg.classList.remove('open'); };
+      document.getElementById('send-app').onclick = () => {
+        const lines = ['Olá, ' + BRAND + '! Pedido:'];
+        let tot = 0;
+        for (const [id,q] of cart.entries()){ const it = find(id); if(!it) continue; tot += it.price*q; lines.push(q+'x '+it.name+(it.price>0?' — '+fmt(it.price*q):'')); }
+        if(tot>0) lines.push('Total: '+fmt(tot));
+        if(navigator.clipboard) navigator.clipboard.writeText(lines.join('\n')).catch(()=>{});
+        document.getElementById('copy-toast').textContent = 'Comanda copiada! Finalize no cardápio oficial.';
+        window.open(ORDER_URL, '_blank', 'noopener,noreferrer');
+      };
+      render();
+    })();
+  </script>
+</body>
+</html>

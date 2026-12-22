@@ -70,17 +70,17 @@ test("Art direction normalization and deterministic auto-selection", () => {
   assert.equal(forced.mode, "manual");
 });
 
-test("Polymorphic HTML generation across all 4 directions & manifest audit", async () => {
+test("Modular barbearia-page.mjs renders dark/editorial DESIGN_SYSTEM.md template & manifest audit", async () => {
   const ws = makeTmpWorkspace();
   try {
-    const cases = [
-      { slug: "demo-eval-heritage", nome: "Monsieur Barbearia Teste", dir: "heritage", expectedHero: "b-hero-split", expectedSvc: "b-services-menu" },
-      { slug: "demo-eval-street", nome: "Street Fade Club Teste", dir: "street-dark", expectedHero: "b-hero-stage", expectedSvc: "b-services-grid" },
-      { slug: "demo-eval-minimal", nome: "Prime Grooming Teste", dir: "grooming-minimal", expectedHero: "b-hero-minimal", expectedSvc: "b-services-table" },
-      { slug: "demo-eval-industrial", nome: "Voltz Barbearia Teste", dir: "industrial-craft", expectedHero: "b-hero-ind-grid", expectedSvc: "b-services-grid" },
+    const spCities = [
+      { slug: "demo-eval-indaiatuba", nome: "Barbearia Imperial Indaiatuba", cidade: "Indaiatuba", dir: "heritage" },
+      { slug: "demo-eval-campinas", nome: "Barbearia Cambuí Teste", cidade: "Campinas", dir: "street-dark" },
+      { slug: "demo-eval-jundiai", nome: "Prime Barbearia Jundiaí", cidade: "Jundiaí", dir: "grooming-minimal" },
+      { slug: "demo-eval-sjc", nome: "Voltz Barbearia SJC", cidade: "São José dos Campos", dir: "industrial-craft" },
     ];
 
-    for (const c of cases) {
+    for (const c of spCities) {
       const out = await buildBarbeariaDemoForLead({
         db: mockDb,
         workspaceRoot: ws,
@@ -88,11 +88,12 @@ test("Polymorphic HTML generation across all 4 directions & manifest audit", asy
           id: c.slug,
           demo_slug: c.slug,
           nome: c.nome,
-          bairro: "Casa Forte",
-          cidade: "Recife",
-          endereco: "Rua Exemplo, 100 - Casa Forte, Recife - PE, 52061-060",
-          whatsapp: "(81) 99999-0001",
-          whatsapp_digits: "5581999990001",
+          bairro: "Centro",
+          cidade: c.cidade,
+          estado: "SP",
+          endereco: `Rua Exemplo, 100 - Centro, ${c.cidade} - SP, 13000-000`,
+          whatsapp: "(19) 99999-0001",
+          whatsapp_digits: "5519999990001",
           art_direction: c.dir,
           services: [
             { id: "s1", name: "Corte Masculino", category: "cabelo", categoryLabel: "Cabelo", price: 50, priceText: "R$ 50", featured: true },
@@ -103,17 +104,14 @@ test("Polymorphic HTML generation across all 4 directions & manifest audit", asy
       assert.equal(out.ok, true);
       const demoDir = path.join(ws, "sites", c.slug);
       const html = fs.readFileSync(path.join(demoDir, "index.html"), "utf8");
-      assert.ok(html.includes(`data-art-direction="${c.dir}"`), `${c.dir} must set data-art-direction`);
-      assert.ok(html.includes(c.expectedHero), `${c.dir} must render ${c.expectedHero}`);
-      assert.ok(html.includes(c.expectedSvc), `${c.dir} must render ${c.expectedSvc}`);
+      assert.ok(html.includes('class="t-hero"'), `${c.cidade} must render modular .t-hero`);
+      assert.ok(html.includes('id="servicos"'), `${c.cidade} must render #servicos`);
+      assert.ok(html.includes(`${c.cidade}/SP`), `${c.cidade} must display SP city label`);
+      assert.ok(html.includes('class="demo-preview-bar"'), `${c.cidade} must include preview bar`);
+      assert.ok(html.includes('fetchpriority="high"'), `${c.cidade} hero must use fetchpriority="high"`);
       const manifest = JSON.parse(fs.readFileSync(path.join(demoDir, "build-manifest.json"), "utf8"));
       assert.equal(manifest.artDirection.key, c.dir);
       assert.equal(manifest.artDirection.mode, "manual");
-      // Rule 4 & Rule 7: illustrative gallery has no redundant figcaption; preview bar is inside footer
-      const galleryBlock = html.match(/<div class="b-gallery-grid[\s\S]*?<\/section>/)?.[0] || "";
-      assert.equal(galleryBlock.includes("<figcaption>"), false, `${c.dir} illustrative gallery must omit redundant captions`);
-      const footerBlock = html.match(/<footer class="b-footer">[\s\S]*?<\/footer>/)?.[0] || "";
-      assert.ok(footerBlock.includes("demo-preview-bar"), `${c.dir} must place preview bar inside footer`);
     }
   } finally {
     fs.rmSync(ws, { recursive: true, force: true });

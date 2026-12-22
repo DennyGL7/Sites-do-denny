@@ -2,11 +2,12 @@
   "nota_edicao": "Configuracao comercial oficial: Site Profissional R$ 297 (hospedagem gratuita na Cloudflare inclusa + 2 alteracoes gratis na compra; dominio proprio .com.br opcional). Apos isso, R$ 30 por alteracao avulsa ou R$ 60/mes opcional para atualizacoes e manutencao.",
   "vendedor": "Denny",
   "regioes_permitidas": [
-    "Abreu e Lima",
-    "Igarassu",
-    "Paulista",
-    "Recife",
-    "Olinda"
+    "Indaiatuba, SP",
+    "Campinas, SP",
+    "Jundiaí, SP",
+    "São José dos Campos, SP",
+    "Ribeirão Preto, SP",
+    "Sorocaba, SP"
   ],
   "oferta": {
     "modelo": "pagamento_unico_com_opcoes_de_alteracao",
@@ -25,7 +26,7 @@
       "descricao_alteracoes": "Inclui 2 alteracoes gratis no site no ato da compra. Apos as 2 gratis, voce escolhe: R$ 30 por alteracao avulsa ou R$ 60/mes opcional para atualizacoes e manutencao."
     },
     "prazo_entrega": "ate 48 horas apos aprovacao",
-    "formas_pagamento": "Pix ou cartao em ate 3x",
+    "formas_pagamento": "Pix (ate R$ 250 no piso sob objecao), cartao em ate 3x ou 50% na entrada e 50% apos pronto e aprovado",
     "o_que_inclui": [
       "Site responsivo completo com hospedagem gratuita na Cloudflare inclusa",
       "Dominio proprio (.com.br) opcional caso o cliente deseje contratar a parte",
@@ -38,12 +39,12 @@
     ]
   },
   "guardrails": {
-    "timezone": "America/Recife",
+    "timezone": "America/Sao_Paulo",
     "horario_inicio": 9,
     "horario_fim": 18,
     "limite_prospeccao_dia_min": 5,
-    "limite_prospeccao_dia_max": 10,
-    "limite_prospeccao_dia_padrao": 10,
+    "limite_prospeccao_dia_max": 15,
+    "limite_prospeccao_dia_padrao": 6,
     "limite_novos_contatos_dia": 6,
     "intervalo_minimo_segundos_envio": 45,
     "aprovacao_humana_obrigatoria": true,

@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clínica Véra | Estética Facial, Laser &amp; Beleza em Jundiaí - SP</title>
+  <meta name="description" content="Clínica Véra na Av. Nove de Julho, Jundiaí - SP. Ultraformer, Laser Lavieen, limpeza facial, lábios e sobrancelhas com agendamento online direto.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Google Fonts: Playfair Display (editorial feminino) & Plus Jakarta Sans (interface moderna e limpa) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Schema.org JSON-LD (BeautySalon / MedicalClinic - Jundiaí/SP) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BeautySalon",
+    "name": "Clínica Véra — Estética & Pele",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Av. Nove de Julho, 2410",
+      "addressLocality": "Jundiaí",
+      "addressRegion": "SP",
+      "postalCode": "13208-056",
+      "addressCountry": "BR"
+    },
+    "telephone": "+55 11 99824-5100",
+    "priceRange": "$$$",
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:30", "closes": "19:30" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "08:30", "closes": "14:00" }
+    ]
+  }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. TOKENS — BOUTIQUE GLOSS (BRANCO PÉROLA, BLUSH SUAVE & ROSÉ-BRONZE)
+       ========================================================================== */
+    :root {
+      --white: #FFFFFF;
+      --pearl: #FCF9F8;
+      --blush: #F6ECEA;
+      --blush-2: #EEDBD7;
+      --rose: #9E525E;
+      --rose-hover: #833F4A;
+      --rose-soft: rgba(158, 82, 94, 0.10);
+      --ink: #1D1819;
+      --ink-soft: #5E5355;
+      --muted: #8C7F81;
+      --charcoal: #1A1617;
+      --charcoal-2: #251F21;
+      --line: rgba(29, 24, 25, 0.09);
+      --line-strong: rgba(29, 24, 25, 0.18);
+      --line-dark: rgba(255, 255, 255, 0.12);
+      --green: #1E874B;
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --container: 1220px;
+      --header-h: 74px;
+      --radius: 14px;
+      --radius-lg: 22px;
+      --shadow-soft: 0 14px 34px rgba(29, 24, 25, 0.06);
+      --shadow-card: 0 18px 40px rgba(29, 24, 25, 0.08);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--white);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      background: var(--white);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+      padding-bottom: 86px;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(2.1rem, 4.4vw, 3.25rem);
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .section-title em {
+      font-style: italic;
+      color: var(--rose);
+    }
+
+    /* Botões suaves e elegantes */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1.5px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-rose {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #FFFFFF;
+      box-shadow: 0 10px 24px rgba(158, 82, 94, 0.24);
+    }
+    .btn-rose:hover {
+      background: var(--rose-hover);
+      border-color: var(--rose-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-dark {
+      background: var(--charcoal);
+      border-color: var(--charcoal);
+      color: #FFFFFF;
+    }
+    .btn-dark:hover {
+      background: var(--rose);
+      border-color: var(--rose);
+      transform: translateY(-1px);
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-color: rgba(255, 255, 255, 0.42);
+      color: #FFFFFF;
+    }
+    .btn-glass:hover {
+      background: #FFFFFF;
+      border-color: #FFFFFF;
+      color: var(--ink);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .btn-outline:hover {
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+
+    .btn-sm {
+      padding: 9px 18px;
+      font-size: 0.78rem;
+    }
+
+    /* ==========================================================================
+       3. HEADER CLEAN FLUTUANTE
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      height: var(--header-h);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--rose);
+    }
+
+    .brand strong {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .brand span {
+      display: none;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-left: 10px;
+      border-left: 1px solid var(--line-strong);
+    }
+
+    .header-nav {
+      display: none;
+      align-items: center;
+      gap: 28px;
+    }
+    .header-nav a {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--ink-soft);
+      transition: color 0.16s ease;
+    }
+    .header-nav a:hover {
+      color: var(--rose);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--rose);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: background-color 0.18s ease;
+    }
+    .bag-pill:hover {
+      background: var(--rose-hover);
+    }
+    .bag-count {
+      background: rgba(255, 255, 255, 0.24);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+    }
+
+    .menu-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      background: var(--white);
+      display: grid;
+      place-items: center;
+    }
+    .menu-toggle svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--ink);
+      stroke-width: 1.7;
+      fill: none;
+    }
+
+    /* Mobile Drawer */
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: var(--pearl);
+      padding: 24px 22px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .mobile-drawer.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .mob-links {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .mob-links a {
+      font-family: var(--font-display);
+      font-size: 2.1rem;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+    }
+
+    /* ==========================================================================
+       4. HERO EDITORIAL FULL-BLEED EMOLDURADO (LUMINOSO & CONTEMPORÂNEO)
+       ========================================================================== */
+    .hero-wrap {
+      padding: 18px 0 28px;
+      background: var(--white);
+    }
+
+    .hero-banner {
+      position: relative;
+      border-radius: 26px;
+      overflow: hidden;
+      min-height: 540px;
+      display: flex;
+      align-items: flex-end;
+      background: var(--charcoal);
+      box-shadow: 0 24px 56px rgba(29, 24, 25, 0.14);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 65% 20%;
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background:
+        linear-gradient(90deg, rgba(26, 22, 23, 0.84) 0%, rgba(26, 22, 23, 0.56) 44%, rgba(26, 22, 23, 0.12) 100%),
+        linear-gradient(180deg, rgba(26, 22, 23, 0.18) 0%, rgba(26, 22, 23, 0.72) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      padding: 40px 26px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      justify-content: space-between;
+    }
+
+    .hero-top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 500;
+      width: fit-content;
+      margin-bottom: 18px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #D1C7C9;
+    }
+    .live-dot.is-open {
+      background: #4ADE80;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(2.65rem, 6.2vw, 4.7rem);
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      max-width: 14ch;
+      margin-bottom: 16px;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: #F4D2D6;
+    }
+
+    .hero-lead {
+      font-size: 0.98rem;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 44ch;
+      margin-bottom: 26px;
+      line-height: 1.65;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Card de avaliação Google flutuante no canto inferior direito do hero */
+    .hero-trust-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 16px 20px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      width: fit-content;
+      max-width: 100%;
+    }
+    .hero-trust-card strong {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .hero-trust-card span {
+      font-size: 0.74rem;
+      color: var(--ink-soft);
+    }
+    .trust-divider {
+      width: 1px;
+      height: 30px;
+      background: var(--line-strong);
+    }
+
+    /* ==========================================================================
+       5. NAVEGAÇÃO VISUAL EM STORIES CIRCULARES (ASSINATURA BOUTIQUE E2)
+       ========================================================================== */
+    .stories-section {
+      padding: 20px 0 40px;
+      background: var(--white);
+    }
+
+    .stories-bar {
+      display: flex;
+      gap: 18px;
+      overflow-x: auto;
+      padding: 6px 2px 10px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .stories-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .story-btn {
+      flex: 0 0 auto;
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 90px;
+    }
+
+    .story-ring {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      padding: 3px;
+      border: 2px solid var(--blush-2);
+      background: var(--white);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .story-btn:hover .story-ring {
+      border-color: var(--rose);
+      transform: translateY(-2px);
+    }
+
+    .story-btn.is-active .story-ring {
+      border-color: var(--rose);
+      box-shadow: 0 8px 20px rgba(158, 82, 94, 0.22);
+    }
+
+    .story-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 20%;
+    }
+
+    .story-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      text-align: center;
+      line-height: 1.2;
+    }
+    .story-btn.is-active .story-label {
+      color: var(--rose);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       6. VITRINE FOTOGRÁFICA DE PROTOCOLOS & TECNOLOGIAS (CARDS GLOSS)
+       ========================================================================== */
+    .catalog-section {
+      padding: 40px 0 84px;
+      background: var(--pearl);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .catalog-head {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      justify-content: space-between;
+      margin-bottom: 34px;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+
+    .p-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .p-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-card);
+    }
+    .p-card.is-picked {
+      border-color: var(--rose);
+      box-shadow: 0 16px 34px rgba(158, 82, 94, 0.14);
+    }
+
+    .p-card__photo {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: var(--blush);
+    }
+    .p-card__photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      transition: transform 0.45s ease;
+    }
+    .p-card:hover .p-card__photo img {
+      transform: scale(1.05);
+    }
+
+    .p-card__badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .p-card__dur {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(26, 22, 23, 0.74);
+      backdrop-filter: blur(6px);
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .p-card__body {
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .p-card__cat {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 5px;
+    }
+
+    .p-card__name {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 7px;
+    }
+
+    .p-card__desc {
+      font-size: 0.85rem;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+
+    .p-card__foot {
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .p-card__price {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .pick-btn {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--rose);
+      background: transparent;
+      color: var(--rose);
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+    .pick-btn:hover {
+      background: var(--rose);
+      color: #FFFFFF;
+    }
+    .pick-btn.is-picked {
+      background: var(--rose);
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       7. DESTAQUE TECNOLOGIAS EM BENTO EDITORIAL (BLUSH SUAVE)
+       ========================================================================== */
+    .tech-bento-section {
+      padding: 84px 0;
+      background: var(--white);
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-top: 36px;
+    }
+
+    .bento-main {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-height: 380px;
+      background: var(--charcoal);
+      display: flex;
+      align-items: flex-end;
+    }
+    .bento-main img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .bento-main__scrim {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 36px 28px 28px;
+      background: linear-gradient(180deg, transparent 0%, rgba(26, 22, 23, 0.88) 100%);
+      color: #FFFFFF;
+    }
+
+    .bento-side {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .bento-card {
+      background: var(--blush);
+      border-radius: var(--radius-lg);
+      padding: 28px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .bento-card--dark {
+      background: var(--charcoal);
+      color: #FFFFFF;
+    }
+
+    .bento-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.85rem;
+      font-weight: 500;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .bento-card p {
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      line-height: 1.6;
+    }
+    .bento-card--dark p {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    /* ==========================================================================
+       8. RESULTADOS & FEED VISUAL (GALERIA 4:5 ESTILO INSTAGRAM DE CLÍNICA)
+       ========================================================================== */
+    .feed-section {
+      padding: 80px 0;
+      background: var(--pearl);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .feed-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 32px;
+      margin-bottom: 44px;
+    }
+
+    .feed-tile {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--blush);
+    }
+    .feed-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      transition: transform 0.45s ease;
+    }
+    .feed-tile:hover img {
+      transform: scale(1.05);
+    }
+    .feed-tile__caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 28px 14px 12px;
+      background: linear-gradient(180deg, transparent 0%, rgba(26, 22, 23, 0.82) 100%);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .rev-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px 22px;
+      box-shadow: var(--shadow-soft);
+    }
+    .rev-stars {
+      color: var(--rose);
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+    .rev-card p {
+      font-size: 0.88rem;
+      color: var(--ink);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+    .rev-card span {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       9. RODAPÉ SOFISTICADO EM CHARCOAL SUAVE + HORÁRIOS (JUNDIAÍ - SP)
+       ========================================================================== */
+    .site-footer {
+      background: var(--charcoal);
+      color: #FFFFFF;
+      padding: 68px 0 32px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 38px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--line-dark);
+    }
+
+    .footer-col h4 {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #E7B9C0;
+      margin-bottom: 16px;
+    }
+
+    .hours-list {
+      list-style: none;
+    }
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line-dark);
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.72);
+    }
+    .hours-row.is-today {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .today-tag {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #E7B9C0;
+      margin-left: 6px;
+    }
+
+    .footer-bottom {
+      padding-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* ==========================================================================
+       10. BARRA FLUTUANTE DE SELEÇÃO & GAVETA DE AGENDAMENTO (COM TRAVA REAL)
+       ========================================================================== */
+    .floating-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translate(-50%, 160%);
+      width: calc(100% - 28px);
+      max-width: 720px;
+      z-index: 85;
+      background: var(--charcoal);
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 10px 12px 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 18px 42px rgba(26, 22, 23, 0.34);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .floating-bar.is-visible {
+      transform: translate(-50%, 0);
+    }
+    .floating-bar__info strong {
+      display: block;
+      font-size: 0.86rem;
+      line-height: 1.2;
+    }
+    .floating-bar__info span {
+      font-size: 0.74rem;
+      color: #E7B9C0;
+    }
+
+    /* Gaveta de Agendamento */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(26, 22, 23, 0.56);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .booking-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 470px;
+      z-index: 100;
+      background: var(--white);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(104%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: -16px 0 44px rgba(0, 0, 0, 0.2);
+    }
+    .booking-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      padding: 22px 24px;
+      background: var(--blush);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .drawer-head h3 {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 500;
+      line-height: 1.05;
+    }
+    .drawer-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      background: var(--white);
+      color: var(--ink);
+      font-size: 1.2rem;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .d-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 8px;
+    }
+
+    .picked-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .picked-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--pearl);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 0.84rem;
+    }
+    .picked-remove {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      padding: 0 4px;
+    }
+    .picked-remove:hover {
+      color: var(--rose);
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .spec-chip {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: var(--pearl);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      transition: all 0.16s ease;
+    }
+    .spec-chip.is-selected {
+      border-color: var(--rose);
+      background: var(--blush);
+    }
+    .spec-chip img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 15%;
+    }
+    .spec-chip strong {
+      display: block;
+      font-size: 0.85rem;
+    }
+    .spec-chip span {
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+    }
+
+    .chips-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .d-chip {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--pearl);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+    .d-chip:hover:not(:disabled) {
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+    .d-chip.is-selected {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #FFFFFF;
+    }
+    .d-chip:disabled {
+      opacity: 0.4;
+      border-style: dashed;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    .d-input {
+      width: 100%;
+      background: var(--pearl);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+    .d-input:focus {
+      outline: none;
+      border-color: var(--rose);
+      background: var(--white);
+    }
+
+    .drawer-foot {
+      padding: 16px 24px 22px;
+      background: var(--pearl);
+      border-top: 1px solid var(--line);
+    }
+    .drawer-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .drawer-total strong {
+      font-family: var(--font-display);
+      font-size: 1.95rem;
+      color: var(--rose);
+    }
+
+    .wa-box {
+      background: var(--pearl);
+      border: 1.5px solid var(--blush-2);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       11. RESPONSIVIDADE (TABLET & DESKTOP)
+       ========================================================================== */
+    @media (min-width: 768px) {
+      .brand span,
+      .header-nav {
+        display: inline-flex;
+      }
+      .menu-toggle {
+        display: none;
+      }
+
+      .hero-banner {
+        min-height: 590px;
+      }
+      .hero-content {
+        padding: 56px 52px 46px;
+        flex-direction: row;
+        align-items: flex-end;
+      }
+
+      .stories-bar {
+        justify-content: center;
+        gap: 28px;
+      }
+      .story-btn {
+        width: 102px;
+      }
+      .story-ring {
+        width: 86px;
+        height: 86px;
+      }
+
+      .catalog-head {
+        flex-direction: row;
+        align-items: flex-end;
+      }
+
+      .catalog-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .bento-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+
+      .feed-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+      }
+
+      .reviews-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .footer-grid {
+        grid-template-columns: 1.2fr 1fr 1fr;
+      }
+      .footer-bottom {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    @media (min-width: 1060px) {
+      .catalog-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. HEADER CLEAN FLUTUANTE -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#topo" class="brand" aria-label="Clínica Véra">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <strong>Véra</strong>
+        <span>Estética &amp; Pele &middot; Jundiaí</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Navegação principal">
+        <a href="#protocolos">Protocolos</a>
+        <a href="#tecnologias">Tecnologias</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#horarios">Jundiaí</a>
+      </nav>
+
+      <div class="header-right">
+        <button type="button" class="bag-pill" id="header-bag-btn" aria-label="Abrir agenda">
+          <span>Agendar</span>
+          <span class="bag-count" id="header-bag-count">1</span>
+        </button>
+        <button type="button" class="menu-toggle" id="mob-open" aria-label="Abrir menu">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="8" x2="20" y2="8"></line><line x1="4" y1="16" x2="20" y2="16"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE DRAWER -->
+  <div class="mobile-drawer" id="mob-drawer" aria-hidden="true">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <strong style="font-family: var(--font-display); font-size: 1.9rem; font-weight: 500;">Véra</strong>
+      <button type="button" class="drawer-close" id="mob-close" aria-label="Fechar">&times;</button>
+    </div>
+    <nav class="mob-links">
+      <a href="#protocolos" data-mob-link>Protocolos</a>
+      <a href="#tecnologias" data-mob-link>Tecnologias</a>
+      <a href="#resultados" data-mob-link>Resultados</a>
+      <a href="#horarios" data-mob-link>Horários &amp; Local</a>
+    </nav>
+    <button type="button" class="btn btn-rose" style="width: 100%;" id="mob-book-btn" data-mob-link>Agendar Horário</button>
+  </div>
+
+  <main id="topo">
+    <!-- 2. HERO EDITORIAL FULL-BLEED EMOLDURADO -->
+    <section class="hero-wrap">
+      <div class="container">
+        <div class="hero-banner">
+          <div class="hero-bg" aria-hidden="true">
+            <img
+              src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1600&q=85"
+              alt="Pele iluminada e natural na Clínica Véra em Jundiaí"
+              fetchpriority="high"
+              onerror="this.onerror=null;this.src='https://placehold.co/1600x900/1A1617/EEDBD7?text=Clinica+Vera';"
+            >
+          </div>
+          <div class="hero-scrim" aria-hidden="true"></div>
+
+          <div class="hero-content">
+            <div>
+              <span class="hero-top-pill">
+                <span class="live-dot" id="live-dot" aria-hidden="true"></span>
+                <span id="live-text">Av. Nove de Julho &bull; Jundiaí, SP</span>
+              </span>
+              <h1 class="hero-title">Pele radiante, <em>beleza sem esforço.</em></h1>
+              <p class="hero-lead">
+                Laser Lavieen, Ultraformer MPT, limpeza profunda e cuidado do olhar em uma clínica acolhedora no coração de Jundiaí. Monte seu atendimento e reserve online em 1 minuto.
+              </p>
+              <div class="hero-actions">
+                <a href="#protocolos" class="btn btn-rose">Escolher Protocolos</a>
+                <button type="button" class="btn btn-glass" id="hero-book-btn">Ver Horários Livres</button>
+              </div>
+            </div>
+
+            <div class="hero-trust-card">
+              <div>
+                <strong>4.9 ★</strong>
+                <span>Avaliação Google SP</span>
+              </div>
+              <span class="trust-divider" aria-hidden="true"></span>
+              <div>
+                <strong>+3.800</strong>
+                <span>Pacientes atendidas</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. STORIES CIRCULARES DE CATEGORIA (NAVEGAÇÃO VISUAL QUE CONVERTE) -->
+    <section class="stories-section" aria-label="Filtrar procedimentos por categoria">
+      <div class="container">
+        <div class="stories-bar" id="stories-bar" role="tablist">
+          <button type="button" class="story-btn is-active" data-cat="todos">
+            <span class="story-ring">
+              <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=240&q=80" alt="Todos os protocolos">
+            </span>
+            <span class="story-label">Destaques</span>
+          </button>
+
+          <button type="button" class="story-btn" data-cat="facial">
+            <span class="story-ring">
+              <img src="https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=240&q=80" alt="Estética Facial">
+            </span>
+            <span class="story-label">Pele &amp; Glow</span>
+          </button>
+
+          <button type="button" class="story-btn" data-cat="laser">
+            <span class="story-ring">
+              <img src="https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=240&q=80" alt="Laser e Tecnologias">
+            </span>
+            <span class="story-label">Laser &amp; Lifting</span>
+          </button>
+
+          <button type="button" class="story-btn" data-cat="labios">
+            <span class="story-ring">
+              <img src="https://images.unsplash.com/photo-1519415510236-718bdfcd89c8?auto=format&fit=crop&w=240&q=80" alt="Lábios e Toxina">
+            </span>
+            <span class="story-label">Lábios &amp; Toxina</span>
+          </button>
+
+          <button type="button" class="story-btn" data-cat="olhar">
+            <span class="story-ring">
+              <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=240&q=80" alt="Olhar e Sobrancelhas">
+            </span>
+            <span class="story-label">Olhar &amp; Fios</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. VITRINE FOTOGRÁFICA DE PROTOCOLOS (CARDS GLOSS) -->
+    <section class="catalog-section" id="protocolos">
+      <div class="container">
+        <div class="catalog-head">
+          <div>
+            <span class="eyebrow">MENU DE PROCEDIMENTOS</span>
+            <h2 class="section-title">Combine seus <em>protocolos favoritos</em></h2>
+          </div>
+          <p style="font-size: 0.88rem; color: var(--ink-soft); max-width: 38ch;">
+            Toque em <strong>+ Adicionar</strong> nos procedimentos desejados e escolha o horário livre na nossa agenda.
+          </p>
+        </div>
+
+        <div class="catalog-grid" id="catalog-grid">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BENTO EDITORIAL: TECNOLOGIAS OFICIAIS & EXPERIÊNCIA -->
+    <section class="tech-bento-section" id="tecnologias">
+      <div class="container">
+        <span class="eyebrow">TECNOLOGIA DE ALTA PERFORMANCE</span>
+        <h2 class="section-title">Equipamentos originais, <em>resultados naturais</em></h2>
+
+        <div class="bento-grid">
+          <article class="bento-main">
+            <img
+              src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1100&q=85"
+              alt="Ambiente privativo da Clínica Véra na Av. Nove de Julho em Jundiaí"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/900x600/1A1617/EEDBD7?text=Clinica+Vera';"
+            >
+            <div class="bento-main__scrim">
+              <span class="eyebrow" style="color: #F4D2D6; margin-bottom: 6px;">LIFTING SEM CIRURGIA</span>
+              <h3 style="font-family: var(--font-display); font-size: 2.2rem; font-weight: 500; line-height: 1.08; margin-bottom: 8px;">Ultraformer MPT &amp; Laser Lavieen</h3>
+              <p style="font-size: 0.9rem; color: rgba(255,255,255,0.84); max-width: 44ch; margin-bottom: 18px;">
+                Protocolos combinados para firmeza do contorno facial, fechamento de poros e clareamento de manchas sem precisar se afastar da rotina.
+              </p>
+              <button type="button" class="btn btn-rose btn-sm" data-quick-book="lavieen">Agendar Sessão de Laser &rarr;</button>
+            </div>
+          </article>
+
+          <div class="bento-side">
+            <article class="bento-card">
+              <div>
+                <span class="eyebrow">CORPO CLÍNICO CERTIFICADO</span>
+                <h3>Avaliação 3D antes de qualquer protocolo</h3>
+                <p>A Dra. Renata Véra (CRBM 38.410) e equipe mapeiam sua pele para indicar apenas o que realmente valoriza os seus traços.</p>
+              </div>
+              <div>
+                <button type="button" class="btn btn-dark btn-sm" data-quick-book="avaliacao-3d">Reservar Avaliação (R$ 180)</button>
+              </div>
+            </article>
+
+            <article class="bento-card bento-card--dark">
+              <div>
+                <span class="eyebrow" style="color: #E7B9C0;">CONFORTO NA AV. NOVE DE JULHO</span>
+                <h3>Salas privativas, sem sala de espera lotada</h3>
+                <p>Estacionamento coberto no prédio, pontualidade rigorosa e café especial ou chá gelado servido no seu atendimento.</p>
+              </div>
+              <div style="font-size: 0.8rem; color: #E7B9C0; font-weight: 600;">
+                Jardim Ana Maria &middot; Jundiaí, SP
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. RESULTADOS & FEED CURADO + AVALIAÇÕES REAIS -->
+    <section class="feed-section" id="resultados">
+      <div class="container">
+        <span class="eyebrow">RESULTADOS REAIS &bull; @CLINICAVERA.SP</span>
+        <h2 class="section-title">Pele real, <em>autoestima leve</em></h2>
+
+        <div class="feed-grid">
+          <figure class="feed-tile">
+            <img src="https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=600&q=85" alt="Resultado protocolo Laser Lavieen" loading="lazy">
+            <figcaption class="feed-tile__caption">Laser Lavieen &middot; Viço imediato</figcaption>
+          </figure>
+          <figure class="feed-tile">
+            <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=85" alt="Brow Lamination natural" loading="lazy">
+            <figcaption class="feed-tile__caption">Brow Lamination &middot; Fios alinhados</figcaption>
+          </figure>
+          <figure class="feed-tile">
+            <img src="https://images.unsplash.com/photo-1519415510236-718bdfcd89c8?auto=format&fit=crop&w=600&q=85" alt="Hidratação labial natural" loading="lazy">
+            <figcaption class="feed-tile__caption">Hidragloss &amp; Contorno Sutil</figcaption>
+          </figure>
+          <figure class="feed-tile">
+            <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=600&q=85" alt="Limpeza Hydra Glow" loading="lazy">
+            <figcaption class="feed-tile__caption">Hydra Glow &middot; Poros limpos</figcaption>
+          </figure>
+        </div>
+
+        <div class="reviews-grid">
+          <article class="rev-card">
+            <div class="rev-stars" aria-label="5 estrelas">★★★★★</div>
+            <p>“Fiz o Laser Lavieen para melasma com a Dra. Renata. A delicadeza no atendimento e a diferença na textura da minha pele já na primeira semana me surpreenderam.”</p>
+            <span>Patrícia G. &middot; Jardim Ana Maria, Jundiaí</span>
+          </article>
+
+          <article class="rev-card">
+            <div class="rev-stars" aria-label="5 estrelas">★★★★★</div>
+            <p>“Clínica maravilhosa, super cheirosa e pontual. Escolhi meus procedimentos no site e o horário já ficou reservado na hora pelo WhatsApp.”</p>
+            <span>Mariana C. &middot; Anhangabaú, Jundiaí</span>
+          </article>
+
+          <article class="rev-card">
+            <div class="rev-stars" aria-label="5 estrelas">★★★★★</div>
+            <p>“Amei o resultado super natural da minha toxina preventiva e do Brow Lamination. Todo mundo pergunta o que fiz no rosto porque parece que voltei de férias.”</p>
+            <span>Aline V. &middot; Malota, Jundiaí</span>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. RODAPÉ & HORÁRIOS (JUNDIAÍ - SP) -->
+  <footer class="site-footer" id="horarios">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="margin-bottom: 14px;">
+            <strong style="font-family: var(--font-display); font-size: 2rem; font-weight: 500;">Véra</strong>
+            <span style="display: block; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: #E7B9C0;">Estética &amp; Pele &middot; Jundiaí</span>
+          </div>
+          <p style="font-size: 0.86rem; color: rgba(255,255,255,0.74); line-height: 1.7; margin-bottom: 18px;">
+            Av. Nove de Julho, 2410 &mdash; Sala 804<br>
+            Jardim Ana Maria &middot; Jundiaí, SP &middot; CEP 13208-056<br>
+            WhatsApp: (11) 99824-5100
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a href="https://www.google.com/maps/search/?api=1&query=Av.+Nove+de+Julho+2410+Jundiai+SP" target="_blank" rel="noopener noreferrer" class="btn btn-rose btn-sm">Google Maps</a>
+            <button type="button" class="btn btn-glass btn-sm" id="copy-addr-btn">Copiar Endereço</button>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Horários de Atendimento (SP)</h4>
+          <ul class="hours-list" id="hours-list"></ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Mais Procurados</h4>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 0.85rem; color: rgba(255,255,255,0.74);">
+            <li><a href="#protocolos">Laser Lavieen (BB Glow Clínico)</a></li>
+            <li><a href="#protocolos">Ultraformer MPT Lifting</a></li>
+            <li><a href="#protocolos">Limpeza Hydra Glow &amp; LED</a></li>
+            <li><a href="#protocolos">Hidragloss &amp; Contorno Labial</a></li>
+            <li><a href="#protocolos">Brow Lamination &amp; Lash Lifting</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Clínica Véra Estética &amp; Pele &middot; Jundiaí, SP</span>
+        <span>Agenda online em tempo real &middot; America/Sao_Paulo</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BARRA FLUTUANTE DE PROCEDIMENTOS SELECIONADOS -->
+  <div class="floating-bar" id="floating-bar" role="region" aria-label="Resumo rápido da agenda">
+    <div class="floating-bar__info">
+      <strong id="fb-count">1 procedimento selecionado</strong>
+      <span id="fb-totals">45 min &middot; R$ 180</span>
+    </div>
+    <button type="button" class="btn btn-rose btn-sm" id="fb-open-btn">Escolher Horário &rarr;</button>
+  </div>
+
+  <!-- ========================================================================
+       GAVETA LATERAL DE AGENDAMENTO (COM TRAVA REAL EM LOCALSTORAGE)
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="booking-drawer" id="booking-drawer" aria-label="Agendar horário na Clínica Véra" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <span class="eyebrow" style="margin-bottom: 4px;">AGENDA ONLINE &bull; JUNDIAÍ</span>
+        <h3>Seu Atendimento</h3>
+      </div>
+      <button type="button" class="drawer-close" id="drawer-close" aria-label="Fechar">&times;</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Vista 1: Seleção -->
+      <div id="drawer-form-view" style="display: flex; flex-direction: column; gap: 18px;">
+        <div>
+          <span class="d-label">1. Protocolos escolhidos</span>
+          <div class="picked-list" id="picked-list"></div>
+        </div>
+
+        <div>
+          <span class="d-label">2. Especialista</span>
+          <div class="spec-grid" id="d-specs"></div>
+        </div>
+
+        <div>
+          <span class="d-label">3. Dia disponível</span>
+          <div class="chips-3" id="d-dates"></div>
+        </div>
+
+        <div>
+          <div class="d-label">
+            <span>4. Horário livre</span>
+            <button type="button" id="reset-locks-btn" style="background:none;border:none;color:var(--muted);font-size:0.68rem;text-transform:none;letter-spacing:0;text-decoration:underline;">Resetar teste</button>
+          </div>
+          <div class="chips-3" id="d-slots"></div>
+        </div>
+
+        <div>
+          <label class="d-label" for="d-name">5. Seu nome *</label>
+          <input type="text" id="d-name" class="d-input" placeholder="Ex: Beatriz Almeida">
+        </div>
+      </div>
+
+      <!-- Vista 2: Confirmação pronta para o WhatsApp -->
+      <div id="drawer-conf-view" style="display: none; flex-direction: column; gap: 14px;">
+        <span style="font-size: 0.76rem; font-weight: 700; color: var(--green); text-transform: uppercase;">
+          &#10003; Horário reservado na Clínica Véra
+        </span>
+        <p style="font-size: 0.85rem; color: var(--ink-soft);">
+          Confira o resumo do seu agendamento abaixo e envie no nosso WhatsApp para confirmar:
+        </p>
+        <div class="wa-box" id="wa-box"></div>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-rose" id="send-wa-link" style="width: 100%;">
+          Enviar no WhatsApp &rarr;
+        </a>
+        <button type="button" class="btn btn-outline btn-sm" id="copy-wa-btn" style="width: 100%;">Copiar Mensagem</button>
+        <button type="button" class="btn btn-outline btn-sm" id="back-form-btn" style="width: 100%;">&larr; Nova Reserva</button>
+      </div>
+    </div>
+
+    <div class="drawer-foot" id="drawer-foot">
+      <div class="drawer-total">
+        <span style="font-size: 0.8rem; color: var(--ink-soft);" id="d-dur">45 min</span>
+        <strong id="d-price">R$ 180</strong>
+      </div>
+      <p id="d-err" style="font-size: 0.76rem; font-weight: 600; color: var(--rose); min-height: 1.15em; margin-bottom: 6px;" role="status"></p>
+      <button type="button" class="btn btn-rose" id="d-confirm-btn" style="width: 100%;">
+        Confirmar &amp; Enviar no WhatsApp &rarr;
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. DADOS — CLÍNICA VÉRA (JUNDIAÍ - SP)
+         ======================================================================== */
+      const WA_NUMBER = '5511998245100';
+      const STORAGE_KEY = 'clinica_vera_e2_gloss_locks_v1';
+
+      const PROTOCOLS = [
+        {
+          id: 'hydra-glow',
+          cat: 'facial',
+          badge: 'Mais Pedido',
+          catLabel: 'Pele & Glow',
+          name: 'Limpeza Hydra Glow & LED',
+          price: 260,
+          duration: 60,
+          desc: 'Hidrodermoabrasão suave sem vermelhidão, infusão de antioxidantes e fototerapia iluminadora.',
+          img: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=720&q=85'
+        },
+        {
+          id: 'lavieen',
+          cat: 'laser',
+          badge: 'Efeito BB Glow',
+          catLabel: 'Laser & Lifting',
+          name: 'Laser Lavieen',
+          price: 690,
+          duration: 45,
+          desc: 'Laser de Thulium que suaviza melasma, manchas solares e poros dilatados com recuperação rápida.',
+          img: 'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=720&q=85'
+        },
+        {
+          id: 'ultraformer',
+          cat: 'laser',
+          badge: 'Sem Corte',
+          catLabel: 'Laser & Lifting',
+          name: 'Ultraformer MPT Lifting',
+          price: 1290,
+          duration: 60,
+          desc: 'Ultrassom microfocado de última geração para definição de mandíbula, papada e estímulo de colágeno.',
+          img: 'https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=720&q=85'
+        },
+        {
+          id: 'hidragloss-labios',
+          cat: 'labios',
+          badge: 'Naturalidade',
+          catLabel: 'Lábios & Toxina',
+          name: 'Hidragloss & Contorno Labial',
+          price: 240,
+          duration: 40,
+          desc: 'Hidratação profunda com ácido hialurônico para lábios macios, corados e sem excesso de volume.',
+          img: 'https://images.unsplash.com/photo-1519415510236-718bdfcd89c8?auto=format&fit=crop&w=720&q=85'
+        },
+        {
+          id: 'brow-lamination',
+          cat: 'olhar',
+          badge: 'Dura 6 Semanas',
+          catLabel: 'Olhar & Fios',
+          name: 'Brow Lamination & Visagismo',
+          price: 190,
+          duration: 50,
+          desc: 'Alinhamento leve dos fios naturais com reconstrução nutritiva e design sob medida.',
+          img: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=720&q=85'
+        },
+        {
+          id: 'avaliacao-3d',
+          cat: 'facial',
+          badge: 'Abatido no Plano',
+          catLabel: 'Planejamento Facial',
+          name: 'Consulta & Mapeamento 3D',
+          price: 180,
+          duration: 45,
+          desc: 'Avaliação completa com a Dra. Renata Véra para montar seu protocolo personalizado (valor 100% abatido).',
+          img: 'https://images.unsplash.com/photo-1552693673-1bf958298935?auto=format&fit=crop&w=720&q=85'
+        }
+      ];
+
+      const SPECIALISTS = [
+        {
+          id: 'renata',
+          name: 'Dra. Renata Véra',
+          role: 'Biomédica Esteta · CRBM 38.410',
+          img: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=180&q=80'
+        },
+        {
+          id: 'camila',
+          name: 'Dra. Camila Duarte',
+          role: 'Dermatofuncional · Laser & Pele',
+          img: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=180&q=80'
+        },
+        {
+          id: 'laura',
+          name: 'Laura Salles',
+          role: 'Brow & Lash Specialist',
+          img: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=180&q=80'
+        }
+      ];
+
+      const SLOTS = ['09:00', '10:30', '12:00', '14:00', '15:30', '17:00', '18:30'];
+
+      const SCHEDULE = [
+        { day: 1, label: 'Segunda-feira', open: 8.5, close: 19.5, text: '08h30 – 19h30' },
+        { day: 2, label: 'Terça-feira',   open: 8.5, close: 19.5, text: '08h30 – 19h30' },
+        { day: 3, label: 'Quarta-feira',  open: 8.5, close: 19.5, text: '08h30 – 19h30' },
+        { day: 4, label: 'Quinta-feira',  open: 8.5, close: 19.5, text: '08h30 – 19h30' },
+        { day: 5, label: 'Sexta-feira',   open: 8.5, close: 19.5, text: '08h30 – 19h30' },
+        { day: 6, label: 'Sábado',        open: 8.5, close: 14,   text: '08h30 – 14h00' },
+        { day: 0, label: 'Domingo',       open: null, close: null, text: 'Fechado' }
+      ];
+
+      /* ========================================================================
+         2. UTILITÁRIOS (AMERICA/SAO_PAULO, DATAS & STORAGE)
+         ======================================================================== */
+      function formatBRL(v) {
+        return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+      }
+
+      function getSpNow() {
+        try {
+          const now = new Date();
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Sao_Paulo',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+          }).formatToParts(now);
+          const m = {};
+          parts.forEach(p => { m[p.type] = p.value; });
+          const dMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+          return {
+            year: parseInt(m.year, 10),
+            month: parseInt(m.month, 10) - 1,
+            day: parseInt(m.day, 10),
+            weekday: dMap[m.weekday] ?? now.getDay(),
+            hour: parseInt(m.hour, 10) || 0,
+            minute: parseInt(m.minute, 10) || 0
+          };
+        } catch (e) {
+          const now = new Date();
+          return { year: now.getFullYear(), month: now.getMonth(), day: now.getDate(), weekday: now.getDay(), hour: now.getHours(), minute: now.getMinutes() };
+        }
+      }
+
+      const spNow = getSpNow();
+
+      function buildUpcomingDays() {
+        const list = [];
+        const base = new Date(spNow.year, spNow.month, spNow.day);
+        const wds = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+        let i = 0;
+        while (list.length < 6 && i < 16) {
+          const d = new Date(base);
+          d.setDate(base.getDate() + i);
+          i++;
+          if (d.getDay() === 0) continue;
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          list.push({
+            key,
+            label: `${wds[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
+          });
+        }
+        return list;
+      }
+
+      const upcomingDays = buildUpcomingDays();
+      const firstKey = upcomingDays[0] ? upcomingDays[0].key : '2026-12-21';
+      const DEFAULT_LOCKS = [
+        `renata|${firstKey}|10:30`,
+        `renata|${firstKey}|15:30`,
+        `camila|${firstKey}|12:00`,
+        `laura|${firstKey}|14:00`
+      ];
+
+      function loadLocks() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (Array.isArray(raw)) return new Set(raw);
+        } catch (e) {}
+        return new Set(DEFAULT_LOCKS);
+      }
+
+      function saveLocks(set) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+      }
+
+      function copySafe(text, btn, label) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          btn.textContent = 'Copiado ✓';
+          setTimeout(() => { btn.textContent = label; }, 1800);
+        } catch (e) {
+          btn.textContent = 'Erro ao copiar';
+          setTimeout(() => { btn.textContent = label; }, 1800);
+        }
+      }
+
+      /* ========================================================================
+         3. ESTADO
+         ======================================================================== */
+      const state = {
+        activeCat: 'todos',
+        selectedIds: new Set(['hydra-glow']),
+        specialistId: 'renata',
+        dateKey: firstKey,
+        slot: '14:00',
+        locks: loadLocks()
+      };
+
+      /* ========================================================================
+         4. RENDERIZAÇÃO
+         ======================================================================== */
+      function renderLiveAndHours() {
+        const today = SCHEDULE.find(s => s.day === spNow.weekday);
+        const dec = spNow.hour + spNow.minute / 60;
+        const isOpen = today && today.open !== null && dec >= today.open && dec < today.close;
+
+        document.getElementById('live-dot').classList.toggle('is-open', Boolean(isOpen));
+        document.getElementById('live-text').textContent = isOpen
+          ? 'Av. Nove de Julho, Jundiaí · Aberto agora'
+          : 'Av. Nove de Julho, Jundiaí · Agenda online 24h';
+
+        document.getElementById('hours-list').innerHTML = SCHEDULE.map(r => {
+          const isToday = r.day === spNow.weekday;
+          return `
+            <li class="hours-row ${isToday ? 'is-today' : ''}">
+              <span>${r.label}${isToday ? '<span class="today-tag">Hoje</span>' : ''}</span>
+              <span>${r.text}</span>
+            </li>
+          `;
+        }).join('');
+      }
+
+      function renderCatalog() {
+        const list = state.activeCat === 'todos'
+          ? PROTOCOLS
+          : PROTOCOLS.filter(p => p.cat === state.activeCat);
+
+        document.getElementById('catalog-grid').innerHTML = list.map(p => {
+          const picked = state.selectedIds.has(p.id);
+          return `
+            <article class="p-card ${picked ? 'is-picked' : ''}">
+              <div class="p-card__photo">
+                <img
+                  src="${p.img}"
+                  alt="${p.name} na Clínica Véra em Jundiaí"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/680x510/F6ECEA/9E525E?text=${encodeURIComponent(p.name)}';"
+                >
+                <span class="p-card__badge">${p.badge}</span>
+                <span class="p-card__dur">${p.duration} min</span>
+              </div>
+              <div class="p-card__body">
+                <div>
+                  <p class="p-card__cat">${p.catLabel}</p>
+                  <h3 class="p-card__name">${p.name}</h3>
+                  <p class="p-card__desc">${p.desc}</p>
+                </div>
+                <div class="p-card__foot">
+                  <span class="p-card__price">${formatBRL(p.price)}</span>
+                  <button type="button" class="pick-btn ${picked ? 'is-picked' : ''}" data-toggle-id="${p.id}">
+                    ${picked ? '✓ Selecionado' : '+ Adicionar'}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderSelectionSummary() {
+        const chosen = PROTOCOLS.filter(p => state.selectedIds.has(p.id));
+        const totalDur = chosen.reduce((s, p) => s + p.duration, 0);
+        const totalPrice = chosen.reduce((s, p) => s + p.price, 0);
+
+        document.getElementById('header-bag-count').textContent = String(chosen.length);
+
+        const bar = document.getElementById('floating-bar');
+        bar.classList.toggle('is-visible', chosen.length > 0);
+        document.getElementById('fb-count').textContent =
+          chosen.length === 1 ? '1 procedimento selecionado' : `${chosen.length} procedimentos selecionados`;
+        document.getElementById('fb-totals').textContent = `${totalDur} min · ${formatBRL(totalPrice)}`;
+      }
+
+      function renderDrawer() {
+        const chosen = PROTOCOLS.filter(p => state.selectedIds.has(p.id));
+        const totalDur = chosen.reduce((s, p) => s + p.duration, 0);
+        const totalPrice = chosen.reduce((s, p) => s + p.price, 0);
+
+        document.getElementById('picked-list').innerHTML = chosen.length === 0
+          ? `<p style="font-size: 0.84rem; color: var(--muted);">Nenhum procedimento selecionado. Adicione um protocolo no menu.</p>`
+          : chosen.map(p => `
+              <div class="picked-row">
+                <div>
+                  <strong style="display:block;font-size:0.84rem;">${p.name}</strong>
+                  <span style="font-size:0.74rem;color:var(--ink-soft);">${p.duration} min &middot; ${formatBRL(p.price)}</span>
+                </div>
+                <button type="button" class="picked-remove" data-remove-id="${p.id}" aria-label="Remover ${p.name}">&times;</button>
+              </div>
+            `).join('');
+
+        document.getElementById('d-specs').innerHTML = SPECIALISTS.map(sp => `
+          <button type="button" class="spec-chip ${sp.id === state.specialistId ? 'is-selected' : ''}" data-d-sp="${sp.id}">
+            <img src="${sp.img}" alt="${sp.name}" loading="lazy">
+            <div>
+              <strong>${sp.name}</strong>
+              <span>${sp.role}</span>
+            </div>
+          </button>
+        `).join('');
+
+        document.getElementById('d-dates').innerHTML = upcomingDays.map(d => `
+          <button type="button" class="d-chip ${d.key === state.dateKey ? 'is-selected' : ''}" data-d-date="${d.key}">
+            ${d.label}
+          </button>
+        `).join('');
+
+        if (state.slot && state.locks.has(`${state.specialistId}|${state.dateKey}|${state.slot}`)) {
+          state.slot = null;
+        }
+
+        document.getElementById('d-slots').innerHTML = SLOTS.map(s => {
+          const locked = state.locks.has(`${state.specialistId}|${state.dateKey}|${s}`);
+          const active = state.slot === s && !locked;
+          return `
+            <button type="button" class="d-chip ${active ? 'is-selected' : ''}" data-d-slot="${s}" ${locked ? 'disabled' : ''}>
+              ${locked ? 'Ocupado' : s}
+            </button>
+          `;
+        }).join('');
+
+        document.getElementById('d-dur').textContent = `Duração total: ${totalDur} min`;
+        document.getElementById('d-price').textContent = formatBRL(totalPrice);
+      }
+
+      /* ========================================================================
+         5. GAVETA & EVENTOS
+         ======================================================================== */
+      const drawer = document.getElementById('booking-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      const formView = document.getElementById('drawer-form-view');
+      const confView = document.getElementById('drawer-conf-view');
+      const footView = document.getElementById('drawer-foot');
+
+      function openDrawer() {
+        formView.style.display = 'flex';
+        footView.style.display = 'block';
+        confView.style.display = 'none';
+        document.getElementById('d-err').textContent = '';
+        renderDrawer();
+        drawer.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+      }
+
+      function initEvents() {
+        // Mobile Drawer
+        const mobDrawer = document.getElementById('mob-drawer');
+        document.getElementById('mob-open').addEventListener('click', () => {
+          mobDrawer.classList.add('is-open');
+          mobDrawer.setAttribute('aria-hidden', 'false');
+        });
+        document.getElementById('mob-close').addEventListener('click', () => {
+          mobDrawer.classList.remove('is-open');
+          mobDrawer.setAttribute('aria-hidden', 'true');
+        });
+        document.querySelectorAll('[data-mob-link]').forEach(el => {
+          el.addEventListener('click', () => {
+            mobDrawer.classList.remove('is-open');
+            mobDrawer.setAttribute('aria-hidden', 'true');
+          });
+        });
+
+        // Stories de categoria
+        document.getElementById('stories-bar').addEventListener('click', e => {
+          const btn = e.target.closest('[data-cat]');
+          if (!btn) return;
+          state.activeCat = btn.dataset.cat;
+          document.querySelectorAll('#stories-bar [data-cat]').forEach(b => b.classList.toggle('is-active', b === btn));
+          renderCatalog();
+        });
+
+        // Selecionar / Remover protocolo nos cards
+        document.getElementById('catalog-grid').addEventListener('click', e => {
+          const btn = e.target.closest('[data-toggle-id]');
+          if (!btn) return;
+          const id = btn.dataset.toggleId;
+          if (state.selectedIds.has(id)) state.selectedIds.delete(id);
+          else state.selectedIds.add(id);
+          renderCatalog();
+          renderSelectionSummary();
+        });
+
+        // Botões de agendamento rápido no Bento
+        document.addEventListener('click', e => {
+          const quick = e.target.closest('[data-quick-book]');
+          if (!quick) return;
+          state.selectedIds.add(quick.dataset.quickBook);
+          renderCatalog();
+          renderSelectionSummary();
+          openDrawer();
+        });
+
+        // Abrir / Fechar Gaveta
+        ['header-bag-btn', 'hero-book-btn', 'mob-book-btn', 'fb-open-btn'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('click', openDrawer);
+        });
+        document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+        backdrop.addEventListener('click', closeDrawer);
+
+        // Remover item dentro da gaveta
+        document.getElementById('picked-list').addEventListener('click', e => {
+          const btn = e.target.closest('[data-remove-id]');
+          if (!btn) return;
+          state.selectedIds.delete(btn.dataset.removeId);
+          renderCatalog();
+          renderSelectionSummary();
+          renderDrawer();
+        });
+
+        // Especialista, Data, Horário
+        document.getElementById('d-specs').addEventListener('click', e => {
+          const btn = e.target.closest('[data-d-sp]');
+          if (!btn) return;
+          state.specialistId = btn.dataset.dSp;
+          renderDrawer();
+        });
+
+        document.getElementById('d-dates').addEventListener('click', e => {
+          const btn = e.target.closest('[data-d-date]');
+          if (!btn) return;
+          state.dateKey = btn.dataset.dDate;
+          renderDrawer();
+        });
+
+        document.getElementById('d-slots').addEventListener('click', e => {
+          const btn = e.target.closest('[data-d-slot]');
+          if (!btn || btn.disabled) return;
+          state.slot = btn.dataset.dSlot;
+          document.getElementById('d-err').textContent = '';
+          renderDrawer();
+        });
+
+        document.getElementById('reset-locks-btn').addEventListener('click', () => {
+          state.locks = new Set(DEFAULT_LOCKS);
+          saveLocks(state.locks);
+          state.slot = '14:00';
+          renderDrawer();
+        });
+
+        // Confirmar -> trava horário e gera WhatsApp
+        document.getElementById('d-confirm-btn').addEventListener('click', () => {
+          const err = document.getElementById('d-err');
+          const name = document.getElementById('d-name').value.trim();
+          const chosen = PROTOCOLS.filter(p => state.selectedIds.has(p.id));
+
+          if (chosen.length === 0) {
+            err.textContent = 'Selecione pelo menos um procedimento antes de confirmar.';
+            return;
+          }
+          if (!state.slot) {
+            err.textContent = 'Escolha um horário livre acima.';
+            return;
+          }
+          if (!name) {
+            err.textContent = 'Informe seu nome para reservar o horário.';
+            document.getElementById('d-name').focus();
+            return;
+          }
+          err.textContent = '';
+
+          const sp = SPECIALISTS.find(x => x.id === state.specialistId) || SPECIALISTS[0];
+          const dayObj = upcomingDays.find(d => d.key === state.dateKey);
+          const totalDur = chosen.reduce((s, p) => s + p.duration, 0);
+          const totalPrice = chosen.reduce((s, p) => s + p.price, 0);
+
+          state.locks.add(`${state.specialistId}|${state.dateKey}|${state.slot}`);
+          saveLocks(state.locks);
+
+          const msg = [
+            `*RESERVA DE HORÁRIO — CLÍNICA VÉRA (JUNDIAÍ)*`,
+            `Paciente: ${name}`,
+            `------------------------------`,
+            ...chosen.map(p => `• ${p.name} (${p.duration} min) — ${formatBRL(p.price)}`),
+            `------------------------------`,
+            `Especialista: ${sp.name}`,
+            `Data e horário: ${dayObj ? dayObj.label : state.dateKey} às ${state.slot}`,
+            `Duração total: ${totalDur} min`,
+            `*ESTIMATIVA: ${formatBRL(totalPrice)}*`
+          ].join('\n');
+
+          document.getElementById('wa-box').textContent = msg;
+          document.getElementById('send-wa-link').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+
+          formView.style.display = 'none';
+          footView.style.display = 'none';
+          confView.style.display = 'flex';
+        });
+
+        document.getElementById('back-form-btn').addEventListener('click', () => {
+          confView.style.display = 'none';
+          formView.style.display = 'flex';
+          footView.style.display = 'block';
+          renderDrawer();
+        });
+
+        document.getElementById('copy-wa-btn').addEventListener('click', function () {
+          copySafe(document.getElementById('wa-box').textContent, this, 'Copiar Mensagem');
+        });
+
+        document.getElementById('copy-addr-btn').addEventListener('click', function () {
+          copySafe('Av. Nove de Julho, 2410, Sala 804 - Jardim Ana Maria, Jundiaí - SP, 13208-056', this, 'Copiar Endereço');
+        });
+      }
+
+      // Inicialização
+      renderLiveAndHours();
+      renderCatalog();
+      renderSelectionSummary();
+      initEvents();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-art-direction="milano-trattoria" data-food-v2="true">
+<head>
+  <meta name="sd-template" content="food-f5" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Forneria Paulistana · Jardim Cidade Jardim · Indaiatuba</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Forneria Paulistana","telephone":"+551933941210","priceRange":"$$","address":{"@type":"PostalAddress","streetAddress":"Av. João Ambiel, 1400 - Jardim Cidade Jardim, Indaiatuba - SP, 13331-351","addressLocality":"Indaiatuba","addressRegion":"SP","addressCountry":"BR"}}</script>
+  <style>
+    :root { --bg:#F8F1E5; --bg-2:#EFE6D6; --card:#FFFDF8; --ink:#1E241F; --muted:#575E58; --accent:#8E2920; --accent-ink:#FFFDF8; --line:rgba(35,74,54,0.16); --line-accent:rgba(142,41,32,0.34); --hdr-bg:rgba(248,241,229,0.95); --hero-ink:#FFFDF8; --hero-muted:#EDE6D8; --kicker-bg:rgba(35,74,54,0.88); --ghost-bg:rgba(29,22,19,0.42); --ghost-border:rgba(255,253,248,0.42); --stat-line:rgba(255,253,248,0.28); --hero-scrim:linear-gradient(90deg,rgba(25,20,17,0.90) 0%,rgba(25,20,17,0.62) 48%,rgba(25,20,17,0.18) 86%),linear-gradient(180deg,rgba(25,20,17,0.45) 0%,rgba(25,20,17,0.1) 34%,rgba(25,20,17,0.82) 92%); --card-radius:10px; --btn-radius:6px; --font-display:'Cormorant Garamond',Georgia,serif; --font-serif:'Cormorant Garamond',Georgia,serif; --font-body:'Plus Jakarta Sans',sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+    body { background: var(--bg); color: var(--ink); overflow-x: hidden; padding-bottom: 86px; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    img { display: block; max-width: 100%; }
+    .container { width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 22px; position: relative; z-index: 2; }
+
+    .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 60; height: 70px; background: var(--hdr-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+    .hdr-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand img { width: 38px; height: 38px; border-radius: 999px; object-fit: cover; border: 1.5px solid var(--accent); flex-shrink: 0; }
+    .seal-mark { width: 34px; height: 34px; border-radius: 4px; background: var(--accent); color: var(--accent-ink); font-family: var(--font-serif); font-size: 18px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand-name { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: 0.03em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+    .nav { display: none; gap: 28px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .nav a:hover { color: var(--accent); }
+    .cart-btn { height: 40px; padding: 0 15px; border-radius: 999px; background: var(--card); border: 1px solid var(--line-accent); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .cart-btn b { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 11px; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+
+    .hero { position: relative; min-height: 92svh; max-height: 880px; display: flex; align-items: flex-end; overflow: hidden; padding: 110px 0 92px; }
+    .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; animation: hZoom 14s ease-out forwards; }
+    @keyframes hZoom { from { transform: scale(1.06); } to { transform: scale(1.0); } }
+    .hero-scrim { position: absolute; inset: 0; z-index: 1; background: var(--hero-scrim); }
+    .hero-inner { position: relative; z-index: 2; max-width: 660px; }
+    .hero-kicker { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px; background: var(--kicker-bg); border: 1px solid var(--line-accent); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+    .hero h1 { font-family: var(--font-display); font-size: clamp(46px, 9.5vw, 92px); line-height: 0.94; letter-spacing: -0.015em; color: var(--hero-ink); margin-bottom: 14px; }
+    .hero h1 em { display: block; font-family: var(--font-serif); font-style: italic; font-weight: 500; font-size: clamp(32px, 6vw, 56px); color: var(--accent); margin-top: 6px; letter-spacing: -0.01em; }
+    .hero-lead { font-size: 15.5px; line-height: 1.55; color: var(--hero-muted); max-width: 46ch; margin-bottom: 24px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .btn-primary { height: 50px; padding: 0 28px; border-radius: var(--btn-radius); border: none; background: var(--accent); color: var(--accent-ink); font-size: 13.5px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; display: inline-flex; align-items: center; }
+    .btn-ghost { height: 50px; padding: 0 22px; border-radius: var(--btn-radius); border: 1px solid var(--ghost-border); background: var(--ghost-bg); color: var(--hero-ink); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; }
+    .hero-stats { display: flex; flex-wrap: wrap; gap: 18px 32px; padding-top: 16px; border-top: 1px solid var(--stat-line); font-size: 12px; color: var(--hero-muted); }
+    .hero-stats strong { display: block; color: var(--hero-ink); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+
+    .spotlight { padding: 64px 0 54px; }
+    .eyebrow-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+    .eyebrow-row::before { content: ""; width: 24px; height: 1.5px; background: var(--accent); }
+    .sec-title { font-family: var(--font-display); font-size: clamp(32px, 5vw, 48px); line-height: 1.0; margin-bottom: 26px; }
+    .sec-title em { font-family: var(--font-serif); font-style: italic; font-weight: 500; color: var(--accent); }
+    .spot-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .spot-card { position: relative; border-radius: var(--card-radius); overflow: hidden; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: flex-end; min-height: 360px; }
+    .spot-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .spot-card:hover img { transform: scale(1.04); }
+    .spot-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.06) 28%, rgba(0,0,0,0.88) 96%); }
+    .spot-badge { position: absolute; top: 14px; left: 14px; z-index: 2; padding: 5px 11px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+    .spot-body { position: relative; z-index: 2; padding: 20px; color: #F7F3EC; }
+    .spot-body h3 { font-family: var(--font-display); font-size: 26px; line-height: 1.05; margin-bottom: 6px; }
+    .spot-body p { font-size: 12.8px; line-height: 1.42; color: #DDD6CB; margin-bottom: 14px; }
+    .spot-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .spot-price { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .spot-add { height: 42px; padding: 0 18px; border-radius: var(--btn-radius); border: none; background: #F7F3EC; color: #12100E; font-size: 12px; font-weight: 800; text-transform: uppercase; }
+
+    .pillars { padding: 48px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg-2); }
+    .pillars-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    .pillar-num { font-family: var(--font-serif); font-style: italic; font-size: 34px; color: var(--accent); line-height: 1; margin-bottom: 6px; }
+    .pillar h4 { font-family: var(--font-display); font-size: 20px; margin-bottom: 5px; }
+    .pillar p { font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 34ch; }
+
+    .menu-wrap { padding: 56px 0 32px; }
+    .controls { position: sticky; top: 70px; z-index: 40; background: var(--bg); padding: 14px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 10px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .pill-tab { flex: 0 0 auto; height: 36px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .pill-tab.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .search { width: 100%; height: 46px; padding: 0 16px; border-radius: var(--btn-radius); border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 16px; }
+    .menu-sec { margin-bottom: 30px; }
+    .menu-sec-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 14px; }
+    .menu-sec-head h3 { font-family: var(--font-display); font-size: 26px; }
+    .menu-sec-head span { font-size: 11.5px; font-weight: 700; color: var(--accent); }
+    .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .m-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px; border-radius: var(--card-radius); background: var(--card); border: 1px solid var(--line); }
+    .m-info { flex: 1; min-width: 0; }
+    .m-info h4 { font-size: 14.8px; font-weight: 800; line-height: 1.25; margin-bottom: 4px; }
+    .m-info p { font-size: 12.2px; color: var(--muted); line-height: 1.4; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .m-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .m-price { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .m-add { width: 40px; height: 40px; border-radius: var(--btn-radius); border: 1px solid var(--line-accent); background: transparent; color: var(--accent); font-size: 20px; font-weight: 700; }
+    .m-add:hover { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .m-photo { width: 92px; height: 92px; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+    .m-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+    .ftr { margin-top: 44px; padding: 42px 0 36px; border-top: 1px solid var(--line-accent); background: var(--bg-2); }
+    .ftr-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .ftr-big { font-family: var(--font-display); font-size: clamp(30px, 5vw, 48px); line-height: 1.02; }
+    .ftr-meta { font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+    .ftr-meta strong { color: var(--ink); }
+
+    .dock { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 70; height: 58px; padding: 0 10px 0 18px; border-radius: 15px; background: var(--card); border: 1px solid var(--line-accent); display: flex; align-items: center; justify-content: space-between; box-shadow: 0 14px 32px rgba(0,0,0,0.45); }
+    .dock strong { display: block; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+    .dock span { font-size: 11px; color: var(--muted); }
+    .dock button { height: 40px; padding: 0 16px; border-radius: var(--btn-radius); border: none; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 800; }
+
+    .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90; display: none; justify-content: flex-end; }
+    .drawer-bg.open { display: flex; }
+    .drawer { width: 100%; max-width: 420px; height: 100%; background: var(--card); border-left: 1px solid var(--line-accent); padding: 22px; display: flex; flex-direction: column; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+    .drawer-head h3 { font-family: var(--font-display); font-size: 24px; }
+    .drawer-close { width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font-size: 20px; }
+    .drawer-items { flex: 1; overflow-y: auto; padding: 14px 0; display: flex; flex-direction: column; gap: 10px; }
+    .btn-app { height: 50px; border-radius: var(--btn-radius); border: none; background: var(--accent); color: var(--accent-ink); font-size: 13.5px; font-weight: 800; }
+
+    @media (min-width: 900px) {
+      .container { padding: 0 56px; }
+      .nav { display: flex; }
+      .hero { padding: 120px 0 64px; }
+      .spot-grid { grid-template-columns: 1.3fr 1fr 1fr; min-height: 430px; }
+      .pillars-grid { grid-template-columns: repeat(3, 1fr); gap: 38px; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .ftr-grid { grid-template-columns: 1.25fr 1fr; align-items: end; }
+      .dock { display: none; }
+      body { padding-bottom: 0; }
+    }
+    @media (min-width: 1220px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
+    .hero-kicker { color:#F8F1E5 !important; border-color:rgba(184,147,82,0.65) !important; } .hero h1 em { color:#E8C483 !important; } .brand-sub { color:#234A36 !important; font-weight:700 !important; }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div class="container hdr-inner">
+      <a class="brand" href="#topo">
+        <img src="./assets/menu/0fb361933af4.png" alt="Forneria Paulistana" />
+        <div>
+          <div class="brand-name">Forneria Paulistana</div>
+          <div class="brand-sub">Jardim Cidade Jardim · Indaiatuba</div>
+        </div>
+      </a>
+      <nav class="nav">
+        <a href="#destaques">Destaques</a>
+        <a href="#informacoes">Informações</a>
+        <a href="#cardapio">Cardápio</a>
+        <a href="#local">Endereço</a>
+      </nav>
+      <button type="button" class="cart-btn" id="open-cart">Comanda <b id="cart-count">0</b></button>
+    </div>
+  </header>
+
+  <section class="hero" id="topo">
+    <img class="hero-bg" src="./assets/hero-hd.jpg" alt="Forneria Paulistana" />
+    <div class="hero-scrim"></div>
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-kicker">4.7★ no Google · 363 avaliações</div>
+        <h1>Forneria<em>Paulistana</em></h1>
+        <p class="hero-lead">Pizzas grandes e médias de 1 ou 2 sabores, além de bebidas geladas na Av. João Ambiel, 1400. Consulte as opções e finalize no InstaDelivery.</p>
+        <div class="hero-ctas">
+          <a class="btn-primary" href="#cardapio">Ver cardápio →</a>
+          <a class="btn-ghost" href="https://instadelivery.com.br/forneriapaulistana" target="_blank" rel="noopener noreferrer">InstaDelivery ↗</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>4.7★ (363)</strong>Google Maps</div>
+          <div><strong>11 itens</strong>Cardápio oficial</div>
+          <div><strong>(19) 3394-1210</strong>Telefone / Pedido</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spotlight" id="destaques">
+    <div class="container">
+      <div class="eyebrow-row">Principais opções</div>
+      <h2 class="sec-title">Destaques do <em>cardápio</em></h2>
+      <div class="spot-grid">
+    <article class="spot-card">
+      <span class="spot-badge">Tamanho grande</span>
+      <img src="./assets/card-1-hd.jpg" alt="Pizza Grande · 1 Sabor" />
+      <div class="spot-body">
+        <h3>Pizza Grande · 1 Sabor</h3>
+        <p>Escolha o sabor inteiro no cardápio oficial InstaDelivery.</p>
+        <div class="spot-foot">
+          <strong class="spot-price">Ver sabores</strong>
+          <button type="button" class="spot-add" data-add="Pizza Grande - 1 Sabor">+ Comanda</button>
+        </div>
+      </div>
+    </article>
+    <article class="spot-card">
+      <span class="spot-badge">Meio a meio</span>
+      <img src="./assets/card-2-hd.jpg" alt="Pizza Grande · 2 Sabores" />
+      <div class="spot-body">
+        <h3>Pizza Grande · 2 Sabores</h3>
+        <p>Combine dois sabores na mesma pizza grande.</p>
+        <div class="spot-foot">
+          <strong class="spot-price">Ver sabores</strong>
+          <button type="button" class="spot-add" data-add="Pizza Grande - 2 Sabores">+ Comanda</button>
+        </div>
+      </div>
+    </article>
+    <article class="spot-card">
+      <span class="spot-badge">Tamanho médio</span>
+      <img src="./assets/card-3-hd.jpg" alt="Pizza Média · 1 Sabor" />
+      <div class="spot-body">
+        <h3>Pizza Média · 1 Sabor</h3>
+        <p>Opção prática para 2 pessoas com sabores tradicionais e especiais.</p>
+        <div class="spot-foot">
+          <strong class="spot-price">Ver sabores</strong>
+          <button type="button" class="spot-add" data-add="Pizza Média - 1 Sabor">+ Comanda</button>
+        </div>
+      </div>
+    </article></div>
+    </div>
+  </section>
+
+  <section class="pillars" id="informacoes">
+    <div class="container">
+      <div class="pillars-grid">
+    <div class="pillar">
+      <div class="pillar-num">01</div>
+      <h4>Grande e média · 1 ou 2 sabores</h4>
+      <p>Escolha o tamanho e monte meio a meio direto pelo cardápio oficial.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">02</div>
+      <h4>Jardim Cidade Jardim</h4>
+      <p>Atendimento na Av. João Ambiel, 1400, em Indaiatuba - SP.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">03</div>
+      <h4>4.7★ com 363 avaliações</h4>
+      <p>Uma das pizzarias mais bem avaliadas da região.</p>
+    </div></div>
+    </div>
+  </section>
+
+  <main class="menu-wrap container" id="cardapio">
+    <div class="eyebrow-row">Lista completa</div>
+    <h2 class="sec-title">Cardápio <em>Forneria Paulistana</em></h2>
+    <div class="controls">
+      <div class="tabs"><button type="button" class="pill-tab active" data-tab="all">Todos</button><button type="button" class="pill-tab" data-tab="pizza-grande">Pizza Grande</button><button type="button" class="pill-tab" data-tab="pizza-m-dia">Pizza Média</button><button type="button" class="pill-tab" data-tab="bebidas">Bebidas</button></div>
+      <input id="search" class="search" type="search" placeholder="Buscar no cardápio..." />
+    </div>
+    
+    <section class="menu-sec" data-cat-sec="pizza-grande">
+      <div class="menu-sec-head">
+        <h3>Pizza Grande</h3>
+        <span>2 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="pizza grande - 1 sabor utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor). pizza grande">
+            <div class="m-info">
+              <h4>Pizza Grande - 1 Sabor</h4>
+              <p>Utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor).</p>
+              <div class="m-foot">
+                <strong class="m-price">Ver no cardápio</strong>
+                <button type="button" class="m-add" data-add="menu-d993fdbf" aria-label="Adicionar Pizza Grande - 1 Sabor">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/card-1-hd.jpg" alt="Pizza Grande - 1 Sabor" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="pizza grande - 2 sabores utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor). pizza grande">
+            <div class="m-info">
+              <h4>Pizza Grande - 2 Sabores</h4>
+              <p>Utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor).</p>
+              <div class="m-foot">
+                <strong class="m-price">Ver no cardápio</strong>
+                <button type="button" class="m-add" data-add="menu-96565d85" aria-label="Adicionar Pizza Grande - 2 Sabores">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/card-2-hd.jpg" alt="Pizza Grande - 2 Sabores" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="pizza-m-dia">
+      <div class="menu-sec-head">
+        <h3>Pizza Média</h3>
+        <span>2 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="pizza média - 1 sabor utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor). pizza média">
+            <div class="m-info">
+              <h4>Pizza Média - 1 Sabor</h4>
+              <p>Utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor).</p>
+              <div class="m-foot">
+                <strong class="m-price">Ver no cardápio</strong>
+                <button type="button" class="m-add" data-add="menu-4918a271" aria-label="Adicionar Pizza Média - 1 Sabor">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/card-3-hd.jpg" alt="Pizza Média - 1 Sabor" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="pizza média - 2 sabores utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor). pizza média">
+            <div class="m-info">
+              <h4>Pizza Média - 2 Sabores</h4>
+              <p>Utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor).</p>
+              <div class="m-foot">
+                <strong class="m-price">Ver no cardápio</strong>
+                <button type="button" class="m-add" data-add="menu-3aa2c753" aria-label="Adicionar Pizza Média - 2 Sabores">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/2b6ee9993c03.jpg" alt="Pizza Média - 2 Sabores" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="bebidas">
+      <div class="menu-sec-head">
+        <h3>Bebidas</h3>
+        <span>7 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="refrigerante 2l clique e verifique as opções! bebidas">
+            <div class="m-info">
+              <h4>Refrigerante 2L</h4>
+              <p>Clique e Verifique as Opções!</p>
+              <div class="m-foot">
+                <strong class="m-price">Ver no cardápio</strong>
+                <button type="button" class="m-add" data-add="menu-1b83a47e" aria-label="Adicionar Refrigerante 2L">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/5851256bde15.jpg" alt="Refrigerante 2L" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="refrigerante lata 350ml clique e verifique as opções! bebidas">
+            <div class="m-info">
+              <h4>Refrigerante Lata 350mL</h4>
+              <p>Clique e Verifique as Opções!</p>
+              <div class="m-foot">
+                <strong class="m-price">Ver no cardápio</strong>
+                <button type="button" class="m-add" data-add="menu-96cef333" aria-label="Adicionar Refrigerante Lata 350mL">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/8172aae5c66b.jpg" alt="Refrigerante Lata 350mL" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="refrigerante 600ml clique e verifique as opções! bebidas">
+            <div class="m-info">
+              <h4>Refrigerante 600ml</h4>
+              <p>Clique e Verifique as Opções!</p>
+              <div class="m-foot">
+                <strong class="m-price">Ver no cardápio</strong>
+                <button type="button" class="m-add" data-add="menu-d300162f" aria-label="Adicionar Refrigerante 600ml">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/87c54488e954.jpg" alt="Refrigerante 600ml" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="cerveja lata 350ml clique e verifique as opções! bebidas">
+            <div class="m-info">
+              <h4>Cerveja Lata 350mL</h4>
+              <p>Clique e Verifique as Opções!</p>
+              <div class="m-foot">
+                <strong class="m-price">Ver no cardápio</strong>
+                <button type="button" class="m-add" data-add="menu-c85d4c30" aria-label="Adicionar Cerveja Lata 350mL">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/13d838fbfce7.jpg" alt="Cerveja Lata 350mL" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="cerveja heineken long neck 330ml long neck 330ml bebidas">
+            <div class="m-info">
+              <h4>Cerveja Heineken Long Neck 330mL</h4>
+              <p>Long Neck 330ml</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 15,00</strong>
+                <button type="button" class="m-add" data-add="menu-9147ffac" aria-label="Adicionar Cerveja Heineken Long Neck 330mL">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/bb7bb8b8d272.jpg" alt="Cerveja Heineken Long Neck 330mL" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="cervejas artesanais &quot;explore nossa seleção premium de cervejas artesanais, perfeitas para os amantes da boa cerveja e da experiência única.&quot; bebidas">
+            <div class="m-info">
+              <h4>Cervejas Artesanais</h4>
+              <p>&quot;Explore nossa seleção premium de cervejas artesanais, perfeitas para os amantes da boa cerveja e da experiência única.&quot;</p>
+              <div class="m-foot">
+                <strong class="m-price">Ver no cardápio</strong>
+                <button type="button" class="m-add" data-add="menu-db898a4f" aria-label="Adicionar Cervejas Artesanais">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/88b3d6fdc31a.jpg" alt="Cervejas Artesanais" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="suco del vale 1l  bebidas">
+            <div class="m-info">
+              <h4>Suco Del Vale 1L</h4>
+              
+              <div class="m-foot">
+                <strong class="m-price">R$ 15,00</strong>
+                <button type="button" class="m-add" data-add="menu-8886849b" aria-label="Adicionar Suco Del Vale 1L">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/d52b636d35d3.jpg" alt="Suco Del Vale 1L" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ftr" id="local">
+    <div class="container">
+      <div class="ftr-grid">
+        <div class="ftr-big">Forneria Paulistana · Indaiatuba</div>
+        <div class="ftr-meta">
+          <div><strong>Endereço:</strong> Av. João Ambiel, 1400 - Jardim Cidade Jardim, Indaiatuba - SP, 13331-351</div>
+          <div><strong>Telefone:</strong> (19) 3394-1210</div>
+          <div><strong>Pedidos:</strong> InstaDelivery</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="dock">
+    <div><strong id="dock-total">0 itens · R$ 0,00</strong><span>Finalize em InstaDelivery</span></div>
+    <button type="button" id="dock-open">Ver comanda</button>
+  </div>
+
+  <div class="drawer-bg" id="drawer-bg">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h3>Sua comanda</h3>
+        <button type="button" class="drawer-close" id="close-cart">×</button>
+      </div>
+      <div class="drawer-items" id="cart-items"></div>
+      <div style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;"><span>Total</span><span id="cart-total">R$ 0,00</span></div>
+        <div id="copy-toast" style="font-size:12px;text-align:center;min-height:16px;"></div>
+        <button type="button" class="btn-app" id="send-app">Copiar comanda e abrir cardápio oficial →</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="lead-data" type="application/json">{"id":"forneria-paulistana","templateId":"food-f1","niche":"food","categoria":"comida","subcategoria":"pizzaria","nome":"Forneria Paulistana","bairro":"Jardim Cidade Jardim","cidade":"Indaiatuba","estado":"SP","endereco":"Av. João Ambiel, 1400 - Jardim Cidade Jardim, Indaiatuba - SP, 13331-351","whatsapp":"01933941210","whatsappDigits":"551933941210","instagram":"","logoUrl":"./assets/menu/0fb361933af4.png","orderUrl":"https://instadelivery.com.br/forneriapaulistana","heroImageUrl":"./assets/hero-hd.jpg","subTheme":"","identity":{"brandName":"","slogan":"","heroTitle":"","heroSubtitle":"","heroObjectPosition":"center","primaryCtaText":"","secondaryCtaText":""},"appearance":{"artDirection":"","brandAccent":"","paletteMode":""},"inlineEdits":{},"inlineStyles":{},"timezone":"America/Sao_Paulo","hours":null,"hoursSummary":"Ter–Dom: 18:00 às 22:45","categories":["Pizza Grande","Pizza Média","Bebidas"],"services":[{"id":"menu-d993fdbf","name":"Pizza Grande - 1 Sabor","description":"Utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor).","category":"pizza-grande","categoryLabel":"Pizza Grande","price":0,"priceText":"","duration":0,"imageUrl":"./assets/card-1-hd.jpg","bookingUrl":"","featured":true,"hidden":false,"order":0,"source":"instadelivery","confirmed":true},{"id":"menu-96565d85","name":"Pizza Grande - 2 Sabores","description":"Utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor).","category":"pizza-grande","categoryLabel":"Pizza Grande","price":0,"priceText":"","duration":0,"imageUrl":"./assets/card-2-hd.jpg","bookingUrl":"","featured":true,"hidden":false,"order":1,"source":"instadelivery","confirmed":true},{"id":"menu-4918a271","name":"Pizza Média - 1 Sabor","description":"Utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor).","category":"pizza-media","categoryLabel":"Pizza Média","price":0,"priceText":"","duration":0,"imageUrl":"./assets/card-3-hd.jpg","bookingUrl":"","featured":true,"hidden":false,"order":2,"source":"instadelivery","confirmed":true},{"id":"menu-3aa2c753","name":"Pizza Média - 2 Sabores","description":"Utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor).","category":"pizza-media","categoryLabel":"Pizza Média","price":0,"priceText":"","duration":0,"imageUrl":"./assets/menu/2b6ee9993c03.jpg","bookingUrl":"","featured":true,"hidden":false,"order":3,"source":"instadelivery","confirmed":true},{"id":"menu-1b83a47e","name":"Refrigerante 2L","description":"Clique e Verifique as Opções!","category":"bebidas","categoryLabel":"Bebidas","price":0,"priceText":"","duration":0,"imageUrl":"./assets/menu/5851256bde15.jpg","bookingUrl":"","featured":true,"hidden":false,"order":4,"source":"instadelivery","confirmed":true},{"id":"menu-96cef333","name":"Refrigerante Lata 350mL","description":"Clique e Verifique as Opções!","category":"bebidas","categoryLabel":"Bebidas","price":0,"priceText":"","duration":0,"imageUrl":"./assets/menu/8172aae5c66b.jpg","bookingUrl":"","featured":true,"hidden":false,"order":5,"source":"instadelivery","confirmed":true},{"id":"menu-d300162f","name":"Refrigerante 600ml","description":"Clique e Verifique as Opções!","category":"bebidas","categoryLabel":"Bebidas","price":0,"priceText":"","duration":0,"imageUrl":"./assets/menu/87c54488e954.jpg","bookingUrl":"","featured":false,"hidden":false,"order":6,"source":"instadelivery","confirmed":true},{"id":"menu-c85d4c30","name":"Cerveja Lata 350mL","description":"Clique e Verifique as Opções!","category":"bebidas","categoryLabel":"Bebidas","price":0,"priceText":"","duration":0,"imageUrl":"./assets/menu/13d838fbfce7.jpg","bookingUrl":"","featured":false,"hidden":false,"order":7,"source":"instadelivery","confirmed":true},{"id":"menu-9147ffac","name":"Cerveja Heineken Long Neck 330mL","description":"Long Neck 330ml","category":"bebidas","categoryLabel":"Bebidas","price":15,"priceText":"R$ 15,00","duration":0,"imageUrl":"./assets/menu/bb7bb8b8d272.jpg","bookingUrl":"","featured":false,"hidden":false,"order":8,"source":"instadelivery","confirmed":true},{"id":"menu-db898a4f","name":"Cervejas Artesanais","description":"\"Explore nossa seleção premium de cervejas artesanais, perfeitas para os amantes da boa cerveja e da experiência única.\"","category":"bebidas","categoryLabel":"Bebidas","price":0,"priceText":"","duration":0,"imageUrl":"./assets/menu/88b3d6fdc31a.jpg","bookingUrl":"","featured":false,"hidden":false,"order":9,"source":"instadelivery","confirmed":true},{"id":"menu-8886849b","name":"Suco Del Vale 1L","description":"","category":"bebidas","categoryLabel":"Bebidas","price":15,"priceText":"R$ 15,00","duration":0,"imageUrl":"./assets/menu/d52b636d35d3.jpg","bookingUrl":"","featured":false,"hidden":false,"order":10,"source":"instadelivery","confirmed":true}],"booking":{"appbarberUrl":"","whatsappText":"","ctaLabel":""},"delivery":{"fee":"","eta":""},"couponCode":"","vehicleSizes":[],"specialists":[],"slug":"demo-forneria-paulistana","art_direction":""}</script>
+  <script>
+    (function(){
+      const ITEMS = [{"id":"menu-d993fdbf","name":"Pizza Grande - 1 Sabor","price":0,"desc":"Utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor).","img":"./assets/card-1-hd.jpg"},{"id":"menu-96565d85","name":"Pizza Grande - 2 Sabores","price":0,"desc":"Utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor).","img":"./assets/card-2-hd.jpg"},{"id":"menu-4918a271","name":"Pizza Média - 1 Sabor","price":0,"desc":"Utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor).","img":"./assets/card-3-hd.jpg"},{"id":"menu-3aa2c753","name":"Pizza Média - 2 Sabores","price":0,"desc":"Utilize as obs para especificar se o adicional é na pizza inteira ou só na metade da pizza (em qual sabor).","img":"./assets/menu/2b6ee9993c03.jpg"},{"id":"menu-1b83a47e","name":"Refrigerante 2L","price":0,"desc":"Clique e Verifique as Opções!","img":"./assets/menu/5851256bde15.jpg"},{"id":"menu-96cef333","name":"Refrigerante Lata 350mL","price":0,"desc":"Clique e Verifique as Opções!","img":"./assets/menu/8172aae5c66b.jpg"},{"id":"menu-d300162f","name":"Refrigerante 600ml","price":0,"desc":"Clique e Verifique as Opções!","img":"./assets/menu/87c54488e954.jpg"},{"id":"menu-c85d4c30","name":"Cerveja Lata 350mL","price":0,"desc":"Clique e Verifique as Opções!","img":"./assets/menu/13d838fbfce7.jpg"},{"id":"menu-9147ffac","name":"Cerveja Heineken Long Neck 330mL","price":15,"desc":"Long Neck 330ml","img":"./assets/menu/bb7bb8b8d272.jpg"},{"id":"menu-db898a4f","name":"Cervejas Artesanais","price":0,"desc":"\"Explore nossa seleção premium de cervejas artesanais, perfeitas para os amantes da boa cerveja e da experiência única.\"","img":"./assets/menu/88b3d6fdc31a.jpg"},{"id":"menu-8886849b","name":"Suco Del Vale 1L","price":15,"desc":"","img":"./assets/menu/d52b636d35d3.jpg"}];
+      const ORDER_URL = "https://instadelivery.com.br/forneriapaulistana";
+      const BRAND = "Forneria Paulistana";
+      const cart = new Map();
+      const fmt = (n) => (Number(n)||0).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+      const find = (id) => ITEMS.find(i => i.id === id || i.name === id);
+      function render(){
+        let cnt = 0, tot = 0;
+        const el = document.getElementById('cart-items');
+        el.innerHTML = '';
+        if(!cart.size){ el.innerHTML = '<p style="color:var(--muted);font-size:14px;">Sua comanda está vazia.</p>'; }
+        else {
+          for (const [id,q] of cart.entries()){
+            const it = find(id); if(!it) continue;
+            cnt += q; tot += it.price * q;
+            const d = document.createElement('div');
+            d.style.cssText = 'padding:12px;border-radius:10px;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;';
+            d.innerHTML = '<div><div style="font-weight:700;font-size:13.5px;">'+it.name+'</div><div style="color:var(--muted);font-size:12px;">'+(it.price>0?fmt(it.price*q):'Ver no cardápio')+'</div></div><strong style="color:var(--accent);">'+q+'×</strong>';
+            el.appendChild(d);
+          }
+        }
+        document.getElementById('cart-count').textContent = String(cnt);
+        document.getElementById('cart-total').textContent = fmt(tot);
+        document.getElementById('dock-total').textContent = cnt + (cnt===1?' item · ':' itens · ') + fmt(tot);
+      }
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-add]');
+        if (a){ const id = a.getAttribute('data-add'); cart.set(id, (cart.get(id)||0)+1); render(); }
+        const t = e.target.closest('.pill-tab');
+        if (t){
+          document.querySelectorAll('.pill-tab').forEach(x=>x.classList.remove('active'));
+          t.classList.add('active');
+          const k = t.getAttribute('data-tab');
+          document.querySelectorAll('.menu-sec').forEach(s=>{ s.style.display = (k==='all'||s.getAttribute('data-cat-sec')===k)?'':'none'; });
+        }
+      });
+      document.getElementById('search').addEventListener('input', (e)=>{
+        const q = String(e.target.value||'').trim().toLowerCase();
+        document.querySelectorAll('.m-card').forEach(c=>{ c.style.display = (!q || (c.getAttribute('data-search')||'').includes(q)) ? '' : 'none'; });
+      });
+      const bg = document.getElementById('drawer-bg');
+      document.getElementById('open-cart').onclick = () => bg.classList.add('open');
+      document.getElementById('dock-open').onclick = () => bg.classList.add('open');
+      document.getElementById('close-cart').onclick = () => bg.classList.remove('open');
+      bg.onclick = (e) => { if(e.target === bg) bg.classList.remove('open'); };
+      document.getElementById('send-app').onclick = () => {
+        const lines = ['Olá, ' + BRAND + '! Pedido:'];
+        let tot = 0;
+        for (const [id,q] of cart.entries()){ const it = find(id); if(!it) continue; tot += it.price*q; lines.push(q+'x '+it.name+(it.price>0?' — '+fmt(it.price*q):'')); }
+        if(tot>0) lines.push('Total: '+fmt(tot));
+        if(navigator.clipboard) navigator.clipboard.writeText(lines.join('\n')).catch(()=>{});
+        document.getElementById('copy-toast').textContent = 'Comanda copiada! Finalize no cardápio oficial.';
+        window.open(ORDER_URL, '_blank', 'noopener,noreferrer');
+      };
+      render();
+    })();
+  </script>
+</body>
+</html>

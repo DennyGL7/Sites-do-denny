@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-art-direction="kyoto-jade" data-food-v2="true">
+<head>
+  <meta name="sd-template" content="food-f6" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Meu Sushi Temakeria · Unidade Kennedy · Cidade Nova I</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Meu Sushi Temakeria","telephone":"+551933182600","priceRange":"$$","address":{"@type":"PostalAddress","streetAddress":"Av. Presidente Kennedy, 1321 - Cidade Nova I, Indaiatuba - SP, 13334-170","addressLocality":"Indaiatuba","addressRegion":"SP","addressCountry":"BR"}}</script>
+  <style>
+    :root { --bg:#0A0D0C; --bg-2:#101513; --card:#141A18; --ink:#F2EFE9; --muted:#97A49E; --accent:#C83E32; --accent-ink:#F2EFE9; --line:rgba(111,160,142,0.18); --line-accent:rgba(200,62,50,0.42); --hdr-bg:rgba(10,13,12,0.92); --hero-ink:#F2EFE9; --hero-muted:#CED6D2; --kicker-bg:rgba(16,21,19,0.82); --ghost-bg:rgba(10,13,12,0.45); --ghost-border:rgba(111,160,142,0.38); --stat-line:rgba(111,160,142,0.22); --hero-scrim:linear-gradient(90deg,rgba(10,13,12,0.94) 0%,rgba(10,13,12,0.68) 48%,rgba(10,13,12,0.18) 84%),linear-gradient(180deg,rgba(10,13,12,0.52) 0%,rgba(10,13,12,0.12) 32%,rgba(10,13,12,0.88) 84%,#0A0D0C 100%); --card-radius:6px; --btn-radius:4px; --font-display:'Shippori Mincho',Georgia,serif; --font-serif:'Cormorant Garamond',Georgia,serif; --font-body:'Plus Jakarta Sans',sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+    body { background: var(--bg); color: var(--ink); overflow-x: hidden; padding-bottom: 86px; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    img { display: block; max-width: 100%; }
+    .container { width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 22px; position: relative; z-index: 2; }
+
+    .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 60; height: 70px; background: var(--hdr-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+    .hdr-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand img { width: 38px; height: 38px; border-radius: 999px; object-fit: cover; border: 1.5px solid var(--accent); flex-shrink: 0; }
+    .seal-mark { width: 34px; height: 34px; border-radius: 4px; background: var(--accent); color: var(--accent-ink); font-family: var(--font-serif); font-size: 18px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand-name { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: 0.03em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+    .nav { display: none; gap: 28px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .nav a:hover { color: var(--accent); }
+    .cart-btn { height: 40px; padding: 0 15px; border-radius: 999px; background: var(--card); border: 1px solid var(--line-accent); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .cart-btn b { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 11px; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+
+    .hero { position: relative; min-height: 92svh; max-height: 880px; display: flex; align-items: flex-end; overflow: hidden; padding: 110px 0 92px; }
+    .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; animation: hZoom 14s ease-out forwards; }
+    @keyframes hZoom { from { transform: scale(1.06); } to { transform: scale(1.0); } }
+    .hero-scrim { position: absolute; inset: 0; z-index: 1; background: var(--hero-scrim); }
+    .hero-inner { position: relative; z-index: 2; max-width: 660px; }
+    .hero-kicker { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px; background: var(--kicker-bg); border: 1px solid var(--line-accent); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+    .hero h1 { font-family: var(--font-display); font-size: clamp(46px, 9.5vw, 92px); line-height: 0.94; letter-spacing: -0.015em; color: var(--hero-ink); margin-bottom: 14px; }
+    .hero h1 em { display: block; font-family: var(--font-serif); font-style: italic; font-weight: 500; font-size: clamp(32px, 6vw, 56px); color: var(--accent); margin-top: 6px; letter-spacing: -0.01em; }
+    .hero-lead { font-size: 15.5px; line-height: 1.55; color: var(--hero-muted); max-width: 46ch; margin-bottom: 24px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .btn-primary { height: 50px; padding: 0 28px; border-radius: var(--btn-radius); border: none; background: var(--accent); color: var(--accent-ink); font-size: 13.5px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; display: inline-flex; align-items: center; }
+    .btn-ghost { height: 50px; padding: 0 22px; border-radius: var(--btn-radius); border: 1px solid var(--ghost-border); background: var(--ghost-bg); color: var(--hero-ink); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; }
+    .hero-stats { display: flex; flex-wrap: wrap; gap: 18px 32px; padding-top: 16px; border-top: 1px solid var(--stat-line); font-size: 12px; color: var(--hero-muted); }
+    .hero-stats strong { display: block; color: var(--hero-ink); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+
+    .spotlight { padding: 64px 0 54px; }
+    .eyebrow-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+    .eyebrow-row::before { content: ""; width: 24px; height: 1.5px; background: var(--accent); }
+    .sec-title { font-family: var(--font-display); font-size: clamp(32px, 5vw, 48px); line-height: 1.0; margin-bottom: 26px; }
+    .sec-title em { font-family: var(--font-serif); font-style: italic; font-weight: 500; color: var(--accent); }
+    .spot-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .spot-card { position: relative; border-radius: var(--card-radius); overflow: hidden; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: flex-end; min-height: 360px; }
+    .spot-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .spot-card:hover img { transform: scale(1.04); }
+    .spot-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.06) 28%, rgba(0,0,0,0.88) 96%); }
+    .spot-badge { position: absolute; top: 14px; left: 14px; z-index: 2; padding: 5px 11px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+    .spot-body { position: relative; z-index: 2; padding: 20px; color: #F7F3EC; }
+    .spot-body h3 { font-family: var(--font-display); font-size: 26px; line-height: 1.05; margin-bottom: 6px; }
+    .spot-body p { font-size: 12.8px; line-height: 1.42; color: #DDD6CB; margin-bottom: 14px; }
+    .spot-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .spot-price { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .spot-add { height: 42px; padding: 0 18px; border-radius: var(--btn-radius); border: none; background: #F7F3EC; color: #12100E; font-size: 12px; font-weight: 800; text-transform: uppercase; }
+
+    .pillars { padding: 48px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg-2); }
+    .pillars-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    .pillar-num { font-family: var(--font-serif); font-style: italic; font-size: 34px; color: var(--accent); line-height: 1; margin-bottom: 6px; }
+    .pillar h4 { font-family: var(--font-display); font-size: 20px; margin-bottom: 5px; }
+    .pillar p { font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 34ch; }
+
+    .menu-wrap { padding: 56px 0 32px; }
+    .controls { position: sticky; top: 70px; z-index: 40; background: var(--bg); padding: 14px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 10px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .pill-tab { flex: 0 0 auto; height: 36px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .pill-tab.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .search { width: 100%; height: 46px; padding: 0 16px; border-radius: var(--btn-radius); border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 16px; }
+    .menu-sec { margin-bottom: 30px; }
+    .menu-sec-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 14px; }
+    .menu-sec-head h3 { font-family: var(--font-display); font-size: 26px; }
+    .menu-sec-head span { font-size: 11.5px; font-weight: 700; color: var(--accent); }
+    .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .m-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px; border-radius: var(--card-radius); background: var(--card); border: 1px solid var(--line); }
+    .m-info { flex: 1; min-width: 0; }
+    .m-info h4 { font-size: 14.8px; font-weight: 800; line-height: 1.25; margin-bottom: 4px; }
+    .m-info p { font-size: 12.2px; color: var(--muted); line-height: 1.4; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .m-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .m-price { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .m-add { width: 40px; height: 40px; border-radius: var(--btn-radius); border: 1px solid var(--line-accent); background: transparent; color: var(--accent); font-size: 20px; font-weight: 700; }
+    .m-add:hover { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .m-photo { width: 92px; height: 92px; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+    .m-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+    .ftr { margin-top: 44px; padding: 42px 0 36px; border-top: 1px solid var(--line-accent); background: var(--bg-2); }
+    .ftr-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .ftr-big { font-family: var(--font-display); font-size: clamp(30px, 5vw, 48px); line-height: 1.02; }
+    .ftr-meta { font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+    .ftr-meta strong { color: var(--ink); }
+
+    .dock { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 70; height: 58px; padding: 0 10px 0 18px; border-radius: 15px; background: var(--card); border: 1px solid var(--line-accent); display: flex; align-items: center; justify-content: space-between; box-shadow: 0 14px 32px rgba(0,0,0,0.45); }
+    .dock strong { display: block; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+    .dock span { font-size: 11px; color: var(--muted); }
+    .dock button { height: 40px; padding: 0 16px; border-radius: var(--btn-radius); border: none; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 800; }
+
+    .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90; display: none; justify-content: flex-end; }
+    .drawer-bg.open { display: flex; }
+    .drawer { width: 100%; max-width: 420px; height: 100%; background: var(--card); border-left: 1px solid var(--line-accent); padding: 22px; display: flex; flex-direction: column; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+    .drawer-head h3 { font-family: var(--font-display); font-size: 24px; }
+    .drawer-close { width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font-size: 20px; }
+    .drawer-items { flex: 1; overflow-y: auto; padding: 14px 0; display: flex; flex-direction: column; gap: 10px; }
+    .btn-app { height: 50px; border-radius: var(--btn-radius); border: none; background: var(--accent); color: var(--accent-ink); font-size: 13.5px; font-weight: 800; }
+
+    @media (min-width: 900px) {
+      .container { padding: 0 56px; }
+      .nav { display: flex; }
+      .hero { padding: 120px 0 64px; }
+      .spot-grid { grid-template-columns: 1.3fr 1fr 1fr; min-height: 430px; }
+      .pillars-grid { grid-template-columns: repeat(3, 1fr); gap: 38px; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .ftr-grid { grid-template-columns: 1.25fr 1fr; align-items: end; }
+      .dock { display: none; }
+      body { padding-bottom: 0; }
+    }
+    @media (min-width: 1220px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
+    .hero-kicker { color:#8FC2B0 !important; border-color:rgba(111,160,142,0.4) !important; } .eyebrow-row { color:#8FC2B0 !important; } .eyebrow-row::before { background:#C83E32 !important; }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div class="container hdr-inner">
+      <a class="brand" href="#topo">
+        <span class="seal-mark">和</span>
+        <div>
+          <div class="brand-name">Meu Sushi Temakeria</div>
+          <div class="brand-sub">Unidade Kennedy · Cidade Nova I</div>
+        </div>
+      </a>
+      <nav class="nav">
+        <a href="#destaques">Destaques</a>
+        <a href="#informacoes">Informações</a>
+        <a href="#cardapio">Cardápio</a>
+        <a href="#local">Endereço</a>
+      </nav>
+      <button type="button" class="cart-btn" id="open-cart">Comanda <b id="cart-count">0</b></button>
+    </div>
+  </header>
+
+  <section class="hero" id="topo">
+    <img class="hero-bg" src="./assets/hero-hd.jpg" alt="Meu Sushi Temakeria" />
+    <div class="hero-scrim"></div>
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-kicker">4.3★ no Google · 301 avaliações</div>
+        <h1>Meu Sushi<em>Temakeria Kennedy</em></h1>
+        <p class="hero-lead">Combinados, yakisobas, temakis, hot rolls e menu degustação na Av. Presidente Kennedy, 1321. Monte sua comanda e finalize no InstaDelivery.</p>
+        <div class="hero-ctas">
+          <a class="btn-primary" href="#cardapio">Ver cardápio →</a>
+          <a class="btn-ghost" href="http://www.instadelivery.com.br/mysushi2" target="_blank" rel="noopener noreferrer">InstaDelivery ↗</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>4.3★ (301)</strong>Google Maps</div>
+          <div><strong>76 itens</strong>Cardápio oficial</div>
+          <div><strong>(19) 3318-2600</strong>Telefone / Pedido</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spotlight" id="destaques">
+    <div class="container">
+      <div class="eyebrow-row">Principais opções</div>
+      <h2 class="sec-title">Destaques do <em>cardápio</em></h2>
+      <div class="spot-grid">
+    <article class="spot-card">
+      <span class="spot-badge">Mais completo</span>
+      <img src="./assets/menu/faa18f2daec0.jpg" alt="Mega Combo Yakisoba" />
+      <div class="spot-body">
+        <h3>Mega Combo Yakisoba</h3>
+        <p>Yakisoba + Hot Roll com cream cheese + porção de shimeji.</p>
+        <div class="spot-foot">
+          <strong class="spot-price">R$ 84,90</strong>
+          <button type="button" class="spot-add" data-add="Mega Combo: Yakisoba + Hot Roll c/Cream Cheese &amp; 1 Porção de Shimeji">+ Comanda</button>
+        </div>
+      </div>
+    </article>
+    <article class="spot-card">
+      <span class="spot-badge">Degustação</span>
+      <img src="./assets/menu/dd01ec0c37f4.jpg" alt="Menu Degustação + Sobremesa" />
+      <div class="spot-body">
+        <h3>Menu Degustação + Sobremesa</h3>
+        <p>Seleção completa para 1 pessoa acompanhada de sobremesa.</p>
+        <div class="spot-foot">
+          <strong class="spot-price">R$ 92,90</strong>
+          <button type="button" class="spot-add" data-add="Menu Degustação 1 Pessoa + Sobremesa">+ Comanda</button>
+        </div>
+      </div>
+    </article>
+    <article class="spot-card">
+      <span class="spot-badge">Exclusivo</span>
+      <img src="./assets/menu/5630f9d30a58.jpg" alt="My Burger de Salmão" />
+      <div class="spot-body">
+        <h3>My Burger de Salmão</h3>
+        <p>Lanche de salmão empanado com arroz crocante.</p>
+        <div class="spot-foot">
+          <strong class="spot-price">R$ 38,90</strong>
+          <button type="button" class="spot-add" data-add="My Burger - Lanche de Salmão + Arroz Crocante">+ Comanda</button>
+        </div>
+      </div>
+    </article></div>
+    </div>
+  </section>
+
+  <section class="pillars" id="informacoes">
+    <div class="container">
+      <div class="pillars-grid">
+    <div class="pillar">
+      <div class="pillar-num">01</div>
+      <h4>76 itens no cardápio</h4>
+      <p>Combinados, festival de inverno, exclusivos, temakis e hot rolls.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">02</div>
+      <h4>Av. Presidente Kennedy, 1321</h4>
+      <p>Localização de fácil acesso na Cidade Nova I para retirada ou entrega.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">03</div>
+      <h4>Pedido oficial InstaDelivery</h4>
+      <p>Monte os itens da comanda aqui e conclua no canal oficial da casa.</p>
+    </div></div>
+    </div>
+  </section>
+
+  <main class="menu-wrap container" id="cardapio">
+    <div class="eyebrow-row">Lista completa</div>
+    <h2 class="sec-title">Cardápio <em>Meu Sushi Temakeria</em></h2>
+    <div class="controls">
+      <div class="tabs"><button type="button" class="pill-tab active" data-tab="all">Todos</button><button type="button" class="pill-tab" data-tab="festival-de-inverno">Festival De Inverno</button><button type="button" class="pill-tab" data-tab="os-exclusivos-mais-vendidos">Os exclusivos - Mais Vendidos</button><button type="button" class="pill-tab" data-tab="combos-e-combinados">Combos e Combinados</button><button type="button" class="pill-tab" data-tab="temakis-tradicionais-o-melhor-temaki-do-mundo-">Temakis Tradicionais - O Melhor Temaki Do Mundo!</button><button type="button" class="pill-tab" data-tab="temakis-especiais-o-melhor-temaki-do-mundo-">Temakis Especiais - O Melhor Temaki Do Mundo!</button><button type="button" class="pill-tab" data-tab="pokes">Pokes</button><button type="button" class="pill-tab" data-tab="sashimi-e-especiais">Sashimi e Especiais</button><button type="button" class="pill-tab" data-tab="por-es">Porções</button><button type="button" class="pill-tab" data-tab="pratos-quentes">Pratos Quentes</button><button type="button" class="pill-tab" data-tab="sobremesas">Sobremesas</button><button type="button" class="pill-tab" data-tab="bebidas">Bebidas</button></div>
+      <input id="search" class="search" type="search" placeholder="Buscar no cardápio..." />
+    </div>
+    
+    <section class="menu-sec" data-cat-sec="festival-de-inverno">
+      <div class="menu-sec-head">
+        <h3>Festival De Inverno</h3>
+        <span>5 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="mega combo: yakisoba + hot roll c/cream cheese &amp; 1 porção de shimeji sendo 1 yakisoba de aproximadamente 750g, 10 unidades de hot roll tradicional com cream cheese e molho tarê em cima + 1 porção de 190g shimeji salteado na manteiga. festival de inverno">
+            <div class="m-info">
+              <h4>Mega Combo: Yakisoba + Hot Roll c/Cream Cheese &amp; 1 Porção de Shimeji</h4>
+              <p>Sendo 1 yakisoba de aproximadamente 750g, 10 unidades de hot roll tradicional com cream cheese e molho Tarê em cima + 1 Porção de 190g Shimeji salteado na manteiga.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 84,90</strong>
+                <button type="button" class="m-add" data-add="menu-d1c0757a" aria-label="Adicionar Mega Combo: Yakisoba + Hot Roll c/Cream Cheese &amp; 1 Porção de Shimeji">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/faa18f2daec0.jpg" alt="Mega Combo: Yakisoba + Hot Roll c/Cream Cheese &amp; 1 Porção de Shimeji" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="yakisoba + 1 porção de hot roll com cream cheese e tarê 1 yakisoba de aproximadamente 750g + 10 unidades de hot roll tradicional com cream cheese e molho tarê em cima. festival de inverno">
+            <div class="m-info">
+              <h4>Yakisoba + 1 Porção de Hot Roll com Cream Cheese e Tarê</h4>
+              <p>1 yakisoba de aproximadamente 750g + 10 unidades de hot roll tradicional com cream cheese e molho Tarê em cima.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 65,90</strong>
+                <button type="button" class="m-add" data-add="menu-8589033b" aria-label="Adicionar Yakisoba + 1 Porção de Hot Roll com Cream Cheese e Tarê">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/ac45228cfefc.jpg" alt="Yakisoba + 1 Porção de Hot Roll com Cream Cheese e Tarê" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="yakisoba + 1 temaki frito de salmão 1 yakisoba de aproximadamente 750g + 1 temaki frito de salmão de aproximadamente 150g. festival de inverno">
+            <div class="m-info">
+              <h4>Yakisoba + 1 Temaki Frito de Salmão</h4>
+              <p>1 yakisoba de aproximadamente 750g + 1 temaki frito de salmão de aproximadamente 150g.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 70,90</strong>
+                <button type="button" class="m-add" data-add="menu-48b66469" aria-label="Adicionar Yakisoba + 1 Temaki Frito de Salmão">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/3215c8b6db51.jpg" alt="Yakisoba + 1 Temaki Frito de Salmão" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="2 temakis fritos + 1 porção de hot roll tradicional 2 temakis de 150 gr cada hot roll ( frito) de salmão, cream cheese e arroz . ganhe uma porção de 10 unidades de hot roll tradicional. festival de inverno">
+            <div class="m-info">
+              <h4>2 Temakis Fritos + 1 Porção de Hot Roll Tradicional</h4>
+              <p>2 temakis DE 150 Gr cada hot roll ( frito) de salmão, cream cheese e arroz . Ganhe uma porção de 10 unidades de hot roll tradicional.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 80,90</strong>
+                <button type="button" class="m-add" data-add="menu-175c79a3" aria-label="Adicionar 2 Temakis Fritos + 1 Porção de Hot Roll Tradicional">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/e5ce88a852af.jpg" alt="2 Temakis Fritos + 1 Porção de Hot Roll Tradicional" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="combinado de inverno: temaki frito + 10 hot roll + shimeji o combo especial de inverno acompanha 1 temaki frito de salmão grelhado de aproximadamente 150g, 10 unidades de hot roll tradicional, 190g de shimeji salteado na manteiga. serve 1 pessoa. festival de inverno">
+            <div class="m-info">
+              <h4>Combinado de Inverno: Temaki Frito + 10 Hot Roll + Shimeji</h4>
+              <p>O combo especial de inverno acompanha 1 temaki frito de salmão grelhado de aproximadamente 150g, 10 unidades de hot roll tradicional, 190g de shimeji salteado na manteiga. Serve 1 pessoa.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 75,90</strong>
+                <button type="button" class="m-add" data-add="menu-cde7a1c2" aria-label="Adicionar Combinado de Inverno: Temaki Frito + 10 Hot Roll + Shimeji">+</button>
+              </div>
+            </div>
+            
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="os-exclusivos-mais-vendidos">
+      <div class="menu-sec-head">
+        <h3>Os exclusivos - Mais Vendidos</h3>
+        <span>3 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="my burger - lanche de salmão + arroz crocante discos de 70g de gohan (arroz japonês) empanados na farinha panko, recheado de aprox. 100g de salmão cru em cubos com cream cheese , cebolinha, molho tare da casa e gergelim torrado. os exclusivos - mais vendidos">
+            <div class="m-info">
+              <h4>My Burger - Lanche de Salmão + Arroz Crocante</h4>
+              <p>Discos de 70g de gohan (arroz japonês) empanados na farinha panko, recheado de aprox. 100g de salmão cru em cubos com cream cheese , cebolinha, molho tare da casa e gergelim torrado.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 38,90</strong>
+                <button type="button" class="m-add" data-add="menu-eaf68b5f" aria-label="Adicionar My Burger - Lanche de Salmão + Arroz Crocante">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/5630f9d30a58.jpg" alt="My Burger - Lanche de Salmão + Arroz Crocante" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="copo da felicidade (my cup) 440g nosso baita copo da felicidade com salmão e shari (arroz japonês temperado - mesmo do nosso sushi). refeição prática e saudável, perfeita para qualquer momento do dia. *** não fazemos alterações **** sendo arroz e recheio a sua escolha. (aproximadamente 440 gr os exclusivos - mais vendidos">
+            <div class="m-info">
+              <h4>Copo da Felicidade (My Cup) 440g</h4>
+              <p>Nosso baita copo da felicidade com salmão e shari (arroz japonês temperado - mesmo do nosso sushi). Refeição prática e saudável, perfeita para qualquer momento do Dia. *** Não fazemos alterações **** Sendo arroz e recheio a sua escolha. (Aproximadamente 440 gr</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 57,90</strong>
+                <button type="button" class="m-add" data-add="menu-ce90ec81" aria-label="Adicionar Copo da Felicidade (My Cup) 440g">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/2c749274134e.jpg" alt="Copo da Felicidade (My Cup) 440g" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="big hot roll- escolha seu recheio de salmão apresentando nosso 'big hot roll', uma estrela da categoria 'os exclusivos - mais vendidos'. este prato singular é composto por um hot roll meticulosamente aberto e generosamente recheado com suculento salmão, que harmoniza perfeitamente com a cremosidade do c os exclusivos - mais vendidos">
+            <div class="m-info">
+              <h4>Big Hot Roll- Escolha seu Recheio de Salmão</h4>
+              <p>Apresentando nosso 'Big Hot Roll', uma estrela da categoria 'Os Exclusivos - Mais Vendidos'. Este prato singular é composto por um Hot Roll meticulosamente aberto e generosamente recheado com suculento salmão, que harmoniza perfeitamente com a cremosidade do c</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 55,90</strong>
+                <button type="button" class="m-add" data-add="menu-2e11afe4" aria-label="Adicionar Big Hot Roll- Escolha seu Recheio de Salmão">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/71c9193f73ad.jpg" alt="Big Hot Roll- Escolha seu Recheio de Salmão" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="combos-e-combinados">
+      <div class="menu-sec-head">
+        <h3>Combos e Combinados</h3>
+        <span>22 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="menu degustação 1 pessoa + sobremesa desfrute de uma elegante combinação que inclui 1 temaki de 120g, meticulosamente preparado, 5 unidades de hot rolls cobertos com tarê sublime, 10 uramakis de salmão com cream cheese e 5 fatias de sashimi de salmão de alta qualidade. acompanha uma porção de sun combos e combinados">
+            <div class="m-info">
+              <h4>Menu Degustação 1 Pessoa + Sobremesa</h4>
+              <p>Desfrute de uma elegante combinação que inclui 1 temaki de 120g, meticulosamente preparado, 5 unidades de hot rolls cobertos com tarê sublime, 10 uramakis de salmão com cream cheese e 5 fatias de sashimi de salmão de alta qualidade. Acompanha uma porção de sun</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 92,90</strong>
+                <button type="button" class="m-add" data-add="menu-c8d8c641" aria-label="Adicionar Menu Degustação 1 Pessoa + Sobremesa">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/dd01ec0c37f4.jpg" alt="Menu Degustação 1 Pessoa + Sobremesa" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="menu degustação 2 pessoas + sobremesa uma requintada combinação perfeita para duas pessoas, que inclui: 2 deliciosos temakis de 120g, 10 irresistíveis hot rolls com tarê, 10 uramakis de salmão fresco recheados cream cheese, 6 joes de salmão delicados e 15 fatias de sashimi cuidadosamente cortadas. combos e combinados">
+            <div class="m-info">
+              <h4>Menu Degustação 2 Pessoas + Sobremesa</h4>
+              <p>Uma requintada combinação perfeita para duas pessoas, que inclui: 2 deliciosos temakis de 120g, 10 irresistíveis hot rolls com tarê, 10 uramakis de salmão fresco recheados cream cheese, 6 joes de salmão delicados e 15 fatias de sashimi cuidadosamente cortadas.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 172,90</strong>
+                <button type="button" class="m-add" data-add="menu-3039797f" aria-label="Adicionar Menu Degustação 2 Pessoas + Sobremesa">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/5715537f15e6.jpg" alt="Menu Degustação 2 Pessoas + Sobremesa" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="combinado 40 peças - campeão de vendas descubra o porquê do 'my sushi - 40 js' ser o preferido aqui no meu sushi! este combinado sedutor traz 5 joes de salmão, recheados com um suave cream cheese e cobertos com uma variedade de ingredientes: alho-poró, couve crispy, doritos e cebola roxa. complemen combos e combinados">
+            <div class="m-info">
+              <h4>Combinado 40 Peças - Campeão de Vendas</h4>
+              <p>Descubra o porquê do 'My Sushi - 40 Js' ser o preferido aqui no Meu Sushi! Este combinado sedutor traz 5 joes de salmão, recheados com um suave cream cheese e cobertos com uma variedade de ingredientes: alho-poró, couve crispy, Doritos e cebola roxa. Complemen</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 87,90</strong>
+                <button type="button" class="m-add" data-add="menu-438277d8" aria-label="Adicionar Combinado 40 Peças - Campeão de Vendas">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/360a4471d3ab.jpg" alt="Combinado 40 Peças - Campeão de Vendas" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="combinado super 70 peças delicie-se com nosso 'combinado super - 70 peças', uma seleção premium de sushi. com 10 fatias de sashimi de salmão fresco e suculento, 20 hot rolls envolventes com um toque adocicado de tarê, 10 uramakis de salmão recheados com cream cheese cremoso, e 5 urama combos e combinados">
+            <div class="m-info">
+              <h4>Combinado Super 70 Peças</h4>
+              <p>Delicie-se com nosso 'Combinado Super - 70 peças', uma seleção premium de sushi. Com 10 fatias de sashimi de salmão fresco e suculento, 20 hot rolls envolventes com um toque adocicado de tarê, 10 uramakis de salmão recheados com cream cheese cremoso, e 5 urama</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 152,90</strong>
+                <button type="button" class="m-add" data-add="menu-d94cbdcf" aria-label="Adicionar Combinado Super 70 Peças">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/75a2002fdbda.jpg" alt="Combinado Super 70 Peças" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="executivo - 30 peças sendo 5 fatias de sashimi de salmão, 3 joes de salmão com cobertura de salmão cream cheese e cebolinha, 2 joes de pepino com cobertura de salmão , cream cheese e cebolinha, 5 uramakis skin , 5 uramakis de salmão e 10 hot roll com molho tarê em cima. combos e combinados">
+            <div class="m-info">
+              <h4>Executivo - 30 Peças</h4>
+              <p>Sendo 5 fatias de sashimi de salmão, 3 joes de salmão com cobertura de salmão cream cheese e cebolinha, 2 joes de pepino com cobertura de salmão , cream cheese e cebolinha, 5 uramakis skin , 5 uramakis de salmão e 10 hot roll com molho tarê em cima.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 75,90</strong>
+                <button type="button" class="m-add" data-add="menu-b03ed413" aria-label="Adicionar Executivo - 30 Peças">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/443a091d888b.jpg" alt="Executivo - 30 Peças" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="my premium- 40 peças sendo 5 uramakis de salmão cru com cream cheese, 5 niguirís de salmão, 5 joes de salmão com cobertura de salmão, 5 fatias de sashimi de salmão, 10 hossomakis de salmão e 10 hot roll com molho tarê em cima. combos e combinados">
+            <div class="m-info">
+              <h4>My Premium- 40 Peças</h4>
+              <p>Sendo 5 uramakis de salmão cru com cream cheese, 5 niguirís de salmão, 5 joes de salmão com cobertura de salmão, 5 fatias de sashimi de salmão, 10 hossomakis de salmão e 10 hot roll com molho tarê em cima.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 95,90</strong>
+                <button type="button" class="m-add" data-add="menu-5d25b08d" aria-label="Adicionar My Premium- 40 Peças">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/cd1ec93fc2ef.jpg" alt="My Premium- 40 Peças" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="festival dos apaixonados delicie-se com o 'festival dos apaixonados', um suntuoso combinado de 44 peças de sushi meticulosamente preparadas. possui 5 uramakis de pele crocante, 5 uramakis de salmão fresco e suculento, 4 niguiris de salmão macio, 4 niguiris skin, 4 hossomakis de salmão combos e combinados">
+            <div class="m-info">
+              <h4>Festival dos Apaixonados</h4>
+              <p>Delicie-se com o 'Festival dos Apaixonados', um suntuoso combinado de 44 peças de sushi meticulosamente preparadas. Possui 5 uramakis de pele crocante, 5 uramakis de salmão fresco e suculento, 4 niguiris de salmão macio, 4 niguiris skin, 4 hossomakis de salmão</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 147,90</strong>
+                <button type="button" class="m-add" data-add="menu-0184aa1e" aria-label="Adicionar Festival dos Apaixonados">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/63909dd608b5.jpg" alt="Festival dos Apaixonados" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="salmão prime - 40 peças + sobremesa sendo 10 fatias de sashimi, 10 niguiri, 10 joe , 10 hot roll com creaam cheese e couve crispy + 6 unidades de dezaato ( goiabada com cream cheese e raspas de limão). combos e combinados">
+            <div class="m-info">
+              <h4>Salmão Prime - 40 Peças + Sobremesa</h4>
+              <p>Sendo 10 fatias de sashimi, 10 niguiri, 10 joe , 10 hot roll com creaam cheese e couve crispy + 6 unidades de Dezaato ( goiabada com cream cheese e raspas de limão).</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 129,90</strong>
+                <button type="button" class="m-add" data-add="menu-86502a4b" aria-label="Adicionar Salmão Prime - 40 Peças + Sobremesa">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/ccdba1b4f269.jpg" alt="Salmão Prime - 40 Peças + Sobremesa" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="combinado clássico - 16 peças são 6 uramakis de salmão, 4 hossomakis de salmão , 2 niguiris skin e 2 uramaki skin. combos e combinados">
+            <div class="m-info">
+              <h4>Combinado Clássico - 16 Peças</h4>
+              <p>São 6 uramakis de salmão, 4 hossomakis de salmão , 2 niguiris skin e 2 uramaki skin.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 49,90</strong>
+                <button type="button" class="m-add" data-add="menu-adea79a0" aria-label="Adicionar Combinado Clássico - 16 Peças">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/683b3767af25.jpg" alt="Combinado Clássico - 16 Peças" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="combinado - 20 peças são 5 fatias de sashimi de salmão, 5 niguiris de salmão, 6 uramakis de salmao cru c/cream cheese e 4 joes de salmão. combos e combinados">
+            <div class="m-info">
+              <h4>Combinado - 20 Peças</h4>
+              <p>São 5 fatias de sashimi de salmão, 5 niguiris de salmão, 6 uramakis de salmao cru c/cream cheese e 4 joes de salmão.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 69,90</strong>
+                <button type="button" class="m-add" data-add="menu-ebd8f766" aria-label="Adicionar Combinado - 20 Peças">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/f9b2f0c65d4a.jpg" alt="Combinado - 20 Peças" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="combinado 4 - 37 peças são 15 fatias de sashimi de salmão, 3 niguiris de salmão, 8 uramakis de salmão cru c/cream cheese, 4 hossomakis de salmão, 3 joes de salmão, 2 uramakis skin e 2 niguiris skin. ver menos combos e combinados">
+            <div class="m-info">
+              <h4>Combinado 4 - 37 Peças</h4>
+              <p>São 15 fatias de sashimi de salmão, 3 niguiris de salmão, 8 uramakis de salmão cru c/cream cheese, 4 hossomakis de salmão, 3 joes de salmão, 2 uramakis skin e 2 niguiris skin. Ver menos</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 97,90</strong>
+                <button type="button" class="m-add" data-add="menu-b2d4c144" aria-label="Adicionar Combinado 4 - 37 Peças">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/46a070bdd15c.jpg" alt="Combinado 4 - 37 Peças" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="my vegetariano são 5 uramakis de manga com pepino, 5 uramakis de morango com cream cheese, 5 joes de pepino com cobertura variada (couve crispy, geléia de pimenta, cebola roxa e doritos) e 5 hossomakis de pepino. * não é possível trocar nenhum item deste combinado.* combos e combinados">
+            <div class="m-info">
+              <h4>My Vegetariano</h4>
+              <p>São 5 uramakis de manga com pepino, 5 uramakis de morango com cream cheese, 5 joes de pepino com cobertura variada (couve crispy, geléia de pimenta, cebola roxa e Doritos) e 5 hossomakis de pepino. * Não é possível trocar nenhum item deste combinado.*</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 45,90</strong>
+                <button type="button" class="m-add" data-add="menu-b55f692e" aria-label="Adicionar My Vegetariano">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/6aef24d758b4.jpg" alt="My Vegetariano" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="combo umai são 16 peças de sushis, sendo 2 uramakis de salmão cru c/cream cheese, 2 uramakis skin, 4 hossomakis de salmão, 2 hossomakis de pepino, 2 hossomakis de kani, 1 niguirí de salmão, 1 niguirí skin, 1 joe de salmão, 1 joe de pepino e + 1 temaki de salmão em cubos  combos e combinados">
+            <div class="m-info">
+              <h4>Combo Umai</h4>
+              <p>São 16 peças de sushis, sendo 2 uramakis de salmão cru c/cream cheese, 2 uramakis skin, 4 hossomakis de salmão, 2 hossomakis de pepino, 2 hossomakis de kani, 1 niguirí de salmão, 1 niguirí skin, 1 joe de salmão, 1 joe de pepino e + 1 temaki de salmão em cubos </p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 59,90</strong>
+                <button type="button" class="m-add" data-add="menu-5bf22883" aria-label="Adicionar Combo Umai">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/46ed425ced81.jpg" alt="Combo Umai" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="combo oke + coca cola são 11 peças , sendo 4 hossomakis de salmão, 5 hot roll de salmão e 2 joes de salmão + 1 temaki de salmão de 150 g+ 1 coca. combos e combinados">
+            <div class="m-info">
+              <h4>Combo Oke + Coca Cola</h4>
+              <p>São 11 peças , sendo 4 hossomakis de salmão, 5 hot roll de salmão e 2 joes de salmão + 1 Temaki de salmão de 150 g+ 1 Coca.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 61,90</strong>
+                <button type="button" class="m-add" data-add="menu-8e9d1da1" aria-label="Adicionar Combo Oke + Coca Cola">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/8a4e54f4285f.jpg" alt="Combo Oke + Coca Cola" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="combo 2 temakis + coca cola nosso queridinho combo de dois temakis tradicionais de 150g + 1 coca. aproximadamente 150 gr cada. combos e combinados">
+            <div class="m-info">
+              <h4>Combo 2 Temakis + Coca Cola</h4>
+              <p>Nosso queridinho combo de dois temakis tradicionais de 150g + 1 coca. Aproximadamente 150 gr cada.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 56,90</strong>
+                <button type="button" class="m-add" data-add="menu-a80f4ae0" aria-label="Adicionar Combo 2 Temakis + Coca Cola">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/c25caeab3b39.jpg" alt="Combo 2 Temakis + Coca Cola" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="combo 2 temakis + 1 porção escolha os 2 temakis de aproximadamente 150g cada e a porção desejada (hot roll, uramaki ou shimeji). shimeji de aproximadamente 190 gr. combos e combinados">
+            <div class="m-info">
+              <h4>Combo 2 Temakis + 1 Porção</h4>
+              <p>Escolha os 2 temakis de aproximadamente 150g cada e a porção desejada (hot roll, uramaki ou shimeji). Shimeji de aproximadamente 190 gr.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 75,90</strong>
+                <button type="button" class="m-add" data-add="menu-4b5e3d48" aria-label="Adicionar Combo 2 Temakis + 1 Porção">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/8b150386b348.jpg" alt="Combo 2 Temakis + 1 Porção" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="2 temakis fritos + 1 porção de hot roll tradicional (10 unidades) 2 temakis de 150g cada ( frito) de salmão, cream cheese e arroz . ganhe uma porção de 10 unidades de hot roll tradicional. combos e combinados">
+            <div class="m-info">
+              <h4>2 Temakis Fritos + 1 Porção de Hot Roll Tradicional (10 unidades)</h4>
+              <p>2 temakis de 150g cada ( frito) de salmão, cream cheese e arroz . Ganhe uma porção de 10 unidades de hot roll tradicional.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 80,90</strong>
+                <button type="button" class="m-add" data-add="menu-fe462373" aria-label="Adicionar 2 Temakis Fritos + 1 Porção de Hot Roll Tradicional (10 unidades)">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/79cec5ade129.jpg" alt="2 Temakis Fritos + 1 Porção de Hot Roll Tradicional (10 unidades)" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="combo 1 pra quem ama temaki , combo composto de 2 temakis de salmão de aproximadamente 150g cada. combos e combinados">
+            <div class="m-info">
+              <h4>Combo 1</h4>
+              <p>Pra quem ama temaki , combo composto de 2 temakis de salmão de aproximadamente 150g cada.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 54,90</strong>
+                <button type="button" class="m-add" data-add="menu-25837e9d" aria-label="Adicionar Combo 1">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/f345072664b2.jpg" alt="Combo 1" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="combo 2 combo composto de 1 temaki de aproximadamente 150g e uma porção a sua escolha de 10 uramakis de salmão ou 10 unidades de hot roll tradicional. combos e combinados">
+            <div class="m-info">
+              <h4>Combo 2</h4>
+              <p>Combo composto de 1 temaki de aproximadamente 150g e uma porção a sua escolha de 10 uramakis de salmão OU 10 unidades de hot roll tradicional.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 54,90</strong>
+                <button type="button" class="m-add" data-add="menu-477a17cb" aria-label="Adicionar Combo 2">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/baf78d412926.jpg" alt="Combo 2" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="combo 3 sendo 1 temaki de salmão de aproximadamente 150g + 6 fatias de sashimi de salmão. combos e combinados">
+            <div class="m-info">
+              <h4>Combo 3</h4>
+              <p>Sendo 1 temaki de salmão de aproximadamente 150g + 6 fatias de sashimi de salmão.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 54,90</strong>
+                <button type="button" class="m-add" data-add="menu-4cd1daeb" aria-label="Adicionar Combo 3">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/d37040e48caf.jpg" alt="Combo 3" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="combinado: temaki + niguiri - com desconto! nosso super combo 1 temaki de salmão tradicional com salmão , cream cheese e cebolinha mais 3 niguiri de salmão. combos e combinados">
+            <div class="m-info">
+              <h4>Combinado: Temaki + Niguiri - Com Desconto!</h4>
+              <p>Nosso super combo 1 temaki de salmão tradicional com salmão , cream cheese e cebolinha mais 3 Niguiri de salmão.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 29,90</strong>
+                <button type="button" class="m-add" data-add="menu-59da417b" aria-label="Adicionar Combinado: Temaki + Niguiri - Com Desconto!">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/c657f579156c.jpg" alt="Combinado: Temaki + Niguiri - Com Desconto!" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="combinado califórnia - (22 peças) + coca cola 350ml - com desconto! super combinado califórnia com 22 peças mais coca cola 350ml geladíssima , nosso combinado é composto por: 2 sashimi de salmão, 3 niguiri de salmão, 2 uramaki skin, 2 uramaki de salmão, 2 uramaki de califórnia, 2 hossomaki de salmão, 2 hossomaki de kani, 2 hos combos e combinados">
+            <div class="m-info">
+              <h4>Combinado Califórnia - (22 Peças) + Coca Cola 350ml - Com Desconto!</h4>
+              <p>Super Combinado Califórnia com 22 peças mais Coca Cola 350ml geladíssima , nosso combinado é composto por: 2 Sashimi de Salmão, 3 niguiri de salmão, 2 uramaki skin, 2 uramaki de salmão, 2 uramaki de califórnia, 2 hossomaki de salmão, 2 hossomaki de kani, 2 hos</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 39,90</strong>
+                <button type="button" class="m-add" data-add="menu-5fb9210f" aria-label="Adicionar Combinado Califórnia - (22 Peças) + Coca Cola 350ml - Com Desconto!">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/6e18088fad08.jpg" alt="Combinado Califórnia - (22 Peças) + Coca Cola 350ml - Com Desconto!" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="temakis-tradicionais-o-melhor-temaki-do-mundo-">
+      <div class="menu-sec-head">
+        <h3>Temakis Tradicionais - O Melhor Temaki Do Mundo!</h3>
+        <span>5 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="big temaki - escolha : temaki gigante para saciar sua fome! aproximadamente 300g. (não fazemos sem arroz e nem frito) temakis tradicionais - o melhor temaki do mundo!">
+            <div class="m-info">
+              <h4>Big Temaki - Escolha :</h4>
+              <p>Temaki gigante para saciar sua fome! Aproximadamente 300g. (NÃO FAZEMOS SEM ARROZ E NEM FRITO)</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 53,90</strong>
+                <button type="button" class="m-add" data-add="menu-5a13ddf7" aria-label="Adicionar Big Temaki - Escolha :">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/0633ad22f96f.jpg" alt="Big Temaki - Escolha :" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="temaki de salmão cru - escolha: apresentamos nosso campeão de vendas, o inigualável temaki de salmão cru! este fascinante prato é um verdadeiro deleite para os amantes de sushi. conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparado temakis tradicionais - o melhor temaki do mundo!">
+            <div class="m-info">
+              <h4>Temaki de Salmão Cru - Escolha:</h4>
+              <p>Apresentamos nosso campeão de vendas, o inigualável Temaki de Salmão Cru! Este fascinante prato é um verdadeiro deleite para os amantes de sushi. Conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparado</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 27,90</strong>
+                <button type="button" class="m-add" data-add="menu-1c9eb0c5" aria-label="Adicionar Temaki de Salmão Cru - Escolha:">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/c38265a07e8e.jpg" alt="Temaki de Salmão Cru - Escolha:" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="temaki de salmão grelhado - escolha: apresentamos nosso campeão de vendas, o inigualável temaki de salmão cru! este fascinante prato é um verdadeiro deleite para os amantes de sushi. conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparado temakis tradicionais - o melhor temaki do mundo!">
+            <div class="m-info">
+              <h4>Temaki De Salmão Grelhado - Escolha:</h4>
+              <p>Apresentamos nosso campeão de vendas, o inigualável Temaki de Salmão Cru! Este fascinante prato é um verdadeiro deleite para os amantes de sushi. Conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparado</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 29,90</strong>
+                <button type="button" class="m-add" data-add="menu-6e135fe6" aria-label="Adicionar Temaki De Salmão Grelhado - Escolha:">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/617fd2df2956.jpg" alt="Temaki De Salmão Grelhado - Escolha:" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="temaki skin - escolha: apresentamos nosso campeão de vendas, o inigualável temaki de salmão skin! este fascinante prato é um verdadeiro deleite para os amantes de sushi. conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparad temakis tradicionais - o melhor temaki do mundo!">
+            <div class="m-info">
+              <h4>Temaki Skin - Escolha:</h4>
+              <p>Apresentamos nosso campeão de vendas, o inigualável Temaki de Salmão Skin! Este fascinante prato é um verdadeiro deleite para os amantes de sushi. Conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparad</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 24,90</strong>
+                <button type="button" class="m-add" data-add="menu-c311cd5e" aria-label="Adicionar Temaki Skin - Escolha:">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/ba4f15f07d68.jpg" alt="Temaki Skin - Escolha:" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="temaki vegetariano- escolha: apresentamos nosso campeão de vendas, o inigualável temaki de shimeji ! este fascinante prato é um verdadeiro deleite para os amantes de sushi. conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparado p temakis tradicionais - o melhor temaki do mundo!">
+            <div class="m-info">
+              <h4>Temaki Vegetariano- Escolha:</h4>
+              <p>Apresentamos nosso campeão de vendas, o inigualável Temaki de Shimeji ! Este fascinante prato é um verdadeiro deleite para os amantes de sushi. Conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparado p</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 24,90</strong>
+                <button type="button" class="m-add" data-add="menu-95141368" aria-label="Adicionar Temaki Vegetariano- Escolha:">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/54621f203a76.jpg" alt="Temaki Vegetariano- Escolha:" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="temakis-especiais-o-melhor-temaki-do-mundo-">
+      <div class="menu-sec-head">
+        <h3>Temakis Especiais - O Melhor Temaki Do Mundo!</h3>
+        <span>4 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="temaki frito explosão de sabores que vocês querem? então prove nosso temaki crocante, feito com a melhor farinha panko de são paulo!!! aproximadamente 150 gr. temakis especiais - o melhor temaki do mundo!">
+            <div class="m-info">
+              <h4>Temaki Frito</h4>
+              <p>Explosão de sabores que vocês querem? Então prove nosso temaki crocante, feito com a melhor farinha panko de São Paulo!!! Aproximadamente 150 gr.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 32,90</strong>
+                <button type="button" class="m-add" data-add="menu-ccc09fc8" aria-label="Adicionar Temaki Frito">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/36d1030a2f79.jpg" alt="Temaki Frito" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="temaki spicy - escolha: delicioso temaki com salmão picante, cream cheese, pepino e cebolinha, envolto em alga crocante. experiência única e saborosa. (aproximadamente 150g). temakis especiais - o melhor temaki do mundo!">
+            <div class="m-info">
+              <h4>Temaki Spicy - Escolha:</h4>
+              <p>Delicioso temaki com salmão picante, cream cheese, pepino e cebolinha, envolto em alga crocante. Experiência única e saborosa. (Aproximadamente 150g).</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 32,90</strong>
+                <button type="button" class="m-add" data-add="menu-d060ca89" aria-label="Adicionar Temaki Spicy - Escolha:">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/7b842369acd6.jpg" alt="Temaki Spicy - Escolha:" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="temaki juliana (bits de salmão crocante) um delicioso temaki recheado com bits de salmão crocante,cream cheese e cebolinha. perfeito para os amantes da culinária japonesa. ( aproximadamente 150g). temakis especiais - o melhor temaki do mundo!">
+            <div class="m-info">
+              <h4>Temaki Juliana (Bits de Salmão Crocante)</h4>
+              <p>Um delicioso temaki recheado com bits de salmão crocante,cream cheese e cebolinha. Perfeito para os amantes da culinária japonesa. ( Aproximadamente 150g).</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 29,90</strong>
+                <button type="button" class="m-add" data-add="menu-16111e92" aria-label="Adicionar Temaki Juliana (Bits de Salmão Crocante)">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/e9f42a61ffd1.jpg" alt="Temaki Juliana (Bits de Salmão Crocante)" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="temaki de camarão - escolha: experimente o nosso luxuoso temaki de camarão, parte da nossa seleta 'coleção do chef' de temakis especiais. esta delícia marinha, cuidadosamente preparada, permite a você a escolha do camarão como protagonista. com aproximadamente 150g, cada mordida deste tem temakis especiais - o melhor temaki do mundo!">
+            <div class="m-info">
+              <h4>Temaki de Camarão - Escolha:</h4>
+              <p>Experimente o nosso luxuoso Temaki de Camarão, parte da nossa seleta 'Coleção do Chef' de Temakis Especiais. Esta delícia marinha, cuidadosamente preparada, permite a você a escolha do camarão como protagonista. Com aproximadamente 150g, cada mordida deste tem</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 29,90</strong>
+                <button type="button" class="m-add" data-add="menu-5cdfb1f6" aria-label="Adicionar Temaki de Camarão - Escolha:">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/471307e02dfc.jpg" alt="Temaki de Camarão - Escolha:" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="pokes">
+      <div class="menu-sec-head">
+        <h3>Pokes</h3>
+        <span>3 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="monte seu poke poke montado com os itens de sua preferência. pokes">
+            <div class="m-info">
+              <h4>Monte Seu Poke</h4>
+              <p>Poke montado com os itens de sua preferência.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 52,90</strong>
+                <button type="button" class="m-add" data-add="menu-29467233" aria-label="Adicionar Monte Seu Poke">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/11519a6ef02f.jpg" alt="Monte Seu Poke" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="my poke - sugestão da casa uma explosão de cores e sabores. arroz gohan, mix de folhas, salmão 80g com cream cheese e cebolinha, sunomono, cenoura, couve crispy, tomate cereja, manga, e gergelim. aproximadamente 450 gr. pokes">
+            <div class="m-info">
+              <h4>My Poke - Sugestão da Casa</h4>
+              <p>Uma explosão de cores e sabores. Arroz gohan, mix de folhas, salmão 80g com cream cheese e cebolinha, sunomono, cenoura, couve crispy, tomate cereja, manga, e gergelim. Aproximadamente 450 gr.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 50,90</strong>
+                <button type="button" class="m-add" data-add="menu-3443c965" aria-label="Adicionar My Poke - Sugestão da Casa">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/3c51bb48fc7a.jpg" alt="My Poke - Sugestão da Casa" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="poke ceviche clássico clássico e refrescante. arroz shari, mix de folhas, ceviche de tilápia 80 g, sunomono, cenoura ralada, couve crispy, tomate cereja, manga, e gergelim. aproximadamente 450 g. pokes">
+            <div class="m-info">
+              <h4>Poke Ceviche Clássico</h4>
+              <p>Clássico e refrescante. Arroz shari, mix de folhas, ceviche de tilápia 80 g, sunomono, cenoura ralada, couve crispy, tomate cereja, manga, e gergelim. Aproximadamente 450 g.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 47,90</strong>
+                <button type="button" class="m-add" data-add="menu-8600e2c7" aria-label="Adicionar Poke Ceviche Clássico">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/2e9857ed37c1.jpg" alt="Poke Ceviche Clássico" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="sashimi-e-especiais">
+      <div class="menu-sec-head">
+        <h3>Sashimi e Especiais</h3>
+        <span>7 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="salmão crispy - 15 fatias 15 fatias de sashimi de salmão maçaricadas com geléia de pimenta e couve crispy. sashimi e especiais">
+            <div class="m-info">
+              <h4>Salmão Crispy - 15 Fatias</h4>
+              <p>15 fatias de sashimi de salmão maçaricadas com geléia de pimenta e couve crispy.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 65,90</strong>
+                <button type="button" class="m-add" data-add="menu-e94847da" aria-label="Adicionar Salmão Crispy - 15 Fatias">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/bd45fb90bcc5.jpg" alt="Salmão Crispy - 15 Fatias" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="carpaccio de salmão - 15 fatias 15 fatias de salmão cortadas finas regadas com limão espremido , azeite e cebolinha. sashimi e especiais">
+            <div class="m-info">
+              <h4>Carpaccio de Salmão - 15 Fatias</h4>
+              <p>15 fatias de salmão cortadas finas regadas com limão espremido , azeite e cebolinha.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 61,90</strong>
+                <button type="button" class="m-add" data-add="menu-c7350567" aria-label="Adicionar Carpaccio de Salmão - 15 Fatias">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/606ed05c7c0a.jpg" alt="Carpaccio de Salmão - 15 Fatias" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="sashimi de salmão - 10 fatias  sashimi e especiais">
+            <div class="m-info">
+              <h4>Sashimi de Salmão - 10 Fatias</h4>
+              
+              <div class="m-foot">
+                <strong class="m-price">R$ 51,90</strong>
+                <button type="button" class="m-add" data-add="menu-f61533d0" aria-label="Adicionar Sashimi de Salmão - 10 Fatias">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/c284b9bf35c1.jpg" alt="Sashimi de Salmão - 10 Fatias" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="especial do chef - maçaricado o 'especial maçaricado' é uma suntuosa combinação premium. o prato apresenta cinco fatias primorosas de sashimi de salmão, juntamente com cinco niguiris de salmão, meticulosamente preparados. acompanha ainda oito uramakis especiais de salmão, cobertos com a cr sashimi e especiais">
+            <div class="m-info">
+              <h4>Especial do Chef - Maçaricado</h4>
+              <p>O 'Especial Maçaricado' é uma suntuosa combinação premium. O prato apresenta cinco fatias primorosas de sashimi de salmão, juntamente com cinco niguiris de salmão, meticulosamente preparados. Acompanha ainda oito uramakis especiais de salmão, cobertos com a cr</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 79,90</strong>
+                <button type="button" class="m-add" data-add="menu-8c9aa982" aria-label="Adicionar Especial do Chef - Maçaricado">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/b4899c8cf698.jpg" alt="Especial do Chef - Maçaricado" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="especial hot 20 unidades do nosso delicioso hot holl com coberturas variadas (alho poró, geléia de pimenta, couve crispy , doritos e cebola roxa). sashimi e especiais">
+            <div class="m-info">
+              <h4>Especial Hot</h4>
+              <p>20 unidades do nosso delicioso hot holl com coberturas variadas (alho poró, geléia de pimenta, couve crispy , doritos e cebola roxa).</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 59,90</strong>
+                <button type="button" class="m-add" data-add="menu-c544ccd0" aria-label="Adicionar Especial Hot">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/58dcd3369c9f.jpg" alt="Especial Hot" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="maravilhoso meu sushi são 10 unidades de joes com cobertura variada + 10 unidades de hot roll com cobertura variada ( couve crispy, alho poró , cebola roxa, geléia de pimenta , doritos). sashimi e especiais">
+            <div class="m-info">
+              <h4>Maravilhoso Meu Sushi</h4>
+              <p>São 10 unidades de joes com cobertura variada + 10 unidades de hot roll com cobertura variada ( couve crispy, alho poró , cebola roxa, geléia de pimenta , doritos).</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 67,90</strong>
+                <button type="button" class="m-add" data-add="menu-081da389" aria-label="Adicionar Maravilhoso Meu Sushi">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/7b9dec3d093a.jpg" alt="Maravilhoso Meu Sushi" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="1 temaki frito e leve 1 porção de hot roll c/desconto são 10 unidades de hot roll + 1 temaki frito ( de aproximadamente 150 gr). (caso queira o temaki aberto, nos informar na observação). (caso queira o temaki aberto, nos informar na observação). sashimi e especiais">
+            <div class="m-info">
+              <h4>1 Temaki Frito e Leve 1 Porção de Hot Roll c/Desconto</h4>
+              <p>São 10 unidades de hot roll + 1 Temaki Frito ( de aproximadamente 150 gr). (Caso queira o temaki aberto, nos informar na observação). (Caso queira o temaki aberto, nos informar na observação).</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 60,90</strong>
+                <button type="button" class="m-add" data-add="menu-59279bc7" aria-label="Adicionar 1 Temaki Frito e Leve 1 Porção de Hot Roll c/Desconto">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/bb1434669eb3.jpg" alt="1 Temaki Frito e Leve 1 Porção de Hot Roll c/Desconto" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="por-es">
+      <div class="menu-sec-head">
+        <h3>Porções</h3>
+        <span>7 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="hot roll (10 unidades) - escolha: enrolado de salmão, camarão ou shimeji empanado e frito na hora! ( 10 unidades) porções">
+            <div class="m-info">
+              <h4>Hot Roll (10 Unidades) - Escolha:</h4>
+              <p>Enrolado de salmão, camarão ou shimeji empanado e frito na hora! ( 10 UNIDADES)</p>
+              <div class="m-foot">
+                <strong class="m-price">Ver no cardápio</strong>
+                <button type="button" class="m-add" data-add="menu-a6f7b161" aria-label="Adicionar Hot Roll (10 Unidades) - Escolha:">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/59d044362bd9.jpg" alt="Hot Roll (10 Unidades) - Escolha:" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="uramaki - o clássico 10 unidades de uramaki que é um clássico da culinária oriental , escolha sua opção. porções">
+            <div class="m-info">
+              <h4>Uramaki - O Clássico</h4>
+              <p>10 unidades de Uramaki que é um clássico da culinária oriental , escolha sua opção.</p>
+              <div class="m-foot">
+                <strong class="m-price">Ver no cardápio</strong>
+                <button type="button" class="m-add" data-add="menu-283eed07" aria-label="Adicionar Uramaki - O Clássico">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/faa97545fbac.jpg" alt="Uramaki - O Clássico" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="joe (6 unidades) - escolha: 6 unidades de enrolado de salmãoou pepino com arroz e cobertura a sua escolha. porções">
+            <div class="m-info">
+              <h4>Joe (6 unidades) - Escolha:</h4>
+              <p>6 unidades de enrolado de salmãoou pepino com arroz e cobertura a sua escolha.</p>
+              <div class="m-foot">
+                <strong class="m-price">Ver no cardápio</strong>
+                <button type="button" class="m-add" data-add="menu-dd443e28" aria-label="Adicionar Joe (6 unidades) - Escolha:">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/f472d9d3ce1a.jpg" alt="Joe (6 unidades) - Escolha:" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="niguiri de salmão - 4 unidades arroz japonês moldado à mão com uma fatia de peixe fresco por cima. porções">
+            <div class="m-info">
+              <h4>Niguiri de Salmão - 4 Unidades</h4>
+              <p>Arroz japonês moldado à mão com uma fatia de peixe fresco por cima.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 28,90</strong>
+                <button type="button" class="m-add" data-add="menu-31e5e0f2" aria-label="Adicionar Niguiri de Salmão - 4 Unidades">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/77fbfec9eed2.jpg" alt="Niguiri de Salmão - 4 Unidades" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="hossomaki (8 unidades) - escolha: o hossomaki é a prova de que menos é mais! um rolinho delicado, recheado com sabor e tradição, envolvido na clássica alga nori. qual o seu favorito? porções">
+            <div class="m-info">
+              <h4>Hossomaki (8 Unidades) - Escolha:</h4>
+              <p>O hossomaki é a prova de que menos é mais! Um rolinho delicado, recheado com sabor e tradição, envolvido na clássica alga nori. Qual o seu favorito?</p>
+              <div class="m-foot">
+                <strong class="m-price">Ver no cardápio</strong>
+                <button type="button" class="m-add" data-add="menu-ecacdcf8" aria-label="Adicionar Hossomaki (8 Unidades) - Escolha:">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/5e1f7c1c3a40.jpg" alt="Hossomaki (8 Unidades) - Escolha:" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="sunomono salada japonesa de pepino, kani e gergelim, levemente temperada com vinagre e shoyu. refrescante e deliciosa opção. (aproximadamente 190g). porções">
+            <div class="m-info">
+              <h4>Sunomono</h4>
+              <p>Salada japonesa de pepino, kani e gergelim, levemente temperada com vinagre e shoyu. Refrescante e deliciosa opção. (Aproximadamente 190g).</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 23,90</strong>
+                <button type="button" class="m-add" data-add="menu-72516ad5" aria-label="Adicionar Sunomono">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/ea6cf7aa719e.jpg" alt="Sunomono" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="ceviche clássico peixe branco fresco marinado no limão, com cebola roxa, cebolinha, pimenta dedo-de-moça e toque especial de azeite. refrescante, leve e cheio de sabor. (aproximadamente 150g). porções">
+            <div class="m-info">
+              <h4>Ceviche Clássico</h4>
+              <p>Peixe branco fresco marinado no limão, com cebola roxa, cebolinha, pimenta dedo-de-moça e toque especial de azeite. Refrescante, leve e cheio de sabor. (Aproximadamente 150g).</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 26,90</strong>
+                <button type="button" class="m-add" data-add="menu-e390b420" aria-label="Adicionar Ceviche Clássico">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/464f23779ce1.jpg" alt="Ceviche Clássico" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="pratos-quentes">
+      <div class="menu-sec-head">
+        <h3>Pratos Quentes</h3>
+        <span>9 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="teppan de salmão um prato completo e saboroso. acompanha legumes na manteiga e gohan (arroz branco japonês). feito com uma receita tradicional. filé de aproximadamente 150g. pratos quentes">
+            <div class="m-info">
+              <h4>Teppan de Salmão</h4>
+              <p>Um prato completo e saboroso. Acompanha legumes na manteiga e gohan (arroz branco japonês). Feito com uma receita tradicional. Filé de Aproximadamente 150g.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 62,90</strong>
+                <button type="button" class="m-add" data-add="menu-642c1ce3" aria-label="Adicionar Teppan de Salmão">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/98b45db53d03.jpg" alt="Teppan de Salmão" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="yakisoba tradicional misto (carne &amp; frango) - para te viciar! macarrão oriental salteado com mix de legumes (repolho,acelga,brocólis,couve-flor,cenoura), tiras de carne bovina e frango, temperado com nosso molho especial receita da casa. (aproximadamente 750g). pratos quentes">
+            <div class="m-info">
+              <h4>Yakisoba Tradicional Misto (Carne &amp; Frango) - Para te Viciar!</h4>
+              <p>Macarrão oriental salteado com mix de legumes (repolho,acelga,brocólis,couve-flor,cenoura), tiras de carne bovina e frango, temperado com nosso molho especial receita da casa. (Aproximadamente 750g).</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 44,90</strong>
+                <button type="button" class="m-add" data-add="menu-3bba5ddc" aria-label="Adicionar Yakisoba Tradicional Misto (Carne &amp; Frango) - Para te Viciar!">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/7e490f1f417d.jpg" alt="Yakisoba Tradicional Misto (Carne &amp; Frango) - Para te Viciar!" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="yakissoba especial com camarão yakissoba especial com camarão macarrão oriental salteado com mix de legumes (repolho,acelga,brocólis,couve-flor e cenoura), tiras de carne bovina, frango e camarão, temperado com nosso molho especial receita da casa. (aproximadamente 750g). pratos quentes">
+            <div class="m-info">
+              <h4>Yakissoba Especial Com Camarão</h4>
+              <p>Yakissoba Especial Com Camarão Macarrão oriental salteado com mix de legumes (repolho,acelga,brocólis,couve-flor e cenoura), tiras de carne bovina, frango e camarão, temperado com nosso molho especial receita da casa. (Aproximadamente 750g).</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 56,90</strong>
+                <button type="button" class="m-add" data-add="menu-6c476ae0" aria-label="Adicionar Yakissoba Especial Com Camarão">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/0481b6800d84.jpg" alt="Yakissoba Especial Com Camarão" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="yakissoba vegetariano macarrão oriental salteado com mix de legumes (repolho,acelga,brocólis,couve-flor,cenoura) temperado com nosso molho especial receita da casa. (aproximadamente 750g). pratos quentes">
+            <div class="m-info">
+              <h4>Yakissoba Vegetariano</h4>
+              <p>Macarrão oriental salteado com mix de legumes (repolho,acelga,brocólis,couve-flor,cenoura) temperado com nosso molho especial receita da casa. (Aproximadamente 750g).</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 41,90</strong>
+                <button type="button" class="m-add" data-add="menu-3c00e3ec" aria-label="Adicionar Yakissoba Vegetariano">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="./assets/menu/11bad1e26b4b.jpg" alt="Yakissoba Vegetariano" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="shimeji na manteiga 190g do nosso delicioso shimeji salteado na manteiga. pratos quentes">
+            <div class="m-info">
+              <h4>Shimeji na Manteiga</h4>
+              <p>190g do nosso delicioso shimeji salteado na manteiga.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 25,90</strong>
+                <button type="button" class="m-add" data-add="menu-0f9193af" aria-label="Adicionar Shimeji na Manteiga">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17527568056878f245d84f1.jpeg" alt="Shimeji na Manteiga" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="salmão grelhado - 3 unidades nosso 'salmão grelhado - 3 unidades' é uma deliciosa opção. com uma apresentação simples, porém sofisticada, este prato tradicional é feito com três generosas unidades de salmão (140g) cuidadosamente selecionadas e grelhadas na hora para garantir um sabor inig pratos quentes">
+            <div class="m-info">
+              <h4>Salmão Grelhado - 3 Unidades</h4>
+              <p>Nosso 'Salmão Grelhado - 3 Unidades' é uma deliciosa opção. Com uma apresentação simples, porém sofisticada, este prato tradicional é feito com três generosas unidades de salmão (140g) cuidadosamente selecionadas e grelhadas na hora para garantir um sabor inig</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 35,90</strong>
+                <button type="button" class="m-add" data-add="menu-9c890c18" aria-label="Adicionar Salmão Grelhado - 3 Unidades">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17527568096878f2495972a.jpeg" alt="Salmão Grelhado - 3 Unidades" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="rolinho primavera - escolha: 3 unidades do nosso delicioso rolinho primavera com recheio a sua escolha . pratos quentes">
+            <div class="m-info">
+              <h4>Rolinho Primavera - Escolha:</h4>
+              <p>3 unidades do nosso delicioso Rolinho primavera com recheio a sua escolha .</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 25,90</strong>
+                <button type="button" class="m-add" data-add="menu-7ad5da05" aria-label="Adicionar Rolinho Primavera - Escolha:">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/168002138464231788693a8.jpeg" alt="Rolinho Primavera - Escolha:" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="guiozá - 4 unidades tradicional pastelzinho japonês recheado com carne suína temperada com especiarias orientais, cebola e cebolinha. pode ser servido , frito ou no vapor — escolha sua versão favorita! sabor marcante, textura suculenta e casquinha dourada (ou macia, no vapor). pratos quentes">
+            <div class="m-info">
+              <h4>Guiozá - 4 unidades</h4>
+              <p>Tradicional pastelzinho japonês recheado com carne suína temperada com especiarias orientais, cebola e cebolinha. Pode ser servido , frito ou no vapor — escolha sua versão favorita! Sabor marcante, textura suculenta e casquinha dourada (ou macia, no vapor).</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 24,90</strong>
+                <button type="button" class="m-add" data-add="menu-a7b53de4" aria-label="Adicionar Guiozá - 4 unidades">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1679446542641a520e71c0c.jpeg" alt="Guiozá - 4 unidades" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="pastelzinho de shimeji- 3 unidades deliciosa massa de pastel, recheada com shimeji, cream cheese e cebolinha. ( 3 unidades) pratos quentes">
+            <div class="m-info">
+              <h4>Pastelzinho de Shimeji- 3 Unidades</h4>
+              <p>Deliciosa massa de pastel, recheada com shimeji, cream cheese e cebolinha. ( 3 unidades)</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 23,90</strong>
+                <button type="button" class="m-add" data-add="menu-34ff3f72" aria-label="Adicionar Pastelzinho de Shimeji- 3 Unidades">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/170620011365b28c31ec9a6.jpeg" alt="Pastelzinho de Shimeji- 3 Unidades" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="sobremesas">
+      <div class="menu-sec-head">
+        <h3>Sobremesas</h3>
+        <span>3 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="rolinho primavera romeu e julieta são 3 unidades do nosso delicioso harumaki romeu e julieta. sobremesas">
+            <div class="m-info">
+              <h4>Rolinho Primavera Romeu e Julieta</h4>
+              <p>São 3 unidades do nosso delicioso harumaki Romeu e Julieta.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 25,90</strong>
+                <button type="button" class="m-add" data-add="menu-e178bd2d" aria-label="Adicionar Rolinho Primavera Romeu e Julieta">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/165534060162aa7e3950b3a.jpeg" alt="Rolinho Primavera Romeu e Julieta" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="rolinho primavera de banana com creme de avelã enrolado de açúcar e canela. recheado com banana e creme de avelã (3 unidades). sobremesas">
+            <div class="m-info">
+              <h4>Rolinho Primavera de Banana Com Creme De Avelã</h4>
+              <p>Enrolado de açúcar e canela. Recheado com banana e creme de avelã (3 unidades).</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 25,90</strong>
+                <button type="button" class="m-add" data-add="menu-b1af6015" aria-label="Adicionar Rolinho Primavera de Banana Com Creme De Avelã">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1662829035631cc1eb29033.jpeg" alt="Rolinho Primavera de Banana Com Creme De Avelã" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="dezaato - 6 unidades 6 unidades de goiabada com cream cheese e raspas de limão por cima sobremesas">
+            <div class="m-info">
+              <h4>Dezaato - 6 unidades</h4>
+              <p>6 unidades de goiabada com cream cheese e raspas de limão por cima</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 19,90</strong>
+                <button type="button" class="m-add" data-add="menu-149d8d77" aria-label="Adicionar Dezaato - 6 unidades">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17527570826878f35a6c597.jpeg" alt="Dezaato - 6 unidades" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+    <section class="menu-sec" data-cat-sec="bebidas">
+      <div class="menu-sec-head">
+        <h3>Bebidas</h3>
+        <span>8 itens</span>
+      </div>
+      <div class="menu-grid">
+        
+          <article class="m-card" data-search="h2o - 500 mls  bebidas">
+            <div class="m-info">
+              <h4>H2O - 500 MLS</h4>
+              
+              <div class="m-foot">
+                <strong class="m-price">R$ 9,90</strong>
+                <button type="button" class="m-add" data-add="menu-eb415b60" aria-label="Adicionar H2O - 500 MLS">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17527571736878f3b5a8db2.jpeg" alt="H2O - 500 MLS" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="coca-cola 350ml  bebidas">
+            <div class="m-info">
+              <h4>Coca-Cola 350ml</h4>
+              
+              <div class="m-foot">
+                <strong class="m-price">R$ 8,90</strong>
+                <button type="button" class="m-add" data-add="menu-5887ab19" aria-label="Adicionar Coca-Cola 350ml">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/6lMqquaEMWDR2SC3rFdgVtPjiG9l5xlPaPVRq09x.jpeg" alt="Coca-Cola 350ml" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="guaraná antarctica 350ml  bebidas">
+            <div class="m-info">
+              <h4>Guaraná Antarctica 350ml</h4>
+              
+              <div class="m-foot">
+                <strong class="m-price">R$ 8,90</strong>
+                <button type="button" class="m-add" data-add="menu-d80cf24b" aria-label="Adicionar Guaraná Antarctica 350ml">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1730984245672cb93519f99.jpeg" alt="Guaraná Antarctica 350ml" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="schweppes citrus  bebidas">
+            <div class="m-info">
+              <h4>Schweppes Citrus</h4>
+              
+              <div class="m-foot">
+                <strong class="m-price">R$ 8,90</strong>
+                <button type="button" class="m-add" data-add="menu-a488db3d" aria-label="Adicionar Schweppes Citrus">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/16788407026411137e31387.jpeg" alt="Schweppes Citrus" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="água 500ml  bebidas">
+            <div class="m-info">
+              <h4>Água 500ml</h4>
+              
+              <div class="m-foot">
+                <strong class="m-price">R$ 5,90</strong>
+                <button type="button" class="m-add" data-add="menu-087b8a3d" aria-label="Adicionar Água 500ml">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1730984219672cb91b7a873.jpeg" alt="Água 500ml" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="suco del valle lata 290 mls. bebidas">
+            <div class="m-info">
+              <h4>Suco Del Valle</h4>
+              <p>lata 290 mls.</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 8,90</strong>
+                <button type="button" class="m-add" data-add="menu-3894894d" aria-label="Adicionar Suco Del Valle">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/16788406596411135357e41.jpeg" alt="Suco Del Valle" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="heineken long neck  bebidas">
+            <div class="m-info">
+              <h4>Heineken Long Neck</h4>
+              
+              <div class="m-foot">
+                <strong class="m-price">R$ 12,90</strong>
+                <button type="button" class="m-add" data-add="menu-875603eb" aria-label="Adicionar Heineken Long Neck">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1730984201672cb9093b038.jpeg" alt="Heineken Long Neck" loading="lazy" /></div>
+          </article>
+          <article class="m-card" data-search="corona extra long neck 330 mls bebidas">
+            <div class="m-info">
+              <h4>Corona Extra Long Neck</h4>
+              <p>330 mls</p>
+              <div class="m-foot">
+                <strong class="m-price">R$ 14,90</strong>
+                <button type="button" class="m-add" data-add="menu-61084a37" aria-label="Adicionar Corona Extra Long Neck">+</button>
+              </div>
+            </div>
+            <div class="m-photo"><img src="https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17527571596878f3a74787f.jpeg" alt="Corona Extra Long Neck" loading="lazy" /></div>
+          </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ftr" id="local">
+    <div class="container">
+      <div class="ftr-grid">
+        <div class="ftr-big">Meu Sushi Temakeria · Kennedy</div>
+        <div class="ftr-meta">
+          <div><strong>Endereço:</strong> Av. Presidente Kennedy, 1321 - Cidade Nova I, Indaiatuba - SP, 13334-170</div>
+          <div><strong>Telefone:</strong> (19) 3318-2600</div>
+          <div><strong>Pedidos:</strong> InstaDelivery</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="dock">
+    <div><strong id="dock-total">0 itens · R$ 0,00</strong><span>Finalize em InstaDelivery</span></div>
+    <button type="button" id="dock-open">Ver comanda</button>
+  </div>
+
+  <div class="drawer-bg" id="drawer-bg">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h3>Sua comanda</h3>
+        <button type="button" class="drawer-close" id="close-cart">×</button>
+      </div>
+      <div class="drawer-items" id="cart-items"></div>
+      <div style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;"><span>Total</span><span id="cart-total">R$ 0,00</span></div>
+        <div id="copy-toast" style="font-size:12px;text-align:center;min-height:16px;"></div>
+        <button type="button" class="btn-app" id="send-app">Copiar comanda e abrir cardápio oficial →</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="lead-data" type="application/json">{"id":"meu-sushi-temakeria-kennedy","templateId":"food-f1","niche":"food","categoria":"comida","subcategoria":"hamburgueria","nome":"Meu Sushi Temakeria Kennedy - Indaiatuba","bairro":"Cidade Nova I","cidade":"Indaiatuba","estado":"SP","endereco":"Av. Presidente Kennedy, 1321 - Cidade Nova I, Indaiatuba - SP, 13334-170","whatsapp":"01933182600","whatsappDigits":"551933182600","instagram":"","logoUrl":"./assets/menu/17d6b4478e91.png","orderUrl":"http://www.instadelivery.com.br/mysushi2","heroImageUrl":"./assets/hero-hd.jpg","subTheme":"","identity":{"brandName":"","slogan":"","heroTitle":"","heroSubtitle":"","heroObjectPosition":"center","primaryCtaText":"","secondaryCtaText":""},"appearance":{"artDirection":"","brandAccent":"","paletteMode":""},"inlineEdits":{},"inlineStyles":{},"timezone":"America/Sao_Paulo","hours":null,"hoursSummary":"Seg–Qui: 18:00 às 23:00 · Sex–Dom: 18:00 às 23:30","categories":["Festival De Inverno","Os exclusivos - Mais Vendidos","Combos e Combinados","Temakis Tradicionais - O Melhor Temaki Do Mundo!","Temakis Especiais - O Melhor Temaki Do Mundo!","Pokes","Sashimi e Especiais","Porções","Pratos Quentes","Sobremesas","Bebidas"],"services":[{"id":"menu-d1c0757a","name":"Mega Combo: Yakisoba + Hot Roll c/Cream Cheese & 1 Porção de Shimeji","description":"Sendo 1 yakisoba de aproximadamente 750g, 10 unidades de hot roll tradicional com cream cheese e molho Tarê em cima + 1 Porção de 190g Shimeji salteado na manteiga.","category":"festival-de-inverno","categoryLabel":"Festival De Inverno","price":84.9,"priceText":"R$ 84,90","duration":0,"imageUrl":"./assets/menu/faa18f2daec0.jpg","bookingUrl":"","featured":true,"hidden":false,"order":0,"source":"instadelivery","confirmed":true},{"id":"menu-8589033b","name":"Yakisoba + 1 Porção de Hot Roll com Cream Cheese e Tarê","description":"1 yakisoba de aproximadamente 750g + 10 unidades de hot roll tradicional com cream cheese e molho Tarê em cima.","category":"festival-de-inverno","categoryLabel":"Festival De Inverno","price":65.9,"priceText":"R$ 65,90","duration":0,"imageUrl":"./assets/menu/ac45228cfefc.jpg","bookingUrl":"","featured":false,"hidden":false,"order":1,"source":"instadelivery","confirmed":true},{"id":"menu-48b66469","name":"Yakisoba + 1 Temaki Frito de Salmão","description":"1 yakisoba de aproximadamente 750g + 1 temaki frito de salmão de aproximadamente 150g.","category":"festival-de-inverno","categoryLabel":"Festival De Inverno","price":70.9,"priceText":"R$ 70,90","duration":0,"imageUrl":"./assets/menu/3215c8b6db51.jpg","bookingUrl":"","featured":false,"hidden":false,"order":2,"source":"instadelivery","confirmed":true},{"id":"menu-175c79a3","name":"2 Temakis Fritos + 1 Porção de Hot Roll Tradicional","description":"2 temakis DE 150 Gr cada hot roll ( frito) de salmão, cream cheese e arroz . Ganhe uma porção de 10 unidades de hot roll tradicional.","category":"festival-de-inverno","categoryLabel":"Festival De Inverno","price":80.9,"priceText":"R$ 80,90","duration":0,"imageUrl":"./assets/menu/e5ce88a852af.jpg","bookingUrl":"","featured":false,"hidden":false,"order":3,"source":"instadelivery","confirmed":true},{"id":"menu-cde7a1c2","name":"Combinado de Inverno: Temaki Frito + 10 Hot Roll + Shimeji","description":"O combo especial de inverno acompanha 1 temaki frito de salmão grelhado de aproximadamente 150g, 10 unidades de hot roll tradicional, 190g de shimeji salteado na manteiga. Serve 1 pessoa.","category":"festival-de-inverno","categoryLabel":"Festival De Inverno","price":75.9,"priceText":"R$ 75,90","duration":0,"imageUrl":"","bookingUrl":"","featured":false,"hidden":false,"order":4,"source":"instadelivery","confirmed":true},{"id":"menu-eaf68b5f","name":"My Burger - Lanche de Salmão + Arroz Crocante","description":"Discos de 70g de gohan (arroz japonês) empanados na farinha panko, recheado de aprox. 100g de salmão cru em cubos com cream cheese , cebolinha, molho tare da casa e gergelim torrado.","category":"os-exclusivos-mais-vendidos","categoryLabel":"Os exclusivos - Mais Vendidos","price":38.9,"priceText":"R$ 38,90","duration":0,"imageUrl":"./assets/menu/5630f9d30a58.jpg","bookingUrl":"","featured":true,"hidden":false,"order":5,"source":"instadelivery","confirmed":true},{"id":"menu-ce90ec81","name":"Copo da Felicidade (My Cup) 440g","description":"Nosso baita copo da felicidade com salmão e shari (arroz japonês temperado - mesmo do nosso sushi). Refeição prática e saudável, perfeita para qualquer momento do Dia. *** Não fazemos alterações **** Sendo arroz e recheio a sua escolha. (Aproximadamente 440 gr","category":"os-exclusivos-mais-vendidos","categoryLabel":"Os exclusivos - Mais Vendidos","price":57.9,"priceText":"R$ 57,90","duration":0,"imageUrl":"./assets/menu/2c749274134e.jpg","bookingUrl":"","featured":true,"hidden":false,"order":6,"source":"instadelivery","confirmed":true},{"id":"menu-2e11afe4","name":"Big Hot Roll- Escolha seu Recheio de Salmão","description":"Apresentando nosso 'Big Hot Roll', uma estrela da categoria 'Os Exclusivos - Mais Vendidos'. Este prato singular é composto por um Hot Roll meticulosamente aberto e generosamente recheado com suculento salmão, que harmoniza perfeitamente com a cremosidade do c","category":"os-exclusivos-mais-vendidos","categoryLabel":"Os exclusivos - Mais Vendidos","price":55.9,"priceText":"R$ 55,90","duration":0,"imageUrl":"./assets/menu/71c9193f73ad.jpg","bookingUrl":"","featured":true,"hidden":false,"order":7,"source":"instadelivery","confirmed":true},{"id":"menu-c8d8c641","name":"Menu Degustação 1 Pessoa + Sobremesa","description":"Desfrute de uma elegante combinação que inclui 1 temaki de 120g, meticulosamente preparado, 5 unidades de hot rolls cobertos com tarê sublime, 10 uramakis de salmão com cream cheese e 5 fatias de sashimi de salmão de alta qualidade. Acompanha uma porção de sun","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":92.9,"priceText":"R$ 92,90","duration":0,"imageUrl":"./assets/menu/dd01ec0c37f4.jpg","bookingUrl":"","featured":true,"hidden":false,"order":8,"source":"instadelivery","confirmed":true},{"id":"menu-3039797f","name":"Menu Degustação 2 Pessoas + Sobremesa","description":"Uma requintada combinação perfeita para duas pessoas, que inclui: 2 deliciosos temakis de 120g, 10 irresistíveis hot rolls com tarê, 10 uramakis de salmão fresco recheados cream cheese, 6 joes de salmão delicados e 15 fatias de sashimi cuidadosamente cortadas.","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":172.9,"priceText":"R$ 172,90","duration":0,"imageUrl":"./assets/menu/5715537f15e6.jpg","bookingUrl":"","featured":true,"hidden":false,"order":9,"source":"instadelivery","confirmed":true},{"id":"menu-438277d8","name":"Combinado 40 Peças - Campeão de Vendas","description":"Descubra o porquê do 'My Sushi - 40 Js' ser o preferido aqui no Meu Sushi! Este combinado sedutor traz 5 joes de salmão, recheados com um suave cream cheese e cobertos com uma variedade de ingredientes: alho-poró, couve crispy, Doritos e cebola roxa. Complemen","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":87.9,"priceText":"R$ 87,90","duration":0,"imageUrl":"./assets/menu/360a4471d3ab.jpg","bookingUrl":"","featured":true,"hidden":false,"order":10,"source":"instadelivery","confirmed":true},{"id":"menu-d94cbdcf","name":"Combinado Super 70 Peças","description":"Delicie-se com nosso 'Combinado Super - 70 peças', uma seleção premium de sushi. Com 10 fatias de sashimi de salmão fresco e suculento, 20 hot rolls envolventes com um toque adocicado de tarê, 10 uramakis de salmão recheados com cream cheese cremoso, e 5 urama","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":152.9,"priceText":"R$ 152,90","duration":0,"imageUrl":"./assets/menu/75a2002fdbda.jpg","bookingUrl":"","featured":true,"hidden":false,"order":11,"source":"instadelivery","confirmed":true},{"id":"menu-b03ed413","name":"Executivo - 30 Peças","description":"Sendo 5 fatias de sashimi de salmão, 3 joes de salmão com cobertura de salmão cream cheese e cebolinha, 2 joes de pepino com cobertura de salmão , cream cheese e cebolinha, 5 uramakis skin , 5 uramakis de salmão e 10 hot roll com molho tarê em cima.","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":75.9,"priceText":"R$ 75,90","duration":0,"imageUrl":"./assets/menu/443a091d888b.jpg","bookingUrl":"","featured":true,"hidden":false,"order":12,"source":"instadelivery","confirmed":true},{"id":"menu-5d25b08d","name":"My Premium- 40 Peças","description":"Sendo 5 uramakis de salmão cru com cream cheese, 5 niguirís de salmão, 5 joes de salmão com cobertura de salmão, 5 fatias de sashimi de salmão, 10 hossomakis de salmão e 10 hot roll com molho tarê em cima.","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":95.9,"priceText":"R$ 95,90","duration":0,"imageUrl":"./assets/menu/cd1ec93fc2ef.jpg","bookingUrl":"","featured":true,"hidden":false,"order":13,"source":"instadelivery","confirmed":true},{"id":"menu-0184aa1e","name":"Festival dos Apaixonados","description":"Delicie-se com o 'Festival dos Apaixonados', um suntuoso combinado de 44 peças de sushi meticulosamente preparadas. Possui 5 uramakis de pele crocante, 5 uramakis de salmão fresco e suculento, 4 niguiris de salmão macio, 4 niguiris skin, 4 hossomakis de salmão","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":147.9,"priceText":"R$ 147,90","duration":0,"imageUrl":"./assets/menu/63909dd608b5.jpg","bookingUrl":"","featured":true,"hidden":false,"order":14,"source":"instadelivery","confirmed":true},{"id":"menu-86502a4b","name":"Salmão Prime - 40 Peças + Sobremesa","description":"Sendo 10 fatias de sashimi, 10 niguiri, 10 joe , 10 hot roll com creaam cheese e couve crispy + 6 unidades de Dezaato ( goiabada com cream cheese e raspas de limão).","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":129.9,"priceText":"R$ 129,90","duration":0,"imageUrl":"./assets/menu/ccdba1b4f269.jpg","bookingUrl":"","featured":true,"hidden":false,"order":15,"source":"instadelivery","confirmed":true},{"id":"menu-adea79a0","name":"Combinado Clássico - 16 Peças","description":"São 6 uramakis de salmão, 4 hossomakis de salmão , 2 niguiris skin e 2 uramaki skin.","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":49.9,"priceText":"R$ 49,90","duration":0,"imageUrl":"./assets/menu/683b3767af25.jpg","bookingUrl":"","featured":true,"hidden":false,"order":16,"source":"instadelivery","confirmed":true},{"id":"menu-ebd8f766","name":"Combinado - 20 Peças","description":"São 5 fatias de sashimi de salmão, 5 niguiris de salmão, 6 uramakis de salmao cru c/cream cheese e 4 joes de salmão.","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":69.9,"priceText":"R$ 69,90","duration":0,"imageUrl":"./assets/menu/f9b2f0c65d4a.jpg","bookingUrl":"","featured":true,"hidden":false,"order":17,"source":"instadelivery","confirmed":true},{"id":"menu-b2d4c144","name":"Combinado 4 - 37 Peças","description":"São 15 fatias de sashimi de salmão, 3 niguiris de salmão, 8 uramakis de salmão cru c/cream cheese, 4 hossomakis de salmão, 3 joes de salmão, 2 uramakis skin e 2 niguiris skin. Ver menos","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":97.9,"priceText":"R$ 97,90","duration":0,"imageUrl":"./assets/menu/46a070bdd15c.jpg","bookingUrl":"","featured":true,"hidden":false,"order":18,"source":"instadelivery","confirmed":true},{"id":"menu-b55f692e","name":"My Vegetariano","description":"São 5 uramakis de manga com pepino, 5 uramakis de morango com cream cheese, 5 joes de pepino com cobertura variada (couve crispy, geléia de pimenta, cebola roxa e Doritos) e 5 hossomakis de pepino. * Não é possível trocar nenhum item deste combinado.*","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":45.9,"priceText":"R$ 45,90","duration":0,"imageUrl":"./assets/menu/6aef24d758b4.jpg","bookingUrl":"","featured":true,"hidden":false,"order":19,"source":"instadelivery","confirmed":true},{"id":"menu-5bf22883","name":"Combo Umai","description":"São 16 peças de sushis, sendo 2 uramakis de salmão cru c/cream cheese, 2 uramakis skin, 4 hossomakis de salmão, 2 hossomakis de pepino, 2 hossomakis de kani, 1 niguirí de salmão, 1 niguirí skin, 1 joe de salmão, 1 joe de pepino e + 1 temaki de salmão em cubos ","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":59.9,"priceText":"R$ 59,90","duration":0,"imageUrl":"./assets/menu/46ed425ced81.jpg","bookingUrl":"","featured":true,"hidden":false,"order":20,"source":"instadelivery","confirmed":true},{"id":"menu-8e9d1da1","name":"Combo Oke + Coca Cola","description":"São 11 peças , sendo 4 hossomakis de salmão, 5 hot roll de salmão e 2 joes de salmão + 1 Temaki de salmão de 150 g+ 1 Coca.","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":61.9,"priceText":"R$ 61,90","duration":0,"imageUrl":"./assets/menu/8a4e54f4285f.jpg","bookingUrl":"","featured":true,"hidden":false,"order":21,"source":"instadelivery","confirmed":true},{"id":"menu-a80f4ae0","name":"Combo 2 Temakis + Coca Cola","description":"Nosso queridinho combo de dois temakis tradicionais de 150g + 1 coca. Aproximadamente 150 gr cada.","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":56.9,"priceText":"R$ 56,90","duration":0,"imageUrl":"./assets/menu/c25caeab3b39.jpg","bookingUrl":"","featured":true,"hidden":false,"order":22,"source":"instadelivery","confirmed":true},{"id":"menu-4b5e3d48","name":"Combo 2 Temakis + 1 Porção","description":"Escolha os 2 temakis de aproximadamente 150g cada e a porção desejada (hot roll, uramaki ou shimeji). Shimeji de aproximadamente 190 gr.","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":75.9,"priceText":"R$ 75,90","duration":0,"imageUrl":"./assets/menu/8b150386b348.jpg","bookingUrl":"","featured":true,"hidden":false,"order":23,"source":"instadelivery","confirmed":true},{"id":"menu-fe462373","name":"2 Temakis Fritos + 1 Porção de Hot Roll Tradicional (10 unidades)","description":"2 temakis de 150g cada ( frito) de salmão, cream cheese e arroz . Ganhe uma porção de 10 unidades de hot roll tradicional.","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":80.9,"priceText":"R$ 80,90","duration":0,"imageUrl":"./assets/menu/79cec5ade129.jpg","bookingUrl":"","featured":true,"hidden":false,"order":24,"source":"instadelivery","confirmed":true},{"id":"menu-25837e9d","name":"Combo 1","description":"Pra quem ama temaki , combo composto de 2 temakis de salmão de aproximadamente 150g cada.","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":54.9,"priceText":"R$ 54,90","duration":0,"imageUrl":"./assets/menu/f345072664b2.jpg","bookingUrl":"","featured":true,"hidden":false,"order":25,"source":"instadelivery","confirmed":true},{"id":"menu-477a17cb","name":"Combo 2","description":"Combo composto de 1 temaki de aproximadamente 150g e uma porção a sua escolha de 10 uramakis de salmão OU 10 unidades de hot roll tradicional.","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":54.9,"priceText":"R$ 54,90","duration":0,"imageUrl":"./assets/menu/baf78d412926.jpg","bookingUrl":"","featured":true,"hidden":false,"order":26,"source":"instadelivery","confirmed":true},{"id":"menu-4cd1daeb","name":"Combo 3","description":"Sendo 1 temaki de salmão de aproximadamente 150g + 6 fatias de sashimi de salmão.","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":54.9,"priceText":"R$ 54,90","duration":0,"imageUrl":"./assets/menu/d37040e48caf.jpg","bookingUrl":"","featured":true,"hidden":false,"order":27,"source":"instadelivery","confirmed":true},{"id":"menu-59da417b","name":"Combinado: Temaki + Niguiri - Com Desconto!","description":"Nosso super combo 1 temaki de salmão tradicional com salmão , cream cheese e cebolinha mais 3 Niguiri de salmão.","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":29.9,"priceText":"R$ 29,90","duration":0,"imageUrl":"./assets/menu/c657f579156c.jpg","bookingUrl":"","featured":true,"hidden":false,"order":28,"source":"instadelivery","confirmed":true},{"id":"menu-5fb9210f","name":"Combinado Califórnia - (22 Peças) + Coca Cola 350ml - Com Desconto!","description":"Super Combinado Califórnia com 22 peças mais Coca Cola 350ml geladíssima , nosso combinado é composto por: 2 Sashimi de Salmão, 3 niguiri de salmão, 2 uramaki skin, 2 uramaki de salmão, 2 uramaki de califórnia, 2 hossomaki de salmão, 2 hossomaki de kani, 2 hos","category":"combos-e-combinados","categoryLabel":"Combos e Combinados","price":39.9,"priceText":"R$ 39,90","duration":0,"imageUrl":"./assets/menu/6e18088fad08.jpg","bookingUrl":"","featured":true,"hidden":false,"order":29,"source":"instadelivery","confirmed":true},{"id":"menu-5a13ddf7","name":"Big Temaki - Escolha :","description":"Temaki gigante para saciar sua fome! Aproximadamente 300g. (NÃO FAZEMOS SEM ARROZ E NEM FRITO)","category":"temakis-tradicionais-o-melhor-temaki-do-","categoryLabel":"Temakis Tradicionais - O Melhor Temaki Do Mundo!","price":53.9,"priceText":"R$ 53,90","duration":0,"imageUrl":"./assets/menu/0633ad22f96f.jpg","bookingUrl":"","featured":false,"hidden":false,"order":30,"source":"instadelivery","confirmed":true},{"id":"menu-1c9eb0c5","name":"Temaki de Salmão Cru - Escolha:","description":"Apresentamos nosso campeão de vendas, o inigualável Temaki de Salmão Cru! Este fascinante prato é um verdadeiro deleite para os amantes de sushi. Conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparado","category":"temakis-tradicionais-o-melhor-temaki-do-","categoryLabel":"Temakis Tradicionais - O Melhor Temaki Do Mundo!","price":27.9,"priceText":"R$ 27,90","duration":0,"imageUrl":"./assets/menu/c38265a07e8e.jpg","bookingUrl":"","featured":true,"hidden":false,"order":31,"source":"instadelivery","confirmed":true},{"id":"menu-6e135fe6","name":"Temaki De Salmão Grelhado - Escolha:","description":"Apresentamos nosso campeão de vendas, o inigualável Temaki de Salmão Cru! Este fascinante prato é um verdadeiro deleite para os amantes de sushi. Conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparado","category":"temakis-tradicionais-o-melhor-temaki-do-","categoryLabel":"Temakis Tradicionais - O Melhor Temaki Do Mundo!","price":29.9,"priceText":"R$ 29,90","duration":0,"imageUrl":"./assets/menu/617fd2df2956.jpg","bookingUrl":"","featured":false,"hidden":false,"order":32,"source":"instadelivery","confirmed":true},{"id":"menu-c311cd5e","name":"Temaki Skin - Escolha:","description":"Apresentamos nosso campeão de vendas, o inigualável Temaki de Salmão Skin! Este fascinante prato é um verdadeiro deleite para os amantes de sushi. Conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparad","category":"temakis-tradicionais-o-melhor-temaki-do-","categoryLabel":"Temakis Tradicionais - O Melhor Temaki Do Mundo!","price":24.9,"priceText":"R$ 24,90","duration":0,"imageUrl":"./assets/menu/ba4f15f07d68.jpg","bookingUrl":"","featured":false,"hidden":false,"order":33,"source":"instadelivery","confirmed":true},{"id":"menu-95141368","name":"Temaki Vegetariano- Escolha:","description":"Apresentamos nosso campeão de vendas, o inigualável Temaki de Shimeji ! Este fascinante prato é um verdadeiro deleite para os amantes de sushi. Conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparado p","category":"temakis-tradicionais-o-melhor-temaki-do-","categoryLabel":"Temakis Tradicionais - O Melhor Temaki Do Mundo!","price":24.9,"priceText":"R$ 24,90","duration":0,"imageUrl":"./assets/menu/54621f203a76.jpg","bookingUrl":"","featured":false,"hidden":false,"order":34,"source":"instadelivery","confirmed":true},{"id":"menu-ccc09fc8","name":"Temaki Frito","description":"Explosão de sabores que vocês querem? Então prove nosso temaki crocante, feito com a melhor farinha panko de São Paulo!!! Aproximadamente 150 gr.","category":"temakis-especiais-o-melhor-temaki-do-mun","categoryLabel":"Temakis Especiais - O Melhor Temaki Do Mundo!","price":32.9,"priceText":"R$ 32,90","duration":0,"imageUrl":"./assets/menu/36d1030a2f79.jpg","bookingUrl":"","featured":true,"hidden":false,"order":35,"source":"instadelivery","confirmed":true},{"id":"menu-d060ca89","name":"Temaki Spicy - Escolha:","description":"Delicioso temaki com salmão picante, cream cheese, pepino e cebolinha, envolto em alga crocante. Experiência única e saborosa. (Aproximadamente 150g).","category":"temakis-especiais-o-melhor-temaki-do-mun","categoryLabel":"Temakis Especiais - O Melhor Temaki Do Mundo!","price":32.9,"priceText":"R$ 32,90","duration":0,"imageUrl":"./assets/menu/7b842369acd6.jpg","bookingUrl":"","featured":false,"hidden":false,"order":36,"source":"instadelivery","confirmed":true},{"id":"menu-16111e92","name":"Temaki Juliana (Bits de Salmão Crocante)","description":"Um delicioso temaki recheado com bits de salmão crocante,cream cheese e cebolinha. Perfeito para os amantes da culinária japonesa. ( Aproximadamente 150g).","category":"temakis-especiais-o-melhor-temaki-do-mun","categoryLabel":"Temakis Especiais - O Melhor Temaki Do Mundo!","price":29.9,"priceText":"R$ 29,90","duration":0,"imageUrl":"./assets/menu/e9f42a61ffd1.jpg","bookingUrl":"","featured":false,"hidden":false,"order":37,"source":"instadelivery","confirmed":true},{"id":"menu-5cdfb1f6","name":"Temaki de Camarão - Escolha:","description":"Experimente o nosso luxuoso Temaki de Camarão, parte da nossa seleta 'Coleção do Chef' de Temakis Especiais. Esta delícia marinha, cuidadosamente preparada, permite a você a escolha do camarão como protagonista. Com aproximadamente 150g, cada mordida deste tem","category":"temakis-especiais-o-melhor-temaki-do-mun","categoryLabel":"Temakis Especiais - O Melhor Temaki Do Mundo!","price":29.9,"priceText":"R$ 29,90","duration":0,"imageUrl":"./assets/menu/471307e02dfc.jpg","bookingUrl":"","featured":false,"hidden":false,"order":38,"source":"instadelivery","confirmed":true},{"id":"menu-29467233","name":"Monte Seu Poke","description":"Poke montado com os itens de sua preferência.","category":"pokes","categoryLabel":"Pokes","price":52.9,"priceText":"R$ 52,90","duration":0,"imageUrl":"./assets/menu/11519a6ef02f.jpg","bookingUrl":"","featured":false,"hidden":false,"order":39,"source":"instadelivery","confirmed":true},{"id":"menu-3443c965","name":"My Poke - Sugestão da Casa","description":"Uma explosão de cores e sabores. Arroz gohan, mix de folhas, salmão 80g com cream cheese e cebolinha, sunomono, cenoura, couve crispy, tomate cereja, manga, e gergelim. Aproximadamente 450 gr.","category":"pokes","categoryLabel":"Pokes","price":50.9,"priceText":"R$ 50,90","duration":0,"imageUrl":"./assets/menu/3c51bb48fc7a.jpg","bookingUrl":"","featured":true,"hidden":false,"order":40,"source":"instadelivery","confirmed":true},{"id":"menu-8600e2c7","name":"Poke Ceviche Clássico","description":"Clássico e refrescante. Arroz shari, mix de folhas, ceviche de tilápia 80 g, sunomono, cenoura ralada, couve crispy, tomate cereja, manga, e gergelim. Aproximadamente 450 g.","category":"pokes","categoryLabel":"Pokes","price":47.9,"priceText":"R$ 47,90","duration":0,"imageUrl":"./assets/menu/2e9857ed37c1.jpg","bookingUrl":"","featured":true,"hidden":false,"order":41,"source":"instadelivery","confirmed":true},{"id":"menu-e94847da","name":"Salmão Crispy - 15 Fatias","description":"15 fatias de sashimi de salmão maçaricadas com geléia de pimenta e couve crispy.","category":"sashimi-e-especiais","categoryLabel":"Sashimi e Especiais","price":65.9,"priceText":"R$ 65,90","duration":0,"imageUrl":"./assets/menu/bd45fb90bcc5.jpg","bookingUrl":"","featured":false,"hidden":false,"order":42,"source":"instadelivery","confirmed":true},{"id":"menu-c7350567","name":"Carpaccio de Salmão - 15 Fatias","description":"15 fatias de salmão cortadas finas regadas com limão espremido , azeite e cebolinha.","category":"sashimi-e-especiais","categoryLabel":"Sashimi e Especiais","price":61.9,"priceText":"R$ 61,90","duration":0,"imageUrl":"./assets/menu/606ed05c7c0a.jpg","bookingUrl":"","featured":false,"hidden":false,"order":43,"source":"instadelivery","confirmed":true},{"id":"menu-f61533d0","name":"Sashimi de Salmão - 10 Fatias","description":"","category":"sashimi-e-especiais","categoryLabel":"Sashimi e Especiais","price":51.9,"priceText":"R$ 51,90","duration":0,"imageUrl":"./assets/menu/c284b9bf35c1.jpg","bookingUrl":"","featured":false,"hidden":false,"order":44,"source":"instadelivery","confirmed":true},{"id":"menu-8c9aa982","name":"Especial do Chef - Maçaricado","description":"O 'Especial Maçaricado' é uma suntuosa combinação premium. O prato apresenta cinco fatias primorosas de sashimi de salmão, juntamente com cinco niguiris de salmão, meticulosamente preparados. Acompanha ainda oito uramakis especiais de salmão, cobertos com a cr","category":"sashimi-e-especiais","categoryLabel":"Sashimi e Especiais","price":79.9,"priceText":"R$ 79,90","duration":0,"imageUrl":"./assets/menu/b4899c8cf698.jpg","bookingUrl":"","featured":false,"hidden":false,"order":45,"source":"instadelivery","confirmed":true},{"id":"menu-c544ccd0","name":"Especial Hot","description":"20 unidades do nosso delicioso hot holl com coberturas variadas (alho poró, geléia de pimenta, couve crispy , doritos e cebola roxa).","category":"sashimi-e-especiais","categoryLabel":"Sashimi e Especiais","price":59.9,"priceText":"R$ 59,90","duration":0,"imageUrl":"./assets/menu/58dcd3369c9f.jpg","bookingUrl":"","featured":false,"hidden":false,"order":46,"source":"instadelivery","confirmed":true},{"id":"menu-081da389","name":"Maravilhoso Meu Sushi","description":"São 10 unidades de joes com cobertura variada + 10 unidades de hot roll com cobertura variada ( couve crispy, alho poró , cebola roxa, geléia de pimenta , doritos).","category":"sashimi-e-especiais","categoryLabel":"Sashimi e Especiais","price":67.9,"priceText":"R$ 67,90","duration":0,"imageUrl":"./assets/menu/7b9dec3d093a.jpg","bookingUrl":"","featured":false,"hidden":false,"order":47,"source":"instadelivery","confirmed":true},{"id":"menu-59279bc7","name":"1 Temaki Frito e Leve 1 Porção de Hot Roll c/Desconto","description":"São 10 unidades de hot roll + 1 Temaki Frito ( de aproximadamente 150 gr). (Caso queira o temaki aberto, nos informar na observação). (Caso queira o temaki aberto, nos informar na observação).","category":"sashimi-e-especiais","categoryLabel":"Sashimi e Especiais","price":60.9,"priceText":"R$ 60,90","duration":0,"imageUrl":"./assets/menu/bb1434669eb3.jpg","bookingUrl":"","featured":false,"hidden":false,"order":48,"source":"instadelivery","confirmed":true},{"id":"menu-a6f7b161","name":"Hot Roll (10 Unidades) - Escolha:","description":"Enrolado de salmão, camarão ou shimeji empanado e frito na hora! ( 10 UNIDADES)","category":"porcoes","categoryLabel":"Porções","price":0,"priceText":"","duration":0,"imageUrl":"./assets/menu/59d044362bd9.jpg","bookingUrl":"","featured":true,"hidden":false,"order":49,"source":"instadelivery","confirmed":true},{"id":"menu-283eed07","name":"Uramaki - O Clássico","description":"10 unidades de Uramaki que é um clássico da culinária oriental , escolha sua opção.","category":"porcoes","categoryLabel":"Porções","price":0,"priceText":"","duration":0,"imageUrl":"./assets/menu/faa97545fbac.jpg","bookingUrl":"","featured":false,"hidden":false,"order":50,"source":"instadelivery","confirmed":true},{"id":"menu-dd443e28","name":"Joe (6 unidades) - Escolha:","description":"6 unidades de enrolado de salmãoou pepino com arroz e cobertura a sua escolha.","category":"porcoes","categoryLabel":"Porções","price":0,"priceText":"","duration":0,"imageUrl":"./assets/menu/f472d9d3ce1a.jpg","bookingUrl":"","featured":false,"hidden":false,"order":51,"source":"instadelivery","confirmed":true},{"id":"menu-31e5e0f2","name":"Niguiri de Salmão - 4 Unidades","description":"Arroz japonês moldado à mão com uma fatia de peixe fresco por cima.","category":"porcoes","categoryLabel":"Porções","price":28.9,"priceText":"R$ 28,90","duration":0,"imageUrl":"./assets/menu/77fbfec9eed2.jpg","bookingUrl":"","featured":false,"hidden":false,"order":52,"source":"instadelivery","confirmed":true},{"id":"menu-ecacdcf8","name":"Hossomaki (8 Unidades) - Escolha:","description":"O hossomaki é a prova de que menos é mais! Um rolinho delicado, recheado com sabor e tradição, envolvido na clássica alga nori. Qual o seu favorito?","category":"porcoes","categoryLabel":"Porções","price":0,"priceText":"","duration":0,"imageUrl":"./assets/menu/5e1f7c1c3a40.jpg","bookingUrl":"","featured":false,"hidden":false,"order":53,"source":"instadelivery","confirmed":true},{"id":"menu-72516ad5","name":"Sunomono","description":"Salada japonesa de pepino, kani e gergelim, levemente temperada com vinagre e shoyu. Refrescante e deliciosa opção. (Aproximadamente 190g).","category":"porcoes","categoryLabel":"Porções","price":23.9,"priceText":"R$ 23,90","duration":0,"imageUrl":"./assets/menu/ea6cf7aa719e.jpg","bookingUrl":"","featured":false,"hidden":false,"order":54,"source":"instadelivery","confirmed":true},{"id":"menu-e390b420","name":"Ceviche Clássico","description":"Peixe branco fresco marinado no limão, com cebola roxa, cebolinha, pimenta dedo-de-moça e toque especial de azeite. Refrescante, leve e cheio de sabor. (Aproximadamente 150g).","category":"porcoes","categoryLabel":"Porções","price":26.9,"priceText":"R$ 26,90","duration":0,"imageUrl":"./assets/menu/464f23779ce1.jpg","bookingUrl":"","featured":false,"hidden":false,"order":55,"source":"instadelivery","confirmed":true},{"id":"menu-642c1ce3","name":"Teppan de Salmão","description":"Um prato completo e saboroso. Acompanha legumes na manteiga e gohan (arroz branco japonês). Feito com uma receita tradicional. Filé de Aproximadamente 150g.","category":"pratos-quentes","categoryLabel":"Pratos Quentes","price":62.9,"priceText":"R$ 62,90","duration":0,"imageUrl":"./assets/menu/98b45db53d03.jpg","bookingUrl":"","featured":false,"hidden":false,"order":56,"source":"instadelivery","confirmed":true},{"id":"menu-3bba5ddc","name":"Yakisoba Tradicional Misto (Carne & Frango) - Para te Viciar!","description":"Macarrão oriental salteado com mix de legumes (repolho,acelga,brocólis,couve-flor,cenoura), tiras de carne bovina e frango, temperado com nosso molho especial receita da casa. (Aproximadamente 750g).","category":"pratos-quentes","categoryLabel":"Pratos Quentes","price":44.9,"priceText":"R$ 44,90","duration":0,"imageUrl":"./assets/menu/7e490f1f417d.jpg","bookingUrl":"","featured":true,"hidden":false,"order":57,"source":"instadelivery","confirmed":true},{"id":"menu-6c476ae0","name":"Yakissoba Especial Com Camarão","description":"Yakissoba Especial Com Camarão Macarrão oriental salteado com mix de legumes (repolho,acelga,brocólis,couve-flor e cenoura), tiras de carne bovina, frango e camarão, temperado com nosso molho especial receita da casa. (Aproximadamente 750g).","category":"pratos-quentes","categoryLabel":"Pratos Quentes","price":56.9,"priceText":"R$ 56,90","duration":0,"imageUrl":"./assets/menu/0481b6800d84.jpg","bookingUrl":"","featured":false,"hidden":false,"order":58,"source":"instadelivery","confirmed":true},{"id":"menu-3c00e3ec","name":"Yakissoba Vegetariano","description":"Macarrão oriental salteado com mix de legumes (repolho,acelga,brocólis,couve-flor,cenoura) temperado com nosso molho especial receita da casa. (Aproximadamente 750g).","category":"pratos-quentes","categoryLabel":"Pratos Quentes","price":41.9,"priceText":"R$ 41,90","duration":0,"imageUrl":"./assets/menu/11bad1e26b4b.jpg","bookingUrl":"","featured":false,"hidden":false,"order":59,"source":"instadelivery","confirmed":true},{"id":"menu-0f9193af","name":"Shimeji na Manteiga","description":"190g do nosso delicioso shimeji salteado na manteiga.","category":"pratos-quentes","categoryLabel":"Pratos Quentes","price":25.9,"priceText":"R$ 25,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17527568056878f245d84f1.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":60,"source":"instadelivery","confirmed":true},{"id":"menu-9c890c18","name":"Salmão Grelhado - 3 Unidades","description":"Nosso 'Salmão Grelhado - 3 Unidades' é uma deliciosa opção. Com uma apresentação simples, porém sofisticada, este prato tradicional é feito com três generosas unidades de salmão (140g) cuidadosamente selecionadas e grelhadas na hora para garantir um sabor inig","category":"pratos-quentes","categoryLabel":"Pratos Quentes","price":35.9,"priceText":"R$ 35,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17527568096878f2495972a.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":61,"source":"instadelivery","confirmed":true},{"id":"menu-7ad5da05","name":"Rolinho Primavera - Escolha:","description":"3 unidades do nosso delicioso Rolinho primavera com recheio a sua escolha .","category":"pratos-quentes","categoryLabel":"Pratos Quentes","price":25.9,"priceText":"R$ 25,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/168002138464231788693a8.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":62,"source":"instadelivery","confirmed":true},{"id":"menu-a7b53de4","name":"Guiozá - 4 unidades","description":"Tradicional pastelzinho japonês recheado com carne suína temperada com especiarias orientais, cebola e cebolinha. Pode ser servido , frito ou no vapor — escolha sua versão favorita! Sabor marcante, textura suculenta e casquinha dourada (ou macia, no vapor).","category":"pratos-quentes","categoryLabel":"Pratos Quentes","price":24.9,"priceText":"R$ 24,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1679446542641a520e71c0c.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":63,"source":"instadelivery","confirmed":true},{"id":"menu-34ff3f72","name":"Pastelzinho de Shimeji- 3 Unidades","description":"Deliciosa massa de pastel, recheada com shimeji, cream cheese e cebolinha. ( 3 unidades)","category":"pratos-quentes","categoryLabel":"Pratos Quentes","price":23.9,"priceText":"R$ 23,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/170620011365b28c31ec9a6.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":64,"source":"instadelivery","confirmed":true},{"id":"menu-e178bd2d","name":"Rolinho Primavera Romeu e Julieta","description":"São 3 unidades do nosso delicioso harumaki Romeu e Julieta.","category":"sobremesas","categoryLabel":"Sobremesas","price":25.9,"priceText":"R$ 25,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/165534060162aa7e3950b3a.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":65,"source":"instadelivery","confirmed":true},{"id":"menu-b1af6015","name":"Rolinho Primavera de Banana Com Creme De Avelã","description":"Enrolado de açúcar e canela. Recheado com banana e creme de avelã (3 unidades).","category":"sobremesas","categoryLabel":"Sobremesas","price":25.9,"priceText":"R$ 25,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1662829035631cc1eb29033.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":66,"source":"instadelivery","confirmed":true},{"id":"menu-149d8d77","name":"Dezaato - 6 unidades","description":"6 unidades de goiabada com cream cheese e raspas de limão por cima","category":"sobremesas","categoryLabel":"Sobremesas","price":19.9,"priceText":"R$ 19,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17527570826878f35a6c597.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":67,"source":"instadelivery","confirmed":true},{"id":"menu-eb415b60","name":"H2O - 500 MLS","description":"","category":"bebidas","categoryLabel":"Bebidas","price":9.9,"priceText":"R$ 9,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17527571736878f3b5a8db2.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":68,"source":"instadelivery","confirmed":true},{"id":"menu-5887ab19","name":"Coca-Cola 350ml","description":"","category":"bebidas","categoryLabel":"Bebidas","price":8.9,"priceText":"R$ 8,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/6lMqquaEMWDR2SC3rFdgVtPjiG9l5xlPaPVRq09x.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":69,"source":"instadelivery","confirmed":true},{"id":"menu-d80cf24b","name":"Guaraná Antarctica 350ml","description":"","category":"bebidas","categoryLabel":"Bebidas","price":8.9,"priceText":"R$ 8,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1730984245672cb93519f99.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":70,"source":"instadelivery","confirmed":true},{"id":"menu-a488db3d","name":"Schweppes Citrus","description":"","category":"bebidas","categoryLabel":"Bebidas","price":8.9,"priceText":"R$ 8,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/16788407026411137e31387.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":71,"source":"instadelivery","confirmed":true},{"id":"menu-087b8a3d","name":"Água 500ml","description":"","category":"bebidas","categoryLabel":"Bebidas","price":5.9,"priceText":"R$ 5,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1730984219672cb91b7a873.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":72,"source":"instadelivery","confirmed":true},{"id":"menu-3894894d","name":"Suco Del Valle","description":"lata 290 mls.","category":"bebidas","categoryLabel":"Bebidas","price":8.9,"priceText":"R$ 8,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/16788406596411135357e41.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":73,"source":"instadelivery","confirmed":true},{"id":"menu-875603eb","name":"Heineken Long Neck","description":"","category":"bebidas","categoryLabel":"Bebidas","price":12.9,"priceText":"R$ 12,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1730984201672cb9093b038.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":74,"source":"instadelivery","confirmed":true},{"id":"menu-61084a37","name":"Corona Extra Long Neck","description":"330 mls","category":"bebidas","categoryLabel":"Bebidas","price":14.9,"priceText":"R$ 14,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17527571596878f3a74787f.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":75,"source":"instadelivery","confirmed":true}],"booking":{"appbarberUrl":"","whatsappText":"","ctaLabel":""},"delivery":{"fee":"","eta":""},"couponCode":"","vehicleSizes":[],"specialists":[],"slug":"demo-meu-sushi-temakeria-kennedy","art_direction":""}</script>
+  <script>
+    (function(){
+      const ITEMS = [{"id":"menu-d1c0757a","name":"Mega Combo: Yakisoba + Hot Roll c/Cream Cheese & 1 Porção de Shimeji","price":84.9,"desc":"Sendo 1 yakisoba de aproximadamente 750g, 10 unidades de hot roll tradicional com cream cheese e molho Tarê em cima + 1 Porção de 190g Shimeji salteado na manteiga.","img":"./assets/menu/faa18f2daec0.jpg"},{"id":"menu-8589033b","name":"Yakisoba + 1 Porção de Hot Roll com Cream Cheese e Tarê","price":65.9,"desc":"1 yakisoba de aproximadamente 750g + 10 unidades de hot roll tradicional com cream cheese e molho Tarê em cima.","img":"./assets/menu/ac45228cfefc.jpg"},{"id":"menu-48b66469","name":"Yakisoba + 1 Temaki Frito de Salmão","price":70.9,"desc":"1 yakisoba de aproximadamente 750g + 1 temaki frito de salmão de aproximadamente 150g.","img":"./assets/menu/3215c8b6db51.jpg"},{"id":"menu-175c79a3","name":"2 Temakis Fritos + 1 Porção de Hot Roll Tradicional","price":80.9,"desc":"2 temakis DE 150 Gr cada hot roll ( frito) de salmão, cream cheese e arroz . Ganhe uma porção de 10 unidades de hot roll tradicional.","img":"./assets/menu/e5ce88a852af.jpg"},{"id":"menu-cde7a1c2","name":"Combinado de Inverno: Temaki Frito + 10 Hot Roll + Shimeji","price":75.9,"desc":"O combo especial de inverno acompanha 1 temaki frito de salmão grelhado de aproximadamente 150g, 10 unidades de hot roll tradicional, 190g de shimeji salteado na manteiga. Serve 1 pessoa.","img":""},{"id":"menu-eaf68b5f","name":"My Burger - Lanche de Salmão + Arroz Crocante","price":38.9,"desc":"Discos de 70g de gohan (arroz japonês) empanados na farinha panko, recheado de aprox. 100g de salmão cru em cubos com cream cheese , cebolinha, molho tare da casa e gergelim torrado.","img":"./assets/menu/5630f9d30a58.jpg"},{"id":"menu-ce90ec81","name":"Copo da Felicidade (My Cup) 440g","price":57.9,"desc":"Nosso baita copo da felicidade com salmão e shari (arroz japonês temperado - mesmo do nosso sushi). Refeição prática e saudável, perfeita para qualquer momento do Dia. *** Não fazemos alterações **** Sendo arroz e recheio a sua escolha. (Aproximadamente 440 gr","img":"./assets/menu/2c749274134e.jpg"},{"id":"menu-2e11afe4","name":"Big Hot Roll- Escolha seu Recheio de Salmão","price":55.9,"desc":"Apresentando nosso 'Big Hot Roll', uma estrela da categoria 'Os Exclusivos - Mais Vendidos'. Este prato singular é composto por um Hot Roll meticulosamente aberto e generosamente recheado com suculento salmão, que harmoniza perfeitamente com a cremosidade do c","img":"./assets/menu/71c9193f73ad.jpg"},{"id":"menu-c8d8c641","name":"Menu Degustação 1 Pessoa + Sobremesa","price":92.9,"desc":"Desfrute de uma elegante combinação que inclui 1 temaki de 120g, meticulosamente preparado, 5 unidades de hot rolls cobertos com tarê sublime, 10 uramakis de salmão com cream cheese e 5 fatias de sashimi de salmão de alta qualidade. Acompanha uma porção de sun","img":"./assets/menu/dd01ec0c37f4.jpg"},{"id":"menu-3039797f","name":"Menu Degustação 2 Pessoas + Sobremesa","price":172.9,"desc":"Uma requintada combinação perfeita para duas pessoas, que inclui: 2 deliciosos temakis de 120g, 10 irresistíveis hot rolls com tarê, 10 uramakis de salmão fresco recheados cream cheese, 6 joes de salmão delicados e 15 fatias de sashimi cuidadosamente cortadas.","img":"./assets/menu/5715537f15e6.jpg"},{"id":"menu-438277d8","name":"Combinado 40 Peças - Campeão de Vendas","price":87.9,"desc":"Descubra o porquê do 'My Sushi - 40 Js' ser o preferido aqui no Meu Sushi! Este combinado sedutor traz 5 joes de salmão, recheados com um suave cream cheese e cobertos com uma variedade de ingredientes: alho-poró, couve crispy, Doritos e cebola roxa. Complemen","img":"./assets/menu/360a4471d3ab.jpg"},{"id":"menu-d94cbdcf","name":"Combinado Super 70 Peças","price":152.9,"desc":"Delicie-se com nosso 'Combinado Super - 70 peças', uma seleção premium de sushi. Com 10 fatias de sashimi de salmão fresco e suculento, 20 hot rolls envolventes com um toque adocicado de tarê, 10 uramakis de salmão recheados com cream cheese cremoso, e 5 urama","img":"./assets/menu/75a2002fdbda.jpg"},{"id":"menu-b03ed413","name":"Executivo - 30 Peças","price":75.9,"desc":"Sendo 5 fatias de sashimi de salmão, 3 joes de salmão com cobertura de salmão cream cheese e cebolinha, 2 joes de pepino com cobertura de salmão , cream cheese e cebolinha, 5 uramakis skin , 5 uramakis de salmão e 10 hot roll com molho tarê em cima.","img":"./assets/menu/443a091d888b.jpg"},{"id":"menu-5d25b08d","name":"My Premium- 40 Peças","price":95.9,"desc":"Sendo 5 uramakis de salmão cru com cream cheese, 5 niguirís de salmão, 5 joes de salmão com cobertura de salmão, 5 fatias de sashimi de salmão, 10 hossomakis de salmão e 10 hot roll com molho tarê em cima.","img":"./assets/menu/cd1ec93fc2ef.jpg"},{"id":"menu-0184aa1e","name":"Festival dos Apaixonados","price":147.9,"desc":"Delicie-se com o 'Festival dos Apaixonados', um suntuoso combinado de 44 peças de sushi meticulosamente preparadas. Possui 5 uramakis de pele crocante, 5 uramakis de salmão fresco e suculento, 4 niguiris de salmão macio, 4 niguiris skin, 4 hossomakis de salmão","img":"./assets/menu/63909dd608b5.jpg"},{"id":"menu-86502a4b","name":"Salmão Prime - 40 Peças + Sobremesa","price":129.9,"desc":"Sendo 10 fatias de sashimi, 10 niguiri, 10 joe , 10 hot roll com creaam cheese e couve crispy + 6 unidades de Dezaato ( goiabada com cream cheese e raspas de limão).","img":"./assets/menu/ccdba1b4f269.jpg"},{"id":"menu-adea79a0","name":"Combinado Clássico - 16 Peças","price":49.9,"desc":"São 6 uramakis de salmão, 4 hossomakis de salmão , 2 niguiris skin e 2 uramaki skin.","img":"./assets/menu/683b3767af25.jpg"},{"id":"menu-ebd8f766","name":"Combinado - 20 Peças","price":69.9,"desc":"São 5 fatias de sashimi de salmão, 5 niguiris de salmão, 6 uramakis de salmao cru c/cream cheese e 4 joes de salmão.","img":"./assets/menu/f9b2f0c65d4a.jpg"},{"id":"menu-b2d4c144","name":"Combinado 4 - 37 Peças","price":97.9,"desc":"São 15 fatias de sashimi de salmão, 3 niguiris de salmão, 8 uramakis de salmão cru c/cream cheese, 4 hossomakis de salmão, 3 joes de salmão, 2 uramakis skin e 2 niguiris skin. Ver menos","img":"./assets/menu/46a070bdd15c.jpg"},{"id":"menu-b55f692e","name":"My Vegetariano","price":45.9,"desc":"São 5 uramakis de manga com pepino, 5 uramakis de morango com cream cheese, 5 joes de pepino com cobertura variada (couve crispy, geléia de pimenta, cebola roxa e Doritos) e 5 hossomakis de pepino. * Não é possível trocar nenhum item deste combinado.*","img":"./assets/menu/6aef24d758b4.jpg"},{"id":"menu-5bf22883","name":"Combo Umai","price":59.9,"desc":"São 16 peças de sushis, sendo 2 uramakis de salmão cru c/cream cheese, 2 uramakis skin, 4 hossomakis de salmão, 2 hossomakis de pepino, 2 hossomakis de kani, 1 niguirí de salmão, 1 niguirí skin, 1 joe de salmão, 1 joe de pepino e + 1 temaki de salmão em cubos ","img":"./assets/menu/46ed425ced81.jpg"},{"id":"menu-8e9d1da1","name":"Combo Oke + Coca Cola","price":61.9,"desc":"São 11 peças , sendo 4 hossomakis de salmão, 5 hot roll de salmão e 2 joes de salmão + 1 Temaki de salmão de 150 g+ 1 Coca.","img":"./assets/menu/8a4e54f4285f.jpg"},{"id":"menu-a80f4ae0","name":"Combo 2 Temakis + Coca Cola","price":56.9,"desc":"Nosso queridinho combo de dois temakis tradicionais de 150g + 1 coca. Aproximadamente 150 gr cada.","img":"./assets/menu/c25caeab3b39.jpg"},{"id":"menu-4b5e3d48","name":"Combo 2 Temakis + 1 Porção","price":75.9,"desc":"Escolha os 2 temakis de aproximadamente 150g cada e a porção desejada (hot roll, uramaki ou shimeji). Shimeji de aproximadamente 190 gr.","img":"./assets/menu/8b150386b348.jpg"},{"id":"menu-fe462373","name":"2 Temakis Fritos + 1 Porção de Hot Roll Tradicional (10 unidades)","price":80.9,"desc":"2 temakis de 150g cada ( frito) de salmão, cream cheese e arroz . Ganhe uma porção de 10 unidades de hot roll tradicional.","img":"./assets/menu/79cec5ade129.jpg"},{"id":"menu-25837e9d","name":"Combo 1","price":54.9,"desc":"Pra quem ama temaki , combo composto de 2 temakis de salmão de aproximadamente 150g cada.","img":"./assets/menu/f345072664b2.jpg"},{"id":"menu-477a17cb","name":"Combo 2","price":54.9,"desc":"Combo composto de 1 temaki de aproximadamente 150g e uma porção a sua escolha de 10 uramakis de salmão OU 10 unidades de hot roll tradicional.","img":"./assets/menu/baf78d412926.jpg"},{"id":"menu-4cd1daeb","name":"Combo 3","price":54.9,"desc":"Sendo 1 temaki de salmão de aproximadamente 150g + 6 fatias de sashimi de salmão.","img":"./assets/menu/d37040e48caf.jpg"},{"id":"menu-59da417b","name":"Combinado: Temaki + Niguiri - Com Desconto!","price":29.9,"desc":"Nosso super combo 1 temaki de salmão tradicional com salmão , cream cheese e cebolinha mais 3 Niguiri de salmão.","img":"./assets/menu/c657f579156c.jpg"},{"id":"menu-5fb9210f","name":"Combinado Califórnia - (22 Peças) + Coca Cola 350ml - Com Desconto!","price":39.9,"desc":"Super Combinado Califórnia com 22 peças mais Coca Cola 350ml geladíssima , nosso combinado é composto por: 2 Sashimi de Salmão, 3 niguiri de salmão, 2 uramaki skin, 2 uramaki de salmão, 2 uramaki de califórnia, 2 hossomaki de salmão, 2 hossomaki de kani, 2 hos","img":"./assets/menu/6e18088fad08.jpg"},{"id":"menu-5a13ddf7","name":"Big Temaki - Escolha :","price":53.9,"desc":"Temaki gigante para saciar sua fome! Aproximadamente 300g. (NÃO FAZEMOS SEM ARROZ E NEM FRITO)","img":"./assets/menu/0633ad22f96f.jpg"},{"id":"menu-1c9eb0c5","name":"Temaki de Salmão Cru - Escolha:","price":27.9,"desc":"Apresentamos nosso campeão de vendas, o inigualável Temaki de Salmão Cru! Este fascinante prato é um verdadeiro deleite para os amantes de sushi. Conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparado","img":"./assets/menu/c38265a07e8e.jpg"},{"id":"menu-6e135fe6","name":"Temaki De Salmão Grelhado - Escolha:","price":29.9,"desc":"Apresentamos nosso campeão de vendas, o inigualável Temaki de Salmão Cru! Este fascinante prato é um verdadeiro deleite para os amantes de sushi. Conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparado","img":"./assets/menu/617fd2df2956.jpg"},{"id":"menu-c311cd5e","name":"Temaki Skin - Escolha:","price":24.9,"desc":"Apresentamos nosso campeão de vendas, o inigualável Temaki de Salmão Skin! Este fascinante prato é um verdadeiro deleite para os amantes de sushi. Conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparad","img":"./assets/menu/ba4f15f07d68.jpg"},{"id":"menu-95141368","name":"Temaki Vegetariano- Escolha:","price":24.9,"desc":"Apresentamos nosso campeão de vendas, o inigualável Temaki de Shimeji ! Este fascinante prato é um verdadeiro deleite para os amantes de sushi. Conta com um cone perfeitamente moldado, preenchido com arroz de sushi de alta qualidade, cuidadosamente preparado p","img":"./assets/menu/54621f203a76.jpg"},{"id":"menu-ccc09fc8","name":"Temaki Frito","price":32.9,"desc":"Explosão de sabores que vocês querem? Então prove nosso temaki crocante, feito com a melhor farinha panko de São Paulo!!! Aproximadamente 150 gr.","img":"./assets/menu/36d1030a2f79.jpg"},{"id":"menu-d060ca89","name":"Temaki Spicy - Escolha:","price":32.9,"desc":"Delicioso temaki com salmão picante, cream cheese, pepino e cebolinha, envolto em alga crocante. Experiência única e saborosa. (Aproximadamente 150g).","img":"./assets/menu/7b842369acd6.jpg"},{"id":"menu-16111e92","name":"Temaki Juliana (Bits de Salmão Crocante)","price":29.9,"desc":"Um delicioso temaki recheado com bits de salmão crocante,cream cheese e cebolinha. Perfeito para os amantes da culinária japonesa. ( Aproximadamente 150g).","img":"./assets/menu/e9f42a61ffd1.jpg"},{"id":"menu-5cdfb1f6","name":"Temaki de Camarão - Escolha:","price":29.9,"desc":"Experimente o nosso luxuoso Temaki de Camarão, parte da nossa seleta 'Coleção do Chef' de Temakis Especiais. Esta delícia marinha, cuidadosamente preparada, permite a você a escolha do camarão como protagonista. Com aproximadamente 150g, cada mordida deste tem","img":"./assets/menu/471307e02dfc.jpg"},{"id":"menu-29467233","name":"Monte Seu Poke","price":52.9,"desc":"Poke montado com os itens de sua preferência.","img":"./assets/menu/11519a6ef02f.jpg"},{"id":"menu-3443c965","name":"My Poke - Sugestão da Casa","price":50.9,"desc":"Uma explosão de cores e sabores. Arroz gohan, mix de folhas, salmão 80g com cream cheese e cebolinha, sunomono, cenoura, couve crispy, tomate cereja, manga, e gergelim. Aproximadamente 450 gr.","img":"./assets/menu/3c51bb48fc7a.jpg"},{"id":"menu-8600e2c7","name":"Poke Ceviche Clássico","price":47.9,"desc":"Clássico e refrescante. Arroz shari, mix de folhas, ceviche de tilápia 80 g, sunomono, cenoura ralada, couve crispy, tomate cereja, manga, e gergelim. Aproximadamente 450 g.","img":"./assets/menu/2e9857ed37c1.jpg"},{"id":"menu-e94847da","name":"Salmão Crispy - 15 Fatias","price":65.9,"desc":"15 fatias de sashimi de salmão maçaricadas com geléia de pimenta e couve crispy.","img":"./assets/menu/bd45fb90bcc5.jpg"},{"id":"menu-c7350567","name":"Carpaccio de Salmão - 15 Fatias","price":61.9,"desc":"15 fatias de salmão cortadas finas regadas com limão espremido , azeite e cebolinha.","img":"./assets/menu/606ed05c7c0a.jpg"},{"id":"menu-f61533d0","name":"Sashimi de Salmão - 10 Fatias","price":51.9,"desc":"","img":"./assets/menu/c284b9bf35c1.jpg"},{"id":"menu-8c9aa982","name":"Especial do Chef - Maçaricado","price":79.9,"desc":"O 'Especial Maçaricado' é uma suntuosa combinação premium. O prato apresenta cinco fatias primorosas de sashimi de salmão, juntamente com cinco niguiris de salmão, meticulosamente preparados. Acompanha ainda oito uramakis especiais de salmão, cobertos com a cr","img":"./assets/menu/b4899c8cf698.jpg"},{"id":"menu-c544ccd0","name":"Especial Hot","price":59.9,"desc":"20 unidades do nosso delicioso hot holl com coberturas variadas (alho poró, geléia de pimenta, couve crispy , doritos e cebola roxa).","img":"./assets/menu/58dcd3369c9f.jpg"},{"id":"menu-081da389","name":"Maravilhoso Meu Sushi","price":67.9,"desc":"São 10 unidades de joes com cobertura variada + 10 unidades de hot roll com cobertura variada ( couve crispy, alho poró , cebola roxa, geléia de pimenta , doritos).","img":"./assets/menu/7b9dec3d093a.jpg"},{"id":"menu-59279bc7","name":"1 Temaki Frito e Leve 1 Porção de Hot Roll c/Desconto","price":60.9,"desc":"São 10 unidades de hot roll + 1 Temaki Frito ( de aproximadamente 150 gr). (Caso queira o temaki aberto, nos informar na observação). (Caso queira o temaki aberto, nos informar na observação).","img":"./assets/menu/bb1434669eb3.jpg"},{"id":"menu-a6f7b161","name":"Hot Roll (10 Unidades) - Escolha:","price":0,"desc":"Enrolado de salmão, camarão ou shimeji empanado e frito na hora! ( 10 UNIDADES)","img":"./assets/menu/59d044362bd9.jpg"},{"id":"menu-283eed07","name":"Uramaki - O Clássico","price":0,"desc":"10 unidades de Uramaki que é um clássico da culinária oriental , escolha sua opção.","img":"./assets/menu/faa97545fbac.jpg"},{"id":"menu-dd443e28","name":"Joe (6 unidades) - Escolha:","price":0,"desc":"6 unidades de enrolado de salmãoou pepino com arroz e cobertura a sua escolha.","img":"./assets/menu/f472d9d3ce1a.jpg"},{"id":"menu-31e5e0f2","name":"Niguiri de Salmão - 4 Unidades","price":28.9,"desc":"Arroz japonês moldado à mão com uma fatia de peixe fresco por cima.","img":"./assets/menu/77fbfec9eed2.jpg"},{"id":"menu-ecacdcf8","name":"Hossomaki (8 Unidades) - Escolha:","price":0,"desc":"O hossomaki é a prova de que menos é mais! Um rolinho delicado, recheado com sabor e tradição, envolvido na clássica alga nori. Qual o seu favorito?","img":"./assets/menu/5e1f7c1c3a40.jpg"},{"id":"menu-72516ad5","name":"Sunomono","price":23.9,"desc":"Salada japonesa de pepino, kani e gergelim, levemente temperada com vinagre e shoyu. Refrescante e deliciosa opção. (Aproximadamente 190g).","img":"./assets/menu/ea6cf7aa719e.jpg"},{"id":"menu-e390b420","name":"Ceviche Clássico","price":26.9,"desc":"Peixe branco fresco marinado no limão, com cebola roxa, cebolinha, pimenta dedo-de-moça e toque especial de azeite. Refrescante, leve e cheio de sabor. (Aproximadamente 150g).","img":"./assets/menu/464f23779ce1.jpg"},{"id":"menu-642c1ce3","name":"Teppan de Salmão","price":62.9,"desc":"Um prato completo e saboroso. Acompanha legumes na manteiga e gohan (arroz branco japonês). Feito com uma receita tradicional. Filé de Aproximadamente 150g.","img":"./assets/menu/98b45db53d03.jpg"},{"id":"menu-3bba5ddc","name":"Yakisoba Tradicional Misto (Carne & Frango) - Para te Viciar!","price":44.9,"desc":"Macarrão oriental salteado com mix de legumes (repolho,acelga,brocólis,couve-flor,cenoura), tiras de carne bovina e frango, temperado com nosso molho especial receita da casa. (Aproximadamente 750g).","img":"./assets/menu/7e490f1f417d.jpg"},{"id":"menu-6c476ae0","name":"Yakissoba Especial Com Camarão","price":56.9,"desc":"Yakissoba Especial Com Camarão Macarrão oriental salteado com mix de legumes (repolho,acelga,brocólis,couve-flor e cenoura), tiras de carne bovina, frango e camarão, temperado com nosso molho especial receita da casa. (Aproximadamente 750g).","img":"./assets/menu/0481b6800d84.jpg"},{"id":"menu-3c00e3ec","name":"Yakissoba Vegetariano","price":41.9,"desc":"Macarrão oriental salteado com mix de legumes (repolho,acelga,brocólis,couve-flor,cenoura) temperado com nosso molho especial receita da casa. (Aproximadamente 750g).","img":"./assets/menu/11bad1e26b4b.jpg"},{"id":"menu-0f9193af","name":"Shimeji na Manteiga","price":25.9,"desc":"190g do nosso delicioso shimeji salteado na manteiga.","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17527568056878f245d84f1.jpeg"},{"id":"menu-9c890c18","name":"Salmão Grelhado - 3 Unidades","price":35.9,"desc":"Nosso 'Salmão Grelhado - 3 Unidades' é uma deliciosa opção. Com uma apresentação simples, porém sofisticada, este prato tradicional é feito com três generosas unidades de salmão (140g) cuidadosamente selecionadas e grelhadas na hora para garantir um sabor inig","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17527568096878f2495972a.jpeg"},{"id":"menu-7ad5da05","name":"Rolinho Primavera - Escolha:","price":25.9,"desc":"3 unidades do nosso delicioso Rolinho primavera com recheio a sua escolha .","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/168002138464231788693a8.jpeg"},{"id":"menu-a7b53de4","name":"Guiozá - 4 unidades","price":24.9,"desc":"Tradicional pastelzinho japonês recheado com carne suína temperada com especiarias orientais, cebola e cebolinha. Pode ser servido , frito ou no vapor — escolha sua versão favorita! Sabor marcante, textura suculenta e casquinha dourada (ou macia, no vapor).","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1679446542641a520e71c0c.jpeg"},{"id":"menu-34ff3f72","name":"Pastelzinho de Shimeji- 3 Unidades","price":23.9,"desc":"Deliciosa massa de pastel, recheada com shimeji, cream cheese e cebolinha. ( 3 unidades)","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/170620011365b28c31ec9a6.jpeg"},{"id":"menu-e178bd2d","name":"Rolinho Primavera Romeu e Julieta","price":25.9,"desc":"São 3 unidades do nosso delicioso harumaki Romeu e Julieta.","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/165534060162aa7e3950b3a.jpeg"},{"id":"menu-b1af6015","name":"Rolinho Primavera de Banana Com Creme De Avelã","price":25.9,"desc":"Enrolado de açúcar e canela. Recheado com banana e creme de avelã (3 unidades).","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1662829035631cc1eb29033.jpeg"},{"id":"menu-149d8d77","name":"Dezaato - 6 unidades","price":19.9,"desc":"6 unidades de goiabada com cream cheese e raspas de limão por cima","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17527570826878f35a6c597.jpeg"},{"id":"menu-eb415b60","name":"H2O - 500 MLS","price":9.9,"desc":"","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17527571736878f3b5a8db2.jpeg"},{"id":"menu-5887ab19","name":"Coca-Cola 350ml","price":8.9,"desc":"","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/6lMqquaEMWDR2SC3rFdgVtPjiG9l5xlPaPVRq09x.jpeg"},{"id":"menu-d80cf24b","name":"Guaraná Antarctica 350ml","price":8.9,"desc":"","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1730984245672cb93519f99.jpeg"},{"id":"menu-a488db3d","name":"Schweppes Citrus","price":8.9,"desc":"","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/16788407026411137e31387.jpeg"},{"id":"menu-087b8a3d","name":"Água 500ml","price":5.9,"desc":"","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1730984219672cb91b7a873.jpeg"},{"id":"menu-3894894d","name":"Suco Del Valle","price":8.9,"desc":"lata 290 mls.","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/16788406596411135357e41.jpeg"},{"id":"menu-875603eb","name":"Heineken Long Neck","price":12.9,"desc":"","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1730984201672cb9093b038.jpeg"},{"id":"menu-61084a37","name":"Corona Extra Long Neck","price":14.9,"desc":"330 mls","img":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17527571596878f3a74787f.jpeg"}];
+      const ORDER_URL = "http://www.instadelivery.com.br/mysushi2";
+      const BRAND = "Meu Sushi Temakeria";
+      const cart = new Map();
+      const fmt = (n) => (Number(n)||0).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+      const find = (id) => ITEMS.find(i => i.id === id || i.name === id);
+      function render(){
+        let cnt = 0, tot = 0;
+        const el = document.getElementById('cart-items');
+        el.innerHTML = '';
+        if(!cart.size){ el.innerHTML = '<p style="color:var(--muted);font-size:14px;">Sua comanda está vazia.</p>'; }
+        else {
+          for (const [id,q] of cart.entries()){
+            const it = find(id); if(!it) continue;
+            cnt += q; tot += it.price * q;
+            const d = document.createElement('div');
+            d.style.cssText = 'padding:12px;border-radius:10px;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;';
+            d.innerHTML = '<div><div style="font-weight:700;font-size:13.5px;">'+it.name+'</div><div style="color:var(--muted);font-size:12px;">'+(it.price>0?fmt(it.price*q):'Ver no cardápio')+'</div></div><strong style="color:var(--accent);">'+q+'×</strong>';
+            el.appendChild(d);
+          }
+        }
+        document.getElementById('cart-count').textContent = String(cnt);
+        document.getElementById('cart-total').textContent = fmt(tot);
+        document.getElementById('dock-total').textContent = cnt + (cnt===1?' item · ':' itens · ') + fmt(tot);
+      }
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-add]');
+        if (a){ const id = a.getAttribute('data-add'); cart.set(id, (cart.get(id)||0)+1); render(); }
+        const t = e.target.closest('.pill-tab');
+        if (t){
+          document.querySelectorAll('.pill-tab').forEach(x=>x.classList.remove('active'));
+          t.classList.add('active');
+          const k = t.getAttribute('data-tab');
+          document.querySelectorAll('.menu-sec').forEach(s=>{ s.style.display = (k==='all'||s.getAttribute('data-cat-sec')===k)?'':'none'; });
+        }
+      });
+      document.getElementById('search').addEventListener('input', (e)=>{
+        const q = String(e.target.value||'').trim().toLowerCase();
+        document.querySelectorAll('.m-card').forEach(c=>{ c.style.display = (!q || (c.getAttribute('data-search')||'').includes(q)) ? '' : 'none'; });
+      });
+      const bg = document.getElementById('drawer-bg');
+      document.getElementById('open-cart').onclick = () => bg.classList.add('open');
+      document.getElementById('dock-open').onclick = () => bg.classList.add('open');
+      document.getElementById('close-cart').onclick = () => bg.classList.remove('open');
+      bg.onclick = (e) => { if(e.target === bg) bg.classList.remove('open'); };
+      document.getElementById('send-app').onclick = () => {
+        const lines = ['Olá, ' + BRAND + '! Pedido:'];
+        let tot = 0;
+        for (const [id,q] of cart.entries()){ const it = find(id); if(!it) continue; tot += it.price*q; lines.push(q+'x '+it.name+(it.price>0?' — '+fmt(it.price*q):'')); }
+        if(tot>0) lines.push('Total: '+fmt(tot));
+        if(navigator.clipboard) navigator.clipboard.writeText(lines.join('\n')).catch(()=>{});
+        document.getElementById('copy-toast').textContent = 'Comanda copiada! Finalize no cardápio oficial.';
+        window.open(ORDER_URL, '_blank', 'noopener,noreferrer');
+      };
+      render();
+    })();
+  </script>
+</body>
+</html>

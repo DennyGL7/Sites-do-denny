@@ -1,0 +1,11 @@
+{
+ "page": "index.html",
+ "url": null,
+ "root": null,
+ "kind": "software",
+ "category": "Monitoramento de latencia de API",
+ "primary": "Iniciar teste gratis",
+ "rounds": 3,
+ "start": "2026-12-18T04:35:21.111Z",
+ "by": "gate.mjs --start"
+}

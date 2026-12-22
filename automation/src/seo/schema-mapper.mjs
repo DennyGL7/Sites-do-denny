@@ -7,10 +7,13 @@ const LANDING_SCHEMA_BY_SEGMENT = {
   geral: "LocalBusiness",
 };
 
-export function resolveSchemaType({ niche = "barbearia", segment = "" } = {}) {
+export function resolveSchemaType({ niche = "barbearia", segment = "", subtype = "" } = {}) {
   const cleanNiche = String(niche || "").trim().toLowerCase();
   if (cleanNiche === "barbearia") return "BarberShop";
-  if (cleanNiche === "delivery") return "Restaurant";
+  if (cleanNiche === "delivery") {
+    const sub = String(subtype || segment || "").trim().toLowerCase();
+    return /burger|hamburg|lanche|fast/.test(sub) ? "FastFoodRestaurant" : "Restaurant";
+  }
   if (cleanNiche === "landing") {
     const seg = String(segment || "").trim().toLowerCase();
     return LANDING_SCHEMA_BY_SEGMENT[seg] || "LocalBusiness";
@@ -23,16 +26,19 @@ export function extractBrazilianPostalCode(address = "") {
   return match ? match[1] : "";
 }
 
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
 function buildOpeningHoursSpecification(hoursData) {
   const days = Array.isArray(hoursData?.days) ? hoursData.days : [];
   if (days.length === 0) return undefined;
 
   const specs = [];
   for (const d of days) {
-    if (!d || d.closed || !d.open || !d.close || !d.dayOfWeek) continue;
+    const dayOfWeek = d?.dayOfWeek || WEEKDAYS[Number(d?.day)];
+    if (!d || d.closed || !d.open || !d.close || !dayOfWeek) continue;
     specs.push({
       "@type": "OpeningHoursSpecification",
-      dayOfWeek: d.dayOfWeek,
+      dayOfWeek,
       opens: String(d.open),
       closes: String(d.close),
     });
@@ -109,11 +115,11 @@ export function buildSchemaOrgJsonLd({
   serviceAreas = [],
   hoursData = null,
 } = {}) {
-  const schemaType = resolveSchemaType({ niche, segment });
+  const schemaType = resolveSchemaType({ niche, segment, subtype: menu?.subtype || lead?.subnicho || "" });
   const name = String(lead?.nome || "").trim();
   const streetAddress = String(lead?.endereco || "").trim();
   const addressLocality = String(lead?.cidade || "").trim();
-  const addressRegion = String(lead?.estado || "").trim();
+  const addressRegion = String(lead?.estado || "").trim() || "SP";
   const postalCode = extractBrazilianPostalCode(streetAddress);
 
   const hasAddressParts = Boolean(streetAddress || addressLocality || addressRegion || postalCode);

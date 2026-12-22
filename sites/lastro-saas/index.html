@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="pt-BR" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lastro: rastreio de latência de API para times de backend</title>
+<meta name="description" content="Descubra qual deploy deixou sua API lenta em até 8 segundos, sem instalar SDK nem reiniciar o servidor.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lastro: rastreio de latência de API para times de backend">
+<meta property="og:description" content="Rastreio contínuo de p95 e regressões de deploy por eBPF com 0,4% de uso de CPU.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eef0f3">
+<!-- <link rel="canonical" href="https://lastro.example/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #eef0f3; --p-surface: #e2e5ea; --p-ink: #0b0c0e; --p-muted: #5d6470;
+  --p-accent: #1f2de6; --p-accent-ink: #ffffff; --p-action: #1f2de6; --p-action-ink: #ffffff;
+  --p-inv-bg: #0b0c0e; --p-inv-surface: #17181a; --p-inv-ink: #eef0f3; --p-inv-muted: #8e8f92;
+  --p-inv-accent: #eef0f3; --p-inv-accent-ink: #0b0c0e; --p-inv-action: #eef0f3; --p-inv-action-ink: #0b0c0e;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="assets/ui/diff-review/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
+<style>
+  #recursos .panel { --p-h: 300px; }
+  .hero__media { position: relative; }
+  .hero__ui { position: relative; height: 100%; border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column; }
+  .hero__ui .ui-win { height: 100%; box-shadow: none; max-width: 100%; }
+  .hero__media .ly-float { bottom: 24px; left: 24px; }
+  .app-frame { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); padding: var(--s-4); overflow: hidden; }
+  .app-frame .ui-term { max-width: none; }
+  .ui-panel, .ui-win, .ui-term, .ui-diff, .ui-notify { max-width: 100%; overflow: hidden; }
+  .stack-panel { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s-5); display: grid; gap: var(--s-5); }
+  .stack-icons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); align-items: center; justify-items: center; }
+  .stack-tile { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); font-size: var(--t-small); color: var(--muted); }
+  .close__word { line-height: 1.05; overflow: visible; padding-top: 0.08em; }
+  .mo-lt__type { font-size: clamp(32px, 4.4vw, 64px); line-height: 1.06; letter-spacing: var(--display-tracking-xl); max-width: 18ch; margin: 0; }
+  .manifesto-panel { margin-top: var(--s-7); }
+  .faq { margin-top: 0; }
+  @media (max-width: 1023px) {
+    .hero__ui { height: 340px; }
+  }
+  @media (max-width: 639px) {
+    #recursos .panel { --p-h: 200px; }
+    .hero__ui { height: 260px; }
+    .hero__media .ly-float { display: none; }
+    .ui-win__side { display: none; }
+    .stack-icons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer__legal { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); }
+    .close__word { font-size: clamp(48px, 18vw, 96px); }
+  }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero split, nav nav-centre, close close-word, footer footer-statement, rhythm surface-pairs, buttons arrow, mark ring, ground sage
+     moments: liquid-type (#manifesto) -->
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Ir para o conteúdo</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Lastro</a>
+    <nav class="nav__links" aria-label="Navegação principal">
+      <div class="nav__item">
+        <a class="nav__link" href="#painel">Produto <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Coleta</p>
+              <a href="#painel">Agente eBPF<span>Sem SDK nem reinício</span></a>
+              <a href="#recursos">Comparação de deploy<span>Linha de base por commit</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Alertas</p>
+              <a href="#recursos">Regressão p95<span>Aviso direto no canal</span></a>
+              <a href="#integracoes">Integrações<span>GitHub, PostgreSQL e Docker</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#recursos">Recursos</a></div>
+      <div class="nav__item"><a class="nav__link" href="#integracoes">Integrações</a></div>
+      <div class="nav__item"><a class="nav__link" href="#precos">Preços</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#precos">Iniciar teste grátis<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-text grid hero__grid">
+        <div class="hero__text span-5">
+          <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Release 2.4 · coleta eBPF com 0,4% de CPU</p>
+          <h1 id="hero-h">Rastreio de latência para APIs em produção</h1>
+          <p class="hero__lead">Descubra qual deploy deixou sua rota lenta em até 8 segundos, sem alterar uma linha de código no servidor.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="#precos">Iniciar teste grátis<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="btn btn--secondary" href="#painel">Ver o painel</a>
+          </div>
+        </div>
+        <div class="hero__media span-6 start-7">
+          <div class="hero__ui">
+            <div class="ui ui-panel ui-win" data-ui="window" data-open="Alerta" data-work="Rastreando" data-done="Estável" data-ui-loop>
+              <div class="ui-win__bar">
+                <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="ui-win__crumb">Lastro <i>/</i> <b>prod-sa-east-1</b></span>
+                <span class="ui-spacer"></span>
+                <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Filtrar</span><span class="ui-kbd">/</span></span>
+              </div>
+              <div class="ui-win__body">
+                <nav class="ui-win__side" aria-hidden="true">
+                  <span class="ui-win__nav is-on">Rotas<em>14</em></span>
+                  <span class="ui-win__nav">Deploys<em>3</em></span>
+                  <span class="ui-win__nav">Queries<em>9</em></span>
+                  <span class="ui-win__nav">Estáveis</span>
+                  <span class="ui-win__label">Serviços</span>
+                  <span class="ui-win__nav"><span class="ui-win__hash">#</span>checkout</span>
+                  <span class="ui-win__nav"><span class="ui-win__hash">#</span>webhooks</span>
+                </nav>
+                <div class="ui-win__main">
+                  <div class="ui-win__cols" aria-hidden="true"><span>Commit</span><span>Rota HTTP</span><span>Estado</span><span>p95</span></div>
+                  <ul class="ui-win__rows">
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">9F</span><span class="ui-win__who">#842 · 9f4a21c</span><span class="ui-win__sub">POST /v1/webhooks</span><span class="ui-win__st is-you" data-st>Alerta</span><span class="ui-win__age">890 ms</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">3C</span><span class="ui-win__who">#842 · 9f4a21c</span><span class="ui-win__sub">POST /v1/checkout</span><span class="ui-win__st" data-st>Alerta</span><span class="ui-win__age">312 ms</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">7A</span><span class="ui-win__who">#841 · 7a11e08</span><span class="ui-win__sub">GET /v1/ledger</span><span class="ui-win__st is-done" data-st>Estável</span><span class="ui-win__age">44 ms</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">5B</span><span class="ui-win__who">#841 · 7a11e08</span><span class="ui-win__sub">POST /v1/sessions</span><span class="ui-win__st is-done" data-st>Estável</span><span class="ui-win__age">29 ms</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">2D</span><span class="ui-win__who">#840 · 2d88b10</span><span class="ui-win__sub">GET /v1/invoices</span><span class="ui-win__st is-done" data-st>Estável</span><span class="ui-win__age">61 ms</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">1E</span><span class="ui-win__who">#839 · 1e04c92</span><span class="ui-win__sub">GET /v1/health</span><span class="ui-win__st is-done" data-st>Estável</span><span class="ui-win__age">7 ms</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="ly-float">
+              <div class="ly-float__row"><span class="ly-live">Deploy #842</span><span>8s</span></div>
+              <div class="ly-float__title">POST /v1/webhooks subiu para 890 ms</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="painel" aria-labelledby="painel-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="painel-h">Linha do tempo do deploy. <span class="muted">Cada rota da API comparada ao commit anterior.</span></h2>
+      </div>
+      <div class="app-frame">
+        <div class="ui ui-panel ui-term" data-ui="terminal-run" data-ui-loop>
+          <div class="ui-term__head">
+            <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="ui-term__title">lastro-cli</span>
+            <span class="ui-meta">prod-sa-east-1</span>
+            <span class="ui-spacer"></span>
+            <span class="ui-chip ui-chip--plain ui-term__branch">deploy #842</span>
+          </div>
+          <div class="ui-term__screen" data-term-screen>
+            <div class="ui-term__track" data-term-track>
+              <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~/api/</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>lastro trace --deploy 842</span></div>
+              <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>4 nós lidos</span></div>
+              <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">GET /v1/ledger</span><span class="ui-term__n">44 ms</span><span class="ui-term__t">+1 ms</span></div>
+              <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">POST /v1/sessions</span><span class="ui-term__n">29 ms</span><span class="ui-term__t">0 ms</span></div>
+              <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">POST /v1/checkout</span><span class="ui-term__n">312 ms</span><span class="ui-term__t">+94 ms</span></div>
+              <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">POST /v1/webhooks</span><span class="ui-term__n">890 ms</span><span class="ui-term__t">+688 ms</span></div>
+              <div class="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
+              <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Arquivo</span><span class="ui-term__val">dispatch.ts</span><span class="ui-term__dim">:40</span></div>
+              <div class="ui-term__ln ui-term__done" data-term-out data-term-done><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>Concluído</b><span class="ui-term__dim">7.4s</span></div>
+              <div class="ui-term__ln ui-term__cmd" data-term-next><span class="ui-term__cwd">~/api/</span><span class="ui-term__sig">$</span><span class="ui-term__typed"></span><i class="ui-term__caret" aria-hidden="true"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="recursos" aria-labelledby="recursos-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="recursos-h">Recursos do Lastro. <span class="muted">Do alerta no deploy até a linha do arquivo.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Isola a função lenta no commit da API</h3>
+            <p>Cruza o salto de latência p95 com os arquivos alterados no último commit e destaca o trecho exato.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:460px;--ax:max(24px, 50% - 230px);--ay:24px;--ay-sm:12px">
+                <div class="ui ui-panel ui-diff" data-ui="diff-review">
+                  <div class="ui-diff__head">
+                    <span class="ui-diff__tool" aria-hidden="true"><img src="assets/icons/typescript.svg" alt="" width="16" height="16"></span>
+                    <span class="ui-diff__repo">lastro/api</span><i class="ui-diff__slash" aria-hidden="true">/</i>
+                    <span class="ui-diff__path"><span class="ui-diff__dir">webhooks/</span><b>dispatch.ts</b></span>
+                    <span class="ui-spacer"></span>
+                    <span class="ui-diff__stat"><b class="is-add"><span class="ui-diff__now">+2</span></b><b class="is-del"><span class="ui-diff__now">&minus;3</span></b></span>
+                  </div>
+                  <div class="ui-diff__lines">
+                    <div class="ui-diff__ln is-del"><i>39</i><i></i><span class="ui-diff__code"><span class="k">for</span> (<span class="k">const</span> ev <span class="k">of</span> batch)</span></div>
+                    <div class="ui-diff__ln is-del"><i>40</i><i></i><span class="ui-diff__code">  <span class="k">await</span> db.<span class="f">insert</span>(ev);</span></div>
+                    <div class="ui-diff__ln is-add"><i></i><i>39</i><span class="ui-diff__code"><span class="k">await</span> db.<span class="f">insertMany</span>(batch);</span></div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+
+          <article class="card card--row card--open span-6">
+            <h3>Notifica o autor do deploy</h3>
+            <p>Envia apenas regressões acima de 20% com rota, ganho de tempo e link para o trace completo.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:28px;--ay-sm:12px">
+                <div class="ui ui-notify" data-ui="notify">
+                  <ul class="ui-notify__list" data-notify-list>
+                    <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="2">9F</span><span class="ui-note__text"><span class="ui-note__title">Deploy #842 gerou alerta<time>8s</time></span><span class="ui-note__body">POST /v1/webhooks em 890 ms (+688 ms)</span></span></li>
+                    <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="4">7A</span><span class="ui-note__text"><span class="ui-note__title">Deploy #841 validado<time>14m</time></span><span class="ui-note__body">14 rotas dentro da meta de 120 ms</span></span></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Conecta processos no kernel Linux</h3>
+            <p>Lê chamadas HTTP, gRPC e queries SQL via eBPF direto do servidor, sem bibliotecas no código.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:24px;--ay-sm:12px">
+                <div class="ui ui-panel ui-term" data-ui="terminal-run">
+                  <div class="ui-term__head">
+                    <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="ui-term__title">lastro-agent</span>
+                    <span class="ui-meta">eBPF</span>
+                  </div>
+                  <div class="ui-term__screen">
+                    <div class="ui-term__track">
+                      <div class="ui-term__ln ui-term__cmd"><span class="ui-term__sig">$</span><span class="ui-term__typed">lastro-agent --attach all</span></div>
+                      <div class="ui-term__ln ui-term__log"><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">node (pid 1842)</span><span class="ui-term__t">0.3% CPU</span></div>
+                      <div class="ui-term__ln ui-term__log"><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">postgres (pid 910)</span><span class="ui-term__t">0.1% CPU</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+
+          <article class="card card--row card--open span-6">
+            <h3>Separa clientes e rotas por impacto</h3>
+            <p>Agrupa os picos de latência por conta para priorizar quem tem contrato ativo.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:24px;--ay-sm:12px">
+                <div class="ui ui-panel ui-win" data-ui="window">
+                  <div class="ui-win__bar">
+                    <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="ui-win__crumb">Impacto por conta</span>
+                  </div>
+                  <div class="ui-win__body">
+                    <div class="ui-win__main">
+                      <ul class="ui-win__rows">
+                        <li class="ui-win__row"><span class="ui-avatar" data-tone="1">AC</span><span class="ui-win__who">Acervo Pagamentos</span><span class="ui-win__sub">1.420 req</span><span class="ui-win__st is-you">Alerta</span><span class="ui-win__age">890 ms</span></li>
+                        <li class="ui-win__row"><span class="ui-avatar" data-tone="3">BR</span><span class="ui-win__who">Brisa Logística</span><span class="ui-win__sub">380 req</span><span class="ui-win__st">Lento</span><span class="ui-win__age">312 ms</span></li>
+                        <li class="ui-win__row"><span class="ui-avatar" data-tone="5">VL</span><span class="ui-win__who">Veloce ERP</span><span class="ui-win__sub">Normal</span><span class="ui-win__st is-done">Estável</span><span class="ui-win__age">44 ms</span></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="integracoes" aria-labelledby="integracoes-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="integracoes-h">Integrações do Lastro. <span class="muted">Compatível com contêineres, bancos e repositórios.</span></h2>
+      </div>
+      <div class="grid grid--top">
+        <div class="span-6">
+          <p class="t-lead">O agente do Lastro lê tráfego de Node.js, Go, TypeScript e PostgreSQL em contêineres Docker ou borda Cloudflare, ligando cada span ao commit no GitHub.</p>
+          <div class="stack-panel" style="margin-top: var(--s-5);">
+            <div class="stack-icons">
+              <div class="stack-tile"><img class="ic ic-40 ic-ink" src="assets/icons/github.svg" alt="GitHub" width="40" height="40"><span>GitHub</span></div>
+              <div class="stack-tile"><img class="ic ic-40" src="assets/icons/postgresql.svg" alt="PostgreSQL" width="40" height="40"><span>PostgreSQL</span></div>
+              <div class="stack-tile"><img class="ic ic-40" src="assets/icons/nodedotjs.svg" alt="Node.js" width="36" height="40"><span>Node.js</span></div>
+              <div class="stack-tile"><img class="ic ic-40" src="assets/icons/typescript.svg" alt="TypeScript" width="40" height="40"><span>TypeScript</span></div>
+              <div class="stack-tile"><img class="ic ic-40" src="assets/icons/docker.svg" alt="Docker" width="40" height="40"><span>Docker</span></div>
+              <div class="stack-tile"><img class="ic ic-40 ic-wide" src="assets/icons/go.svg" alt="Go" width="40" height="18"><span>Go</span></div>
+              <div class="stack-tile"><img class="ic ic-40 ic-wide" src="assets/icons/cloudflare.svg" alt="Cloudflare" width="40" height="19"><span>Cloudflare</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="span-6 start-7">
+          <div class="ui ui-panel ui-term" data-ui="terminal-run">
+            <div class="ui-term__head">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-term__title">github-webhook</span>
+              <span class="ui-meta">sync</span>
+            </div>
+            <div class="ui-term__screen">
+              <div class="ui-term__track">
+                <div class="ui-term__ln ui-term__cmd"><span class="ui-term__sig">$</span><span class="ui-term__typed">lastro link --repo lastro/api</span></div>
+                <div class="ui-term__ln ui-term__log"><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">GitHub Actions</span><span class="ui-term__t">conectado</span></div>
+                <div class="ui-term__ln ui-term__log"><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">PostgreSQL 16</span><span class="ui-term__t">eBPF ativo</span></div>
+                <div class="ui-term__ln ui-term__log"><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">Docker Compose</span><span class="ui-term__t">4 serviços</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="precos" aria-labelledby="precos-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="precos-h">Preços e planos por volume de spans. <span class="muted">Sem cobrança por assento ou usuário.</span></h2>
+      </div>
+      <div class="grid grid--top">
+        <div class="span-6">
+          <ul class="rows">
+            <li><span class="rows__name">Inicial<small>Até 5 milhões de spans mensais · retenção de 7 dias</small></span><span class="rows__value">R$ 0/mês</span></li>
+            <li><span class="rows__name">Time<small>Até 50 milhões de spans mensais · comparação de commits</small></span><span class="rows__value">R$ 290/mês</span></li>
+            <li><span class="rows__name">Escala<small>Acima de 500 milhões de spans · VPC dedicada</small></span><span class="rows__value">Sob consulta</span></li>
+          </ul>
+          <div class="btn-row" style="margin-top: var(--s-6);">
+            <a class="btn btn--primary" href="mailto:contato@lastro.example?subject=Teste%20gratis%20Lastro">Iniciar teste grátis<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          </div>
+        </div>
+        <div class="span-6 start-7">
+          <div class="ui ui-panel ui-win" data-ui="window">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Consumo do ciclo</span>
+            </div>
+            <div class="ui-win__body">
+              <div class="ui-win__main">
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="4">SP</span><span class="ui-win__who">Spans ingeridos</span><span class="ui-win__sub">Plano Time</span><span class="ui-win__st is-done">Ativo</span><span class="ui-win__age">18,4M</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="1">DP</span><span class="ui-win__who">Deploys lidos</span><span class="ui-win__sub">Últimos 30d</span><span class="ui-win__st is-done">Ativo</span><span class="ui-win__age">142</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="2">AL</span><span class="ui-win__who">Regressões</span><span class="ui-win__sub">Média 6,8s</span><span class="ui-win__st is-you">7 alertas</span><span class="ui-win__age">p95</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="manifesto" aria-labelledby="manifesto-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="manifesto-h" class="mo-lt__type" data-moment="liquid-type" data-moment-opts='{"strength": 0.9}'>Latência visível a cada deploy da sua API</h2>
+        <p class="t-lead">Passe o ponteiro sobre o título ou confira as dúvidas frequentes sobre o agente eBPF antes de conectar seu cluster.</p>
+      </div>
+      <div class="grid grid--top manifesto-panel">
+        <div class="span-6">
+          <div class="faq">
+            <div class="faq__item">
+              <h3>Impacto do agente eBPF na CPU da API?</h3>
+              <p>O consumo médio fica abaixo de 0,4% de CPU em servidores Linux modernos porque a leitura ocorre fora da thread da aplicação.</p>
+            </div>
+            <div class="faq__item">
+              <h3>Preciso instalar pacote no Node.js ou Go?</h3>
+              <p>Não. O binário único roda como DaemonSet no Kubernetes ou contêiner lateral no Docker e lê as chamadas direto do kernel.</p>
+            </div>
+          </div>
+        </div>
+        <div class="span-6 start-7">
+          <div class="faq">
+            <div class="faq__item">
+              <h3>Quais dados da API saem da minha rede?</h3>
+              <p>Apenas caminhos de rota, códigos HTTP, tempos em milissegundos e hash do commit. Corpos de requisição e tokens nunca são enviados.</p>
+            </div>
+            <div class="faq__item">
+              <h3>Como funciona o teste grátis do plano Time?</h3>
+              <p>Você conecta um cluster por 14 dias sem cartão de crédito e decide ao final se continua no plano pago ou no Inicial gratuito.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div>
+          <h2 id="close-h">Teste o Lastro no próximo deploy</h2>
+          <p class="t-lead">14 dias grátis no plano Time, sem cartão de crédito.</p>
+        </div>
+        <a class="btn btn--primary" href="#precos">Iniciar teste grátis<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">Lastro</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Lastro</a>
+          <p class="footer__lede">Rastreio de latência e regressões de API por deploy.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Produto</h3><ul><li><a href="#painel">Painel</a></li><li><a href="#recursos">Recursos</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Stack</h3><ul><li><a href="#integracoes">Integrações</a></li><li><a href="#precos">Preços</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Suporte</h3><ul><li><a href="#manifesto">Dúvidas</a></li><li><a href="mailto:contato@lastro.example">Contato</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Legal</h3><ul><li><a href="privacy.html">Privacidade</a></li><li><a href="terms.html">Termos</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Lastro &nbsp; <a href="privacy.html">Privacidade</a> &nbsp; <a href="terms.html">Termos</a></span>
+        <div class="socials"></div>
+        <span class="credits">Ícones são marcas de seus proprietários.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>

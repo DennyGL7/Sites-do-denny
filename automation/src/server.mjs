@@ -7,15 +7,24 @@ import sharp from "sharp";
 import { chromium } from "playwright-core";
 import {
   addAuditLog,
+  addMessage,
   addToBlocklist,
+  archiveLead,
+  computeCleanupTargets,
   countOutreachToday,
   countProspectedToday,
+  deleteVisualPreset,
+  executeCleanup,
+  findLeadByPhone,
   getAutomationSettings,
+  getCommercialConfig,
   getDashboardMetrics,
   getLeadById,
   getLeadSiteContent,
   getLeadSiteSource,
   getMessages,
+  getTargetCities,
+  getVisualPresets,
   initDb,
   listAuditLogs,
   listBlocklist,
@@ -24,18 +33,55 @@ import {
   listLeadSiteSources,
   listLeads,
   listProspectingRuns,
+  phoneMatchKeys,
   removeFromBlocklist,
   resetConsecutiveErrors,
   resetSimulatedOutreachForLead,
   restoreLeadSiteContentRevision,
   saveLeadSiteContent,
+  saveVisualPreset,
+  setCommercialConfig,
+  setLeadProtected,
+  setLeadReadyForSale,
   setSetting,
+  setTargetCities,
   syncLeadsFromJson,
   updateLeadState,
   upsertLeadSiteSource,
 } from "./db.mjs";
 import { loadConfig } from "./env.mjs";
 import { collectAppBarberData, computeSourceDivergences, syncAppBarberAssetsToDossier, validateAppBarberUrl } from "./appbarber.mjs";
+import { structureRawTextWithAi } from "./ai-importer.mjs";
+import {
+  ACTIVE_PROSPECT_NICHES,
+  COMIDA_AUTO_ROTATION,
+  isNicheProspectingEnabled,
+  NICHE_CATALOG,
+  resolveLeadTaxonomy,
+} from "./niche-catalog.mjs";
+import { fetchAndSaveInstagramLogo } from "./instagram-logo.mjs";
+import { syncFoodMenuFromUrl } from "./menu-sync.mjs";
+import { calculateOpportunityScore } from "./opportunity-score.mjs";
+import {
+  buildFaithfulTemplateHtml,
+  detectLeadTemplateNiche,
+  getTemplateById,
+  getTemplatesByNiche,
+  injectLeadDataIntoTemplateHtml,
+  injectStudioInlineEditBridge,
+  listTemplateRegistryWithStatus,
+} from "./template-registry.mjs";
+import {
+  ensureSalesAutomationSchema,
+  createMessageDebouncer,
+  getConversationState,
+  handleSalesIncomingMessage,
+  listHandoffQueue,
+  listLeadFollowups,
+  processDueFollowups,
+  registerManualIntervention,
+  setConversationState,
+} from "./conversation-manager.mjs";
 
 function detectAppBarberUrlForLead(lead = {}, editableContent = null) {
   const explicit = [
@@ -71,8 +117,37 @@ import {
 } from "./editorial-v3.mjs";
 import { buildSeoBundle } from "./seo/seo-engine.mjs";
 import { verifyCustomDomainOwnership } from "./seo/domain-verifier.mjs";
-import { buildDemoForLead, publishDemoToCloudflarePages, resolveLeadAndDemoDir, validatePublishTargetDir } from "./demo-builder.mjs";
-import { normalizeArtDirection, selectBarbeariaArtDirection } from "./art-direction.mjs";
+import {
+  buildDemoForLead,
+  deleteCloudflarePagesProject,
+  listCloudflarePagesProjects,
+  publishDemoToCloudflarePages,
+  resolveLeadAndDemoDir,
+  validatePublishTargetDir,
+} from "./demo-builder.mjs";
+import {
+  normalizeArtDirection,
+  normalizeFoodArtDirection,
+  selectBarbeariaArtDirection,
+  selectFoodArtDirection,
+} from "./art-direction.mjs";
+import { renderFoodLayoutHtml } from "./food-layout-renderer.mjs";
+import { runOneClickBuild } from "./one-click-builder.mjs";
+import {
+  buildSalesKit,
+  getPreviewViewStats,
+  recordPreviewView,
+} from "./sales-kit.mjs";
+import { generateBeforeAfterCardPng } from "./before-after-card.mjs";
+import {
+  getDashboardSalesSummary,
+  promoteLeadToOfficialSite,
+  renderProposalPageHtml,
+} from "./post-sale.mjs";
+import { runSiteQaAudit } from "./qa-audit.mjs";
+
+const previewAlertCooldown = new Map();
+const PREVIEW_ALERT_COOLDOWN_MS = 10 * 60 * 1000;
 import {
   applyIntelReview,
   collectInstagramIntel,
@@ -109,6 +184,7 @@ import {
 } from "./pipeline.js";
 import { resolveChromiumExecutablePath } from "./maps-scraper.mjs";
 import { auditLeadsWhatsApp, runProspectingBatch } from "./prospector.mjs";
+import { generateWhatsAppCardPng } from "./whatsapp-card.mjs";
 import { createWhatsAppProvider, parseEvolutionWebhook } from "./whatsapp-provider.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -399,6 +475,142 @@ export function createAutomationServer({
         }
       }
 
+      // Preview isolado para os 10 templates em <iframe>: GET /demo/:slug?template={id}
+      const templateDemoMatch = pathname.match(/^\/demo\/([a-z0-9._-]+)\/?$/i);
+      if (method === "GET" && templateDemoMatch) {
+        const slugOrId = decodeURIComponent(templateDemoMatch[1]);
+        const lead = getLeadById(db, slugOrId) || listLeads(db).find((l) => {
+          const cleanId = String(l.id || "").toLowerCase();
+          return cleanId === slugOrId.toLowerCase() || `demo-${cleanId}` === slugOrId.toLowerCase();
+        }) || { id: slugOrId, nome: slugOrId, cidade: "Indaiatuba", estado: "SP", niche: "barbearia" };
+
+        const detectedNiche = detectLeadTemplateNiche(lead);
+        const editable = lead.id ? getLeadSiteContent(db, lead.id)?.content || {} : {};
+        const requestedTplId = url.searchParams.get("template") || editable.templateId || lead.builder_key || "";
+        const tpl = getTemplateById(requestedTplId) || getTemplatesByNiche(detectedNiche)[0];
+        if (!tpl) {
+          res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+          res.end("Template não encontrado no registry.");
+          return;
+        }
+        const absPath = path.join(config.rootDir, tpl.entryPath);
+        if (!fs.existsSync(absPath)) {
+          res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+          res.end(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${tpl.label} — aguardando arquivo</title></head><body style="margin:0;padding:32px;font-family:system-ui,sans-serif;background:#0b0b0c;color:#f2efe9;"><h2>Template <code>${tpl.id}</code> (${tpl.label}) ainda não está na pasta.</h2><p>Copie o HTML aprovado para:</p><pre style="padding:12px;background:#161618;border-radius:8px;color:#c9a86a;">${tpl.entryPath}</pre></body></html>`);
+          return;
+        }
+
+        const rawHtml = fs.readFileSync(absPath, "utf8");
+        const tax = resolveLeadTaxonomy(lead);
+        const rawLogo = String(lead.logo_url || editable.logoUrl || "").trim();
+        const { demoDir: resolvedAssetDir } = resolveLeadAndDemoDir(db, config.rootDir, lead.id || slugOrId);
+        const realFolderName = resolvedAssetDir ? path.basename(resolvedAssetDir) : (lead.id.startsWith("demo-") ? lead.id : `demo-${lead.id}`);
+        const demoSlugForAssets = encodeURIComponent(realFolderName);
+        const cacheQ = `?_t=${Date.now()}`;
+        const previewLogoUrl = rawLogo.startsWith("./")
+          ? `/demos/${demoSlugForAssets}/${rawLogo.slice(2)}${cacheQ}`
+          : rawLogo;
+        const rawHeroImg = String(editable.heroImageUrl || "").trim();
+        const previewHeroUrl = rawHeroImg.startsWith("./")
+          ? `/demos/${demoSlugForAssets}/${rawHeroImg.slice(2)}${cacheQ}`
+          : rawHeroImg;
+        const payload = {
+          id: lead.id || slugOrId,
+          templateId: tpl.id,
+          niche: detectedNiche,
+          categoria: tax.categoria,
+          subcategoria: tax.subcategoria,
+          nome: lead.nome || "",
+          bairro: lead.bairro || "",
+          cidade: lead.cidade || "",
+          estado: lead.estado || "SP",
+          endereco: lead.endereco || "",
+          whatsapp: lead.whatsapp || "",
+          whatsappDigits: lead.whatsapp_digits || "",
+          instagram: lead.instagram || "",
+          logoUrl: previewLogoUrl,
+          orderUrl: lead.order_url || editable.orderUrl || "",
+          heroImageUrl: previewHeroUrl,
+          subTheme: editable.subTheme || "",
+          identity: editable.identity || {},
+          appearance: editable.appearance || {},
+          inlineEdits: editable.inlineEdits || {},
+          inlineStyles: editable.inlineStyles || {},
+          timezone: "America/Sao_Paulo",
+          hours: editable.hours || null,
+          hoursSummary: editable.location?.hoursSummary || "",
+          categories: editable.categories || [],
+          services: editable.services || [],
+          booking: editable.booking || { mode: "micro", appBarberUrl: "" },
+          delivery: editable.delivery || { fee: "", eta: "" },
+          couponCode: editable.couponCode || "",
+          vehicleSizes: editable.vehicleSizes || [],
+          specialists: editable.specialists || [],
+        };
+
+        const fpKey = String(url.searchParams.get("fontPair") || editable.appearance?.fontPair || "").trim();
+        const radKey = String(url.searchParams.get("radius") || editable.appearance?.radius || "").trim().toLowerCase();
+        const accentHex = String(url.searchParams.get("accent") || editable.appearance?.brandAccent || "").trim();
+        const isOfficial = Boolean(
+          editable?.seo?.officialSiteConfirmed && editable?.seo?.indexMode === "index"
+        );
+        let finalHtml;
+        if (detectedNiche === "food") {
+          const existingIndexPath = resolvedAssetDir ? path.join(resolvedAssetDir, "index.html") : "";
+          const existingHtml = existingIndexPath && fs.existsSync(existingIndexPath)
+            ? fs.readFileSync(existingIndexPath, "utf8")
+            : "";
+          finalHtml = renderFoodLayoutHtml({
+            leadPayload: {
+              ...payload,
+              slug: realFolderName,
+              templateId: tpl.id,
+              art_direction: lead.art_direction || editable.appearance?.artDirection || "",
+            },
+            existingHtml,
+            rawHtml,
+            templateId: tpl.id,
+            isOfficial,
+            artDirectionOverride: lead.art_direction || editable.appearance?.artDirection || "",
+            appearanceOverride: {
+              fontPair: fpKey,
+              radius: radKey,
+              brandAccent: accentHex,
+            },
+          });
+        } else {
+          finalHtml = buildFaithfulTemplateHtml({
+            rawHtml,
+            templateId: tpl.id,
+            leadPayload: payload,
+            appearance: {
+              fontPair: fpKey,
+              radius: radKey,
+              brandAccent: accentHex,
+            },
+            isOfficial,
+            schemaJsonLd: tax.schemaJsonLd,
+          });
+        }
+        if (url.searchParams.get("studioEdit") === "1") {
+          finalHtml = injectStudioInlineEditBridge(finalHtml);
+        }
+        if (url.searchParams.get("download") === "1") {
+          res.writeHead(200, {
+            "Content-Type": "text/html; charset=utf-8",
+            "Content-Disposition": `attachment; filename="${String(lead.id || tpl.id).replace(/[^a-z0-9-_]/gi, "-")}.html"`,
+          });
+          res.end(finalHtml);
+          return;
+        }
+        res.writeHead(200, {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store",
+        });
+        res.end(finalHtml);
+        return;
+      }
+
       if (pathname.startsWith("/api/")) {
         if (!isLocalHostHeader(req.headers.host) || !isAllowedOriginHeader(req.headers.origin, server, config)) {
           sendJson(res, 403, { ok: false, error: "forbidden_origin_or_host" });
@@ -426,7 +638,7 @@ export function createAutomationServer({
         const handoffs = listHandoffs(db, { niche });
         const settings = getAutomationSettings(db);
         const metrics = getDashboardMetrics(db, playbook, { niche });
-        const tz = playbook?.guardrails?.timezone || "America/Recife";
+        const tz = playbook?.guardrails?.timezone || "America/Sao_Paulo";
         sendJson(res, 200, {
           ok: true,
           niche: niche || "todos",
@@ -435,8 +647,12 @@ export function createAutomationServer({
           withinBusinessHours: isWithinBusinessHours(playbook),
           outreachToday: countOutreachToday(db, tz),
           dailyLimit: Number(playbook?.guardrails?.limite_novos_contatos_dia ?? 6),
-          prospectedToday: countProspectedToday(db, tz, niche),
-          dailyProspectLimit: Number(playbook?.guardrails?.limite_prospeccao_dia_max ?? 10),
+          prospectedToday: countProspectedToday(db, tz, niche || "delivery"),
+          dailyProspectLimit: settings.autoProspectDailyLimit,
+          autoProspectEnabled: settings.autoProspectEnabled,
+          autoProspectDailyLimit: settings.autoProspectDailyLimit,
+          activeProspectNiches: ACTIVE_PROSPECT_NICHES,
+          comidaAutoRotation: COMIDA_AUTO_ROTATION,
           totalLeads: leads.length,
           pendingHandoffs: handoffs.filter((h) => h.status === "pendente").length,
           handoffWhatsAppConfigured: Boolean(config.handoffWhatsApp),
@@ -515,10 +731,37 @@ export function createAutomationServer({
           category: "governance",
           message:
             mode === "piloto_automatico"
-              ? "Modo de operação alterado para Piloto Automático Total (disparo automático 45s-90s entre 09h-18h)."
+              ? "Modo de operação alterado para Piloto Automático Total (dispara apenas leads com ★ Pronto, 45s-90s entre 09h-18h)."
               : "Modo de operação alterado para Modo Seguro (Agentes 1-3 automáticos; 1º envio aguarda clique).",
         });
         sendJson(res, 200, { ok: true, operationMode: mode, settings: getAutomationSettings(db) });
+        return;
+      }
+
+      if (method === "POST" && pathname === "/api/automation/auto-prospect") {
+        const body = await readJsonBody(req);
+        const enabled = Boolean(body?.enabled);
+        setSetting(db, "auto_prospect_enabled", enabled ? "true" : "false");
+        if (body?.dailyLimit !== undefined) {
+          const clamped = Math.min(15, Math.max(1, Number.parseInt(String(body.dailyLimit), 10) || 6));
+          setSetting(db, "auto_prospect_daily_limit", String(clamped));
+        }
+        const updatedSettings = getAutomationSettings(db);
+        addAuditLog(db, {
+          level: "info",
+          category: "governance",
+          message: enabled
+            ? `Prospecção automática diária LIGADA (Comida · ${updatedSettings.autoProspectDailyLimit}/dia, rotacionando 3 variantes entre hamburgueria, pizzaria, sushi e restaurante).`
+            : "Prospecção automática diária DESLIGADA pelo operador (apenas busca manual ativa).",
+        });
+        sendJson(res, 200, {
+          ok: true,
+          autoProspectEnabled: updatedSettings.autoProspectEnabled,
+          autoProspectDailyLimit: updatedSettings.autoProspectDailyLimit,
+          activeProspectNiches: ACTIVE_PROSPECT_NICHES,
+          comidaAutoRotation: COMIDA_AUTO_ROTATION,
+          settings: updatedSettings,
+        });
         return;
       }
 
@@ -529,6 +772,10 @@ export function createAutomationServer({
           intervalMs: pipelineWorker?.intervalMs ?? config.pipelineIntervalMs ?? 30000,
           operationMode: settings.operationMode,
           globalPaused: settings.globalPaused,
+          autoProspectEnabled: settings.autoProspectEnabled,
+          autoProspectDailyLimit: settings.autoProspectDailyLimit,
+          activeProspectNiches: ACTIVE_PROSPECT_NICHES,
+          comidaAutoRotation: COMIDA_AUTO_ROTATION,
           lastTickAt: settings.lastPipelineTickAt,
           lastSummary: settings.lastPipelineSummary,
           nextAllowedOutboundAt: settings.nextAllowedOutboundAt,
@@ -551,7 +798,340 @@ export function createAutomationServer({
 
       if (method === "GET" && pathname === "/api/leads") {
         const niche = url.searchParams.get("niche") || "";
-        sendJson(res, 200, { ok: true, niche: niche || "todos", leads: listLeads(db, { niche }) });
+        const includeArchived = url.searchParams.get("includeArchived") !== "0";
+        const onlyArchived = url.searchParams.get("onlyArchived") === "1";
+        const rawLeads = listLeads(db, { niche, includeArchived, onlyArchived });
+        const enriched = rawLeads.map((l) => {
+          const tax = resolveLeadTaxonomy(l);
+          const opp = calculateOpportunityScore(l);
+          return {
+            ...l,
+            categoria: l.categoria || tax.categoria,
+            subcategoria: l.subcategoria || tax.subcategoria,
+            builder_key: l.builder_key || tax.builderKey,
+            schema_json_ld: l.schema_json_ld || tax.schemaJsonLd,
+            template_ready: tax.templateReady,
+            opportunity_score: opp.score,
+            opportunity_reasons: opp.reasons,
+          };
+        });
+        sendJson(res, 200, {
+          ok: true,
+          niche: niche || "todos",
+          leads: enriched,
+        });
+        return;
+      }
+
+      if (method === "GET" && pathname === "/api/config/niches") {
+        sendJson(res, 200, {
+          ok: true,
+          categories: NICHE_CATALOG,
+          activeProspectNiches: ACTIVE_PROSPECT_NICHES,
+          comidaAutoRotation: COMIDA_AUTO_ROTATION,
+        });
+        return;
+      }
+
+      if (method === "GET" && pathname === "/api/templates") {
+        const reg = listTemplateRegistryWithStatus(config.rootDir);
+        sendJson(res, 200, { ok: true, ...reg });
+        return;
+      }
+
+      // --- Evolução Comercial: Handoff Queue, Conversation State, Sales Engine & Follow-ups ---
+      if (method === "GET" && pathname === "/api/sales/handoff-queue") {
+        sendJson(res, 200, { ok: true, queue: listHandoffQueue(db) });
+        return;
+      }
+
+      if (method === "GET" && pathname === "/api/sales/followups") {
+        const leadId = url.searchParams.get("leadId") || "";
+        sendJson(res, 200, { ok: true, followups: listLeadFollowups(db, leadId) });
+        return;
+      }
+
+      if (method === "POST" && pathname === "/api/sales/followups/tick") {
+        const body = await readJsonBody(req);
+        const out = await processDueFollowups(db, {
+          ignoreBusinessHours: Boolean(body?.ignoreBusinessHours),
+        });
+        sendJson(res, 200, out);
+        return;
+      }
+
+      if (method === "POST" && pathname === "/api/sales/incoming") {
+        const body = await readJsonBody(req);
+        const lead = getLeadById(db, String(body?.leadId || ""));
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const out = await handleSalesIncomingMessage(db, {
+          lead,
+          messageId: body?.messageId || "",
+          incomingText: body?.text || "",
+          demoUrl: body?.demoUrl || lead.demo_url || "",
+          apiKey: config.geminiApiKey || "",
+          model: config.geminiModel || "gemini-3.5-flash-lite",
+        });
+        sendJson(res, 200, out);
+        return;
+      }
+
+      const convStateMatch = pathname.match(/^\/api\/leads\/([^/]+)\/conversation-state$/);
+      if (method === "POST" && convStateMatch) {
+        const leadId = decodeURIComponent(convStateMatch[1]);
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const nextState = body?.state === "paused_manual"
+          ? registerManualIntervention(db, leadId, body?.source || "dashboard_panel")
+          : setConversationState(db, leadId, {
+              state: body?.state,
+              score: body?.score,
+              reason: body?.reason || "Alterado manualmente no painel",
+              source: body?.source || "dashboard_panel",
+            });
+        // Sincroniza flag bot_paused na tabela leads para compatibilidade com painel existente
+        updateLeadState(db, leadId, {
+          bot_paused: nextState.state !== "active_ai" ? 1 : 0,
+          ...(nextState.state === "optout" ? { opt_out: 1 } : {}),
+          ...(nextState.state === "closed"
+            ? { stage: "venda_concluida", closed_outcome: "venda_concluida", delivered_at: new Date().toISOString() }
+            : {}),
+        });
+        sendJson(res, 200, { ok: true, conversationState: nextState });
+        return;
+      }
+
+      if (method === "GET" && convStateMatch) {
+        const leadId = decodeURIComponent(convStateMatch[1]);
+        sendJson(res, 200, { ok: true, conversationState: getConversationState(db, leadId) });
+        return;
+      }
+
+      // --- Sprint 1: Limpeza Segura, Arquivamento, Proteção, Cidades-Alvo & Oferta Comercial ---
+      if (method === "POST" && pathname === "/api/maintenance/cleanup") {
+        const body = await readJsonBody(req);
+        const result = executeCleanup(db, {
+          workspaceRoot: config.rootDir,
+          dryRun: Boolean(body?.dryRun),
+          outsideActiveCities: Boolean(body?.outsideActiveCities),
+          discarded: Boolean(body?.discarded),
+          oldRuns: Boolean(body?.oldRuns),
+          orphanDemos: Boolean(body?.orphanDemos),
+          selectedLeadIds: Array.isArray(body?.selectedLeadIds) ? body.selectedLeadIds : [],
+        });
+        sendJson(res, 200, result);
+        return;
+      }
+
+      const archiveMatch = pathname.match(/^\/api\/leads\/([^/]+)\/archive$/);
+      if (method === "POST" && archiveMatch) {
+        const leadId = decodeURIComponent(archiveMatch[1]);
+        const body = await readJsonBody(req);
+        const archived = body?.archived !== undefined ? Boolean(body.archived) : true;
+        const result = archiveLead(db, leadId, archived);
+        if (!result.ok) {
+          const status = result.error === "not_found" ? 404 : 409;
+          sendJson(res, status, result);
+          return;
+        }
+        sendJson(res, 200, result);
+        return;
+      }
+
+      const protectMatch = pathname.match(/^\/api\/leads\/([^/]+)\/protect$/);
+      if (method === "POST" && protectMatch) {
+        const leadId = decodeURIComponent(protectMatch[1]);
+        const body = await readJsonBody(req);
+        const existing = getLeadById(db, leadId);
+        if (!existing) {
+          sendJson(res, 404, { ok: false, error: "not_found" });
+          return;
+        }
+        const nextProt = body?.protected !== undefined ? Boolean(body.protected) : !existing.protected;
+        const updated = setLeadProtected(db, leadId, nextProt);
+        sendJson(res, 200, { ok: true, lead: updated });
+        return;
+      }
+
+      const readyForSaleMatch = pathname.match(/^\/api\/leads\/([^/]+)\/ready-for-sale$/);
+      if (method === "POST" && readyForSaleMatch) {
+        const leadId = decodeURIComponent(readyForSaleMatch[1]);
+        const body = await readJsonBody(req);
+        const existing = getLeadById(db, leadId);
+        if (!existing) {
+          sendJson(res, 404, { ok: false, error: "not_found" });
+          return;
+        }
+        const nextReady = body?.ready_for_sale !== undefined ? Boolean(body.ready_for_sale) : !existing.ready_for_sale;
+        const updated = setLeadReadyForSale(db, leadId, nextReady);
+        sendJson(res, 200, { ok: true, lead: updated });
+        return;
+      }
+
+      if (method === "GET" && pathname === "/api/config/target-cities") {
+        sendJson(res, 200, { ok: true, cities: getTargetCities(db) });
+        return;
+      }
+
+      if (method === "POST" && pathname === "/api/config/target-cities") {
+        const body = await readJsonBody(req);
+        const cities = setTargetCities(db, Array.isArray(body?.cities) ? body.cities : []);
+        addAuditLog(db, {
+          level: "info",
+          category: "config",
+          message: `Cidades-alvo do Scraper atualizadas (${cities.length}): ${cities.join(", ")}`,
+        });
+        sendJson(res, 200, { ok: true, cities });
+        return;
+      }
+
+      if (method === "GET" && pathname === "/api/config/offer") {
+        sendJson(res, 200, { ok: true, offer: getCommercialConfig(db) });
+        return;
+      }
+
+      if (method === "POST" && pathname === "/api/config/offer") {
+        const body = await readJsonBody(req);
+        const offer = setCommercialConfig(db, body || {});
+        addAuditLog(db, {
+          level: "info",
+          category: "config",
+          message: `Oferta comercial atualizada: R$ ${offer.defaultValueBrl}, teto diário ${offer.dailyCap}/dia.`,
+        });
+        sendJson(res, 200, { ok: true, offer });
+        return;
+      }
+
+      // --- Sprint 3: Importador Mágico IA, Presets Visuais Reutilizáveis & Promover para Produção ---
+      if (method === "GET" && pathname === "/api/config/visual-presets") {
+        sendJson(res, 200, { ok: true, presets: getVisualPresets(db) });
+        return;
+      }
+
+      if (method === "POST" && pathname === "/api/config/visual-presets") {
+        const body = await readJsonBody(req);
+        const saved = saveVisualPreset(db, body || {});
+        if (!saved.ok) {
+          sendJson(res, 400, saved);
+          return;
+        }
+        sendJson(res, 200, saved);
+        return;
+      }
+
+      const presetDelMatch = pathname.match(/^\/api\/config\/visual-presets\/([^/]+)$/);
+      if (method === "DELETE" && presetDelMatch) {
+        const del = deleteVisualPreset(db, decodeURIComponent(presetDelMatch[1]));
+        sendJson(res, 200, del);
+        return;
+      }
+
+      const importTextMatch = pathname.match(/^\/api\/leads\/([^/]+)\/import-text$/);
+      if (method === "POST" && importTextMatch) {
+        const leadId = decodeURIComponent(importTextMatch[1]);
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const result = await structureRawTextWithAi({
+          rawText: body?.rawText || "",
+          niche: body?.niche || lead.niche || "barbearia",
+          apiKey: config.geminiApiKey || "",
+          model: config.geminiModel || "gemini-3.5-flash-lite",
+        });
+        sendJson(res, result.ok ? 200 : 400, result);
+        return;
+      }
+
+      const promoteMatch = pathname.match(/^\/api\/leads\/([^/]+)\/promote$/);
+      if (method === "POST" && promoteMatch) {
+        const leadId = decodeURIComponent(promoteMatch[1]);
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const existingContent = getLeadSiteContent(db, leadId)?.content || {};
+        const nextContent = {
+          ...existingContent,
+          seo: {
+            ...(existingContent.seo || {}),
+            indexMode: "index",
+            officialSiteConfirmed: true,
+          },
+        };
+        saveLeadSiteContent(db, {
+          leadId,
+          content: nextContent,
+          summary: "Promovido para produção (index, follow oficial)",
+          updatedBy: "admin",
+        });
+        const promotedLead = updateLeadState(db, leadId, {
+          stage: "venda_concluida",
+          closed_outcome: "venda_concluida",
+          delivered_at: lead.delivered_at || new Date().toISOString(),
+          closed_at: new Date().toISOString(),
+          protected: 1,
+        });
+
+        let rebuilt = null;
+        try {
+          rebuilt = await buildDemoForLead({
+            db,
+            workspaceRoot: config.rootDir,
+            leadId,
+            playbook,
+            allowOverwriteExisting: true,
+          });
+        } catch (err) {
+          rebuilt = { ok: false, error: String(err?.message || err) };
+        }
+
+        let published = { ok: false, skipped: true, reason: "auto_publish_disabled" };
+        if (config.autoPublishCloudflare || body?.publishNow === true) {
+          if (config.autoPublishCloudflare) {
+            try {
+              const targetFolder = rebuilt?.demoFolderName || resolveDemoFolderName(promotedLead);
+              published = await publishDemoToCloudflarePages({
+                db,
+                workspaceRoot: config.rootDir,
+                lead: promotedLead,
+                demoFolderName: targetFolder,
+                dryRun: Boolean(body?.dryRun),
+              });
+            } catch (err) {
+              published = { ok: false, error: String(err?.message || err) };
+            }
+          }
+        }
+
+        const finalUrl = published?.publicUrl || rebuilt?.demoUrl || promotedLead?.demo_url || "";
+        const deliveryMessage = `Parabéns! O site oficial da ${promotedLead.nome} já está no ar e indexável no Google:\n${finalUrl}\nQualquer ajuste que precisar, é só chamar por aqui!`;
+        addAuditLog(db, {
+          level: "info",
+          category: "promote",
+          lead_id: leadId,
+          message: `Lead promovido para produção (${finalUrl || "build local"}).`,
+        });
+
+        sendJson(res, 200, {
+          ok: true,
+          lead: promotedLead,
+          rebuilt: Boolean(rebuilt?.ok),
+          published,
+          finalUrl,
+          deliveryMessage,
+        });
         return;
       }
 
@@ -584,20 +1164,46 @@ export function createAutomationServer({
           return;
         }
         const body = await readJsonBody(req);
+        const tax = resolveLeadTaxonomy({
+          categoria: body?.categoria || "comida",
+          subcategoria: body?.subcategoria || "",
+          niche: body?.niche || "delivery",
+        });
+        if (!isNicheProspectingEnabled(tax.categoria)) {
+          sendJson(res, 400, {
+            ok: false,
+            error: "niche_locked",
+            message: `O nicho "${tax.categoriaLabel}" está bloqueado no momento. Apenas "Comida" está ativo na prospecção.`,
+          });
+          return;
+        }
         const mode =
           body?.mode === "simulacao"
             ? "simulacao"
             : body?.mode === "google_maps_web" || body?.mode === "google_places"
               ? "google_maps_web"
               : "auto";
+        const cityStr = String(body?.city || "").trim();
+        const activeCities = getTargetCities(db);
+        // Nunca enviar query sem cidade (evita Google Maps cair na geolocalização do IP em PE).
+        const explicitQuery = String(body?.query || "").trim();
+        const subKey = String(body?.subcategoria || tax.subcategoria || "").trim().toLowerCase();
+        const defaultQuery = explicitQuery
+          ? explicitQuery
+          : cityStr && tax.termosBusca?.[0]
+            ? `${tax.termosBusca[0]} em ${cityStr}`
+            : subKey && tax.termosBusca?.[0]
+              ? tax.termosBusca[0]
+              : "";
         const result = await runProspectingBatch({
           db,
-          playbook,
+          playbook: { ...playbook, regioes_permitidas: activeCities },
           mode,
-          niche: String(body?.niche || "barbearia").trim(),
-          city: String(body?.city || "").trim(),
-          limit: Number(body?.limit ?? config.prospectDailyTarget ?? playbook?.guardrails?.limite_prospeccao_dia_max ?? 10),
-          query: String(body?.query || "").trim(),
+          niche: tax.legacyNiche || String(body?.niche || "barbearia").trim(),
+          subcategoria: subKey,
+          city: cityStr,
+          limit: Number(body?.limit ?? config.prospectDailyTarget ?? playbook?.guardrails?.limite_prospeccao_dia_max ?? 15),
+          query: defaultQuery,
           chromiumExecutablePath: config.chromiumExecutablePath || "",
           provider,
           geminiApiKey: config.geminiApiKey || "",
@@ -605,7 +1211,19 @@ export function createAutomationServer({
           workspaceRoot: config.rootDir,
           dryRun: Boolean(body?.dryRun),
         });
-        sendJson(res, result.ok ? 200 : 400, result);
+        if (result.ok && Array.isArray(result.inserted)) {
+          for (const item of result.inserted) {
+            if (item?.id) {
+              updateLeadState(db, item.id, {
+                categoria: tax.categoria,
+                subcategoria: tax.subcategoria,
+                builder_key: tax.builderKey,
+                schema_json_ld: tax.schemaJsonLd,
+              });
+            }
+          }
+        }
+        sendJson(res, result.ok ? 200 : 400, { ...result, taxonomy: tax });
         return;
       }
 
@@ -621,19 +1239,43 @@ export function createAutomationServer({
         }
         const body = await readJsonBody(req);
         const mode = body?.mode === "simulacao" ? "simulacao" : "google_maps_web";
-        const result = await runProspectBuildAndPublishBatch({
+        const tax = resolveLeadTaxonomy({
+          categoria: body?.categoria || "comida",
+          subcategoria: body?.subcategoria || "",
+          niche: body?.niche || "delivery",
+        });
+        if (!isNicheProspectingEnabled(tax.categoria)) {
+          sendJson(res, 400, {
+            ok: false,
+            error: "niche_locked",
+            message: `O nicho "${tax.categoriaLabel}" está bloqueado no momento. Apenas "Comida" está ativo na prospecção.`,
+          });
+          return;
+        }
+        const cityStr = String(body?.city || "").trim();
+        const explicitQuery = String(body?.query || "").trim();
+        const resolvedQuery = explicitQuery
+          ? explicitQuery
+          : tax.subcategoria && tax.termosBusca?.[0]
+            ? (cityStr ? `${tax.termosBusca[0]} em ${cityStr}` : tax.termosBusca[0])
+            : "";
+        const result = await runProspectingBatch({
           db,
-          playbook,
-          config,
-          provider,
+          playbook: { ...playbook, regioes_permitidas: getTargetCities(db) },
           mode,
-          niche: String(body?.niche || "barbearia").trim(),
-          city: String(body?.city || "").trim(),
-          limit: Number(body?.limit ?? config.prospectDailyTarget ?? playbook?.guardrails?.limite_prospeccao_dia_max ?? 10),
-          publishCloudflare: Boolean(config.autoPublishCloudflare) && body?.publishCloudflare !== false,
+          niche: tax.legacyNiche || String(body?.niche || "barbearia").trim(),
+          subcategoria: tax.subcategoria || "",
+          city: cityStr,
+          limit: Number(body?.limit ?? config.prospectDailyTarget ?? playbook?.guardrails?.limite_prospeccao_dia_max ?? 15),
+          query: resolvedQuery,
+          chromiumExecutablePath: config.chromiumExecutablePath || "",
+          provider,
+          geminiApiKey: config.geminiApiKey || "",
+          geminiModel: config.geminiModel || "gemini-3.5-flash-lite",
+          workspaceRoot: config.rootDir,
           dryRun: Boolean(body?.dryRun),
         });
-        sendJson(res, result.ok ? 200 : 400, result);
+        sendJson(res, result.ok ? 200 : 400, { ...result, taxonomy: tax });
         return;
       }
 
@@ -999,6 +1641,25 @@ export function createAutomationServer({
               // safe fallback to original buffer
             }
           }
+          if (mapped.role !== "logo" && typeof sharp === "function") {
+            try {
+              const meta = await sharp(buf).metadata();
+              if (meta?.format && meta.format !== "svg" && meta.format !== "gif") {
+                const pipe = sharp(buf).rotate();
+                if ((meta.width || 0) > 1600) {
+                  pipe.resize({ width: 1600, withoutEnlargement: true });
+                }
+                const webpBuf = await pipe.webp({ quality: 82 }).toBuffer();
+                if (webpBuf && webpBuf.length > 0 && webpBuf.length < buf.length * 1.15) {
+                  buf = webpBuf;
+                  const baseName = String(f.filename || "upload").replace(/\.[a-z0-9]+$/i, "");
+                  f.filename = `${baseName}.webp`;
+                }
+              }
+            } catch {
+              // Fallback seguro: mantém buffer original caso sharp falhe
+            }
+          }
           trimmedFiles.push({
             filename: f.filename,
             buffer: buf,
@@ -1036,7 +1697,41 @@ export function createAutomationServer({
 
         let updatedEditable = null;
         const boundPhotoId = firstPhoto?.id || (Array.isArray(result.duplicates) && result.duplicates[0]?.sha256 ? `photo-${result.duplicates[0].sha256.slice(0, 10)}` : "");
-        if (mapped.role === "product" || mapped.role === "team") {
+        const resolvePhotoPublicUrl = (pObj, roleKey = "") => {
+          const raw = String(pObj?.rawFile || pObj?.localPath || pObj?.relativePath || pObj?.src || pObj?.filename || "").trim();
+          if (!raw) return "";
+          if (/^https?:\/\//i.test(raw)) return raw;
+          const absSrc = path.isAbsolute(raw) ? raw : path.join(demoDir, raw);
+          if (fs.existsSync(absSrc)) {
+            const ext = path.extname(absSrc).toLowerCase() || ".jpg";
+            const publicName = roleKey === "hero" ? `hero-custom${ext}` : roleKey === "logo" ? `logo-custom${ext}` : path.basename(absSrc);
+            const publicAbs = path.join(demoDir, "assets", publicName);
+            fs.mkdirSync(path.dirname(publicAbs), { recursive: true });
+            try { fs.copyFileSync(absSrc, publicAbs); } catch {}
+            return `./assets/${publicName}`;
+          }
+          if (raw.startsWith("./") || raw.startsWith("/")) return raw;
+          if (raw.includes("assets/")) return `./${raw.slice(raw.indexOf("assets/"))}`;
+          return `./assets/${path.basename(raw)}`;
+        };
+
+        if (mapped.role === "hero" || mapped.role === "logo") {
+          const pickedPhoto = firstPhoto || (result.dossier?.photos || []).find((p) => p.id === boundPhotoId) || null;
+          const pubUrl = resolvePhotoPublicUrl(pickedPhoto, mapped.role);
+          if (pubUrl) {
+            const prevSite = getLeadSiteContent(db, leadId);
+            const cur = normalizeEditableContent({ ...(prevSite?.content || {}), niche: detectLeadTemplateNiche(lead) });
+            const patchContent = mapped.role === "hero" ? { ...cur, heroImageUrl: pubUrl } : { ...cur, logoUrl: pubUrl };
+            const saved = saveLeadSiteContent(db, {
+              leadId,
+              content: patchContent,
+              summary: mapped.role === "hero" ? "Foto da Hero atualizada via upload" : "Logo da marca atualizada via upload",
+              updatedBy: "assets_upload",
+            });
+            updatedEditable = saved?.content || null;
+            if (mapped.role === "logo") updateLeadState(db, leadId, { logo_url: pubUrl });
+          }
+        } else if (mapped.role === "product" || mapped.role === "team") {
           if (Number.isInteger(targetIndex) && targetIndex >= 0 && boundPhotoId) {
             const saved = bindPhotoToLeadContent({
               leadObj: lead,
@@ -1123,7 +1818,41 @@ export function createAutomationServer({
         });
 
         let updatedEditable = null;
-        if (mapped.role === "product" || mapped.role === "team") {
+        const resolvePhotoPublicUrl = (pObj, roleKey = "") => {
+          const raw = String(pObj?.rawFile || pObj?.localPath || pObj?.relativePath || pObj?.src || pObj?.filename || "").trim();
+          if (!raw) return "";
+          if (/^https?:\/\//i.test(raw)) return raw;
+          const absSrc = path.isAbsolute(raw) ? raw : path.join(demoDir, raw);
+          if (fs.existsSync(absSrc)) {
+            const ext = path.extname(absSrc).toLowerCase() || ".jpg";
+            const publicName = roleKey === "hero" ? `hero-custom${ext}` : roleKey === "logo" ? `logo-custom${ext}` : path.basename(absSrc);
+            const publicAbs = path.join(demoDir, "assets", publicName);
+            fs.mkdirSync(path.dirname(publicAbs), { recursive: true });
+            try { fs.copyFileSync(absSrc, publicAbs); } catch {}
+            return `./assets/${publicName}`;
+          }
+          if (raw.startsWith("./") || raw.startsWith("/")) return raw;
+          if (raw.includes("assets/")) return `./${raw.slice(raw.indexOf("assets/"))}`;
+          return `./assets/${path.basename(raw)}`;
+        };
+
+        if (mapped.role === "hero" || mapped.role === "logo") {
+          const pickedPhoto = (updatedDossier?.photos || []).find((p) => p.id === photoId) || null;
+          const pubUrl = resolvePhotoPublicUrl(pickedPhoto, mapped.role);
+          if (pubUrl) {
+            const prevSite = getLeadSiteContent(db, leadId);
+            const cur = normalizeEditableContent({ ...(prevSite?.content || {}), niche: detectLeadTemplateNiche(lead) });
+            const patchContent = mapped.role === "hero" ? { ...cur, heroImageUrl: pubUrl } : { ...cur, logoUrl: pubUrl };
+            const saved = saveLeadSiteContent(db, {
+              leadId,
+              content: patchContent,
+              summary: mapped.role === "hero" ? "Foto da Hero atribuída" : "Logo da marca atribuída",
+              updatedBy: "assets_assign",
+            });
+            updatedEditable = saved?.content || null;
+            if (mapped.role === "logo") updateLeadState(db, leadId, { logo_url: pubUrl });
+          }
+        } else if (mapped.role === "product" || mapped.role === "team") {
           const photoObj = (updatedDossier?.photos || []).find((p) => p.id === photoId);
           const saved = bindPhotoToLeadContent({
             leadObj: lead,
@@ -1417,7 +2146,7 @@ export function createAutomationServer({
         return;
       }
 
-      const previewCardMatch = pathname.match(/^\/api\/leads\/([^/]+)\/preview-card$/);
+      const previewCardMatch = pathname.match(/^\/api\/leads\/([^/]+)\/(?:preview-card|whatsapp-card)$/);
       if (method === "GET" && previewCardMatch) {
         const leadId = decodeURIComponent(previewCardMatch[1]).trim();
         const lead = getLeadById(db, leadId);
@@ -1430,35 +2159,24 @@ export function createAutomationServer({
           sendJson(res, 503, { ok: false, error: "chromium_not_found" });
           return;
         }
-        const preview = await buildBarbeariaPreviewPayload({
-          db,
-          workspaceRoot: config.rootDir,
-          lead,
-        });
-        let browser;
         try {
-          browser = await chromium.launch({
-            executablePath,
-            headless: true,
-            args: ["--no-sandbox", "--disable-setuid-sandbox"],
+          const forceCapture = reqUrl.searchParams.get("refresh") === "1";
+          const result = await generateWhatsAppCardPng({
+            workspaceRoot: config.rootDir,
+            lead,
+            forceCapture,
           });
-          const page = await browser.newPage({ viewport: { width: 720, height: 1280 }, deviceScaleFactor: 1 });
-          await page.setContent(preview.html, { waitUntil: "domcontentloaded", timeout: 12000 });
-          await page.waitForTimeout(350);
-          const pngBuffer = await page.screenshot({ type: "png", fullPage: false });
           res.writeHead(200, {
             ...SECURITY_HEADERS,
             "Content-Type": "image/png",
-            "Content-Disposition": `attachment; filename="print-whatsapp-${sanitizeWorkerName(leadId)}.png"`,
+            "Content-Disposition": `attachment; filename="${result.filename}"`,
             "Cache-Control": "no-store",
           });
-          res.end(pngBuffer);
+          res.end(result.buffer);
           return;
         } catch (err) {
-          sendJson(res, 500, { ok: false, error: "preview_card_failed", message: err?.message || "Erro ao gerar print." });
+          sendJson(res, 500, { ok: false, error: "preview_card_failed", message: err?.message || "Erro ao gerar card WhatsApp." });
           return;
-        } finally {
-          if (browser) await browser.close().catch(() => {});
         }
       }
 
@@ -1587,7 +2305,13 @@ export function createAutomationServer({
         }
         const body = await readJsonBody(req);
         const rawDir = String(body?.artDirection ?? "").trim().toLowerCase();
-        const nextDir = !rawDir || rawDir === "auto" ? null : normalizeArtDirection(rawDir);
+        const isFoodLead = /comida|food|delivery|burger|pizza|sushi/i.test(
+          `${existing?.nicho || ""} ${existing?.subnicho || ""} ${existing?.nome || ""}`
+        );
+        const nextDir =
+          !rawDir || rawDir === "auto"
+            ? null
+            : normalizeArtDirection(rawDir) || normalizeFoodArtDirection(rawDir);
         if (rawDir && rawDir !== "auto" && !nextDir) {
           sendJson(res, 400, { ok: false, error: "invalid_art_direction" });
           return;
@@ -1618,7 +2342,9 @@ export function createAutomationServer({
           action: "art_direction_updated",
           details: { artDirection: nextDir || "auto", locked: Boolean(nextDir) },
         });
-        const inferredArtDirection = selectBarbeariaArtDirection({ lead: { ...updated, art_direction: null } }).key;
+        const inferredArtDirection = isFoodLead
+          ? selectFoodArtDirection({ ...updated, art_direction: null }).key
+          : selectBarbeariaArtDirection({ lead: { ...updated, art_direction: null } }).key;
         sendJson(res, 200, {
           ok: true,
           lead: updated,
@@ -1814,7 +2540,7 @@ export function createAutomationServer({
             sendJson(res, 400, { ok: false, error: validation.error, message: validation.message });
             return;
           }
-          const updatedLead = updateLeadState(db, leadId, { instagram: normalized.handle });
+          let updatedLead = updateLeadState(db, leadId, { instagram: normalized.handle });
           const confRes = confirmInstagramProfile({
             lead: updatedLead,
             demoDir,
@@ -1822,13 +2548,40 @@ export function createAutomationServer({
             profileName: body?.profileName || "",
             avatarUrl: body?.avatarUrl || "",
           });
+          // Tenta capturar automaticamente a logo do Instagram (fallback silencioso se bloqueado)
+          const logoRes = await fetchAndSaveInstagramLogo({
+            instagramInput: rawIg,
+            demoDir,
+            avatarHintUrl: body?.avatarUrl || confRes?.dossier?.profile?.avatarUrl || "",
+          });
+          if (logoRes.logoFetched && logoRes.logoUrl) {
+            updatedLead = updateLeadState(db, leadId, { logo_url: logoRes.logoUrl });
+            const prevSite = getLeadSiteContent(db, leadId);
+            const nextContent = {
+              ...normalizeEditableContent(prevSite?.content || {}),
+              logoUrl: logoRes.logoUrl,
+            };
+            saveLeadSiteContent(db, {
+              leadId,
+              content: nextContent,
+              summary: "Logo capturada automaticamente do Instagram",
+              updatedBy: "instagram_logo",
+            });
+          }
           addAuditLog(db, {
             level: "info",
             category: "instagram_confirmed",
             lead_id: leadId,
-            message: `Perfil Instagram confirmado: ${normalized.handle}.`,
+            message: `Perfil Instagram confirmado: ${normalized.handle} (logo: ${logoRes.logoFetched ? "capturada" : "fallback manual"}).`,
           });
-          sendJson(res, 200, { ok: true, dossier: confRes.dossier, lead: updatedLead });
+          sendJson(res, 200, {
+            ok: true,
+            dossier: confRes.dossier,
+            lead: updatedLead,
+            logoFetched: Boolean(logoRes.logoFetched),
+            logoUrl: logoRes.logoUrl || updatedLead.logo_url || "",
+            logoMessage: logoRes.message || "",
+          });
           return;
         }
 
@@ -1861,6 +2614,23 @@ export function createAutomationServer({
             content: mergedContent,
             summary: "Atualização automática do Instagram (respeitando lockedFields)",
             updatedBy: "instagram_auto",
+          });
+        }
+
+        // Tenta capturar a logo automaticamente junto à coleta do Instagram
+        const logoRes = await fetchAndSaveInstagramLogo({
+          instagramInput: rawIg,
+          demoDir,
+          avatarHintUrl: dossier?.profile?.avatarUrl || "",
+        });
+        if (logoRes.logoFetched && logoRes.logoUrl) {
+          updatedLead = updateLeadState(db, leadId, { logo_url: logoRes.logoUrl });
+          const latestSite = getLeadSiteContent(db, leadId);
+          saveLeadSiteContent(db, {
+            leadId,
+            content: { ...normalizeEditableContent(latestSite?.content || {}), logoUrl: logoRes.logoUrl },
+            summary: "Logo capturada automaticamente do Instagram",
+            updatedBy: "instagram_logo",
           });
         }
 
@@ -1954,6 +2724,9 @@ export function createAutomationServer({
           dossier: loadIntelDossier(demoDir) || dossier,
           lead: updatedLead,
           appbarberCollection,
+          logoFetched: Boolean(logoRes?.logoFetched),
+          logoUrl: logoRes?.logoUrl || updatedLead?.logo_url || "",
+          logoMessage: logoRes?.message || "",
           buildResult,
           lockedFields: existingEditable.lockedFields,
         });
@@ -2195,9 +2968,11 @@ export function createAutomationServer({
           return;
         }
         const body = await readJsonBody(req);
-        const validation = validateEditableContentPayload(body?.content || body || {}, {
-          allowPrivateRemoteInTest: Boolean(config.allowPrivateRemoteInTest),
-        });
+        const rawSavePayload = body?.content || body || {};
+        const validation = validateEditableContentPayload(
+          { ...rawSavePayload, niche: detectLeadTemplateNiche(lead) },
+          { allowPrivateRemoteInTest: Boolean(config.allowPrivateRemoteInTest) }
+        );
         if (!validation.ok) {
           sendJson(res, 400, {
             ok: false,
@@ -2212,8 +2987,11 @@ export function createAutomationServer({
           unlockFields: Array.isArray(body?.unlockFields) ? body.unlockFields : [],
           explicitLocks: body?.lockedFields && typeof body.lockedFields === "object" ? body.lockedFields : null,
         });
+        const explicitBodyTplId = String(body?.templateId || body?.content?.templateId || "").trim();
+        const validExplicitTpl = explicitBodyTplId ? getTemplateById(explicitBodyTplId) : null;
         const contentToSave = {
           ...validation.content,
+          ...(validExplicitTpl ? { templateId: validExplicitTpl.id } : {}),
           lockedFields: nextLocks,
         };
         const saved = saveLeadSiteContent(db, {
@@ -2225,8 +3003,13 @@ export function createAutomationServer({
 
         let updatedLead = lead;
         const leadPatch = {};
+        if (validExplicitTpl) {
+          leadPatch.builder_key = validExplicitTpl.id;
+        }
         if (contentToSave.appearance?.artDirection && nextLocks.artDirection) {
-          const normDir = normalizeArtDirection(contentToSave.appearance.artDirection);
+          const normDir =
+            normalizeArtDirection(contentToSave.appearance.artDirection) ||
+            normalizeFoodArtDirection(contentToSave.appearance.artDirection);
           if (normDir) leadPatch.art_direction = normDir;
         }
         if (contentToSave.appearance?.brandAccent && nextLocks.palette) {
@@ -2237,15 +3020,38 @@ export function createAutomationServer({
         }
 
         let buildResult = null;
+        let deployResult = null;
+        let demoTarget = "local";
+        const cacheBust = String(Date.now());
         if (body?.regenerate === true) {
           buildResult = await buildDemoForLead({
             db,
             workspaceRoot: config.rootDir,
             leadId,
+            templateId: validExplicitTpl?.id || contentToSave.templateId || "",
             playbook: playbook || {},
           });
           if (buildResult?.ok && buildResult.lead) {
             updatedLead = buildResult.lead;
+          }
+          const isPublishedCf =
+            buildResult?.ok &&
+            /^https:\/\/[a-z0-9.-]+\.pages\.dev/i.test(updatedLead?.demo_url || "");
+          if (isPublishedCf && config.cloudflareApiToken && config.cloudflareAccountId) {
+            deployResult = await publishDemoToCloudflarePages({
+              db,
+              workspaceRoot: config.rootDir,
+              leadId,
+              apiToken: config.cloudflareApiToken,
+              accountId: config.cloudflareAccountId,
+              dryRun: false,
+            });
+            if (deployResult?.ok) {
+              demoTarget = "cloudflare";
+              if (deployResult.lead) updatedLead = deployResult.lead;
+            }
+          } else if (isPublishedCf) {
+            demoTarget = "local";
           }
         }
 
@@ -2270,6 +3076,10 @@ export function createAutomationServer({
           completeness: preview.completeness,
           divergences,
           buildResult,
+          deployResult,
+          demoTarget,
+          cacheBust,
+          templateId: validExplicitTpl?.id || contentToSave.templateId || updatedLead?.builder_key || "",
         });
         return;
       }
@@ -2814,16 +3624,468 @@ export function createAutomationServer({
         return;
       }
 
-      const demoGenMatch = pathname.match(/^\/api\/leads\/([^/]+)\/demo\/generate$/);
+      // === Sincronizador de Cardápio Digital (nicho food: Goomer, InstaDelivery, Brendi, Anota AI, Cardápio Web, OlaClick) ===
+      // Public tracked preview redirect: /p/:slug -> logs view & 302 redirects to live site
+      const trackedPreviewMatch = pathname.match(/^\/p\/([^/]+)\/?$/);
+      if (method === "GET" && trackedPreviewMatch) {
+        const slug = decodeURIComponent(trackedPreviewMatch[1]).trim();
+        const lead = getLeadById(db, slug) || getLeadById(db, slug.replace(/^demo-/, ""));
+        if (!lead) {
+          res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+          res.end("Prévia não encontrada.");
+          return;
+        }
+        try {
+          recordPreviewView(db, {
+            leadId: lead.id,
+            slug,
+            userAgent: req.headers["user-agent"] || "",
+            referer: req.headers.referer || "",
+          });
+          // Send real-time WhatsApp alert to owner (10-min cooldown per lead)
+          const alertTo = String(config.handoffWhatsapp || process.env.HANDOFF_WHATSAPP || "").replace(/\D/g, "");
+          const lastAlert = previewAlertCooldown.get(lead.id) || 0;
+          if (alertTo && provider?.sendText && Date.now() - lastAlert > PREVIEW_ALERT_COOLDOWN_MS) {
+            previewAlertCooldown.set(lead.id, Date.now());
+            const alertMsg = `👀 *${lead.nome}* acabou de abrir sua prévia!\n\nHora de chamar no WhatsApp enquanto ele está olhando.`;
+            Promise.resolve(provider.sendText(alertTo, alertMsg)).catch(() => {});
+          }
+        } catch {}
+        const target =
+          lead.demo_url && /^https?:\/\//i.test(String(lead.demo_url))
+            ? String(lead.demo_url)
+            : lead.demo_url || `/demos/${lead.id.startsWith("demo-") ? lead.id : `demo-${lead.id}`}/`;
+        res.writeHead(302, { Location: target, "Cache-Control": "no-store" });
+        res.end();
+        return;
+      }
+
+      const salesKitMatch = pathname.match(/^\/api\/leads\/([^/]+)\/sales-kit$/);
+      if (method === "GET" && salesKitMatch) {
+        const leadId = decodeURIComponent(salesKitMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found", message: "Lead não encontrado." });
+          return;
+        }
+        const host = req.headers.host || `127.0.0.1:${config.port}`;
+        const proto = req.headers["x-forwarded-proto"] || "http";
+        const baseOrigin = `${proto}://${host}`;
+        sendJson(res, 200, buildSalesKit({ lead, baseOrigin, db }));
+        return;
+      }
+
+      const qaAuditMatch = pathname.match(/^\/api\/leads\/([^/]+)\/qa-audit$/);
+      if ((method === "POST" || method === "GET") && qaAuditMatch) {
+        const leadId = decodeURIComponent(qaAuditMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found", message: "Lead não encontrado." });
+          return;
+        }
+        try {
+          const report = await runSiteQaAudit({
+            workspaceRoot: config.rootDir,
+            lead,
+          });
+          if (report.ok) {
+            addAuditLog(db, {
+              level: report.approved ? "info" : "warn",
+              category: "qa_audit",
+              lead_id: leadId,
+              message: `QA visual: ${report.overallScore}/100 (${report.verdict}).`,
+              details: report,
+            });
+          }
+          sendJson(res, report.ok ? 200 : 422, report);
+        } catch (err) {
+          sendJson(res, 500, { ok: false, error: "qa_audit_failed", message: err.message });
+        }
+        return;
+      }
+
+      if (method === "GET" && pathname === "/api/dashboard/sales-summary") {
+        sendJson(res, 200, getDashboardSalesSummary(db));
+        return;
+      }
+
+      const proposalPageMatch = pathname.match(/^\/proposta\/([^/]+)\/?$/);
+      if (method === "GET" && proposalPageMatch) {
+        const slug = decodeURIComponent(proposalPageMatch[1]).trim();
+        const lead = getLeadById(db, slug) || getLeadById(db, slug.replace(/^demo-/, ""));
+        if (!lead) {
+          res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+          res.end("Proposta não encontrada.");
+          return;
+        }
+        const host = req.headers.host || `127.0.0.1:${config.port}`;
+        const proto = req.headers["x-forwarded-proto"] || "http";
+        const baseOrigin = `${proto}://${host}`;
+        const valueNum = Number(lead.negotiated_value_brl || 0);
+        const valueBrl = valueNum > 0
+          ? valueNum.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+          : "R$ 297";
+        const html = renderProposalPageHtml({
+          lead,
+          valueBrl,
+          ownerWhatsapp: config.handoffWhatsapp || process.env.HANDOFF_WHATSAPP || "",
+          baseOrigin,
+        });
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+        res.end(html);
+        return;
+      }
+
+      const promoteOfficialMatch = pathname.match(/^\/api\/leads\/([^/]+)\/promote-official$/);
+      if (method === "POST" && promoteOfficialMatch) {
+        const leadId = decodeURIComponent(promoteOfficialMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found", message: "Lead não encontrado." });
+          return;
+        }
+        const body = await readJsonBody(req).catch(() => ({}));
+        const result = promoteLeadToOfficialSite({
+          db,
+          workspaceRoot: config.rootDir,
+          lead,
+          domain: String(body?.domain || "").trim(),
+        });
+        sendJson(res, result.statusCode || (result.ok ? 200 : 500), result);
+        return;
+      }
+
+      const beforeAfterMatch = pathname.match(/^\/api\/leads\/([^/]+)\/before-after-card$/);
+      if (method === "GET" && beforeAfterMatch) {
+        const leadId = decodeURIComponent(beforeAfterMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found", message: "Lead não encontrado." });
+          return;
+        }
+        try {
+          const forceRefresh = url.searchParams.get("refresh") === "1";
+          const result = await generateBeforeAfterCardPng({
+            workspaceRoot: config.rootDir,
+            lead,
+            forceRefresh,
+          });
+          res.writeHead(200, {
+            "Content-Type": "image/png",
+            "Cache-Control": "no-store",
+            "Content-Disposition": `inline; filename="antes-depois-${leadId.replace(/[^a-z0-9-_]/gi, "-")}.png"`,
+          });
+          res.end(result.buffer);
+        } catch (err) {
+          sendJson(res, 500, { ok: false, error: "before_after_failed", message: err.message });
+        }
+        return;
+      }
+
+      const previewStatsMatch = pathname.match(/^\/api\/leads\/([^/]+)\/preview-stats$/);
+      if (method === "GET" && previewStatsMatch) {
+        const leadId = decodeURIComponent(previewStatsMatch[1]).trim();
+        sendJson(res, 200, { ok: true, leadId, ...getPreviewViewStats(db, leadId) });
+        return;
+      }
+
+      const oneClickMatch = pathname.match(/^\/api\/leads\/([^/]+)\/one-click-build$/);
+      if (method === "POST" && oneClickMatch) {
+        const leadId = decodeURIComponent(oneClickMatch[1]).trim();
+        const body = await readJsonBody(req).catch(() => ({}));
+        const result = await runOneClickBuild({
+          db,
+          config,
+          workspaceRoot: config.rootDir,
+          leadId,
+          playbook: playbook || {},
+          forceSyncMenu: Boolean(body?.forceSyncMenu),
+          skipPublish: Boolean(body?.skipPublish),
+          skipCard: Boolean(body?.skipCard),
+        });
+        sendJson(res, result.statusCode || (result.ok ? 200 : 500), result);
+        return;
+      }
+
+      const syncMenuMatch = pathname.match(/^\/api\/leads\/([^/]+)\/sync-menu$/);
+      if (method === "POST" && syncMenuMatch) {
+        const leadId = decodeURIComponent(syncMenuMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found", message: "Lead não encontrado." });
+          return;
+        }
+        const body = await readJsonBody(req).catch(() => ({}));
+        const menuUrl = String(body?.url || lead.order_url || "").trim();
+        if (!menuUrl) {
+          sendJson(res, 400, { ok: false, error: "missing_menu_url", message: "Informe a URL pública do cardápio digital." });
+          return;
+        }
+        const result = await syncFoodMenuFromUrl({
+          url: menuUrl,
+          allowPrivateRemoteInTest: Boolean(config.allowPrivateRemoteInTest),
+        });
+        // Sempre salva order_url + dados reais da loja (logo, endereço, horários, entrega) se retornados
+        const leadPatch = {};
+        if (result.orderUrl) leadPatch.order_url = result.orderUrl;
+        if (result.storeInfo?.logoUrl && !lead.logo_url) leadPatch.logo_url = result.storeInfo.logoUrl;
+        if (result.storeInfo?.address && !lead.endereco) leadPatch.endereco = result.storeInfo.address;
+        if (Object.keys(leadPatch).length > 0) {
+          updateLeadState(db, leadId, leadPatch);
+        }
+        const prevContent = normalizeEditableContent({
+          ...(getLeadSiteContent(db, leadId)?.content || {}),
+          niche: detectLeadTemplateNiche(lead),
+        });
+        const nextContent = {
+          ...prevContent,
+          ...(result.orderUrl ? { orderUrl: result.orderUrl } : {}),
+          ...(result.storeInfo?.logoUrl && !prevContent.logoUrl ? { logoUrl: result.storeInfo.logoUrl } : {}),
+          ...(result.storeInfo?.hoursSummary
+            ? { location: { ...(prevContent.location || {}), hoursSummary: result.storeInfo.hoursSummary, address: result.storeInfo.address || prevContent.location?.address || "" } }
+            : {}),
+        };
+        if (result.ok && Array.isArray(result.items) && result.items.length > 0) {
+          nextContent.services = result.items;
+          nextContent.categories = Array.isArray(result.categories) ? result.categories : [];
+        }
+        const saved = saveLeadSiteContent(db, {
+          leadId,
+          content: nextContent,
+          summary: result.ok
+            ? `Cardápio sincronizado via ${result.platformLabel} (${result.totalItems} itens)`
+            : `URL do cardápio salva (${result.platformLabel || "food"})`,
+          updatedBy: "menu_sync",
+        });
+        addAuditLog(db, {
+          level: result.ok ? "info" : "warn",
+          category: "food_menu_sync",
+          lead_id: leadId,
+          message: result.ok
+            ? `Cardápio sincronizado (${result.platformLabel}): ${result.totalItems} itens.`
+            : `Falha na extração de cardápio (${menuUrl}): ${result.message}`,
+        });
+        sendJson(res, result.ok ? 200 : 422, {
+          ...result,
+          revision: saved.revision,
+          editable: saved.content,
+          lead: getLeadById(db, leadId),
+        });
+        return;
+      }
+
+      // === Kit de Entrega com QR Code + Regras + Pós-venda (15 dias) ===
+      const deliveryKitMatch = pathname.match(/^\/api\/leads\/([^/]+)\/delivery-kit$/);
+      if (method === "GET" && deliveryKitMatch) {
+        const leadId = decodeURIComponent(deliveryKitMatch[1]).trim();
+        const lead = getLeadById(db, leadId);
+        if (!lead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found", message: "Lead não encontrado." });
+          return;
+        }
+        const officialUrl = String(
+          lead.demo_url && /^https?:\/\//i.test(lead.demo_url)
+            ? lead.demo_url
+            : `http://127.0.0.1:${config.port || 8790}${lead.demo_url || `/demo/${encodeURIComponent(lead.id)}`}`
+        );
+        let qrDataUrl = "";
+        try {
+          const qrMod = await import("qrcode");
+          const QRCode = qrMod.default || qrMod;
+          qrDataUrl = await QRCode.toDataURL(officialUrl, {
+            width: 360,
+            margin: 2,
+            color: { dark: "#111111", light: "#FFFFFF" },
+          });
+        } catch {
+          qrDataUrl = "";
+        }
+        const deliveredBase = lead.delivered_at || lead.closed_at || lead.updated_at || new Date().toISOString();
+        const deliveredMs = Date.parse(deliveredBase) || Date.now();
+        const followUp15Ms = deliveredMs + 15 * 24 * 60 * 60 * 1000;
+        const followUp15Date = new Date(followUp15Ms).toISOString().slice(0, 10);
+        const followUp15Due = Date.now() >= followUp15Ms;
+
+        sendJson(res, 200, {
+          ok: true,
+          leadId: lead.id,
+          nome: lead.nome || lead.id,
+          officialUrl,
+          qrDataUrl,
+          tip: "Cole o link na bio do Instagram e no perfil do Google Maps para converter visitas em pedidos.",
+          rules: "2 ajustes grátis na entrega · Depois: R$ 30 avulso por alteração ou R$ 50/mês opcional (até 7 alterações de itens, preços ou fotos, sem mudança de layout).",
+          deliveredAt: deliveredBase,
+          followUp15Date,
+          followUp15Due,
+        });
+        return;
+      }
+
+      if (method === "GET" && pathname === "/api/post-sale/due") {
+        const all = listLeads(db, { includeArchived: false });
+        const nowMs = Date.now();
+        const items = all
+          .filter((l) => ["cliente", "venda_concluida", "fechado"].includes(String(l.stage || "").toLowerCase()) || String(l.closed_outcome || "").toLowerCase() === "fechado")
+          .map((l) => {
+            const base = l.delivered_at || l.closed_at || l.updated_at || new Date().toISOString();
+            const baseMs = Date.parse(base) || nowMs;
+            const daysSince = Math.floor((nowMs - baseMs) / (24 * 60 * 60 * 1000));
+            return {
+              id: l.id,
+              nome: l.nome || l.id,
+              whatsapp: l.whatsapp || "",
+              whatsapp_digits: l.whatsapp_digits || "",
+              demo_url: l.demo_url || "",
+              deliveredAt: base,
+              daysSince,
+              due15Days: daysSince >= 15,
+            };
+          })
+          .sort((a, b) => b.daysSince - a.daysSince);
+        sendJson(res, 200, { ok: true, items, dueCount: items.filter((i) => i.due15Days).length });
+        return;
+      }
+
+      const leadTemplateMatch = pathname.match(/^\/api\/leads\/([^/]+)\/template$/);
+      if (method === "POST" && leadTemplateMatch) {
+        const leadId = decodeURIComponent(leadTemplateMatch[1]).trim();
+        const targetLead = getLeadById(db, leadId);
+        if (!targetLead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found", message: "Lead não encontrado." });
+          return;
+        }
+        const body = await readJsonBody(req).catch(() => ({}));
+        const requestedTemplateId = String(body?.templateId || "").trim();
+        const tpl = getTemplateById(requestedTemplateId);
+        if (!tpl) {
+          sendJson(res, 400, { ok: false, error: "invalid_template_id", message: `Template inválido: ${requestedTemplateId || "(vazio)"}.` });
+          return;
+        }
+        const prevContent = normalizeEditableContent(getLeadSiteContent(db, leadId)?.content || {});
+        const nextContent = { ...prevContent, templateId: tpl.id };
+        if (nextContent.appearance) delete nextContent.appearance.theme;
+        saveLeadSiteContent(db, {
+          leadId,
+          content: nextContent,
+          summary: `Template alterado para ${tpl.label} (${tpl.id})`,
+          updatedBy: "admin",
+        });
+        const updatedLead = updateLeadState(db, leadId, { builder_key: tpl.id });
+        sendJson(res, 200, {
+          ok: true,
+          templateId: tpl.id,
+          label: tpl.label,
+          lead: updatedLead,
+        });
+        return;
+      }
+
+      const demoGenMatch = pathname.match(/^\/api\/leads\/([^/]+)\/(?:demo\/generate|regenerate)$/);
       if (method === "POST" && demoGenMatch) {
         const leadId = decodeURIComponent(demoGenMatch[1]);
+        const targetLead = getLeadById(db, leadId);
+        if (!targetLead) {
+          sendJson(res, 404, { ok: false, error: "lead_not_found", message: "Lead não encontrado." });
+          return;
+        }
+        const tax = resolveLeadTaxonomy(targetLead);
+        if (!tax.templateReady) {
+          sendJson(res, 422, {
+            ok: false,
+            error: "template_pending",
+            message: `Template pendente para este nicho (${tax.categoriaLabel} · ${tax.subcategoriaLabel}).`,
+            taxonomy: tax,
+          });
+          return;
+        }
+        const body = await readJsonBody(req).catch(() => ({}));
+        const requestedTemplateId = String(body?.templateId || "").trim();
+        const explicitTpl = requestedTemplateId ? getTemplateById(requestedTemplateId) : null;
+        if (explicitTpl) {
+          const prevContent = normalizeEditableContent(getLeadSiteContent(db, leadId)?.content || {});
+          const nextContent = { ...prevContent, templateId: explicitTpl.id };
+          if (nextContent.appearance) delete nextContent.appearance.theme;
+          saveLeadSiteContent(db, {
+            leadId,
+            content: nextContent,
+            summary: `Template selecionado para regeneração: ${explicitTpl.label} (${explicitTpl.id})`,
+            updatedBy: "admin",
+          });
+          updateLeadState(db, leadId, { builder_key: explicitTpl.id });
+        }
+
+        // Auto-sync: se o lead já tem order_url e ainda não tem itens no cardápio, sincroniza antes de gerar a demo
+        const existingSiteForSync = getLeadSiteContent(db, leadId)?.content || {};
+        const latestLeadForSync = getLeadById(db, leadId);
+        if (
+          latestLeadForSync?.order_url &&
+          detectLeadTemplateNiche(latestLeadForSync) === "food" &&
+          (!Array.isArray(existingSiteForSync.services) || existingSiteForSync.services.length === 0)
+        ) {
+          try {
+            const autoMenu = await syncFoodMenuFromUrl({
+              url: latestLeadForSync.order_url,
+              allowPrivateRemoteInTest: Boolean(config.allowPrivateRemoteInTest),
+            });
+            if (autoMenu?.ok && Array.isArray(autoMenu.items) && autoMenu.items.length > 0) {
+              const patch = {};
+              if (autoMenu.storeInfo?.logoUrl && !latestLeadForSync.logo_url) patch.logo_url = autoMenu.storeInfo.logoUrl;
+              if (autoMenu.storeInfo?.address && !latestLeadForSync.endereco) patch.endereco = autoMenu.storeInfo.address;
+              if (Object.keys(patch).length > 0) updateLeadState(db, leadId, patch);
+              const nextSyncContent = {
+                ...normalizeEditableContent({ ...existingSiteForSync, niche: "food" }),
+                orderUrl: autoMenu.orderUrl || latestLeadForSync.order_url,
+                ...(autoMenu.storeInfo?.logoUrl && !existingSiteForSync.logoUrl ? { logoUrl: autoMenu.storeInfo.logoUrl } : {}),
+                categories: autoMenu.categories || [],
+                services: autoMenu.items,
+              };
+              saveLeadSiteContent(db, {
+                leadId,
+                content: nextSyncContent,
+                summary: `Auto-sync de cardápio ao gerar site (${autoMenu.totalItems} itens)`,
+                updatedBy: "auto_sync",
+              });
+            }
+          } catch {}
+        }
+
         const result = await buildDemoForLead({
           db,
           workspaceRoot: config.rootDir,
           leadId,
+          templateId: explicitTpl?.id || "",
           playbook,
         });
-        sendJson(res, result.ok ? 200 : 400, result);
+
+        let deployResult = null;
+        let demoTarget = "local";
+        let finalLead = result.lead || getLeadById(db, leadId);
+        const isPublishedCf =
+          result.ok && /^https:\/\/[a-z0-9.-]+\.pages\.dev/i.test(finalLead?.demo_url || "");
+        if (isPublishedCf && config.cloudflareApiToken && config.cloudflareAccountId) {
+          deployResult = await publishDemoToCloudflarePages({
+            db,
+            workspaceRoot: config.rootDir,
+            leadId,
+            apiToken: config.cloudflareApiToken,
+            accountId: config.cloudflareAccountId,
+            dryRun: false,
+          });
+          if (deployResult?.ok) {
+            demoTarget = "cloudflare";
+            if (deployResult.lead) finalLead = deployResult.lead;
+          }
+        }
+        const cacheBust = result.cacheBust || String(Date.now());
+        sendJson(res, result.ok ? 200 : 400, {
+          ...result,
+          lead: finalLead,
+          taxonomy: tax,
+          demoTarget,
+          redeployedCloudflare: Boolean(deployResult?.ok),
+          deployResult,
+          cacheBust,
+        });
         return;
       }
 
@@ -2877,6 +4139,163 @@ export function createAutomationServer({
           relativeDir: `sites/${pathCheck.folderName}`,
           projectName,
           cloudflareConfigured: Boolean(config.cloudflareApiToken && config.cloudflareAccountId),
+        });
+        return;
+      }
+
+      if (method === "GET" && pathname === "/api/cloudflare/demos") {
+        if (!config.cloudflareApiToken || !config.cloudflareAccountId) {
+          sendJson(res, 200, {
+            ok: false,
+            error: "cloudflare_not_configured",
+            message: "CLOUDFLARE_API_TOKEN ou CLOUDFLARE_ACCOUNT_ID não estão configurados no .env.",
+            projects: [],
+          });
+          return;
+        }
+        try {
+          const cfRes = await listCloudflarePagesProjects({
+            accountId: config.cloudflareAccountId,
+            apiToken: config.cloudflareApiToken,
+          });
+          const allLeads = listLeads(db, { includeArchived: true });
+          const APPROVED_STAGES = new Set(["closed", "venda_concluida", "aprovado", "em_producao"]);
+          const classifyProject = (p) => {
+            const pName = String(p.name || "").toLowerCase();
+            const isDemoPrefix = pName.startsWith("demo-");
+            const matchedLeads = allLeads.filter((l) => {
+              const demoUrl = String(l.demo_url || "").toLowerCase();
+              const officialUrl = String(l.official_url || "").toLowerCase();
+              return (
+                (demoUrl && demoUrl.includes(`//${pName}.pages.dev`)) ||
+                (officialUrl && officialUrl.includes(`//${pName}.pages.dev`))
+              );
+            });
+            const approvedLead = matchedLeads.find(
+              (l) =>
+                APPROVED_STAGES.has(String(l.stage || "").toLowerCase()) ||
+                Boolean(l.delivered_at) ||
+                (String(l.official_url || "").toLowerCase().includes(`//${pName}.pages.dev`))
+            );
+            let status = "orphan";
+            let reason = "Nenhum lead aponta mais para esta demo.";
+            let deletable = isDemoPrefix;
+            if (!isDemoPrefix) {
+              status = "protected";
+              reason = "Projeto oficial (não começa com demo-).";
+              deletable = false;
+            } else if (approvedLead) {
+              status = "protected";
+              reason = `Em uso/aprovado por ${approvedLead.nome}.`;
+              deletable = false;
+            } else if (matchedLeads.length > 0) {
+              status = "unapproved";
+              const l = matchedLeads[0];
+              reason = `Vinculada a ${l.nome} (status: ${l.stage || "rascunho"}).`;
+              deletable = true;
+            }
+            return {
+              ...p,
+              status,
+              deletable,
+              reason,
+              leadId: matchedLeads[0]?.id || null,
+              leadName: matchedLeads[0]?.nome || null,
+              leadStage: matchedLeads[0]?.stage || null,
+            };
+          };
+          const projects = (cfRes.projects || []).map(classifyProject).sort((a, b) => {
+            const ord = { orphan: 0, unapproved: 1, protected: 2 };
+            return (ord[a.status] ?? 9) - (ord[b.status] ?? 9) || a.name.localeCompare(b.name);
+          });
+          sendJson(res, 200, {
+            ok: true,
+            total: projects.length,
+            orphanCount: projects.filter((p) => p.status === "orphan").length,
+            unapprovedCount: projects.filter((p) => p.status === "unapproved").length,
+            protectedCount: projects.filter((p) => p.status === "protected").length,
+            deletableCount: projects.filter((p) => p.deletable).length,
+            projects,
+          });
+        } catch (err) {
+          sendJson(res, 502, {
+            ok: false,
+            error: "cloudflare_list_failed",
+            message: err.message,
+            projects: [],
+          });
+        }
+        return;
+      }
+
+      if (method === "POST" && pathname === "/api/cloudflare/demos/cleanup") {
+        if (!config.cloudflareApiToken || !config.cloudflareAccountId) {
+          sendJson(res, 400, {
+            ok: false,
+            error: "cloudflare_not_configured",
+            message: "CLOUDFLARE_API_TOKEN ou CLOUDFLARE_ACCOUNT_ID não estão configurados no .env.",
+          });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const requested = Array.isArray(body?.projectNames)
+          ? body.projectNames.map((n) => String(n || "").trim().toLowerCase()).filter(Boolean)
+          : [];
+        if (requested.length === 0) {
+          sendJson(res, 400, { ok: false, error: "no_projects_selected", message: "Nenhuma demo selecionada." });
+          return;
+        }
+        const allLeads = listLeads(db, { includeArchived: true });
+        const APPROVED_STAGES = new Set(["closed", "venda_concluida", "aprovado", "em_producao"]);
+        const deleted = [];
+        const failed = [];
+        const skipped = [];
+
+        for (const pName of [...new Set(requested)]) {
+          if (!/^demo-[a-z0-9-]+$/i.test(pName)) {
+            skipped.push({ name: pName, reason: "Não começa com demo- (protegido)." });
+            continue;
+          }
+          const matchedLeads = allLeads.filter((l) => {
+            const demoUrl = String(l.demo_url || "").toLowerCase();
+            const officialUrl = String(l.official_url || "").toLowerCase();
+            return (
+              (demoUrl && demoUrl.includes(`//${pName}.pages.dev`)) ||
+              (officialUrl && officialUrl.includes(`//${pName}.pages.dev`))
+            );
+          });
+          const isApproved = matchedLeads.some(
+            (l) =>
+              APPROVED_STAGES.has(String(l.stage || "").toLowerCase()) ||
+              Boolean(l.delivered_at) ||
+              String(l.official_url || "").toLowerCase().includes(`//${pName}.pages.dev`)
+          );
+          if (isApproved) {
+            skipped.push({ name: pName, reason: "Lead aprovado/em produção (protegido)." });
+            continue;
+          }
+          const delRes = await deleteCloudflarePagesProject({
+            accountId: config.cloudflareAccountId,
+            apiToken: config.cloudflareApiToken,
+            projectName: pName,
+          });
+          if (delRes.ok) {
+            for (const l of matchedLeads) {
+              updateLeadState(db, l.id, { demo_url: "" });
+            }
+            deleted.push({ name: pName, alreadyGone: Boolean(delRes.alreadyGone), clearedLeads: matchedLeads.length });
+          } else {
+            failed.push({ name: pName, message: delRes.message || delRes.error });
+          }
+        }
+        sendJson(res, 200, {
+          ok: true,
+          deletedCount: deleted.length,
+          failedCount: failed.length,
+          skippedCount: skipped.length,
+          deleted,
+          failed,
+          skipped,
         });
         return;
       }
@@ -2978,8 +4397,17 @@ export function createAutomationServer({
           sendJson(res, 404, { ok: false, error: "lead_not_found" });
           return;
         }
-        const updated = updateLeadState(db, leadId, { bot_paused: !lead.bot_paused });
-        sendJson(res, 200, { ok: true, lead: updated });
+        const nextPaused = !lead.bot_paused;
+        const updated = updateLeadState(db, leadId, { bot_paused: nextPaused });
+        // Mantém conversation_states sincronizado com o botão IA: Ligada / Pausada
+        const convState = nextPaused
+          ? registerManualIntervention(db, leadId, "dashboard_toggle_pause")
+          : setConversationState(db, leadId, {
+              state: "active_ai",
+              reason: "IA religada manualmente no painel",
+              source: "dashboard_toggle_pause",
+            });
+        sendJson(res, 200, { ok: true, lead: updated, conversationState: convState });
         return;
       }
 
@@ -2987,7 +4415,7 @@ export function createAutomationServer({
       if (method === "POST" && outreachMatch) {
         const leadId = decodeURIComponent(outreachMatch[1]);
         const body = await readJsonBody(req);
-        const wantsForce = body?.force === true;
+        const wantsForce = body?.force === true || body?.ignoreHours === true;
         const wantsSkipCooldown = body?.skipCooldown === true;
         if (wantsForce || wantsSkipCooldown) {
           const authed = isAuthorizedRequest(req, config);
@@ -3069,6 +4497,14 @@ export function createAutomationServer({
           author: playbook?.vendedor || "Denny",
           workspaceRoot: config.rootDir,
         });
+        if (result.ok) {
+          try {
+            if (result.providerMsgId && typeof provider.markAutomatedSend === "function") {
+              provider.markAutomatedSend(result.providerMsgId);
+            }
+            registerManualIntervention(db, leadId, "dashboard_panel");
+          } catch {}
+        }
         const status = result.ok ? 200 : result.statusCode || (result.error === "real_send_disabled" ? 403 : 400);
         sendJson(res, status, {
           ...result,
@@ -3140,19 +4576,40 @@ export function createAutomationServer({
           sendJson(res, 400, { ok: false, error: "missing_text" });
           return;
         }
-        const result = await handleIncomingMessage({
-          db,
-          provider,
-          playbook,
-          config,
-          workspaceRoot: config.rootDir,
-          incoming: {
-            phone: lead.whatsapp_digits,
-            text,
-            msgId: `sim-in-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
-          },
+        const simMsgId = `sim-in-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+        addMessage(db, {
+          lead_id: leadId,
+          direction: "in",
+          body: text,
+          provider_msg_id: simMsgId,
+          author: lead.nome || "Cliente (simulação)",
+          simulated: 1,
         });
-        sendJson(res, 200, { ok: true, result, messages: getMessages(db, leadId, 100) });
+        const decision = await handleSalesIncomingMessage(db, {
+          lead,
+          messageId: simMsgId,
+          incomingText: text,
+          demoUrl: lead.demo_url || "",
+          apiKey: config.geminiApiKey || "",
+          model: config.geminiModel || "gemini-3.5-flash-lite",
+        });
+        if (decision?.reply) {
+          addMessage(db, {
+            lead_id: leadId,
+            direction: "out",
+            body: decision.reply,
+            provider_msg_id: `sim-out-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
+            author: "sales_engine_sim",
+            simulated: 1,
+          });
+        }
+        if (decision?.state === "handoff" || decision?.state === "optout") {
+          updateLeadState(db, leadId, {
+            bot_paused: 1,
+            ...(decision.state === "optout" ? { opt_out: 1 } : {}),
+          });
+        }
+        sendJson(res, 200, { ok: true, simulated: true, result: decision, messages: getMessages(db, leadId, 100) });
         return;
       }
 
@@ -3213,6 +4670,123 @@ export function createAutomationServer({
   return server;
 }
 
+/**
+ * Conecta o Baileys ao Debouncer (9.5s), sendPresenceComposing, novo motor comercial
+ * (handleSalesIncomingMessage) e onManualFromMe (sem rodar o negociador legado junto).
+ */
+export function wireBaileysSalesHandlers({ db, provider, config = {}, debounceMs = 9500, fetchFn = fetch }) {
+  ensureSalesAutomationSchema(db);
+  const LOCKED_STATES = new Set(["handoff", "optout", "closed", "paused_manual"]);
+
+  function findUniqueLeadByJid(rawJidOrPhone) {
+    const keys = phoneMatchKeys(rawJidOrPhone);
+    if (keys.length === 0) return null;
+    const placeholders = keys.map(() => "?").join(", ");
+    const matches = db
+      .prepare(`SELECT * FROM leads WHERE whatsapp_digits IN (${placeholders})`)
+      .all(...keys);
+    return matches.length === 1 ? matches[0] : null; // Nunca associa se for ambíguo
+  }
+
+  const debouncer = createMessageDebouncer({
+    delayMs: debounceMs,
+    onFlush: async (leadId, combinedText, meta = {}) => {
+      const lead = getLeadById(db, leadId);
+      if (!lead) return;
+      const curState = getConversationState(db, lead.id);
+      if (LOCKED_STATES.has(curState.state)) return;
+
+      if (meta.remoteJid && typeof provider.sendPresenceComposing === "function") {
+        await provider.sendPresenceComposing(meta.remoteJid, 1200);
+      }
+
+      const decision = await handleSalesIncomingMessage(db, {
+        lead,
+        messageId: meta.msgId || "",
+        incomingText: combinedText,
+        demoUrl: lead.demo_url || "",
+        apiKey: config.geminiApiKey || "",
+        model: config.geminiModel || "gemini-3.5-flash-lite",
+        fetchFn,
+      });
+
+      if (decision?.reply && decision.state !== "optout") {
+        const targetPhone = meta.remoteJid || lead.whatsapp_jid || lead.whatsapp_digits;
+        if (!targetPhone) return;
+        try {
+          const sent = await provider.sendText(targetPhone, decision.reply);
+          if (sent?.ok && sent.id) {
+            if (typeof provider.markAutomatedSend === "function") {
+              provider.markAutomatedSend(sent.id);
+            }
+            addMessage(db, {
+              lead_id: lead.id,
+              direction: "out",
+              body: decision.reply,
+              provider_msg_id: sent.id,
+              author: "sales_engine",
+              simulated: sent.simulatedGuard ? 1 : 0,
+            });
+          }
+        } catch (err) {
+          addAuditLog(db, {
+            level: "error",
+            category: "whatsapp_sales_send",
+            lead_id: lead.id,
+            message: `Falha ao enviar resposta comercial: ${err.message}`,
+          });
+        }
+      }
+    },
+  });
+
+  const onIncomingMessage = async (incoming) => {
+    const rawTarget = incoming?.remoteJid || incoming?.phone || "";
+    const lead = findUniqueLeadByJid(rawTarget) || findLeadByPhone(db, rawTarget);
+    if (!lead) return { ok: true, skipped: "lead_not_found" };
+
+    // Salva histórico antes do debounce para não perder nenhuma mensagem
+    addMessage(db, {
+      lead_id: lead.id,
+      direction: "in",
+      body: String(incoming.text || "").trim(),
+      provider_msg_id: incoming.msgId || null,
+    });
+
+    const curState = getConversationState(db, lead.id);
+    if (LOCKED_STATES.has(curState.state)) {
+      return { ok: true, skipped: `state_locked_${curState.state}` };
+    }
+
+    debouncer.push(lead.id, incoming.text, {
+      remoteJid: incoming.remoteJid || "",
+      phone: incoming.phone || "",
+      msgId: incoming.msgId || "",
+    });
+    return { ok: true, queued: true, leadId: lead.id };
+  };
+
+  const onManualFromMe = async ({ remoteJid, messageId } = {}) => {
+    const msgId = String(messageId || "").trim();
+    if (msgId && provider._sentByAutomationIds?.has(msgId)) {
+      return { ok: true, skipped: "automated_send" };
+    }
+    const lead = findUniqueLeadByJid(remoteJid);
+    if (!lead) {
+      return { ok: true, skipped: "lead_not_found_or_ambiguous" };
+    }
+    debouncer.cancel(lead.id);
+    const updatedState = registerManualIntervention(db, lead.id, "whatsapp_fromMe");
+    updateLeadState(db, lead.id, { bot_paused: 1 });
+    return { ok: true, leadId: lead.id, state: updatedState.state };
+  };
+
+  provider.onIncomingMessage = onIncomingMessage;
+  provider.onManualFromMe = onManualFromMe;
+
+  return { debouncer, onIncomingMessage, onManualFromMe };
+}
+
 const isEntrypoint =
   process.argv[1] &&
   path.resolve(process.argv[1]) ===
@@ -3233,18 +4807,8 @@ if (isEntrypoint) {
     buildProposalFn: buildPersonalizedProposal,
   });
   let provider;
-  provider = createWhatsAppProvider(config, {
-    onIncomingMessage: async (incoming) => {
-      await handleIncomingMessage({
-        db,
-        provider,
-        playbook,
-        config,
-        workspaceRoot: config.rootDir,
-        incoming,
-      });
-    },
-  });
+  provider = createWhatsAppProvider(config, {});
+  wireBaileysSalesHandlers({ db, provider, config, debounceMs: 9500 });
 
   if (provider.mode === "baileys" && typeof provider.hasSavedSession === "function" && provider.hasSavedSession()) {
     provider.connect().catch((err) => {

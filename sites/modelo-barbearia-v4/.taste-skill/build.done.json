@@ -1,0 +1,11 @@
+{
+ "page": "index.html",
+ "url": null,
+ "root": null,
+ "kind": "place",
+ "category": "barbearia",
+ "primary": "Agendar horário",
+ "rounds": 3,
+ "start": "2026-12-19T05:13:43.671Z",
+ "by": "gate.mjs --start"
+}

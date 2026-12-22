@@ -1,0 +1,1581 @@
+{
+ "start": "2026-12-18T04:35:21.111Z",
+ "round": 3,
+ "idle": 0,
+ "errors": 0,
+ "status": "open",
+ "history": [
+  {
+   "at": "2026-12-18T04:38:28.961Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 16,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-18T04:41:12.693Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 35,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-18T04:43:50.832Z",
+   "mode": "manual",
+   "status": "open",
+   "fails": 37,
+   "round": 3,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "index.html",
+  "url": null,
+  "root": null,
+  "kind": "software",
+  "category": "Monitoramento de latencia de API",
+  "primary": "Iniciar teste gratis",
+  "rounds": 3,
+  "start": "2026-12-18T04:35:21.111Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "e1b204374678be9b:da39a3ee",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "e1b204374678be9b",
+ "page": "index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "flush",
+    "where": "div.span-6:nth-of-type(1) > div.faq > div.faq__item:nth-of-type(2) > p \"Não. O binário único roda como DaemonSet\"",
+    "msg": "its last line sits -128px above the lower edge of section#manifesto, where the ground changes to the footer",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "flush"
+    ],
+    "wheres": [
+     "div.span-6:nth-of-type(1) > div.faq > div.faq__item:nth-of-type(2) > p \"Não. O binário único roda como DaemonSet\""
+    ]
+   },
+   {
+    "check": "spill",
+    "where": "div.hero-text.grid > div.hero__media.span-6 > div.hero__ui > div.ly-float \"Deploy #842 8s POST /v1/webhooks subiu p\"",
+    "msg": "runs 20px past the bottom edge of the panel it sits on (div.hero-text.grid > div.hero__media.span-6 > div.hero__ui > div.ui.ui-panel)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "spill"
+    ],
+    "wheres": [
+     "div.hero-text.grid > div.hero__media.span-6 > div.hero__ui > div.ly-float \"Deploy #842 8s POST /v1/webhooks subiu p\""
+    ]
+   },
+   {
+    "check": "overlap-text",
+    "where": "footer#contact \"Teste o Lastro no próximo deploy 14 dias\"",
+    "msg": "lies over the text \"Não. O binário único roda como DaemonSet\" (div.faq__item:nth-of-type(2) > p)",
+    "fix": "move the box off the text (or the text off the box)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "overlap-text"
+    ],
+    "wheres": [
+     "footer#contact \"Teste o Lastro no próximo deploy 14 dias\""
+    ]
+   },
+   {
+    "check": "cut-text",
+    "where": "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(2) > span.ui-win__age \"142\"",
+    "msg": "runs past the edge of its box div.ui-win__body > div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(2) (and 1 more like it: \"p95\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "cut-text"
+    ],
+    "wheres": [
+     "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(2) > span.ui-win__age \"142\""
+    ]
+   },
+   {
+    "check": "no-visual",
+    "where": "section#integracoes \"Integrações do Lastro. Compatível com co\"",
+    "msg": "pictures, effects and mocks cover 9% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "section#integracoes \"Integrações do Lastro. Compatível com co\""
+    ]
+   },
+   {
+    "check": "copy-headings",
+    "where": "div.group:nth-of-type(2) > div.grid > article.card.card--row:nth-of-type(2) > h3 \"Separa clientes e rotas por impacto\"",
+    "msg": "\"Separa clientes e rotas por impacto\" names no product, part, place or section (2 headings like it; at most one brand line per page) (and 1 more like it: \"Preciso instalar pacote \")",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "copy-headings"
+    ],
+    "wheres": [
+     "div.group:nth-of-type(2) > div.grid > article.card.card--row:nth-of-type(2) > h3 \"Separa clientes e rotas por impacto\""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "section#manifesto \"Latência visível a cada deploy da sua AP\"",
+    "msg": "the section's content does not fit it: its content is 156px taller than the section (scrollHeight 1056, clientHeight 900); its lowest content ends 1028px below its top, past 828px (the section less 72px of bottom padding); 13 parts lie outside the section's box (SR-2)",
+    "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "section#manifesto \"Latência visível a cada deploy da sua AP\"",
+     "section#manifesto > div.wrap > div.grid.grid--top \"Impacto do agente eBPF na CPU da API? O \"",
+     "section#manifesto > div.wrap > div.grid.grid--top > div.span-6:nth-of-type(1) \"Impacto do agente eBPF na CPU da API? O \""
+    ]
+   },
+   {
+    "check": "hero-fill",
+    "where": "section#painel \"Linha do tempo do deploy. Cada rota da A\"",
+    "msg": "the next section shows on the first screen: it starts at 844px on a 1067px screen (the hero ends at 844px)",
+    "fix": "let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "hero-fill"
+    ],
+    "wheres": [
+     "section#painel \"Linha do tempo do deploy. Cada rota da A\""
+    ]
+   },
+   {
+    "check": "nav",
+    "where": "header.nav.nav--centre",
+    "msg": "the nav has no bar, and its pieces sit past the content's edges (50-417px against 24-366px)",
+    "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "nav"
+    ],
+    "wheres": [
+     "header.nav.nav--centre"
+    ]
+   },
+   {
+    "check": "off-viewport",
+    "where": "(the page)",
+    "msg": "the page is 493px wide on a 390px screen and scrolls sideways",
+    "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "off-viewport"
+    ],
+    "wheres": [
+     "(the page)"
+    ]
+   },
+   {
+    "check": "cut-text",
+    "where": "div.ui-term__screen > div.ui-term__track > div.ui-term__ln.ui-term__log:nth-of-type(3) > span.ui-term__t \"eBPF ativo\"",
+    "msg": "cut 6px at the right by the overflow of div.wrap > div.grid.grid--top > div.span-6.start-7 > div.ui.ui-panel (and 1 more like it: \"4 serviços\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "cut-text"
+    ],
+    "wheres": [
+     "div.ui-term__screen > div.ui-term__track > div.ui-term__ln.ui-term__log:nth-of-type(3) > span.ui-term__t \"eBPF ativo\""
+    ]
+   },
+   {
+    "check": "cut-text",
+    "where": "div.wrap > div.closing__links > div.footer__legal > span.credits \"Ícones são marcas de seus proprietários.\"",
+    "msg": "cut 103px by the right edge of the screen",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "cut-text"
+    ],
+    "wheres": [
+     "div.wrap > div.closing__links > div.footer__legal > span.credits \"Ícones são marcas de seus proprietários.\""
+    ]
+   },
+   {
+    "check": "fold-cut",
+    "where": "h2#painel-h \"Linha do tempo do deploy. Cada rota da A\"",
+    "msg": "a 30px line is sliced by the bottom of the first screen (8px of it below the fold)",
+    "fix": "size the hero so the heading ends above the fold, or starts below it",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "fold-cut"
+    ],
+    "wheres": [
+     "h2#painel-h \"Linha do tempo do deploy. Cada rota da A\""
+    ]
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#painel / section#recursos",
+    "msg": "377px between these sections, +158% against the median 146px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-gaps"
+    ],
+    "wheres": [
+     "section#painel / section#recursos"
+    ]
+   },
+   {
+    "check": "section-tile",
+    "where": "main#top > section.hero.hero--split \"Rastreio de latência para APIs em produç\"",
+    "msg": "the first section is 844px tall (0.79 screens at 390x844), shorter than the screen: the first screen shows 788px of it and 223px of the next section, its heading \"Linha do tempo do deploy. Cada\" on screen",
+    "fix": "make the hero exactly one screen (height: 100svh) with its content between the nav and 24px above the fold",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-tile"
+    ],
+    "wheres": [
+     "main#top > section.hero.hero--split \"Rastreio de latência para APIs em produç\""
+    ]
+   },
+   {
+    "check": "section-tile",
+    "where": "section#painel \"Linha do tempo do deploy. Cada rota da A\"",
+    "msg": "the section is 844px tall (0.79 screens at 390x844), shorter than the screen: its tile (the screen from its top) shows 788px of it and 223px of the next section, its heading \"Recursos do Lastro. Do alerta \" on screen",
+    "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-tile"
+    ],
+    "wheres": [
+     "section#painel \"Linha do tempo do deploy. Cada rota da A\""
+    ]
+   },
+   {
+    "check": "section-tile",
+    "where": "section#integracoes \"Integrações do Lastro. Compatível com co\"",
+    "msg": "the section is 963px tall (0.90 screens at 390x844), shorter than the screen: its tile (the screen from its top) shows 907px of it and 104px of the next section, its heading \"Preços e planos por volume de \" on screen",
+    "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-tile"
+    ],
+    "wheres": [
+     "section#integracoes \"Integrações do Lastro. Compatível com co\""
+    ]
+   },
+   {
+    "check": "off-viewport",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar \"Ir para o conteúdo Lastro Iniciar teste \"",
+    "msg": "at 320px wide it runs 149px past the screen's right edge (the page is 493px wide and scrolls sideways)",
+    "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+    "widths": [
+     320
+    ],
+    "from": "consistency",
+    "ids": [
+     "off-viewport"
+    ],
+    "wheres": [
+     "header.nav.nav--centre > div.wrap.nav__bar \"Ir para o conteúdo Lastro Iniciar teste \""
+    ]
+   },
+   {
+    "check": "off-viewport",
+    "where": "div.closing__links > div.footer__legal > span.credits \"Ícones são marcas de seus proprietários.\"",
+    "msg": "at 320px wide it runs 173px past the screen's right edge (the page is 493px wide and scrolls sideways)",
+    "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+    "widths": [
+     320
+    ],
+    "from": "consistency",
+    "ids": [
+     "off-viewport"
+    ],
+    "wheres": [
+     "div.closing__links > div.footer__legal > span.credits \"Ícones são marcas de seus proprietários.\""
+    ]
+   },
+   {
+    "check": "sparse",
+    "where": "#precos section.section \"Preços e planos por volume de sp\"",
+    "msg": "its content fills 49% of its screen; merge it or give it its visual (0.55 is the aim)",
+    "fix": "fill the section or make it a screen shorter",
+    "widths": [
+     1440
+    ],
+    "from": "layout",
+    "ids": [
+     "sparse"
+    ],
+    "wheres": [
+     "#precos section.section \"Preços e planos por volume de sp\""
+    ]
+   },
+   {
+    "check": "hero-lines",
+    "where": "section.hero h1",
+    "msg": "the check fills the h1 to 45 characters (this hero's maxChars in heroes.json), not the page's own: it takes 4 lines at 1440, 3 at most",
+    "fix": "the check fills the h1 to this hero's maxChars, not your own: take the next type pairing the deal printed (start.mjs); when the h1 is final and fits, waive it (target: section.hero h1)",
+    "widths": [
+     1440
+    ],
+    "from": "layout",
+    "ids": [
+     "hero-lines"
+    ],
+    "wheres": [
+     "section.hero h1"
+    ]
+   },
+   {
+    "check": "edge-right",
+    "where": "nav actions",
+    "msg": "end at x 469, the page's right line is 366",
+    "fix": "end it on the .wrap right line",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "edge-right"
+    ],
+    "wheres": [
+     "nav actions"
+    ]
+   },
+   {
+    "check": "screen-short",
+    "where": "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\"",
+    "msg": "844px tall; one screen under the nav is 1067px",
+    "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "screen-short"
+    ],
+    "wheres": [
+     "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\""
+    ]
+   },
+   {
+    "check": "neighbour",
+    "where": "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\"",
+    "msg": "framed, 127px of #painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\" shows",
+    "fix": "keep the next section's heading and picture out of this screen",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "neighbour"
+    ],
+    "wheres": [
+     "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\""
+    ]
+   },
+   {
+    "check": "screen-short",
+    "where": "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\"",
+    "msg": "844px tall; one screen under the nav is 1067px",
+    "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "screen-short",
+     "screen-height"
+    ],
+    "wheres": [
+     "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\""
+    ]
+   },
+   {
+    "check": "neighbour",
+    "where": "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\"",
+    "msg": "framed, 99px of #recursos section.section.g2 \"Recursos do Lastro. Do alerta no\" shows",
+    "fix": "keep the next section's heading and picture out of this screen",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "neighbour"
+    ],
+    "wheres": [
+     "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\""
+    ]
+   },
+   {
+    "check": "neighbour",
+    "where": "#recursos section.section.g2 \"Recursos do Lastro. Do alerta no\"",
+    "msg": "framed, 132px of #integracoes section.section.ground-surface \"Integrações do Lastro. Compatíve\" shows",
+    "fix": "keep the next section's heading and picture out of this screen",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "neighbour"
+    ],
+    "wheres": [
+     "#recursos section.section.g2 \"Recursos do Lastro. Do alerta no\""
+    ]
+   },
+   {
+    "check": "screen-short",
+    "where": "#integracoes section.section.ground-surface \"Integrações do Lastro. Compatíve\"",
+    "msg": "963px tall; one screen under the nav is 1067px",
+    "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "screen-short",
+     "screen-height"
+    ],
+    "wheres": [
+     "#integracoes section.section.ground-surface \"Integrações do Lastro. Compatíve\""
+    ]
+   },
+   {
+    "check": "neighbour",
+    "where": "#integracoes section.section.ground-surface \"Integrações do Lastro. Compatíve\"",
+    "msg": "framed, 8px of #precos section.section \"Preços e planos por volume de sp\" shows",
+    "fix": "keep the next section's heading and picture out of this screen",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "neighbour"
+    ],
+    "wheres": [
+     "#integracoes section.section.ground-surface \"Integrações do Lastro. Compatíve\""
+    ]
+   },
+   {
+    "check": "screen-short",
+    "where": "#precos section.section \"Preços e planos por volume de sp\"",
+    "msg": "986px tall; one screen under the nav is 1067px",
+    "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "screen-short",
+     "screen-height"
+    ],
+    "wheres": [
+     "#precos section.section \"Preços e planos por volume de sp\""
+    ]
+   },
+   {
+    "check": "neighbour-ground",
+    "where": "#precos section.section \"Preços e planos por volume de sp\"",
+    "msg": "framed, 81px of #manifesto section.section.ground-surface \"Latência visível a cada deploy d\"'s ground shows",
+    "fix": "end the ground with the section",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "neighbour-ground"
+    ],
+    "wheres": [
+     "#precos section.section \"Preços e planos por volume de sp\""
+    ]
+   },
+   {
+    "check": "hero-fold",
+    "where": "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\"",
+    "msg": "ends at y 844, above the fold (1067)",
+    "fix": "the hero fills the first screen alone, its button inside it",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "hero-fold"
+    ],
+    "wheres": [
+     "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\""
+    ]
+   },
+   {
+    "check": "hero-fold",
+    "where": "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\"",
+    "msg": "shows on the first screen from y 940",
+    "fix": "the hero fills the first screen alone, its button inside it",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "hero-fold"
+    ],
+    "wheres": [
+     "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\""
+    ]
+   },
+   {
+    "check": "overflow-x",
+    "where": "page",
+    "msg": "the page scrolls sideways",
+    "fix": "remove what scrolls sideways",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "overflow-x"
+    ],
+    "wheres": [
+     "page"
+    ]
+   },
+   {
+    "check": "hero-maxchars",
+    "where": "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\"",
+    "msg": "with a 45-character h1 (heroes.json maxChars): ends at y 844, above the fold (1067)",
+    "fix": "shorten the h1 or give the hero room for the longest headline",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "hero-maxchars"
+    ],
+    "wheres": [
+     "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\""
+    ]
+   },
+   {
+    "check": "hero-maxchars",
+    "where": "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\"",
+    "msg": "with a 45-character h1 (heroes.json maxChars): shows on the first screen from y 940",
+    "fix": "shorten the h1 or give the hero room for the longest headline",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "hero-maxchars"
+    ],
+    "wheres": [
+     "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\""
+    ]
+   },
+   {
+    "check": "hero-maxchars",
+    "where": "page",
+    "msg": "with a 45-character h1 the page scrolls sideways",
+    "fix": "shorten the h1 or give the hero room for the longest headline",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "hero-maxchars"
+    ],
+    "wheres": [
+     "page"
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "cut-text",
+    "where": "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(3) > span.ui-win__who \"#841 · 7a11e08\"",
+    "msg": "shortened with an ellipsis (and 10 more like it: \"#841 · 7a11e08\", \"#840 · 2d88b10\", \"#839 · 1e04c92\", \"+688 ms\", ...)",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "no-visual",
+    "where": "section#painel \"Linha do tempo do deploy. Cada rota da A\"",
+    "msg": "pictures, effects and mocks cover 15% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cta",
+    "where": "section#recursos \"Recursos do Lastro. Do alerta no deploy \"",
+    "msg": "a section over 1.5 screens long with no link or button in it",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-buttons",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"Iniciar teste grátis\"",
+    "msg": "\"Iniciar teste grátis\" does not start with a verb (book, buy, try, start, get, see...)",
+    "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(1) > span.ui-win__age \"890 ms\"",
+    "msg": "21 lines of text in drawn mocks read under 4.5:1 (3 colour pairs), the worst \"890 ms\" in #787e89 on #eef0f3 at 3.58:1",
+    "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#top > section.hero.hero--split / section#painel",
+    "msg": "179px between these sections, -33% against the median 267px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#painel / section#recursos",
+    "msg": "346px between these sections, +30% against the median 267px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#recursos / section#integracoes",
+    "msg": "187px between these sections, -30% against the median 267px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#integracoes / section#precos",
+    "msg": "369px between these sections, +38% against the median 267px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > a.nav__logo \"Lastro\"",
+    "msg": "\"Lastro\" opens a section headed \"Rastreio de latência para APIs em produção\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(1) > a.nav__link \"Produto\"",
+    "msg": "\"Produto\" opens a section headed \"Linha do tempo do deploy. Cada rota da API compara\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(1) \"Agente eBPFSem SDK nem reinício\"",
+    "msg": "\"Agente eBPFSem SDK nem reinício\" opens a section headed \"Linha do tempo do deploy. Cada rota da API compara\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(2) \"Comparação de deployLinha de base por co\"",
+    "msg": "\"Comparação de deployLinha de base por co\" opens a section headed \"Recursos do Lastro. Do alerta no deploy até a linh\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(2) > a:nth-of-type(1) \"Regressão p95Aviso direto no canal\"",
+    "msg": "\"Regressão p95Aviso direto no canal\" opens a section headed \"Recursos do Lastro. Do alerta no deploy até a linh\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "h1#hero-h \"Rastreio de latência para APIs em produç\"",
+    "msg": "a headline of 7 words on 4 lines at 72px: a paragraph set in display type",
+    "fix": "cut the heading to one short line (2 to 12 words) and move the rest into the text under it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "h2#manifesto-h \"Latência visível a cada deploy da sua AP\"",
+    "msg": "a section heading of 8 words on 4 lines at 129.6px: a paragraph set in display type",
+    "fix": "cut the heading to one short line (2 to 12 words) and move the rest into the text under it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "section#manifesto \"Latência visível a cada deploy da sua AP\"",
+    "msg": "1 section over 90 words a screen outside the UI mocks (\"Latência visível a cada \" 147); 58 words a screen across the page (405 words in 7 screens): a tech page says it in about 80 or fewer",
+    "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-current",
+    "where": "header.nav.nav--centre",
+    "msg": "the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+    "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "loop-cycle",
+    "where": "section#painel > div.wrap > div.app-frame > div.ui.ui-panel",
+    "msg": "a fragment loop of 1.0 s: under the 2.5-4 s cycle, it reads as blinking",
+    "fix": "set the loop's cycle to 2.5-4 s (--m-cycle) with every keyframe on it, repeating",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "skip-link",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > a.skip-link:nth-of-type(1) \"Ir para o conteúdo\"",
+    "msg": "the first Tab stop is \"Ir para o conteúdo\", not a skip link: a keyboard user tabs through the whole nav on every visit",
+    "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"iniciar teste grátis\"",
+    "msg": "\"iniciar teste grátis\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-air",
+    "where": "section#recursos / section#integracoes",
+    "msg": "563px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)",
+    "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-air",
+    "where": "section#recursos \"Recursos do Lastro. Do alerta no deploy \"",
+    "msg": "screen group 2 of this two-screen section fills 36.7% of a screen: 40% or more (25% WARN) (SR-3)",
+    "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "one-section",
+    "where": "section#manifesto \"Latência visível a cada deploy da sua AP\"",
+    "msg": "the screen at scroll 6300px (stride 7) shows 84px of section 6 and the content of 2 sections, over 24px each beside section 7: a screen shows one section (another may peek 8px, 24px WARN) (it is in a scroll scene: told as a WARN) (SR-4)",
+    "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.app-frame > div.ui.ui-panel > div.ui-term__head > span.ui-term__title \"lastro-cli\"",
+    "msg": "shortened with an ellipsis (and 4 more like it: \"+688 ms\", \"0.3% CPU\", \"0.1% CPU\", \"conectado\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(3) > span.ui-avatar \"VL\"",
+    "msg": "cut 6px at the bottom by the overflow of div.group:nth-of-type(2) > div.grid > article.card.card--row:nth-of-type(2) > div.panel: a fragment run out through its panel's edge (and 2 more like it: \"Normal\", \"Estável\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "no-visual",
+    "where": "section#integracoes \"Integrações do Lastro. Compatível com co\"",
+    "msg": "pictures, effects and mocks cover 16% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(6) > span.ui-win__st \"Estável\"",
+    "msg": "13 lines of text in drawn mocks read under 4.5:1 (4 colour pairs), the worst \"Estável\" in #787e89 on #e2e5ea at 3.23:1",
+    "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "div.group:nth-of-type(2) > div.grid > article.card.card--row:nth-of-type(1) > h3 \"Conecta processos no kernel Linux\"",
+    "msg": "a line of article.card.card--row:nth-of-type(1) fades out under its edge (\"Conecta processos no k\"): drawn at a fraction of #0b0c0e on #eef0f3, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(3) > span.ui-win__who \"Veloce ERP\"",
+    "msg": "a line of div.ui.ui-panel fades out under its edge (\"Veloce ERP\"): drawn at a fraction of #0b0c0e on #fffeff, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fold-cut",
+    "where": "h2#painel-h \"Linha do tempo do deploy. Cada rota da A\"",
+    "msg": "a 30px line is sliced by the bottom of the first screen (15px of it below the fold)",
+    "fix": "size the hero so the heading ends above the fold, or starts below it",
+    "widths": [
+     320
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 106,
+   "layout": 5
+  }
+ },
+ "open": [
+  {
+   "check": "flush",
+   "where": "div.span-6:nth-of-type(1) > div.faq > div.faq__item:nth-of-type(2) > p \"Não. O binário único roda como DaemonSet\"",
+   "msg": "its last line sits -128px above the lower edge of section#manifesto, where the ground changes to the footer",
+   "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "flush"
+   ],
+   "wheres": [
+    "div.span-6:nth-of-type(1) > div.faq > div.faq__item:nth-of-type(2) > p \"Não. O binário único roda como DaemonSet\""
+   ]
+  },
+  {
+   "check": "spill",
+   "where": "div.hero-text.grid > div.hero__media.span-6 > div.hero__ui > div.ly-float \"Deploy #842 8s POST /v1/webhooks subiu p\"",
+   "msg": "runs 20px past the bottom edge of the panel it sits on (div.hero-text.grid > div.hero__media.span-6 > div.hero__ui > div.ui.ui-panel)",
+   "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "spill"
+   ],
+   "wheres": [
+    "div.hero-text.grid > div.hero__media.span-6 > div.hero__ui > div.ly-float \"Deploy #842 8s POST /v1/webhooks subiu p\""
+   ]
+  },
+  {
+   "check": "overlap-text",
+   "where": "footer#contact \"Teste o Lastro no próximo deploy 14 dias\"",
+   "msg": "lies over the text \"Não. O binário único roda como DaemonSet\" (div.faq__item:nth-of-type(2) > p)",
+   "fix": "move the box off the text (or the text off the box)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "overlap-text"
+   ],
+   "wheres": [
+    "footer#contact \"Teste o Lastro no próximo deploy 14 dias\""
+   ]
+  },
+  {
+   "check": "cut-text",
+   "where": "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(2) > span.ui-win__age \"142\"",
+   "msg": "runs past the edge of its box div.ui-win__body > div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(2) (and 1 more like it: \"p95\")",
+   "fix": "give the text room: no overflow clipping a line, no line past its box",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "cut-text"
+   ],
+   "wheres": [
+    "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(2) > span.ui-win__age \"142\""
+   ]
+  },
+  {
+   "check": "no-visual",
+   "where": "section#integracoes \"Integrações do Lastro. Compatível com co\"",
+   "msg": "pictures, effects and mocks cover 9% of this section; a feature section needs a visual (about 25% or more)",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "section#integracoes \"Integrações do Lastro. Compatível com co\""
+   ]
+  },
+  {
+   "check": "copy-headings",
+   "where": "div.group:nth-of-type(2) > div.grid > article.card.card--row:nth-of-type(2) > h3 \"Separa clientes e rotas por impacto\"",
+   "msg": "\"Separa clientes e rotas por impacto\" names no product, part, place or section (2 headings like it; at most one brand line per page) (and 1 more like it: \"Preciso instalar pacote \")",
+   "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "copy-headings"
+   ],
+   "wheres": [
+    "div.group:nth-of-type(2) > div.grid > article.card.card--row:nth-of-type(2) > h3 \"Separa clientes e rotas por impacto\""
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "section#manifesto \"Latência visível a cada deploy da sua AP\"",
+   "msg": "the section's content does not fit it: its content is 156px taller than the section (scrollHeight 1056, clientHeight 900); its lowest content ends 1028px below its top, past 828px (the section less 72px of bottom padding); 13 parts lie outside the section's box (SR-2)",
+   "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "section#manifesto \"Latência visível a cada deploy da sua AP\"",
+    "section#manifesto > div.wrap > div.grid.grid--top \"Impacto do agente eBPF na CPU da API? O \"",
+    "section#manifesto > div.wrap > div.grid.grid--top > div.span-6:nth-of-type(1) \"Impacto do agente eBPF na CPU da API? O \""
+   ]
+  },
+  {
+   "check": "hero-fill",
+   "where": "section#painel \"Linha do tempo do deploy. Cada rota da A\"",
+   "msg": "the next section shows on the first screen: it starts at 844px on a 1067px screen (the hero ends at 844px)",
+   "fix": "let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "hero-fill"
+   ],
+   "wheres": [
+    "section#painel \"Linha do tempo do deploy. Cada rota da A\""
+   ]
+  },
+  {
+   "check": "nav",
+   "where": "header.nav.nav--centre",
+   "msg": "the nav has no bar, and its pieces sit past the content's edges (50-417px against 24-366px)",
+   "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "nav"
+   ],
+   "wheres": [
+    "header.nav.nav--centre"
+   ]
+  },
+  {
+   "check": "off-viewport",
+   "where": "(the page)",
+   "msg": "the page is 493px wide on a 390px screen and scrolls sideways",
+   "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "off-viewport"
+   ],
+   "wheres": [
+    "(the page)"
+   ]
+  },
+  {
+   "check": "cut-text",
+   "where": "div.ui-term__screen > div.ui-term__track > div.ui-term__ln.ui-term__log:nth-of-type(3) > span.ui-term__t \"eBPF ativo\"",
+   "msg": "cut 6px at the right by the overflow of div.wrap > div.grid.grid--top > div.span-6.start-7 > div.ui.ui-panel (and 1 more like it: \"4 serviços\")",
+   "fix": "give the text room: no overflow clipping a line, no line past its box",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "cut-text"
+   ],
+   "wheres": [
+    "div.ui-term__screen > div.ui-term__track > div.ui-term__ln.ui-term__log:nth-of-type(3) > span.ui-term__t \"eBPF ativo\""
+   ]
+  },
+  {
+   "check": "cut-text",
+   "where": "div.wrap > div.closing__links > div.footer__legal > span.credits \"Ícones são marcas de seus proprietários.\"",
+   "msg": "cut 103px by the right edge of the screen",
+   "fix": "give the text room: no overflow clipping a line, no line past its box",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "cut-text"
+   ],
+   "wheres": [
+    "div.wrap > div.closing__links > div.footer__legal > span.credits \"Ícones são marcas de seus proprietários.\""
+   ]
+  },
+  {
+   "check": "fold-cut",
+   "where": "h2#painel-h \"Linha do tempo do deploy. Cada rota da A\"",
+   "msg": "a 30px line is sliced by the bottom of the first screen (8px of it below the fold)",
+   "fix": "size the hero so the heading ends above the fold, or starts below it",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "fold-cut"
+   ],
+   "wheres": [
+    "h2#painel-h \"Linha do tempo do deploy. Cada rota da A\""
+   ]
+  },
+  {
+   "check": "section-gaps",
+   "where": "section#painel / section#recursos",
+   "msg": "377px between these sections, +158% against the median 146px of gaps at a change of ground",
+   "fix": "use one gap between sections (all within 25% of each other)",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-gaps"
+   ],
+   "wheres": [
+    "section#painel / section#recursos"
+   ]
+  },
+  {
+   "check": "section-tile",
+   "where": "main#top > section.hero.hero--split \"Rastreio de latência para APIs em produç\"",
+   "msg": "the first section is 844px tall (0.79 screens at 390x844), shorter than the screen: the first screen shows 788px of it and 223px of the next section, its heading \"Linha do tempo do deploy. Cada\" on screen",
+   "fix": "make the hero exactly one screen (height: 100svh) with its content between the nav and 24px above the fold",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-tile"
+   ],
+   "wheres": [
+    "main#top > section.hero.hero--split \"Rastreio de latência para APIs em produç\""
+   ]
+  },
+  {
+   "check": "section-tile",
+   "where": "section#painel \"Linha do tempo do deploy. Cada rota da A\"",
+   "msg": "the section is 844px tall (0.79 screens at 390x844), shorter than the screen: its tile (the screen from its top) shows 788px of it and 223px of the next section, its heading \"Recursos do Lastro. Do alerta \" on screen",
+   "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-tile"
+   ],
+   "wheres": [
+    "section#painel \"Linha do tempo do deploy. Cada rota da A\""
+   ]
+  },
+  {
+   "check": "section-tile",
+   "where": "section#integracoes \"Integrações do Lastro. Compatível com co\"",
+   "msg": "the section is 963px tall (0.90 screens at 390x844), shorter than the screen: its tile (the screen from its top) shows 907px of it and 104px of the next section, its heading \"Preços e planos por volume de \" on screen",
+   "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-tile"
+   ],
+   "wheres": [
+    "section#integracoes \"Integrações do Lastro. Compatível com co\""
+   ]
+  },
+  {
+   "check": "off-viewport",
+   "where": "header.nav.nav--centre > div.wrap.nav__bar \"Ir para o conteúdo Lastro Iniciar teste \"",
+   "msg": "at 320px wide it runs 149px past the screen's right edge (the page is 493px wide and scrolls sideways)",
+   "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+   "widths": [
+    320
+   ],
+   "from": "consistency",
+   "ids": [
+    "off-viewport"
+   ],
+   "wheres": [
+    "header.nav.nav--centre > div.wrap.nav__bar \"Ir para o conteúdo Lastro Iniciar teste \""
+   ]
+  },
+  {
+   "check": "off-viewport",
+   "where": "div.closing__links > div.footer__legal > span.credits \"Ícones são marcas de seus proprietários.\"",
+   "msg": "at 320px wide it runs 173px past the screen's right edge (the page is 493px wide and scrolls sideways)",
+   "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+   "widths": [
+    320
+   ],
+   "from": "consistency",
+   "ids": [
+    "off-viewport"
+   ],
+   "wheres": [
+    "div.closing__links > div.footer__legal > span.credits \"Ícones são marcas de seus proprietários.\""
+   ]
+  },
+  {
+   "check": "sparse",
+   "where": "#precos section.section \"Preços e planos por volume de sp\"",
+   "msg": "its content fills 49% of its screen; merge it or give it its visual (0.55 is the aim)",
+   "fix": "fill the section or make it a screen shorter",
+   "widths": [
+    1440
+   ],
+   "from": "layout",
+   "ids": [
+    "sparse"
+   ],
+   "wheres": [
+    "#precos section.section \"Preços e planos por volume de sp\""
+   ]
+  },
+  {
+   "check": "hero-lines",
+   "where": "section.hero h1",
+   "msg": "the check fills the h1 to 45 characters (this hero's maxChars in heroes.json), not the page's own: it takes 4 lines at 1440, 3 at most",
+   "fix": "the check fills the h1 to this hero's maxChars, not your own: take the next type pairing the deal printed (start.mjs); when the h1 is final and fits, waive it (target: section.hero h1)",
+   "widths": [
+    1440
+   ],
+   "from": "layout",
+   "ids": [
+    "hero-lines"
+   ],
+   "wheres": [
+    "section.hero h1"
+   ]
+  },
+  {
+   "check": "edge-right",
+   "where": "nav actions",
+   "msg": "end at x 469, the page's right line is 366",
+   "fix": "end it on the .wrap right line",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "edge-right"
+   ],
+   "wheres": [
+    "nav actions"
+   ]
+  },
+  {
+   "check": "screen-short",
+   "where": "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\"",
+   "msg": "844px tall; one screen under the nav is 1067px",
+   "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "screen-short"
+   ],
+   "wheres": [
+    "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\""
+   ]
+  },
+  {
+   "check": "neighbour",
+   "where": "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\"",
+   "msg": "framed, 127px of #painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\" shows",
+   "fix": "keep the next section's heading and picture out of this screen",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "neighbour"
+   ],
+   "wheres": [
+    "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\""
+   ]
+  },
+  {
+   "check": "screen-short",
+   "where": "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\"",
+   "msg": "844px tall; one screen under the nav is 1067px",
+   "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "screen-short",
+    "screen-height"
+   ],
+   "wheres": [
+    "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\""
+   ]
+  },
+  {
+   "check": "neighbour",
+   "where": "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\"",
+   "msg": "framed, 99px of #recursos section.section.g2 \"Recursos do Lastro. Do alerta no\" shows",
+   "fix": "keep the next section's heading and picture out of this screen",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "neighbour"
+   ],
+   "wheres": [
+    "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\""
+   ]
+  },
+  {
+   "check": "neighbour",
+   "where": "#recursos section.section.g2 \"Recursos do Lastro. Do alerta no\"",
+   "msg": "framed, 132px of #integracoes section.section.ground-surface \"Integrações do Lastro. Compatíve\" shows",
+   "fix": "keep the next section's heading and picture out of this screen",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "neighbour"
+   ],
+   "wheres": [
+    "#recursos section.section.g2 \"Recursos do Lastro. Do alerta no\""
+   ]
+  },
+  {
+   "check": "screen-short",
+   "where": "#integracoes section.section.ground-surface \"Integrações do Lastro. Compatíve\"",
+   "msg": "963px tall; one screen under the nav is 1067px",
+   "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "screen-short",
+    "screen-height"
+   ],
+   "wheres": [
+    "#integracoes section.section.ground-surface \"Integrações do Lastro. Compatíve\""
+   ]
+  },
+  {
+   "check": "neighbour",
+   "where": "#integracoes section.section.ground-surface \"Integrações do Lastro. Compatíve\"",
+   "msg": "framed, 8px of #precos section.section \"Preços e planos por volume de sp\" shows",
+   "fix": "keep the next section's heading and picture out of this screen",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "neighbour"
+   ],
+   "wheres": [
+    "#integracoes section.section.ground-surface \"Integrações do Lastro. Compatíve\""
+   ]
+  },
+  {
+   "check": "screen-short",
+   "where": "#precos section.section \"Preços e planos por volume de sp\"",
+   "msg": "986px tall; one screen under the nav is 1067px",
+   "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "screen-short",
+    "screen-height"
+   ],
+   "wheres": [
+    "#precos section.section \"Preços e planos por volume de sp\""
+   ]
+  },
+  {
+   "check": "neighbour-ground",
+   "where": "#precos section.section \"Preços e planos por volume de sp\"",
+   "msg": "framed, 81px of #manifesto section.section.ground-surface \"Latência visível a cada deploy d\"'s ground shows",
+   "fix": "end the ground with the section",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "neighbour-ground"
+   ],
+   "wheres": [
+    "#precos section.section \"Preços e planos por volume de sp\""
+   ]
+  },
+  {
+   "check": "hero-fold",
+   "where": "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\"",
+   "msg": "ends at y 844, above the fold (1067)",
+   "fix": "the hero fills the first screen alone, its button inside it",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "hero-fold"
+   ],
+   "wheres": [
+    "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\""
+   ]
+  },
+  {
+   "check": "hero-fold",
+   "where": "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\"",
+   "msg": "shows on the first screen from y 940",
+   "fix": "the hero fills the first screen alone, its button inside it",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "hero-fold"
+   ],
+   "wheres": [
+    "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\""
+   ]
+  },
+  {
+   "check": "overflow-x",
+   "where": "page",
+   "msg": "the page scrolls sideways",
+   "fix": "remove what scrolls sideways",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "overflow-x"
+   ],
+   "wheres": [
+    "page"
+   ]
+  },
+  {
+   "check": "hero-maxchars",
+   "where": "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\"",
+   "msg": "with a 45-character h1 (heroes.json maxChars): ends at y 844, above the fold (1067)",
+   "fix": "shorten the h1 or give the hero room for the longest headline",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "hero-maxchars"
+   ],
+   "wheres": [
+    "section.hero.hero--split section.hero.hero--split \"Release 2.4 · coleta eBPF com 0,\""
+   ]
+  },
+  {
+   "check": "hero-maxchars",
+   "where": "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\"",
+   "msg": "with a 45-character h1 (heroes.json maxChars): shows on the first screen from y 940",
+   "fix": "shorten the h1 or give the hero room for the longest headline",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "hero-maxchars"
+   ],
+   "wheres": [
+    "#painel section.section.ground-surface \"Linha do tempo do deploy. Cada r\""
+   ]
+  },
+  {
+   "check": "hero-maxchars",
+   "where": "page",
+   "msg": "with a 45-character h1 the page scrolls sideways",
+   "fix": "shorten the h1 or give the hero room for the longest headline",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "hero-maxchars"
+   ],
+   "wheres": [
+    "page"
+   ]
+  }
+ ],
+ "waived": [],
+ "warnCount": 31,
+ "at": "2026-12-18T04:43:50.833Z",
+ "openTold": true
+}

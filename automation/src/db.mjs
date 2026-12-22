@@ -281,6 +281,20 @@ export function initDb(dbPath) {
     ["whatsapp_audit_notes", "TEXT"],
     ["niche", "TEXT NOT NULL DEFAULT 'barbearia'"],
     ["art_direction", "TEXT"],
+    ["protected", "INTEGER NOT NULL DEFAULT 0"],
+    ["archived", "INTEGER NOT NULL DEFAULT 0"],
+    ["archived_at", "TEXT"],
+    ["categoria", "TEXT"],
+    ["subcategoria", "TEXT"],
+    ["builder_key", "TEXT"],
+    ["schema_json_ld", "TEXT"],
+    ["upsell_maintenance", "TEXT"],
+    ["logo_url", "TEXT"],
+    ["order_url", "TEXT"],
+    ["opportunity_score", "INTEGER NOT NULL DEFAULT 0"],
+    ["opportunity_reasons", "TEXT"],
+    ["delivered_at", "TEXT"],
+    ["ready_for_sale", "INTEGER NOT NULL DEFAULT 0"],
   ];
 
   for (const [col, def] of leadColumns) {
@@ -340,6 +354,9 @@ export function initDb(dbPath) {
     ["consecutive_errors", "0"],
     ["last_error_message", ""],
     ["operation_mode", "modo_seguro"],
+    ["auto_prospect_enabled", "false"],
+    ["auto_prospect_daily_limit", "6"],
+    ["auto_prospect_sub_index", "0"],
     ["last_auto_prospect_day", ""],
     ["next_allowed_outbound_at", ""],
     ["last_pipeline_tick_at", ""],
@@ -384,6 +401,9 @@ export function getAutomationSettings(db) {
     consecutiveErrors: Number.parseInt(map.consecutive_errors || "0", 10) || 0,
     lastErrorMessage: map.last_error_message || "",
     operationMode: map.operation_mode === "piloto_automatico" ? "piloto_automatico" : "modo_seguro",
+    autoProspectEnabled: map.auto_prospect_enabled === "true",
+    autoProspectDailyLimit: Math.min(15, Math.max(1, Number.parseInt(map.auto_prospect_daily_limit || "6", 10) || 6)),
+    autoProspectSubIndex: Number.parseInt(map.auto_prospect_sub_index || "0", 10) || 0,
     lastAutoProspectDay: map.last_auto_prospect_day || "",
     nextAllowedOutboundAt: map.next_allowed_outbound_at || "",
     lastPipelineTickAt: map.last_pipeline_tick_at || "",
@@ -548,7 +568,7 @@ export function listProspectingRuns(db, limit = 25, { niche = "" } = {}) {
     .all(limit);
 }
 
-export function countProspectedToday(db, timeZone = "America/Recife", niche = "") {
+export function countProspectedToday(db, timeZone = "America/Sao_Paulo", niche = "") {
   const dayFmt = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
@@ -570,9 +590,20 @@ export function countProspectedToday(db, timeZone = "America/Recife", niche = ""
   return count;
 }
 
-export function listLeads(db, { niche = "" } = {}) {
+export function listLeads(db, { niche = "", includeArchived = true, onlyArchived = false } = {}) {
   const filterNiche = niche && niche !== "todos" ? normalizeNiche(niche, "") : "";
-  const whereClause = filterNiche ? "WHERE l.niche = ?" : "";
+  const conds = [];
+  const args = [];
+  if (filterNiche) {
+    conds.push("l.niche = ?");
+    args.push(filterNiche);
+  }
+  if (onlyArchived) {
+    conds.push("COALESCE(l.archived, 0) = 1");
+  } else if (!includeArchived) {
+    conds.push("COALESCE(l.archived, 0) = 0");
+  }
+  const whereClause = conds.length > 0 ? `WHERE ${conds.join(" AND ")}` : "";
   const sql = `SELECT l.*,
               (SELECT COUNT(*) FROM messages m WHERE m.lead_id = l.id) AS message_count,
               (SELECT COUNT(*) FROM messages m WHERE m.lead_id = l.id AND m.direction = 'in') AS inbound_count
@@ -589,7 +620,7 @@ export function listLeads(db, { niche = "" } = {}) {
             ELSE 7
           END,
           l.updated_at DESC`;
-  return filterNiche ? db.prepare(sql).all(filterNiche) : db.prepare(sql).all();
+  return args.length > 0 ? db.prepare(sql).all(...args) : db.prepare(sql).all();
 }
 
 export function getLeadById(db, id) {
@@ -818,6 +849,22 @@ export function updateLeadState(db, id, patch) {
     whatsapp_audit_notes:
       patch.whatsapp_audit_notes !== undefined ? patch.whatsapp_audit_notes : existing.whatsapp_audit_notes,
     instagram: patch.instagram !== undefined ? patch.instagram : existing.instagram,
+    protected: patch.protected !== undefined ? (patch.protected ? 1 : 0) : (existing.protected ? 1 : 0),
+    archived: patch.archived !== undefined ? (patch.archived ? 1 : 0) : (existing.archived ? 1 : 0),
+    archived_at: patch.archived_at !== undefined ? patch.archived_at : existing.archived_at,
+    categoria: patch.categoria !== undefined ? patch.categoria : existing.categoria,
+    subcategoria: patch.subcategoria !== undefined ? patch.subcategoria : existing.subcategoria,
+    builder_key: patch.builder_key !== undefined ? patch.builder_key : existing.builder_key,
+    schema_json_ld: patch.schema_json_ld !== undefined ? patch.schema_json_ld : existing.schema_json_ld,
+    logo_url: patch.logo_url !== undefined ? patch.logo_url : existing.logo_url,
+    order_url: patch.order_url !== undefined ? patch.order_url : existing.order_url,
+    opportunity_score:
+      patch.opportunity_score !== undefined ? Number(patch.opportunity_score) || 0 : Number(existing.opportunity_score || 0),
+    opportunity_reasons:
+      patch.opportunity_reasons !== undefined ? patch.opportunity_reasons : existing.opportunity_reasons,
+    delivered_at: patch.delivered_at !== undefined ? patch.delivered_at : existing.delivered_at,
+    ready_for_sale:
+      patch.ready_for_sale !== undefined ? (patch.ready_for_sale ? 1 : 0) : (existing.ready_for_sale ? 1 : 0),
   };
 
   db.prepare(
@@ -855,6 +902,19 @@ export function updateLeadState(db, id, patch) {
             whatsapp_audit_risk = ?,
             whatsapp_audit_notes = ?,
             instagram = ?,
+            protected = ?,
+            archived = ?,
+            archived_at = ?,
+            categoria = ?,
+            subcategoria = ?,
+            builder_key = ?,
+            schema_json_ld = ?,
+            logo_url = ?,
+            order_url = ?,
+            opportunity_score = ?,
+            opportunity_reasons = ?,
+            delivered_at = ?,
+            ready_for_sale = ?,
             updated_at = ?
       WHERE id = ?`
   ).run(
@@ -891,6 +951,19 @@ export function updateLeadState(db, id, patch) {
     next.whatsapp_audit_risk,
     next.whatsapp_audit_notes,
     next.instagram,
+    next.protected,
+    next.archived,
+    next.archived_at,
+    next.categoria,
+    next.subcategoria,
+    next.builder_key,
+    next.schema_json_ld,
+    next.logo_url,
+    next.order_url,
+    next.opportunity_score,
+    next.opportunity_reasons,
+    next.delivered_at,
+    next.ready_for_sale,
     now,
     id
   );
@@ -1010,9 +1083,9 @@ export function listHandoffs(db, { niche = "" } = {}) {
 }
 
 /**
- * Counts distinct leads that received an initial outbound contact on the current Recife day.
+ * Counts distinct leads that received an initial outbound contact on the current São Paulo day.
  */
-export function countOutreachToday(db, timeZone = "America/Recife") {
+export function countOutreachToday(db, timeZone = "America/Sao_Paulo") {
   const dayFmt = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
@@ -1295,7 +1368,7 @@ export function upsertLeadToLeadsJson(workspaceRoot, lead) {
       nome: lead.nome,
       cidade: lead.cidade ?? null,
       bairro: lead.bairro ?? null,
-      estado: lead.estado ?? "PE",
+      estado: lead.estado ?? "SP",
       endereco: lead.endereco ?? null,
       nicho: lead.nicho ?? (lead.niche === "delivery" ? "Alimentacao" : "Beleza"),
       subnicho: lead.subnicho ?? (lead.niche === "delivery" ? "Pizzaria / Hamburgueria" : "Barbearia"),
@@ -1521,4 +1594,359 @@ export function restoreLeadSiteContentRevision(db, { leadId, revision, updatedBy
     updatedBy,
   });
   return { ok: true, restoredFrom: Number(revision), current: saved };
+}
+
+// --- Sprint 1: Limpeza Segura, Proteção, Arquivamento, Cidades-Alvo & Oferta Comercial ---
+
+export const DEFAULT_SP_TARGET_CITIES = [
+  "Indaiatuba, SP",
+  "Campinas, SP",
+  "Jundiaí, SP",
+  "São José dos Campos, SP",
+  "Ribeirão Preto, SP",
+  "Sorocaba, SP",
+];
+
+export const PROTECTED_LEAD_STAGES = new Set([
+  "em_negociacao",
+  "fechado",
+  "cliente",
+  "venda_concluida",
+  "handoff_fechamento",
+]);
+
+export function isLeadProtected(lead) {
+  if (!lead) return false;
+  if (Number(lead.protected || 0) === 1 || lead.protected === true) return true;
+  const stage = String(lead.stage || "").trim().toLowerCase();
+  const outcome = String(lead.closed_outcome || "").trim().toLowerCase();
+  return PROTECTED_LEAD_STAGES.has(stage) || PROTECTED_LEAD_STAGES.has(outcome);
+}
+
+function normalizeCityKey(str) {
+  return String(str || "")
+    .replace(/,\s*[A-Za-z]{2}$/, "")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
+}
+
+export function getTargetCities(db) {
+  const raw = getSetting(db, "target_cities_json", "");
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.map((c) => String(c || "").trim()).filter(Boolean);
+      }
+    } catch {
+      // fallback to defaults
+    }
+  }
+  return [...DEFAULT_SP_TARGET_CITIES];
+}
+
+export function setTargetCities(db, cities) {
+  const clean = [];
+  const seen = new Set();
+  for (const item of Array.isArray(cities) ? cities : []) {
+    const label = String(item || "").trim();
+    if (!label) continue;
+    const key = normalizeCityKey(label);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    clean.push(label);
+  }
+  const finalCities = clean.length > 0 ? clean : [...DEFAULT_SP_TARGET_CITIES];
+  setSetting(db, "target_cities_json", JSON.stringify(finalCities));
+  return finalCities;
+}
+
+export const DEFAULT_COMIDA_UPSELL_MAINTENANCE = Object.freeze({
+  obrigatorio: false,
+  avulso_brl: 30,
+  mensal_opcional_brl: 50,
+  limite_pedidos_mes: 7,
+  acumulativo: false,
+  escopo: "Troca de preços, adição/remoção/pausa de itens e troca de fotos enviadas pelo WhatsApp, sem mudança de layout.",
+});
+
+export function getCommercialConfig(db) {
+  const defaultValueRaw = Number(getSetting(db, "offer_default_value_brl", "297"));
+  const defaultValueBrl = Number.isFinite(defaultValueRaw) && defaultValueRaw > 0 ? defaultValueRaw : 297;
+  const dailyCapRaw = Number.parseInt(getSetting(db, "offer_daily_cap", "6"), 10);
+  const dailyCap = Number.isFinite(dailyCapRaw) && dailyCapRaw >= 1 && dailyCapRaw <= 100 ? dailyCapRaw : 6;
+  const firstContactTemplate = getSetting(
+    db,
+    "offer_first_contact_template",
+    "Olá! Montei uma prévia gratuita e personalizada do site da {{nome}} em {{cidade}}: {{link}}. Sem compromisso — se gostar, o valor único de ativação é R$ {{valor}}."
+  );
+  let upsellMaintenance = { ...DEFAULT_COMIDA_UPSELL_MAINTENANCE };
+  const rawUpsell = getSetting(db, "comida_upsell_maintenance_json", "");
+  if (rawUpsell) {
+    try {
+      const parsed = JSON.parse(rawUpsell);
+      if (parsed && typeof parsed === "object") {
+        upsellMaintenance = { ...DEFAULT_COMIDA_UPSELL_MAINTENANCE, ...parsed, obrigatorio: false };
+      }
+    } catch {
+      // mantém padrão
+    }
+  }
+  return { defaultValueBrl, dailyCap, firstContactTemplate, upsell_maintenance: upsellMaintenance };
+}
+
+export function setCommercialConfig(db, { defaultValueBrl, dailyCap, firstContactTemplate, upsell_maintenance } = {}) {
+  const current = getCommercialConfig(db);
+  if (defaultValueBrl !== undefined && defaultValueBrl !== null && defaultValueBrl !== "") {
+    const v = Number(defaultValueBrl);
+    if (Number.isFinite(v) && v >= 50 && v <= 50000) {
+      setSetting(db, "offer_default_value_brl", String(Math.round(v * 100) / 100));
+    }
+  }
+  if (dailyCap !== undefined && dailyCap !== null && dailyCap !== "") {
+    const c = Number.parseInt(String(dailyCap), 10);
+    if (Number.isFinite(c) && c >= 1 && c <= 100) {
+      setSetting(db, "offer_daily_cap", String(c));
+    }
+  }
+  if (firstContactTemplate !== undefined && typeof firstContactTemplate === "string") {
+    const tpl = firstContactTemplate.trim().slice(0, 1200);
+    if (tpl) setSetting(db, "offer_first_contact_template", tpl);
+  }
+  if (upsell_maintenance && typeof upsell_maintenance === "object") {
+    const merged = {
+      ...DEFAULT_COMIDA_UPSELL_MAINTENANCE,
+      ...(current.upsell_maintenance || {}),
+      ...upsell_maintenance,
+      obrigatorio: false,
+    };
+    setSetting(db, "comida_upsell_maintenance_json", JSON.stringify(merged));
+  }
+  return getCommercialConfig(db) || current;
+}
+
+export function archiveLead(db, id, archived = true) {
+  const existing = getLeadById(db, id);
+  if (!existing) return { ok: false, error: "not_found" };
+  if (archived && isLeadProtected(existing)) {
+    return { ok: false, error: "protected_lead", message: "Lead protegido (em negociação/fechado/cadeado ativo) não pode ser arquivado." };
+  }
+  const updated = updateLeadState(db, id, {
+    archived: archived ? 1 : 0,
+    archived_at: archived ? new Date().toISOString() : null,
+  });
+  return { ok: true, lead: updated };
+}
+
+export function setLeadProtected(db, id, isProtected) {
+  const existing = getLeadById(db, id);
+  if (!existing) return null;
+  return updateLeadState(db, id, { protected: isProtected ? 1 : 0 });
+}
+
+export function setLeadReadyForSale(db, id, isReady) {
+  const existing = getLeadById(db, id);
+  if (!existing) return null;
+  return updateLeadState(db, id, { ready_for_sale: isReady ? 1 : 0 });
+}
+
+function findOrphanDemoFolders(db, workspaceRoot) {
+  if (!workspaceRoot) return [];
+  const sitesDir = path.join(workspaceRoot, "sites");
+  if (!fs.existsSync(sitesDir)) return [];
+  const activeLeads = db.prepare("SELECT id, demo_url FROM leads").all();
+  const knownSlugs = new Set();
+  for (const l of activeLeads) {
+    if (l.id) knownSlugs.add(`demo-${String(l.id).trim().toLowerCase()}`);
+    if (l.demo_url && /\/demos\/([a-z0-9-]+)\/?/i.test(l.demo_url)) {
+      knownSlugs.add(RegExp.$1.toLowerCase());
+    }
+  }
+  const orphans = [];
+  for (const entry of fs.readdirSync(sitesDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const name = entry.name;
+    if (!/^demo-/i.test(name)) continue;
+    if (!knownSlugs.has(name.toLowerCase())) {
+      orphans.push(name);
+    }
+  }
+  return orphans;
+}
+
+export function computeCleanupTargets(
+  db,
+  {
+    workspaceRoot = "",
+    outsideActiveCities = false,
+    discarded = false,
+    oldRuns = false,
+    orphanDemos = false,
+    selectedLeadIds = [],
+  } = {}
+) {
+  const activeCities = getTargetCities(db);
+  const activeCityKeys = new Set(activeCities.map(normalizeCityKey).filter(Boolean));
+  const allLeads = db.prepare("SELECT * FROM leads").all();
+  const removeLeadIds = new Set();
+
+  const selectedSet = new Set(Array.isArray(selectedLeadIds) ? selectedLeadIds.map(String) : []);
+  for (const l of allLeads) {
+    if (isLeadProtected(l)) continue;
+    if (selectedSet.has(String(l.id))) {
+      removeLeadIds.add(l.id);
+      continue;
+    }
+    if (outsideActiveCities) {
+      const leadCityKey = normalizeCityKey(l.cidade);
+      if (!leadCityKey || !activeCityKeys.has(leadCityKey)) {
+        removeLeadIds.add(l.id);
+      }
+    }
+    if (discarded) {
+      const st = String(l.stage || "").toLowerCase();
+      const out = String(l.closed_outcome || "").toLowerCase();
+      if (st === "descartado" || st === "sem_interesse" || out === "descartado" || out === "sem_interesse" || l.opt_out === 1) {
+        removeLeadIds.add(l.id);
+      }
+    }
+  }
+
+  const runsCount = oldRuns
+    ? Number(db.prepare("SELECT COUNT(*) AS c FROM prospecting_runs").get()?.c || 0)
+    : 0;
+  const orphanFolders = orphanDemos ? findOrphanDemoFolders(db, workspaceRoot) : [];
+
+  return {
+    activeCities,
+    leadIds: [...removeLeadIds],
+    leadsCount: removeLeadIds.size,
+    runsCount,
+    orphanFolders,
+    orphanFoldersCount: orphanFolders.length,
+    totalCount: removeLeadIds.size + runsCount + orphanFolders.length,
+    skippedProtectedCount: allLeads.filter((l) => isLeadProtected(l)).length,
+  };
+}
+
+export function executeCleanup(db, opts = {}) {
+  const { workspaceRoot = "", dryRun = false } = opts;
+  const plan = computeCleanupTargets(db, opts);
+  if (dryRun) {
+    return { ok: true, dryRun: true, ...plan };
+  }
+
+  let deletedLeads = 0;
+  let deletedRuns = 0;
+  const deletedFolders = [];
+
+  if (plan.leadIds.length > 0) {
+    const delStmt = db.prepare("DELETE FROM leads WHERE id = ?");
+    db.exec("BEGIN");
+    try {
+      for (const id of plan.leadIds) {
+        const cur = getLeadById(db, id);
+        if (!cur || isLeadProtected(cur)) continue; // double-lock safety
+        const info = delStmt.run(id);
+        deletedLeads += Number(info.changes || 0);
+      }
+      db.exec("COMMIT");
+    } catch (err) {
+      try { db.exec("ROLLBACK"); } catch {}
+      throw err;
+    }
+  }
+
+  if (opts.oldRuns) {
+    const info = db.prepare("DELETE FROM prospecting_runs").run();
+    deletedRuns = Number(info.changes || 0);
+  }
+
+  if (opts.orphanDemos && workspaceRoot && plan.orphanFolders.length > 0) {
+    const sitesDir = path.resolve(workspaceRoot, "sites");
+    for (const name of plan.orphanFolders) {
+      if (!/^demo-[a-z0-9-]+$/i.test(name)) continue;
+      const target = path.resolve(sitesDir, name);
+      if (!target.startsWith(sitesDir + path.sep)) continue;
+      try {
+        if (fs.existsSync(target)) {
+          fs.rmSync(target, { recursive: true, force: true });
+          deletedFolders.push(name);
+        }
+      } catch {
+        // ignore single fs failure
+      }
+    }
+  }
+
+  addAuditLog(db, {
+    level: "info",
+    category: "maintenance",
+    message: `Limpeza segura concluída: ${deletedLeads} lead(s), ${deletedRuns} execuções do scraper, ${deletedFolders.length} pasta(s) órfã(s).`,
+    details: {
+      deletedLeads,
+      deletedRuns,
+      deletedFolders,
+      outsideActiveCities: Boolean(opts.outsideActiveCities),
+      discarded: Boolean(opts.discarded),
+      oldRuns: Boolean(opts.oldRuns),
+      orphanDemos: Boolean(opts.orphanDemos),
+    },
+  });
+
+  return {
+    ok: true,
+    dryRun: false,
+    deletedLeads,
+    deletedRuns,
+    deletedFolders,
+    deletedFoldersCount: deletedFolders.length,
+    totalDeleted: deletedLeads + deletedRuns + deletedFolders.length,
+    skippedProtectedCount: plan.skippedProtectedCount,
+  };
+}
+
+// --- Sprint 3: Presets Visuais Reutilizáveis (SQLite / automation_settings) ---
+
+export function getVisualPresets(db) {
+  const raw = getSetting(db, "visual_presets_json", "[]");
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveVisualPreset(db, preset) {
+  const name = String(preset?.name || "").trim().slice(0, 60);
+  if (!name) return { ok: false, error: "invalid_name", message: "Informe um nome para o preset." };
+  const id = String(preset?.id || "").trim() ||
+    name.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") ||
+    `preset-${Date.now()}`;
+  const entry = {
+    id,
+    name,
+    theme: String(preset?.theme || "editorial-dark").trim(),
+    fontPair: String(preset?.fontPair || "serif-sans").trim(),
+    borderStyle: String(preset?.borderStyle || preset?.radius || "medio").trim(),
+    accent: preset?.accent ? String(preset.accent).trim() : "",
+    layoutSections: preset?.layoutSections && typeof preset.layoutSections === "object" ? preset.layoutSections : null,
+    updatedAt: new Date().toISOString(),
+  };
+  const current = getVisualPresets(db).filter((p) => p.id !== id);
+  const next = [entry, ...current].slice(0, 30);
+  setSetting(db, "visual_presets_json", JSON.stringify(next));
+  return { ok: true, preset: entry, presets: next };
+}
+
+export function deleteVisualPreset(db, id) {
+  const cleanId = String(id || "").trim();
+  if (!cleanId) return { ok: false, error: "invalid_id" };
+  const current = getVisualPresets(db);
+  const next = current.filter((p) => p.id !== cleanId);
+  setSetting(db, "visual_presets_json", JSON.stringify(next));
+  return { ok: true, removed: current.length - next.length, presets: next };
 }

@@ -1,0 +1,3089 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forno Nobile | Pizzaria Artesanal em Sorocaba - SP</title>
+  <meta name="description" content="Pizzas artesanais de fermentação natural 48h assadas no forno a lenha no Parque Campolim, Sorocaba - SP. Monte sua pizza meia-a-meia e peça direto pelo WhatsApp sem taxa de aplicativo.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Google Fonts: Oswald (títulos condensados de pizzaria), Inter (leitura limpa) e IBM Plex Mono (preços/comanda) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Schema.org JSON-LD (LocalBusiness / Pizza - Sorocaba/SP) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "name": "Forno Nobile Pizzaria",
+    "servesCuisine": "Pizzaria Artesanal",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Av. Antônio Carlos Comitre, 980",
+      "addressLocality": "Sorocaba",
+      "addressRegion": "SP",
+      "postalCode": "18047-620",
+      "addressCountry": "BR"
+    },
+    "telephone": "+55 15 99742-6610",
+    "priceRange": "$$",
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Sunday"], "opens": "18:00", "closes": "23:30" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday", "Saturday"], "opens": "18:00", "closes": "00:30" }
+    ]
+  }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. TOKENS — ALTO CONTRASTE POR FAIXAS (FORNO, VINHO BORDÔ & CREME FARINHA)
+       ========================================================================== */
+    :root {
+      --oven-dark: #14100E;
+      --oven-wood: #1D1714;
+      --wine: #560F18;
+      --wine-dark: #3F0A11;
+      --cream: #F5EFE3;
+      --cream-2: #EBE2D2;
+      --white: #FFFFFF;
+      --ink: #1B1614;
+      --ink-soft: #544B45;
+      --muted-light: #C6BBB1;
+      --terra: #D3471E;
+      --terra-hover: #B53914;
+      --green: #1E7E45;
+      --line-dark: rgba(255, 255, 255, 0.12);
+      --line-light: rgba(27, 22, 20, 0.13);
+
+      --font-display: 'Oswald', Impact, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      --container: 1200px;
+      --header-h: 68px;
+      --radius: 4px;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--oven-dark);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+      padding-bottom: 78px;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Botões sólidos, diretos e sem firula */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: var(--radius);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1.5px solid transparent;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-terra {
+      background: var(--terra);
+      border-color: var(--terra);
+      color: #FFFFFF;
+    }
+    .btn-terra:hover {
+      background: var(--terra-hover);
+      border-color: var(--terra-hover);
+    }
+
+    .btn-dark {
+      background: var(--oven-dark);
+      border-color: var(--oven-dark);
+      color: #FFFFFF;
+    }
+    .btn-dark:hover {
+      background: #2B231F;
+    }
+
+    .btn-outline-light {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.36);
+      color: #FFFFFF;
+    }
+    .btn-outline-light:hover {
+      border-color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-outline-dark {
+      background: transparent;
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .btn-outline-dark:hover {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      padding: 9px 15px;
+      font-size: 0.74rem;
+    }
+
+    /* ==========================================================================
+       3. HEADER ESCURO ANCORADO (ESTILO SLICE PIZZERIA)
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 75;
+      height: var(--header-h);
+      background: var(--oven-dark);
+      color: #FFFFFF;
+      border-bottom: 1px solid var(--line-dark);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--terra);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-mark svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--terra);
+      stroke-width: 1.8;
+      fill: none;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+    .brand-text strong {
+      font-family: var(--font-display);
+      font-size: 1.28rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+    .brand-text span {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted-light);
+      margin-top: 2px;
+    }
+
+    .header-nav {
+      display: none;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .header-nav a {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted-light);
+      transition: color 0.16s ease;
+    }
+    .header-nav a:hover {
+      color: #FFFFFF;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-pill {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted-light);
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #8B8077;
+    }
+    .live-dot.is-open {
+      background: #4ADE80;
+    }
+
+    .bag-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      height: 40px;
+      padding: 0 15px;
+      background: var(--terra);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: background-color 0.16s ease;
+    }
+    .bag-trigger:hover {
+      background: var(--terra-hover);
+    }
+    .bag-badge {
+      font-family: var(--font-mono);
+      background: var(--oven-dark);
+      color: #FFFFFF;
+      padding: 2px 7px;
+      border-radius: 2px;
+      font-size: 0.72rem;
+    }
+
+    /* ==========================================================================
+       4. HERO FULL-BLEED DE FORNO A LENHA
+       ========================================================================== */
+    .hero {
+      position: relative;
+      background: var(--oven-dark);
+      color: #FFFFFF;
+      overflow: hidden;
+      min-height: 520px;
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 70% center;
+    }
+
+    /* Degradê direcional limpo apenas atrás do texto à esquerda */
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background:
+        linear-gradient(90deg, #14100E 0%, rgba(20, 16, 14, 0.90) 38%, rgba(20, 16, 14, 0.42) 68%, rgba(20, 16, 14, 0.14) 100%),
+        linear-gradient(180deg, rgba(20, 16, 14, 0.45) 0%, transparent 25%, rgba(20, 16, 14, 0.72) 100%);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 3;
+      padding: 64px 0 56px;
+      max-width: 600px;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #F4A261;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.9rem, 7.2vw, 5.1rem);
+      line-height: 0.96;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      margin-bottom: 18px;
+    }
+
+    .hero-lead {
+      font-size: 0.98rem;
+      color: #E2D9D0;
+      max-width: 45ch;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .hero-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted-light);
+    }
+    .hero-facts strong {
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       5. FAIXA 1 — VINHO BORDÔ: "MAIS PEDIDAS" EM CARDS BRANCOS NÍTIDOS
+       ========================================================================== */
+    .bestsellers-band {
+      background: var(--wine);
+      color: #FFFFFF;
+      padding: 60px 0 68px;
+      border-top: 3px solid var(--terra);
+    }
+
+    .band-header-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 10px;
+    }
+
+    .band-header-center::before,
+    .band-header-center::after {
+      content: '';
+      height: 1px;
+      width: 56px;
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .band-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.85rem, 3.6vw, 2.5rem);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.05;
+    }
+
+    .band-sub {
+      text-align: center;
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 36px;
+    }
+
+    .bestsellers-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .best-card {
+      background: var(--white);
+      color: var(--ink);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+      transition: transform 0.18s ease;
+    }
+    .best-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .best-card__photo {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: #231D1A;
+    }
+    .best-card__photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .best-card__badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--oven-dark);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 2px;
+    }
+
+    .best-card__body {
+      padding: 16px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .best-card__name {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .best-card__desc {
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      line-height: 1.45;
+    }
+
+    .best-card__foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line-light);
+    }
+
+    .best-card__price-col span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+    }
+    .best-card__price-col strong {
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       6. FAIXA 2 — CREME FARINHA: MONTADOR INTERATIVO "MONTE SUA PIZZA"
+       ========================================================================== */
+    .builder-band {
+      background: var(--cream);
+      color: var(--ink);
+      padding: 72px 0;
+      border-bottom: 1.5px solid var(--line-light);
+    }
+
+    .builder-top-pillars {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding-bottom: 42px;
+      margin-bottom: 48px;
+      border-bottom: 1px solid var(--line-light);
+    }
+
+    .pillar-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .pillar-icon {
+      width: 36px;
+      height: 36px;
+      stroke: var(--wine);
+      stroke-width: 1.6;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .pillar-item strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .pillar-item p {
+      font-size: 0.83rem;
+      color: var(--ink-soft);
+    }
+
+    .builder-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .builder-heading {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .builder-sub {
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+      margin-bottom: 26px;
+    }
+
+    .builder-step {
+      margin-bottom: 26px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line-light);
+    }
+    .builder-step:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .step-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-label__title {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--terra);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-hint {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-soft);
+    }
+
+    /* Passo 1: Tamanho + Inteira/Meia-a-Meia */
+    .size-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .size-btn {
+      background: var(--white);
+      border: 1.5px solid rgba(27, 22, 20, 0.2);
+      border-radius: var(--radius);
+      padding: 12px 10px;
+      text-align: center;
+      transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .size-btn strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .size-btn span {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-soft);
+    }
+    .size-btn.is-active {
+      border-color: var(--wine);
+      background: var(--wine);
+      color: #FFFFFF;
+    }
+    .size-btn.is-active strong,
+    .size-btn.is-active span {
+      color: #FFFFFF;
+    }
+
+    .split-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1.5px solid var(--ink);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--white);
+    }
+    .split-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .split-btn.is-active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    /* Passo 2: Grade de Sabores para Inteira ou Meia-a-Meia */
+    .flavors-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .flavor-opt {
+      background: var(--white);
+      border: 1.5px solid rgba(27, 22, 20, 0.16);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .flavor-opt:hover {
+      border-color: var(--ink);
+    }
+    .flavor-opt.is-picked {
+      border-color: var(--terra);
+      background: #FFF7F4;
+    }
+
+    .flavor-opt__name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .flavor-opt__desc {
+      font-size: 0.76rem;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+    .flavor-opt__price {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .half-pill {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 2px;
+      background: var(--terra);
+      color: #FFFFFF;
+    }
+
+    /* Passo 3: Borda & Observação */
+    .crust-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .crust-btn {
+      background: var(--white);
+      border: 1.5px solid rgba(27, 22, 20, 0.18);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .crust-btn span:last-child {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--terra);
+    }
+    .crust-btn.is-active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+    .crust-btn.is-active span:last-child {
+      color: #F4A261;
+    }
+
+    .text-input {
+      width: 100%;
+      background: var(--white);
+      border: 1.5px solid rgba(27, 22, 20, 0.22);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: var(--ink);
+    }
+    .text-input:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+
+    /* Painel Direito do Montador: Pizza Visual + Resumo */
+    .builder-summary-card {
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .pizza-diagram-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      margin-bottom: 16px;
+      border-bottom: 1px dashed rgba(27, 22, 20, 0.25);
+    }
+
+    .pizza-svg {
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.83rem;
+      margin-bottom: 8px;
+    }
+    .summary-row span {
+      color: var(--ink-soft);
+    }
+    .summary-row strong {
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .summary-total-box {
+      margin: 16px 0;
+      padding-top: 14px;
+      border-top: 1.5px solid var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .summary-total-box strong {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      color: var(--wine);
+    }
+
+    .builder-feedback {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--terra);
+      min-height: 1.2em;
+      margin-bottom: 8px;
+    }
+    .builder-feedback.is-ok {
+      color: var(--green);
+    }
+
+    /* ==========================================================================
+       7. FAIXA 3 — CARDÁPIO COMPLETO (SALGADAS, DOCES, ENTRADAS & BEBIDAS)
+       ========================================================================== */
+    .menu-band {
+      background: #FAF7F2;
+      padding: 68px 0;
+    }
+
+    .menu-head {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      padding-bottom: 18px;
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    .menu-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .menu-tab {
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      border: 1.5px solid rgba(27, 22, 20, 0.2);
+      background: var(--white);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .menu-tab.is-active {
+      background: var(--wine);
+      border-color: var(--wine);
+      color: #FFFFFF;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .menu-card {
+      background: var(--white);
+      border: 1px solid rgba(27, 22, 20, 0.16);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr 94px;
+      gap: 14px;
+      align-items: center;
+      text-align: left;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .menu-card:hover {
+      border-color: var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .menu-card__name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+    .menu-card__desc {
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .menu-card__foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .menu-card__price {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--wine);
+    }
+    .menu-card__cta {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--terra);
+    }
+    .menu-card__img {
+      width: 94px;
+      height: 94px;
+      border-radius: 3px;
+      overflow: hidden;
+      background: var(--cream-2);
+    }
+    .menu-card__img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ==========================================================================
+       8. FAIXA 4 — FORNO A LENHA (ENTRADAS & PIZZAS DOCES EM DESTAQUE)
+       ========================================================================== */
+    .oven-band {
+      background: var(--oven-wood);
+      color: #FFFFFF;
+      padding: 64px 0;
+      border-top: 3px solid var(--wine);
+    }
+
+    .oven-trio {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-top: 32px;
+    }
+
+    .oven-card {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--line-dark);
+      aspect-ratio: 16 / 10;
+      background: #0F0C0A;
+      text-align: left;
+    }
+
+    .oven-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+    .oven-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .oven-card__scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 30%, rgba(16, 12, 10, 0.92) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px;
+    }
+
+    .oven-card__scrim span {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #F4A261;
+      text-transform: uppercase;
+    }
+    .oven-card__scrim strong {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #FFFFFF;
+      margin: 2px 0;
+    }
+    .oven-card__scrim small {
+      font-size: 0.8rem;
+      color: var(--muted-light);
+    }
+
+    /* ==========================================================================
+       9. RODAPÉ ESTRUTURADO (PARQUE CAMPOLIM, SOROCABA - SP)
+       ========================================================================== */
+    .site-footer {
+      background: var(--oven-dark);
+      color: #FFFFFF;
+      padding: 56px 0 28px;
+      border-top: 1px solid var(--line-dark);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+      padding-bottom: 36px;
+      border-bottom: 1px solid var(--line-dark);
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #F4A261;
+      margin-bottom: 14px;
+    }
+
+    .hours-list {
+      list-style: none;
+    }
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line-dark);
+      font-size: 0.83rem;
+      color: var(--muted-light);
+    }
+    .hours-row.is-today {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .today-tag {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: #F4A261;
+      text-transform: uppercase;
+      margin-left: 6px;
+    }
+
+    .footer-bottom {
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted-light);
+    }
+
+    /* ==========================================================================
+       10. GAVETA DA SACOLA / COMANDA → WHATSAPP + BARRA MOBILE STICKY
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(16, 12, 10, 0.66);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bag-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      z-index: 95;
+      background: var(--white);
+      color: var(--ink);
+      border-left: 2px solid var(--oven-dark);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(104%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bag-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .bag-head {
+      background: var(--wine);
+      color: #FFFFFF;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .bag-head h2 {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .bag-head span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: rgba(255, 255, 255, 0.76);
+    }
+    .bag-close {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: transparent;
+      color: #FFFFFF;
+      font-size: 1.25rem;
+    }
+
+    .bag-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .bag-empty {
+      padding: 32px 16px;
+      border: 1.5px dashed rgba(27, 22, 20, 0.25);
+      border-radius: var(--radius);
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 0.85rem;
+    }
+
+    .cart-item {
+      padding: 12px 0;
+      border-bottom: 1px dashed rgba(27, 22, 20, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cart-item__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .cart-item__meta {
+      font-size: 0.75rem;
+      color: var(--ink-soft);
+      line-height: 1.4;
+    }
+    .cart-item__ctrl {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(27, 22, 20, 0.28);
+      border-radius: 3px;
+      background: var(--cream);
+    }
+    .qty-box button {
+      width: 26px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      font-weight: 700;
+    }
+    .qty-box span {
+      min-width: 24px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .f-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .pay-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .pay-btn {
+      border: 1.5px solid rgba(27, 22, 20, 0.22);
+      background: var(--cream);
+      border-radius: var(--radius);
+      padding: 8px 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+    .pay-btn.is-active {
+      border-color: var(--wine);
+      background: var(--wine);
+      color: #FFFFFF;
+    }
+
+    .bag-foot {
+      padding: 16px 20px 20px;
+      background: var(--cream);
+      border-top: 1.5px solid var(--ink);
+    }
+
+    .sum-line {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+    .sum-grand {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 8px 0 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(27, 22, 20, 0.35);
+    }
+    .sum-grand strong {
+      font-family: var(--font-mono);
+      font-size: 1.32rem;
+      color: var(--wine);
+    }
+
+    .wa-copy-box {
+      background: var(--cream);
+      border: 1.5px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 13px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+
+    /* Barra Mobile Sticky */
+    .mobile-bag-bar {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 82;
+      background: var(--terra);
+      color: #FFFFFF;
+      border: 1.5px solid var(--oven-dark);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+      transform: translateY(150%);
+      transition: transform 0.24s ease;
+    }
+    .mobile-bag-bar.is-visible {
+      transform: translateY(0);
+    }
+
+    /* Modal Rápido de Item (<dialog>) */
+    dialog.quick-dialog {
+      margin: auto;
+      width: calc(100% - 24px);
+      max-width: 480px;
+      background: var(--white);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 0;
+      overflow: hidden;
+    }
+    dialog.quick-dialog::backdrop {
+      background: rgba(16, 12, 10, 0.68);
+    }
+
+    .qd-img {
+      position: relative;
+      height: 180px;
+      background: var(--oven-dark);
+    }
+    .qd-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .qd-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--ink);
+      background: var(--white);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .qd-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .qd-foot {
+      padding: 14px 20px;
+      background: var(--cream);
+      border-top: 1.5px solid var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       11. RESPONSIVIDADE (TABLET & DESKTOP)
+       ========================================================================== */
+    @media (min-width: 768px) {
+      .header-nav,
+      .live-pill {
+        display: inline-flex;
+      }
+
+      .bestsellers-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .builder-top-pillars {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .flavors-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .menu-head {
+        flex-direction: row;
+        align-items: flex-end;
+      }
+
+      .menu-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .oven-trio {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .footer-grid {
+        grid-template-columns: 1.1fr 1fr 1fr;
+      }
+
+      .footer-bottom {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    @media (min-width: 1040px) {
+      body {
+        padding-bottom: 0;
+      }
+
+      .mobile-bag-bar {
+        display: none !important;
+      }
+
+      .bestsellers-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .builder-layout {
+        grid-template-columns: 1fr 370px;
+        gap: 36px;
+      }
+
+      .builder-summary-card {
+        position: sticky;
+        top: calc(var(--header-h) + 22px);
+      }
+    }
+    /* === Craft & Mobile-Native Polish (Forno Nobile) === */
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    h1, h2, h3 {
+      text-wrap: balance;
+      letter-spacing: -0.01em;
+    }
+    p { text-wrap: pretty; }
+    a, button, [role="button"], .size-btn {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    button:active, .btn:active, .size-btn:active {
+      transform: scale(0.97);
+    }
+    :focus-visible {
+      outline: 2px solid var(--terra);
+      outline-offset: 2px;
+    }
+    header, .site-header, .cat-nav {
+      backdrop-filter: saturate(1.4) blur(12px);
+      -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    }
+    .pizza-card, .menu-card, .half-card {
+      transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .pizza-card:hover, .menu-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 30px -14px rgba(20, 16, 14, 0.35);
+      }
+    }
+    .drawer, .cart-drawer, .modal, .modal-sheet {
+      overscroll-behavior: contain;
+    }
+    .mobile-cart-bar, .drawer-footer {
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+    @media (max-width: 768px) {
+      input[type="text"], input[type="tel"], input[type="number"], textarea, select {
+        font-size: 16px !important;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    /* === Flagship Neapolitan Trattoria Redesign (Bráz Pizzaria / Razza / Roberta's) === */
+    :root {
+      --font-editorial: 'Cormorant Garamond', Georgia, serif;
+      --brass: #D9A86C;
+    }
+    .site-header {
+      background: rgba(16, 12, 10, 0.86) !important;
+      border-bottom: 1px solid rgba(217, 168, 108, 0.16) !important;
+    }
+    .brand-mark {
+      border-color: rgba(217, 168, 108, 0.5) !important;
+      background: rgba(217, 168, 108, 0.08) !important;
+      border-radius: 10px !important;
+    }
+    .brand-mark svg { stroke: var(--brass) !important; }
+    .brand-text strong {
+      font-family: var(--font-editorial) !important;
+      font-size: 1.48rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.01em !important;
+      text-transform: none !important;
+      line-height: 1 !important;
+    }
+    .brand-text span { color: var(--brass) !important; letter-spacing: 0.14em !important; }
+    .bag-trigger {
+      background: #C9451C !important;
+      border-radius: 999px !important;
+      padding: 9px 18px !important;
+      box-shadow: 0 10px 24px -8px rgba(201, 69, 28, 0.6);
+    }
+    .bag-badge { border-radius: 999px !important; }
+
+    .hero {
+      min-height: calc(100vh - 72px) !important;
+      display: flex !important;
+      align-items: center !important;
+      border-bottom: 1px solid rgba(217, 168, 108, 0.22) !important;
+    }
+    .hero-bg img {
+      filter: contrast(1.08) saturate(1.12) brightness(0.88);
+      transform: scale(1.02);
+    }
+    .hero-scrim {
+      background:
+        linear-gradient(95deg, rgba(14, 10, 8, 0.94) 0%, rgba(14, 10, 8, 0.76) 44%, rgba(14, 10, 8, 0.22) 100%),
+        linear-gradient(180deg, rgba(14, 10, 8, 0.35) 0%, transparent 32%, rgba(14, 10, 8, 0.85) 100%) !important;
+    }
+    .hero-inner {
+      max-width: 680px !important;
+      padding: 64px 0 56px !important;
+    }
+    .hero-kicker {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px !important;
+      border-radius: 999px !important;
+      border: 1px solid rgba(217, 168, 108, 0.36) !important;
+      background: rgba(217, 168, 108, 0.08) !important;
+      color: #EBC896 !important;
+      letter-spacing: 0.11em !important;
+      margin-bottom: 22px !important;
+    }
+    .hero-title {
+      font-family: var(--font-editorial) !important;
+      font-size: clamp(3.6rem, 6.4vw, 5.7rem) !important;
+      font-weight: 700 !important;
+      line-height: 0.94 !important;
+      letter-spacing: -0.02em !important;
+      text-transform: none !important;
+      color: #FBF6EE !important;
+      margin-bottom: 20px !important;
+    }
+    .hero-lead {
+      color: #D8CFC4 !important;
+      font-size: 1.04rem !important;
+      line-height: 1.68 !important;
+      max-width: 48ch !important;
+    }
+    .hero-actions { gap: 14px !important; margin-top: 28px !important; }
+    .btn-terra {
+      background: #C9451C !important;
+      border-radius: 999px !important;
+      padding: 15px 30px !important;
+      letter-spacing: 0.06em !important;
+      box-shadow: 0 14px 32px -10px rgba(201, 69, 28, 0.72);
+    }
+    .btn-terra:hover { background: #B03914 !important; transform: translateY(-1px); }
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.05) !important;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(251, 246, 238, 0.28) !important;
+      border-radius: 999px !important;
+      padding: 15px 26px !important;
+    }
+    .btn-outline-light:hover { background: rgba(255, 255, 255, 0.12) !important; }
+    .hero-facts {
+      margin-top: 38px !important;
+      padding: 16px 20px !important;
+      border-radius: 14px !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      background: rgba(16, 12, 10, 0.62) !important;
+      backdrop-filter: blur(12px) !important;
+    }
+    .hero-facts strong { color: #EBC896 !important; }
+    .bestsellers-band { background: #2D0C11 !important; border-top: 0 !important; }
+    .band-header-center h2, .section-title, .builder-band h2 {
+      font-family: var(--font-editorial) !important;
+      font-size: clamp(2.2rem, 4vw, 3.2rem) !important;
+      letter-spacing: -0.015em !important;
+      text-transform: none !important;
+    }
+    .pizza-card, .menu-card {
+      border-radius: 16px !important;
+      overflow: hidden !important;
+    }
+    /* === Refino Visual Pizza Artesanal: foto mais viva + zero caixa em cima + Ken Burns === */
+    @keyframes sdKenBurnsPizza {
+      0% { transform: scale(1.02); }
+      100% { transform: scale(1.10); }
+    }
+    @keyframes sdFadeUpPizza {
+      0% { opacity: 0; transform: translateY(18px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .hero-bg img {
+      filter: contrast(1.08) saturate(1.18) brightness(0.98) !important;
+      animation: sdKenBurnsPizza 20s ease-in-out infinite alternate !important;
+    }
+    .hero-scrim {
+      background:
+        linear-gradient(96deg, rgba(14, 10, 8, 0.90) 0%, rgba(14, 10, 8, 0.56) 44%, rgba(14, 10, 8, 0.08) 100%),
+        linear-gradient(180deg, rgba(14, 10, 8, 0.25) 0%, transparent 32%, rgba(14, 10, 8, 0.72) 100%) !important;
+    }
+    .hero-inner {
+      animation: sdFadeUpPizza 650ms cubic-bezier(0.23, 1, 0.32, 1) both !important;
+    }
+    .hero-facts {
+      display: none !important;
+    }
+    .hero-title {
+      text-shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
+    }
+    @media (max-width: 768px) {
+      .hero { min-height: 520px !important; align-items: flex-end !important; }
+      .hero-inner { padding: 36px 0 32px !important; }
+      .hero-title { font-size: clamp(2.8rem, 11vw, 3.8rem) !important; }
+      .hero-actions { flex-direction: column !important; align-items: stretch !important; }
+      .hero-actions .btn { justify-content: center !important; text-align: center !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-bg img, .hero-inner { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. HEADER ESCURO ANCORADO -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#topo" class="brand" aria-label="Forno Nobile Pizzaria">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3L3 20l18-5L12 3z"></path>
+            <circle cx="11" cy="13" r="1.2"></circle>
+            <circle cx="14.5" cy="15" r="1"></circle>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Forno Nobile</strong>
+          <span>Campolim &middot; Sorocaba</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Navegação principal">
+        <a href="#mais-pedidas">Mais Pedidas</a>
+        <a href="#monte-sua-pizza">Meia-a-Meia</a>
+        <a href="#cardapio">Cardápio</a>
+        <a href="#horarios">Horários</a>
+      </nav>
+
+      <div class="header-right">
+        <span class="live-pill">
+          <span class="live-dot" id="live-dot" aria-hidden="true"></span>
+          <span id="live-text">Verificando forno...</span>
+        </span>
+        <button type="button" class="bag-trigger" id="open-bag-btn" aria-label="Abrir sacola de pedidos">
+          <span>Pedido</span>
+          <span class="bag-badge" id="header-bag-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="topo">
+    <!-- 2. HERO FULL-BLEED DE FORNO A LENHA -->
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <img
+          src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1600&q=85"
+          alt="Pizza artesanal assada no forno a lenha da Forno Nobile em Sorocaba"
+          fetchpriority="high"
+          onerror="this.onerror=null;this.src='https://placehold.co/1600x900/14100E/F5EFE3?text=Forno+Nobile+Pizzaria';"
+        >
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="hero-inner">
+          <span class="hero-kicker">Parque Campolim &bull; Sorocaba, SP &bull; Cupom FORNO10</span>
+          <h1 class="hero-title">PIZZA ARTESANAL.<br>FORNO A LENHA.</h1>
+          <p class="hero-lead">
+            Massa de longa fermentação por 48 horas, molho de tomate pelati italiano e borda aerada. Monte sua pizza inteira ou meia-a-meia e envie direto para o nosso forno no WhatsApp — sem taxas extras de aplicativo.
+          </p>
+          <div class="hero-actions">
+            <a href="#monte-sua-pizza" class="btn btn-terra">Montar Meia-a-Meia</a>
+            <a href="#mais-pedidas" class="btn btn-outline-light">Ver Mais Pedidas</a>
+          </div>
+          <div class="hero-facts">
+            <span><strong>Entrega:</strong> 35–45 min em Sorocaba</span>
+            <span><strong>Taxa fixa:</strong> R$ 8,00 (Retirada grátis)</span>
+            <span><strong>Pedido Direto:</strong> 10% OFF com FORNO10</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FAIXA VINHO BORDÔ: MAIS PEDIDAS EM CARDS BRANCOS NÍTIDOS -->
+    <section class="bestsellers-band" id="mais-pedidas">
+      <div class="container">
+        <div class="band-header-center">
+          <h2 class="band-title">Mais Pedidas da Casa</h2>
+        </div>
+        <p class="band-sub">As quatro receitas que mais saem do nosso forno a lenha toda noite no Campolim.</p>
+
+        <div class="bestsellers-grid" id="bestsellers-grid">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FAIXA CREME FARINHA: MONTADOR INTERATIVO MEIA-A-MEIA -->
+    <section class="builder-band" id="monte-sua-pizza">
+      <div class="container">
+        <!-- 3 Pilares Artesanais -->
+        <div class="builder-top-pillars">
+          <div class="pillar-item">
+            <svg class="pillar-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+            <div>
+              <strong>Fermentação 48 Horas</strong>
+              <p>Massa leve, digerível e borda crocante com farinha italiana tipo 00.</p>
+            </div>
+          </div>
+
+          <div class="pillar-item">
+            <svg class="pillar-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2c2 3.5 5 6 5 10a5 5 0 1 1-10 0c0-4 3-6.5 5-10z"></path>
+            </svg>
+            <div>
+              <strong>Forno a Lenha 420&deg;C</strong>
+              <p>Assada em poucos minutos direto na pedra refratária com lenha certificada.</p>
+            </div>
+          </div>
+
+          <div class="pillar-item">
+            <svg class="pillar-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="7" width="14" height="10" rx="1"></rect>
+              <path d="M16 10h3l3 3v4h-6v-7z"></path>
+              <circle cx="6.5" cy="18" r="1.5"></circle>
+              <circle cx="18.5" cy="18" r="1.5"></circle>
+            </svg>
+            <div>
+              <strong>Caixa Térmica Própria</strong>
+              <p>Entregadores da casa para a pizza chegar quente e sem perder a crocância.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Montador Interativo -->
+        <div class="builder-layout">
+          <div>
+            <h2 class="builder-heading">Monte Sua Pizza</h2>
+            <p class="builder-sub">Escolha o tamanho, monte inteira ou meia-a-meia (2 sabores) e adicione borda recheada. Em pizzas meia-a-meia, vale o valor do sabor de maior preço.</p>
+
+            <!-- Passo 1: Tamanho e Divisão -->
+            <div class="builder-step">
+              <div class="step-label">
+                <span class="step-label__title"><span class="step-num">1</span> Tamanho &amp; Divisão</span>
+                <span class="step-hint">Escolha o porte</span>
+              </div>
+
+              <div class="size-grid" id="builder-sizes">
+                <button type="button" class="size-btn" data-size="broto">
+                  <strong>Broto</strong>
+                  <span>4 fatias &middot; 25cm</span>
+                </button>
+                <button type="button" class="size-btn is-active" data-size="grande">
+                  <strong>Grande</strong>
+                  <span>8 fatias &middot; 35cm</span>
+                </button>
+                <button type="button" class="size-btn" data-size="familia">
+                  <strong>Família</strong>
+                  <span>12 fatias &middot; 42cm</span>
+                </button>
+              </div>
+
+              <div class="split-toggle" id="builder-split" role="group" aria-label="Inteira ou meia-a-meia">
+                <button type="button" class="split-btn" data-split="1">1 Sabor (Inteira)</button>
+                <button type="button" class="split-btn is-active" data-split="2">2 Sabores (Meia-a-Meia)</button>
+              </div>
+            </div>
+
+            <!-- Passo 2: Sabores -->
+            <div class="builder-step">
+              <div class="step-label">
+                <span class="step-label__title"><span class="step-num">2</span> Escolha os Sabores</span>
+                <span class="step-hint" id="flavors-counter">Selecione 2 sabores</span>
+              </div>
+              <div class="flavors-grid" id="builder-flavors">
+                <!-- Renderizado via JS -->
+              </div>
+            </div>
+
+            <!-- Passo 3: Borda & Observações -->
+            <div class="builder-step">
+              <div class="step-label">
+                <span class="step-label__title"><span class="step-num">3</span> Borda &amp; Observação</span>
+                <span class="step-hint">Opcional</span>
+              </div>
+              <div class="crust-grid" id="builder-crusts">
+                <!-- Renderizado via JS -->
+              </div>
+              <input type="text" id="builder-note" class="text-input" placeholder="Observação para o pizzaiolo (Ex: Sem cebola, bem assada, cortar em 10...)">
+            </div>
+          </div>
+
+          <!-- Resumo Sticky do Montador -->
+          <aside class="builder-summary-card" aria-label="Resumo da pizza montada">
+            <div class="pizza-diagram-wrap">
+              <!-- Diagrama SVG dinâmico (Inteira vs Meia-a-Meia) -->
+              <svg class="pizza-svg" id="pizza-diagram" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="46" fill="#D9A35F" stroke="#1B1614" stroke-width="2.5"/>
+                <path id="pizza-half-1" d="M 50 11 A 39 39 0 0 0 50 89 Z" fill="#C83E1B"/>
+                <path id="pizza-half-2" d="M 50 11 A 39 39 0 0 1 50 89 Z" fill="#E39B38"/>
+                <line id="pizza-split-line" x1="50" y1="8" x2="50" y2="92" stroke="#1B1614" stroke-width="2" stroke-dasharray="3 2"/>
+                <circle cx="34" cy="38" r="4" fill="#FFF7EB"/>
+                <circle cx="36" cy="64" r="4" fill="#FFF7EB"/>
+                <circle cx="66" cy="40" r="4" fill="#FFF7EB"/>
+                <circle cx="64" cy="62" r="4" fill="#FFF7EB"/>
+              </svg>
+              <div>
+                <span class="mono" style="font-size: 0.68rem; text-transform: uppercase; color: var(--terra); font-weight: 600;" id="sum-b-type">Meia-a-Meia &middot; Grande</span>
+                <h3 style="font-family: var(--font-display); font-size: 1.35rem; text-transform: uppercase; line-height: 1.1; margin-top: 2px;">Sua Pizza no Forno</h3>
+              </div>
+            </div>
+
+            <div class="summary-row"><span>Tamanho</span><strong id="sum-b-size">Grande (8 fatias)</strong></div>
+            <div class="summary-row"><span id="sum-b-lbl1">1ª Metade</span><strong id="sum-b-f1">—</strong></div>
+            <div class="summary-row" id="sum-b-row2"><span>2ª Metade</span><strong id="sum-b-f2">—</strong></div>
+            <div class="summary-row"><span>Borda</span><strong id="sum-b-crust">Tradicional (Grátis)</strong></div>
+
+            <div class="summary-total-box">
+              <span class="mono" style="font-size: 0.78rem; font-weight: 600; text-transform: uppercase;">Valor da Pizza</span>
+              <strong id="sum-b-total">R$ 0,00</strong>
+            </div>
+
+            <p class="builder-feedback" id="builder-feedback" role="status"></p>
+
+            <button type="button" class="btn btn-terra" id="builder-add-btn" style="width: 100%;">
+              Adicionar à Sacola &rarr;
+            </button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FAIXA 3 — CARDÁPIO COMPLETO POR CATEGORIA -->
+    <section class="menu-band" id="cardapio">
+      <div class="container">
+        <div class="menu-head">
+          <div>
+            <span class="mono" style="font-size: 0.72rem; text-transform: uppercase; color: var(--terra); font-weight: 600;">CARDÁPIO COMPLETO</span>
+            <h2 class="builder-heading" style="margin-top: 4px; margin-bottom: 0;">Sabores, Doces &amp; Bebidas</h2>
+          </div>
+
+          <div class="menu-tabs" id="menu-tabs" role="tablist" aria-label="Filtrar cardápio">
+            <button type="button" class="menu-tab is-active" data-tab="tradicionais">Tradicionais</button>
+            <button type="button" class="menu-tab" data-tab="especiais">Especiais</button>
+            <button type="button" class="menu-tab" data-tab="doces">Pizzas Doces</button>
+            <button type="button" class="menu-tab" data-tab="entradas">Entradas</button>
+            <button type="button" class="menu-tab" data-tab="bebidas">Bebidas</button>
+          </div>
+        </div>
+
+        <div class="menu-grid" id="full-menu-grid">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FAIXA 4 — FORNO A LENHA: ACOMPANHAMENTOS & DOCES -->
+    <section class="oven-band" aria-label="Destaques do forno">
+      <div class="container">
+        <div class="band-header-center">
+          <h2 class="band-title">Direto do Forno</h2>
+        </div>
+        <p class="band-sub" style="margin-bottom: 0;">Complete seu pedido com entradas quentes e pizzas doces assadas na hora.</p>
+
+        <div class="oven-trio">
+          <button type="button" class="oven-card" data-quick-add="corniccione">
+            <img
+              src="https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?auto=format&fit=crop&w=800&q=80"
+              alt="Corniccione de alecrim e parmesão na Forno Nobile"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/700x440/1D1714/F5EFE3?text=Entradas';"
+            >
+            <div class="oven-card__scrim">
+              <span>Entrada &bull; R$ 28,00</span>
+              <strong>Corniccione Alecrim</strong>
+              <small>Massa fina crocante com azeite extra virgem e parmesão.</small>
+            </div>
+          </button>
+
+          <button type="button" class="oven-card" data-quick-add="calzone-calabresa">
+            <img
+              src="https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=800&q=80"
+              alt="Calzone fechado recheado de calabresa e catupiry"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/700x440/1D1714/F5EFE3?text=Calzone';"
+            >
+            <div class="oven-card__scrim">
+              <span>Do Forno &bull; R$ 54,00</span>
+              <strong>Calzone Nobile</strong>
+              <small>Recheado com calabresa artesanal, mussarela e catupiry.</small>
+            </div>
+          </button>
+
+          <button type="button" class="oven-card" data-quick-add="nutella-morango">
+            <img
+              src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=800&q=80"
+              alt="Pizza doce de creme de avelã e morangos frescos"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/700x440/1D1714/F5EFE3?text=Pizza+Doce';"
+            >
+            <div class="oven-card__scrim">
+              <span>Sobremesa &bull; R$ 58,00</span>
+              <strong>Avelã &amp; Morangos</strong>
+              <small>Broto 4 fatias ou Grande 8 fatias com morangos frescos.</small>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. RODAPÉ ESTRUTURADO (PARQUE CAMPOLIM, SOROCABA - SP) -->
+  <footer class="site-footer" id="horarios">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Forno Nobile Pizzaria</h4>
+          <p style="font-size: 0.86rem; color: var(--muted-light); line-height: 1.65; margin-bottom: 16px;">
+            Av. Antônio Carlos Comitre, 980<br>
+            Parque Campolim &middot; Sorocaba, SP &middot; CEP 18047-620<br>
+            WhatsApp: (15) 99742-6610
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a href="https://www.google.com/maps/search/?api=1&query=Av.+Antonio+Carlos+Comitre+980+Sorocaba+SP" target="_blank" rel="noopener noreferrer" class="btn btn-terra btn-sm">Google Maps</a>
+            <button type="button" class="btn btn-outline-light btn-sm" id="copy-addr-btn">Copiar Endereço</button>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Horário do Forno (SP)</h4>
+          <ul class="hours-list" id="hours-list"></ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Área de Entrega</h4>
+          <p style="font-size: 0.84rem; color: var(--muted-light); line-height: 1.65; margin-bottom: 14px;">
+            Entregas próprias no Parque Campolim, Jardim Vergueiro, Mangal, Jardim América, Central Parque, Santa Rosália e Wanel Ville.
+          </p>
+          <button type="button" class="btn btn-outline-light btn-sm" id="footer-coupon-btn">Ativar Cupom FORNO10 (-10%)</button>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 FORNO NOBILE PIZZARIA &middot; SOROCABA, SP</span>
+        <span>PEDIDO DIRETO NO WHATSAPP &middot; FUSO AMERICA/SAO_PAULO</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BARRA MOBILE STICKY DA SACOLA -->
+  <button type="button" class="mobile-bag-bar" id="mobile-bag-bar" aria-label="Abrir sacola de pedido">
+    <span style="display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.88rem;">
+      <span class="bag-badge" id="mob-bag-count">0</span>
+      <span>Ver Sacola</span>
+    </span>
+    <span class="mono" style="font-weight: 700; font-size: 0.94rem;" id="mob-bag-total">R$ 0,00</span>
+  </button>
+
+  <!-- ========================================================================
+       GAVETA DA SACOLA / COMANDA → CÓPIA PRONTA PARA O WHATSAPP
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="bag-drawer" id="bag-drawer" aria-label="Sua sacola de pedido" aria-hidden="true">
+    <div class="bag-head">
+      <div>
+        <h2>SUA SACOLA</h2>
+        <span>Forno Nobile &middot; Sorocaba, SP</span>
+      </div>
+      <button type="button" class="bag-close" id="close-bag-btn" aria-label="Fechar sacola">&times;</button>
+    </div>
+
+    <div class="bag-body">
+      <!-- Vista 1: Itens + Dados de Entrega -->
+      <div id="bag-edit-view" style="display: flex; flex-direction: column; gap: 16px;">
+        <div id="bag-items-wrap"></div>
+
+        <div id="bag-checkout-fields" style="display: none; flex-direction: column; gap: 14px;">
+          <!-- Cupom -->
+          <div class="field-stack">
+            <div class="f-label">
+              <span>Cupom de desconto</span>
+              <span id="coupon-status-lbl" style="color: var(--terra);">FORNO10 = 10% OFF</span>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <input type="text" id="coupon-input" class="text-input" placeholder="FORNO10" style="text-transform: uppercase;">
+              <button type="button" class="btn btn-outline-dark btn-sm" id="apply-coupon-btn">Aplicar</button>
+            </div>
+          </div>
+
+          <!-- Entrega vs Retirada -->
+          <div class="field-stack">
+            <span class="f-label">Como vai receber</span>
+            <div class="split-toggle" id="delivery-mode-group">
+              <button type="button" class="split-btn is-active" data-dmode="entrega">Entrega (R$ 8,00)</button>
+              <button type="button" class="split-btn" data-dmode="retirada">Retirar (Grátis)</button>
+            </div>
+          </div>
+
+          <!-- Cliente e Endereço -->
+          <div class="field-stack">
+            <span class="f-label">Seus dados</span>
+            <input type="text" id="cust-name" class="text-input" placeholder="Seu nome *">
+            <div id="address-fields" class="field-stack">
+              <input type="text" id="cust-street" class="text-input" placeholder="Rua e número * (Ex: Av. Comitre, 1200)">
+              <input type="text" id="cust-neigh" class="text-input" placeholder="Bairro * (Ex: Parque Campolim)">
+              <input type="text" id="cust-comp" class="text-input" placeholder="Apto / Bloco / Referência (opcional)">
+            </div>
+          </div>
+
+          <!-- Pagamento -->
+          <div class="field-stack">
+            <span class="f-label">Forma de pagamento</span>
+            <div class="pay-grid" id="pay-group">
+              <button type="button" class="pay-btn is-active" data-pay="Pix">Pix</button>
+              <button type="button" class="pay-btn" data-pay="Cartão">Cartão</button>
+              <button type="button" class="pay-btn" data-pay="Dinheiro">Dinheiro</button>
+            </div>
+            <input type="text" id="cust-change" class="text-input" placeholder="Troco para quanto? (Ex: R$ 100)" style="display: none;">
+          </div>
+        </div>
+      </div>
+
+      <!-- Vista 2: Cópia Pronta para Enviar no WhatsApp -->
+      <div id="bag-receipt-view" style="display: none; flex-direction: column; gap: 12px;">
+        <span class="mono" style="font-size: 0.74rem; font-weight: 700; color: var(--green); text-transform: uppercase;">
+          &#10003; Comanda montada para o forno
+        </span>
+        <p style="font-size: 0.83rem; color: var(--ink-soft);">
+          Confira o pedido abaixo e toque no botão para enviar direto no WhatsApp da Forno Nobile:
+        </p>
+        <div class="wa-copy-box" id="wa-copy-box"></div>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-terra" id="send-wa-btn" style="width: 100%;">
+          Enviar Pedido no WhatsApp &rarr;
+        </a>
+        <button type="button" class="btn btn-outline-dark btn-sm" id="copy-wa-btn" style="width: 100%;">
+          Copiar Texto do Pedido
+        </button>
+        <button type="button" class="btn btn-outline-dark btn-sm" id="back-edit-btn" style="width: 100%;">
+          &larr; Alterar Pedido
+        </button>
+      </div>
+    </div>
+
+    <div class="bag-foot" id="bag-foot" style="display: none;">
+      <div class="sum-line"><span>Subtotal</span><span id="bag-sub">R$ 0,00</span></div>
+      <div class="sum-line" id="bag-disc-row" style="display: none; color: var(--green);"><span>Cupom FORNO10 (-10%)</span><span id="bag-disc">- R$ 0,00</span></div>
+      <div class="sum-line"><span>Entrega</span><span id="bag-fee">R$ 8,00</span></div>
+      <div class="sum-grand">
+        <span class="mono" style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase;">Total</span>
+        <strong id="bag-total">R$ 0,00</strong>
+      </div>
+      <p id="bag-err" style="font-size: 0.76rem; font-weight: 600; color: var(--terra); min-height: 1.15em; margin-bottom: 6px;" role="status"></p>
+      <button type="button" class="btn btn-terra" id="finish-order-btn" style="width: 100%;">
+        Montar Pedido no WhatsApp &rarr;
+      </button>
+    </div>
+  </aside>
+
+  <!-- MODAL RÁPIDO PARA ADICIONAR PIZZA INTEIRA / ENTRADA / BEBIDA -->
+  <dialog class="quick-dialog" id="quick-dialog" aria-labelledby="qd-title">
+    <div class="qd-img">
+      <img id="qd-photo" src="" alt="">
+      <button type="button" class="qd-close" id="qd-close" aria-label="Fechar">&times;</button>
+    </div>
+    <div class="qd-body">
+      <div>
+        <h3 id="qd-title" style="font-family: var(--font-display); font-size: 1.45rem; text-transform: uppercase;"></h3>
+        <p id="qd-desc" style="font-size: 0.84rem; color: var(--ink-soft); margin-top: 3px;"></p>
+      </div>
+
+      <div id="qd-pizza-opts" style="display: flex; flex-direction: column; gap: 12px;">
+        <div>
+          <span class="f-label" style="margin-bottom: 6px;">Tamanho</span>
+          <div class="size-grid" id="qd-sizes" style="margin-bottom: 0;">
+            <button type="button" class="size-btn" data-qsize="broto"><strong>Broto</strong><span>4 fatias</span></button>
+            <button type="button" class="size-btn is-active" data-qsize="grande"><strong>Grande</strong><span>8 fatias</span></button>
+            <button type="button" class="size-btn" data-qsize="familia"><strong>Família</strong><span>12 fatias</span></button>
+          </div>
+        </div>
+        <div>
+          <span class="f-label" style="margin-bottom: 6px;">Borda</span>
+          <select id="qd-crust-select" class="text-input"></select>
+        </div>
+      </div>
+
+      <div>
+        <span class="f-label" style="margin-bottom: 6px;">Observação (opcional)</span>
+        <input type="text" id="qd-note" class="text-input" placeholder="Ex: Sem orégano, bem assada, mandar sachê de azeite...">
+      </div>
+    </div>
+    <div class="qd-foot">
+      <div class="qty-box" style="height: 42px;">
+        <button type="button" id="qd-minus" style="width: 34px; height: 100%;">&minus;</button>
+        <span id="qd-qty">1</span>
+        <button type="button" id="qd-plus" style="width: 34px; height: 100%;">+</button>
+      </div>
+      <button type="button" class="btn btn-terra" id="qd-confirm-btn" style="flex: 1;">Adicionar &middot; R$ 0,00</button>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. DADOS — FORNO NOBILE PIZZARIA (PARQUE CAMPOLIM, SOROCABA - SP)
+         ======================================================================== */
+      const WA_NUMBER = '5515997426610';
+      const DELIVERY_FEE = 8.00;
+      const COUPON_CODE = 'FORNO10';
+
+      const SIZE_MULTIPLIERS = {
+        broto:   { label: 'Broto (4 fatias)',    mult: 0.72 },
+        grande:  { label: 'Grande (8 fatias)',   mult: 1.00 },
+        familia: { label: 'Família (12 fatias)', mult: 1.28 }
+      };
+
+      const CRUSTS = [
+        { id: 'tradicional', name: 'Tradicional', price: 0 },
+        { id: 'catupiry',    name: 'Borda Catupiry Original', price: 12 },
+        { id: 'cheddar',     name: 'Borda Cheddar Cremoso', price: 12 },
+        { id: 'alho',        name: 'Borda Alho & Parmesão', price: 8 },
+        { id: 'chocolate',   name: 'Borda Chocolate Meio Amargo', price: 14 }
+      ];
+
+      const PIZZAS = [
+        {
+          id: 'margherita',
+          cat: 'tradicionais',
+          best: true,
+          badge: 'Clássica',
+          color: '#C83E1B',
+          name: 'Margherita Verace',
+          basePrice: 68,
+          desc: 'Molho de tomate pelati italiano, mussarela de búfala fresca, manjericão e azeite extra virgem.',
+          img: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'pepperoni',
+          cat: 'tradicionais',
+          best: true,
+          badge: 'Mais Pedida',
+          color: '#A9241B',
+          name: 'Pepperoni Artesanal',
+          basePrice: 76,
+          desc: 'Molho pelati, mussarela curada e generosas fatias de pepperoni levemente picante que curvam no forno.',
+          img: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'calabresa-nobile',
+          cat: 'tradicionais',
+          best: true,
+          badge: 'Forno a Lenha',
+          color: '#B8331E',
+          name: 'Calabresa Acebolada',
+          basePrice: 66,
+          desc: 'Calabresa defumada fatiada fina, cebola roxa marinada, azeitonas pretas azapa e orégano fresco.',
+          img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'frango-catupiry',
+          cat: 'tradicionais',
+          best: false,
+          badge: '',
+          color: '#E09F3E',
+          name: 'Frango com Catupiry',
+          basePrice: 72,
+          desc: 'Peito de frango desfiado temperado na casa coberto com o legítimo Catupiry cremoso gratinado.',
+          img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'portuguesa',
+          cat: 'tradicionais',
+          best: false,
+          badge: '',
+          color: '#C77A28',
+          name: 'Portuguesa da Casa',
+          basePrice: 74,
+          desc: 'Presunto cozido artesanal, ovos cozidos, cebola roxa, ervilhas frescas, mussarela e azeitonas.',
+          img: 'https://images.unsplash.com/photo-1595854341625-f33ee10dbf94?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'quatro-queijos',
+          cat: 'especiais',
+          best: true,
+          badge: 'Cremosa',
+          color: '#E3B23C',
+          name: 'Quatro Queijos & Mel',
+          basePrice: 78,
+          desc: 'Mussarela, gorgonzola doce, parmesão capa preta 12 meses, Catupiry e fio opcional de mel silvestre.',
+          img: 'https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'parma-rucula',
+          cat: 'especiais',
+          best: false,
+          badge: 'Especial',
+          color: '#7A9A4E',
+          name: 'Parma, Rúcula & Burrata',
+          basePrice: 89,
+          desc: 'Presunto de Parma fatiado na hora, rúcula selvagem, tomates cereja assados e burrata cremosa.',
+          img: 'https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'costela-barbecue',
+          cat: 'especiais',
+          best: false,
+          badge: 'Chef',
+          color: '#7B341E',
+          name: 'Costela Desfiada & Cream Cheese',
+          basePrice: 86,
+          desc: 'Costela bovina assada lentamente por 10 horas, cebola crispy, mussarela e toque de cream cheese.',
+          img: 'https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'nutella-morango',
+          cat: 'doces',
+          best: false,
+          badge: 'Doce',
+          color: '#5B3427',
+          name: 'Creme de Avelã & Morangos',
+          basePrice: 68,
+          desc: 'Massa leve assada no forno, camada generosa de creme de avelã, morangos frescos e raspas de chocolate.',
+          img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'banana-canela',
+          cat: 'doces',
+          best: false,
+          badge: 'Doce',
+          color: '#B57B38',
+          name: 'Banana Caramelizada & Doce de Leite',
+          basePrice: 62,
+          desc: 'Banana nanica fatiada, doce de leite mineiro cremoso, açúcar mascavo e canela moída.',
+          img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=700&q=80'
+        }
+      ];
+
+      const OTHER_ITEMS = [
+        {
+          id: 'corniccione',
+          cat: 'entradas',
+          name: 'Corniccione Alecrim & Parmesão',
+          price: 28,
+          desc: 'Massa fina crocante assada no forno a lenha com azeite extra virgem, flor de sal, alecrim e parmesão.',
+          img: 'https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?auto=format&fit=crop&w=500&q=80'
+        },
+        {
+          id: 'calzone-calabresa',
+          cat: 'entradas',
+          name: 'Calzone Nobile (Individual)',
+          price: 54,
+          desc: 'Pizza fechada bem recheada com calabresa artesanal, mussarela, catupiry e molho pelati à parte.',
+          img: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=500&q=80'
+        },
+        {
+          id: 'coca-2l',
+          cat: 'bebidas',
+          name: 'Coca-Cola 2 Litros (Original ou Zero)',
+          price: 16,
+          desc: 'Garrafa 2L bem gelada. Avise na observação se preferir Sem Açúcar.',
+          img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=500&q=80'
+        },
+        {
+          id: 'heineken-ln',
+          cat: 'bebidas',
+          name: 'Heineken Long Neck 330ml',
+          price: 13,
+          desc: 'Cerveja puro malte gelada para acompanhar a pizza.',
+          img: 'https://images.unsplash.com/photo-1535958636474-b021ee887b13?auto=format&fit=crop&w=500&q=80'
+        }
+      ];
+
+      const SCHEDULE = [
+        { day: 1, label: 'Segunda-feira', open: null, close: null, text: 'Fechado' },
+        { day: 2, label: 'Terça-feira',   open: 18,   close: 23.5, text: '18h00 – 23h30' },
+        { day: 3, label: 'Quarta-feira',  open: 18,   close: 23.5, text: '18h00 – 23h30' },
+        { day: 4, label: 'Quinta-feira',  open: 18,   close: 23.5, text: '18h00 – 23h30' },
+        { day: 5, label: 'Sexta-feira',   open: 18,   close: 24.5, text: '18h00 – 00h30' },
+        { day: 6, label: 'Sábado',        open: 18,   close: 24.5, text: '18h00 – 00h30' },
+        { day: 0, label: 'Domingo',       open: 18,   close: 23.5, text: '18h00 – 23h30' }
+      ];
+
+      /* ========================================================================
+         2. ESTADO GLOBAL
+         ======================================================================== */
+      const state = {
+        // Montador Meia-a-Meia
+        bSize: 'grande',
+        bSplit: 2, // 1 = Inteira, 2 = Meia-a-Meia
+        bFlavors: ['pepperoni', 'margherita'],
+        bCrust: 'tradicional',
+
+        // Cardápio Completo
+        activeTab: 'tradicionais',
+
+        // Modal rápido
+        qItem: null,
+        qIsPizza: false,
+        qSize: 'grande',
+        qCrust: 'tradicional',
+        qQty: 1,
+
+        // Sacola / Checkout
+        cart: [],
+        couponApplied: false,
+        deliveryMode: 'entrega',
+        payment: 'Pix'
+      };
+
+      /* ========================================================================
+         3. UTILITÁRIOS
+         ======================================================================== */
+      function formatBRL(v) {
+        return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      function pizzaPrice(basePrice, sizeKey) {
+        const mult = SIZE_MULTIPLIERS[sizeKey] ? SIZE_MULTIPLIERS[sizeKey].mult : 1;
+        return Math.round(basePrice * mult);
+      }
+
+      function getSpNow() {
+        try {
+          const now = new Date();
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Sao_Paulo',
+            weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+          }).formatToParts(now);
+          const m = {};
+          parts.forEach(p => { m[p.type] = p.value; });
+          const dMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+          return {
+            weekday: dMap[m.weekday] ?? now.getDay(),
+            hour: parseInt(m.hour, 10) || 0,
+            minute: parseInt(m.minute, 10) || 0
+          };
+        } catch (e) {
+          const now = new Date();
+          return { weekday: now.getDay(), hour: now.getHours(), minute: now.getMinutes() };
+        }
+      }
+
+      function copySafe(text, btn, originalLabel) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          btn.textContent = 'Copiado ✓';
+          setTimeout(() => { btn.textContent = originalLabel; }, 1800);
+        } catch (e) {
+          btn.textContent = 'Erro ao copiar';
+          setTimeout(() => { btn.textContent = originalLabel; }, 1800);
+        }
+      }
+
+      /* ========================================================================
+         4. RENDERIZAÇÃO: HORÁRIOS, MAIS PEDIDAS, MONTADOR & CARDÁPIO
+         ======================================================================== */
+      function renderLiveAndHours() {
+        const sp = getSpNow();
+        const today = SCHEDULE.find(s => s.day === sp.weekday);
+        const dec = sp.hour + sp.minute / 60;
+        const isOpen = today && today.open !== null && dec >= today.open && dec < today.close;
+
+        document.getElementById('live-dot').classList.toggle('is-open', Boolean(isOpen));
+        document.getElementById('live-text').textContent = isOpen
+          ? 'Forno aceso · 35–45 min'
+          : 'Forno abre às 18h · Pré-pedido ativo';
+
+        document.getElementById('hours-list').innerHTML = SCHEDULE.map(r => {
+          const isToday = r.day === sp.weekday;
+          return `
+            <li class="hours-row ${isToday ? 'is-today' : ''}">
+              <span>${r.label}${isToday ? '<span class="today-tag">Hoje</span>' : ''}</span>
+              <span class="mono">${r.text}</span>
+            </li>
+          `;
+        }).join('');
+      }
+
+      function renderBestsellers() {
+        const bests = PIZZAS.filter(p => p.best);
+        document.getElementById('bestsellers-grid').innerHTML = bests.map(p => `
+          <article class="best-card">
+            <div class="best-card__photo">
+              <img
+                src="${p.img}"
+                alt="Pizza ${p.name} na Forno Nobile em Sorocaba"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/600x380/231D1A/F5EFE3?text=${encodeURIComponent(p.name)}';"
+              >
+              <span class="best-card__badge">${p.badge}</span>
+            </div>
+            <div class="best-card__body">
+              <div>
+                <h3 class="best-card__name">${p.name}</h3>
+                <p class="best-card__desc">${p.desc}</p>
+              </div>
+              <div class="best-card__foot">
+                <div class="best-card__price-col">
+                  <span>Grande 8 fatias</span>
+                  <strong>${formatBRL(p.basePrice)}</strong>
+                </div>
+                <button type="button" class="btn btn-terra btn-sm" data-quick-add="${p.id}">Pedir</button>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function renderBuilder() {
+        // Sabores salgados para o montador
+        const savory = PIZZAS.filter(p => p.cat !== 'doces');
+        const maxFlavors = state.bSplit;
+        document.getElementById('flavors-counter').textContent =
+          maxFlavors === 1
+            ? `${state.bFlavors.length}/1 sabor escolhido`
+            : `${state.bFlavors.length}/2 sabores escolhidos`;
+
+        document.getElementById('builder-flavors').innerHTML = savory.map(p => {
+          const idx = state.bFlavors.indexOf(p.id);
+          const picked = idx !== -1;
+          const badgeLabel = picked
+            ? (maxFlavors === 1 ? 'Inteira' : (idx === 0 ? '1ª Metade' : '2ª Metade'))
+            : '';
+          const price = pizzaPrice(p.basePrice, state.bSize);
+
+          return `
+            <button type="button" class="flavor-opt ${picked ? 'is-picked' : ''}" data-pick-flavor="${p.id}">
+              <div>
+                <div class="flavor-opt__name">
+                  <span>${p.name}</span>
+                  ${badgeLabel ? `<span class="half-pill">${badgeLabel}</span>` : ''}
+                </div>
+                <p class="flavor-opt__desc">${p.desc}</p>
+              </div>
+              <span class="flavor-opt__price">${formatBRL(price)}</span>
+            </button>
+          `;
+        }).join('');
+
+        // Bordas
+        document.getElementById('builder-crusts').innerHTML = CRUSTS.map(c => `
+          <button type="button" class="crust-btn ${state.bCrust === c.id ? 'is-active' : ''}" data-pick-crust="${c.id}">
+            <span>${c.name}</span>
+            <span>${c.price > 0 ? `+ ${formatBRL(c.price)}` : 'Grátis'}</span>
+          </button>
+        `).join('');
+
+        // Atualiza resumo e diagrama SVG
+        const sizeInfo = SIZE_MULTIPLIERS[state.bSize];
+        const crustObj = CRUSTS.find(c => c.id === state.bCrust) || CRUSTS[0];
+        const f1 = PIZZAS.find(p => p.id === state.bFlavors[0]);
+        const f2 = state.bSplit === 2 ? PIZZAS.find(p => p.id === state.bFlavors[1]) : null;
+
+        document.getElementById('sum-b-type').textContent =
+          `${state.bSplit === 1 ? 'Inteira' : 'Meia-a-Meia'} · ${state.bSize.toUpperCase()}`;
+        document.getElementById('sum-b-size').textContent = sizeInfo.label;
+        document.getElementById('sum-b-lbl1').textContent = state.bSplit === 1 ? 'Sabor' : '1ª Metade';
+        document.getElementById('sum-b-f1').textContent = f1 ? f1.name : 'Selecione abaixo';
+        document.getElementById('sum-b-row2').style.display = state.bSplit === 2 ? 'flex' : 'none';
+        document.getElementById('sum-b-f2').textContent = f2 ? f2.name : 'Escolha a 2ª metade';
+        document.getElementById('sum-b-crust').textContent =
+          crustObj.price > 0 ? `${crustObj.name} (+${formatBRL(crustObj.price)})` : 'Tradicional (Grátis)';
+
+        // Diagrama SVG
+        const half1Path = document.getElementById('pizza-half-1');
+        const half2Path = document.getElementById('pizza-half-2');
+        const splitLine = document.getElementById('pizza-split-line');
+
+        const c1 = f1 ? f1.color : '#C8B9A6';
+        const c2 = state.bSplit === 1 ? c1 : (f2 ? f2.color : '#DDD2C3');
+        half1Path.setAttribute('fill', c1);
+        half2Path.setAttribute('fill', c2);
+        splitLine.style.display = state.bSplit === 2 ? 'block' : 'none';
+
+        // Cálculo do valor (regra pizzaria BR: maior sabor + borda)
+        let base = 0;
+        if (f1 && f2) {
+          base = Math.max(pizzaPrice(f1.basePrice, state.bSize), pizzaPrice(f2.basePrice, state.bSize));
+        } else if (f1) {
+          base = pizzaPrice(f1.basePrice, state.bSize);
+        }
+        const total = base > 0 ? base + crustObj.price : 0;
+        document.getElementById('sum-b-total').textContent = formatBRL(total);
+      }
+
+      function renderFullMenu() {
+        const isPizzaCat = ['tradicionais', 'especiais', 'doces'].includes(state.activeTab);
+        const list = isPizzaCat
+          ? PIZZAS.filter(p => p.cat === state.activeTab)
+          : OTHER_ITEMS.filter(i => i.cat === state.activeTab);
+
+        document.getElementById('full-menu-grid').innerHTML = list.map(item => {
+          const displayPrice = isPizzaCat ? item.basePrice : item.price;
+          const pricePrefix = isPizzaCat ? 'Grande ' : '';
+          return `
+            <button type="button" class="menu-card" data-quick-add="${item.id}">
+              <div>
+                <div class="menu-card__name">${item.name}</div>
+                <p class="menu-card__desc">${item.desc}</p>
+                <div class="menu-card__foot">
+                  <span class="menu-card__price">${pricePrefix}${formatBRL(displayPrice)}</span>
+                  <span class="menu-card__cta">+ Pedir</span>
+                </div>
+              </div>
+              <div class="menu-card__img">
+                <img
+                  src="${item.img}"
+                  alt="${item.name} — Forno Nobile"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/220x220/EBE2D2/1B1614?text=Forno';"
+                >
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      /* ========================================================================
+         5. SACOLA & CÓPIA PRONTA PARA O WHATSAPP
+         ======================================================================== */
+      function getBagTotals() {
+        const subtotal = state.cart.reduce((s, c) => s + c.unitPrice * c.qty, 0);
+        const discount = state.couponApplied ? subtotal * 0.10 : 0;
+        const fee = state.deliveryMode === 'entrega' && state.cart.length > 0 ? DELIVERY_FEE : 0;
+        const total = Math.max(0, subtotal - discount + fee);
+        const count = state.cart.reduce((s, c) => s + c.qty, 0);
+        return { subtotal, discount, fee, total, count };
+      }
+
+      function renderBag() {
+        const { subtotal, discount, fee, total, count } = getBagTotals();
+
+        document.getElementById('header-bag-count').textContent = String(count);
+        document.getElementById('mob-bag-count').textContent = `${count} ${count === 1 ? 'item' : 'itens'}`;
+        document.getElementById('mob-bag-total').textContent = formatBRL(total);
+        document.getElementById('mobile-bag-bar').classList.toggle('is-visible', count > 0);
+
+        const wrap = document.getElementById('bag-items-wrap');
+        const fields = document.getElementById('bag-checkout-fields');
+        const foot = document.getElementById('bag-foot');
+
+        if (state.cart.length === 0) {
+          wrap.innerHTML = `
+            <div class="bag-empty">
+              <strong style="display: block; color: var(--ink); margin-bottom: 4px;">Sua sacola está vazia</strong>
+              Monte uma pizza meia-a-meia ou escolha um sabor no cardápio para começar.
+            </div>
+          `;
+          fields.style.display = 'none';
+          foot.style.display = 'none';
+          return;
+        }
+
+        fields.style.display = 'flex';
+        foot.style.display = 'block';
+
+        wrap.innerHTML = state.cart.map((entry, idx) => `
+          <div class="cart-item">
+            <div class="cart-item__top">
+              <span>${entry.qty}x ${entry.title}</span>
+              <span class="mono">${formatBRL(entry.unitPrice * entry.qty)}</span>
+            </div>
+            ${entry.details ? `<div class="cart-item__meta">${entry.details}</div>` : ''}
+            <div class="cart-item__ctrl">
+              <span class="mono" style="font-size: 0.72rem; color: var(--ink-soft);">${formatBRL(entry.unitPrice)} un.</span>
+              <div class="qty-box">
+                <button type="button" data-dec="${idx}" aria-label="Diminuir">&minus;</button>
+                <span>${entry.qty}</span>
+                <button type="button" data-inc="${idx}" aria-label="Aumentar">+</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        document.getElementById('bag-sub').textContent = formatBRL(subtotal);
+        document.getElementById('bag-disc-row').style.display = state.couponApplied ? 'flex' : 'none';
+        document.getElementById('bag-disc').textContent = `- ${formatBRL(discount)}`;
+        document.getElementById('bag-fee').textContent = fee > 0 ? formatBRL(fee) : 'Grátis';
+        document.getElementById('bag-total').textContent = formatBRL(total);
+        document.getElementById('coupon-status-lbl').textContent =
+          state.couponApplied ? 'FORNO10 ATIVO (-10%)' : 'FORNO10 = 10% OFF';
+      }
+
+      function buildOrderCopy() {
+        const num = Math.floor(100 + Math.random() * 900);
+        const name = document.getElementById('cust-name').value.trim();
+        const street = document.getElementById('cust-street').value.trim();
+        const neigh = document.getElementById('cust-neigh').value.trim();
+        const comp = document.getElementById('cust-comp').value.trim();
+        const change = document.getElementById('cust-change').value.trim();
+        const { subtotal, discount, fee, total } = getBagTotals();
+
+        const itemsStr = state.cart.map(c => {
+          let line = `• ${c.qty}x ${c.title} — ${formatBRL(c.unitPrice * c.qty)}`;
+          if (c.details) line += `\n   ${c.details}`;
+          return line;
+        }).join('\n\n');
+
+        const deliveryStr = state.deliveryMode === 'entrega'
+          ? `ENTREGA:\n${street} — ${neigh}${comp ? `\nComp/Ref: ${comp}` : ''}`
+          : `RETIRADA NO BALCÃO (Av. Antônio Carlos Comitre, 980 — Campolim)`;
+
+        const payStr = state.payment === 'Dinheiro' && change
+          ? `Dinheiro (Troco para ${change})`
+          : state.payment;
+
+        return [
+          `*PEDIDO #${num} — FORNO NOBILE PIZZARIA*`,
+          `Cliente: ${name}`,
+          `------------------------------`,
+          itemsStr,
+          `------------------------------`,
+          deliveryStr,
+          `Pagamento: ${payStr}`,
+          ``,
+          `Subtotal: ${formatBRL(subtotal)}`,
+          state.couponApplied ? `Cupom FORNO10 (-10%): -${formatBRL(discount)}` : null,
+          `Taxa de entrega: ${fee > 0 ? formatBRL(fee) : 'Grátis'}`,
+          `*TOTAL: ${formatBRL(total)}*`
+        ].filter(x => x !== null).join('\n');
+      }
+
+      /* ========================================================================
+         6. MODAL RÁPIDO DE ITEM
+         ======================================================================== */
+      const qDialog = document.getElementById('quick-dialog');
+
+      function updateQuickDialogPrice() {
+        if (!state.qItem) return;
+        let unit = 0;
+        if (state.qIsPizza) {
+          const crust = CRUSTS.find(c => c.id === state.qCrust) || CRUSTS[0];
+          unit = pizzaPrice(state.qItem.basePrice, state.qSize) + crust.price;
+        } else {
+          unit = state.qItem.price;
+        }
+        document.getElementById('qd-qty').textContent = String(state.qQty);
+        document.getElementById('qd-confirm-btn').textContent = `Adicionar • ${formatBRL(unit * state.qQty)}`;
+      }
+
+      function openQuickDialog(itemId) {
+        const pizza = PIZZAS.find(p => p.id === itemId);
+        const other = OTHER_ITEMS.find(o => o.id === itemId);
+        const item = pizza || other;
+        if (!item) return;
+
+        state.qItem = item;
+        state.qIsPizza = Boolean(pizza);
+        state.qSize = 'grande';
+        state.qCrust = 'tradicional';
+        state.qQty = 1;
+
+        document.getElementById('qd-photo').src = item.img;
+        document.getElementById('qd-photo').alt = item.name;
+        document.getElementById('qd-title').textContent = item.name;
+        document.getElementById('qd-desc').textContent = item.desc;
+        document.getElementById('qd-note').value = '';
+
+        document.getElementById('qd-pizza-opts').style.display = state.qIsPizza ? 'flex' : 'none';
+        if (state.qIsPizza) {
+          document.querySelectorAll('[data-qsize]').forEach(b => b.classList.toggle('is-active', b.dataset.qsize === 'grande'));
+          document.getElementById('qd-crust-select').innerHTML = CRUSTS.map(c =>
+            `<option value="${c.id}">${c.name}${c.price > 0 ? ` (+ ${formatBRL(c.price)})` : ' (Grátis)'}</option>`
+          ).join('');
+        }
+
+        updateQuickDialogPrice();
+        if (!qDialog.open) qDialog.showModal();
+      }
+
+      /* ========================================================================
+         7. CONTROLE DA GAVETA & EVENTOS
+         ======================================================================== */
+      const bagDrawer = document.getElementById('bag-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      const editView = document.getElementById('bag-edit-view');
+      const receiptView = document.getElementById('bag-receipt-view');
+      const bagFoot = document.getElementById('bag-foot');
+
+      function openBag() {
+        bagDrawer.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        bagDrawer.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeBag() {
+        bagDrawer.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        bagDrawer.setAttribute('aria-hidden', 'true');
+      }
+
+      function pushToCart(entry) {
+        state.cart.push(entry);
+        editView.style.display = 'flex';
+        receiptView.style.display = 'none';
+        renderBag();
+      }
+
+      function initEvents() {
+        // Montador: Tamanho
+        document.getElementById('builder-sizes').addEventListener('click', e => {
+          const btn = e.target.closest('[data-size]');
+          if (!btn) return;
+          state.bSize = btn.dataset.size;
+          document.querySelectorAll('#builder-sizes [data-size]').forEach(b => b.classList.toggle('is-active', b === btn));
+          renderBuilder();
+        });
+
+        // Montador: Inteira vs Meia-a-Meia
+        document.getElementById('builder-split').addEventListener('click', e => {
+          const btn = e.target.closest('[data-split]');
+          if (!btn) return;
+          state.bSplit = parseInt(btn.dataset.split, 10);
+          document.querySelectorAll('#builder-split [data-split]').forEach(b => b.classList.toggle('is-active', b === btn));
+          if (state.bSplit === 1 && state.bFlavors.length > 1) {
+            state.bFlavors = [state.bFlavors[0]];
+          }
+          renderBuilder();
+        });
+
+        // Montador: Sabores
+        document.getElementById('builder-flavors').addEventListener('click', e => {
+          const btn = e.target.closest('[data-pick-flavor]');
+          if (!btn) return;
+          const id = btn.dataset.pickFlavor;
+          const idx = state.bFlavors.indexOf(id);
+
+          if (state.bSplit === 1) {
+            state.bFlavors = [id];
+          } else {
+            if (idx !== -1) {
+              state.bFlavors.splice(idx, 1);
+            } else if (state.bFlavors.length < 2) {
+              state.bFlavors.push(id);
+            } else {
+              state.bFlavors[1] = id;
+            }
+          }
+          document.getElementById('builder-feedback').textContent = '';
+          renderBuilder();
+        });
+
+        // Montador: Borda
+        document.getElementById('builder-crusts').addEventListener('click', e => {
+          const btn = e.target.closest('[data-pick-crust]');
+          if (!btn) return;
+          state.bCrust = btn.dataset.pickCrust;
+          renderBuilder();
+        });
+
+        // Montador: Adicionar à Sacola
+        document.getElementById('builder-add-btn').addEventListener('click', () => {
+          const fb = document.getElementById('builder-feedback');
+          if (state.bFlavors.length < state.bSplit) {
+            fb.classList.remove('is-ok');
+            fb.textContent = state.bSplit === 2
+              ? 'Escolha os 2 sabores para completar sua pizza meia-a-meia.'
+              : 'Escolha o sabor da sua pizza.';
+            return;
+          }
+
+          const sizeInfo = SIZE_MULTIPLIERS[state.bSize];
+          const crust = CRUSTS.find(c => c.id === state.bCrust) || CRUSTS[0];
+          const f1 = PIZZAS.find(p => p.id === state.bFlavors[0]);
+          const f2 = state.bSplit === 2 ? PIZZAS.find(p => p.id === state.bFlavors[1]) : null;
+          const note = document.getElementById('builder-note').value.trim();
+
+          const base = f2
+            ? Math.max(pizzaPrice(f1.basePrice, state.bSize), pizzaPrice(f2.basePrice, state.bSize))
+            : pizzaPrice(f1.basePrice, state.bSize);
+
+          const title = f2
+            ? `Pizza ${state.bSize.toUpperCase()} Meia-a-Meia`
+            : `Pizza ${state.bSize.toUpperCase()} — ${f1.name}`;
+
+          const detailsParts = [];
+          if (f2) detailsParts.push(`½ ${f1.name} / ½ ${f2.name}`);
+          detailsParts.push(sizeInfo.label);
+          if (crust.price > 0) detailsParts.push(crust.name);
+          if (note) detailsParts.push(`Obs: "${note}"`);
+
+          pushToCart({
+            title,
+            details: detailsParts.join(' · '),
+            unitPrice: base + crust.price,
+            qty: 1
+          });
+
+          document.getElementById('builder-note').value = '';
+          fb.classList.add('is-ok');
+          fb.textContent = '✓ Pizza adicionada à sacola!';
+          setTimeout(() => { fb.textContent = ''; fb.classList.remove('is-ok'); }, 2200);
+          openBag();
+        });
+
+        // Abas do Cardápio Completo
+        document.getElementById('menu-tabs').addEventListener('click', e => {
+          const tab = e.target.closest('[data-tab]');
+          if (!tab) return;
+          state.activeTab = tab.dataset.tab;
+          document.querySelectorAll('.menu-tab').forEach(t => t.classList.toggle('is-active', t === tab));
+          renderFullMenu();
+        });
+
+        // Abertura do Modal Rápido
+        document.addEventListener('click', e => {
+          const trigger = e.target.closest('[data-quick-add]');
+          if (!trigger) return;
+          openQuickDialog(trigger.dataset.quickAdd);
+        });
+
+        // Eventos do Modal Rápido
+        document.getElementById('qd-close').addEventListener('click', () => qDialog.close());
+        qDialog.addEventListener('click', e => { if (e.target === qDialog) qDialog.close(); });
+
+        document.getElementById('qd-sizes').addEventListener('click', e => {
+          const btn = e.target.closest('[data-qsize]');
+          if (!btn) return;
+          state.qSize = btn.dataset.qsize;
+          document.querySelectorAll('[data-qsize]').forEach(b => b.classList.toggle('is-active', b === btn));
+          updateQuickDialogPrice();
+        });
+
+        document.getElementById('qd-crust-select').addEventListener('change', e => {
+          state.qCrust = e.target.value;
+          updateQuickDialogPrice();
+        });
+
+        document.getElementById('qd-minus').addEventListener('click', () => {
+          if (state.qQty > 1) { state.qQty--; updateQuickDialogPrice(); }
+        });
+        document.getElementById('qd-plus').addEventListener('click', () => {
+          if (state.qQty < 15) { state.qQty++; updateQuickDialogPrice(); }
+        });
+
+        document.getElementById('qd-confirm-btn').addEventListener('click', () => {
+          if (!state.qItem) return;
+          const note = document.getElementById('qd-note').value.trim();
+
+          if (state.qIsPizza) {
+            const crust = CRUSTS.find(c => c.id === state.qCrust) || CRUSTS[0];
+            const sizeInfo = SIZE_MULTIPLIERS[state.qSize];
+            const unitPrice = pizzaPrice(state.qItem.basePrice, state.qSize) + crust.price;
+            const det = [sizeInfo.label];
+            if (crust.price > 0) det.push(crust.name);
+            if (note) det.push(`Obs: "${note}"`);
+            pushToCart({
+              title: `Pizza ${state.qItem.name}`,
+              details: det.join(' · '),
+              unitPrice,
+              qty: state.qQty
+            });
+          } else {
+            pushToCart({
+              title: state.qItem.name,
+              details: note ? `Obs: "${note}"` : '',
+              unitPrice: state.qItem.price,
+              qty: state.qQty
+            });
+          }
+
+          qDialog.close();
+          openBag();
+        });
+
+        // Gaveta da Sacola
+        document.getElementById('open-bag-btn').addEventListener('click', openBag);
+        document.getElementById('mobile-bag-bar').addEventListener('click', openBag);
+        document.getElementById('close-bag-btn').addEventListener('click', closeBag);
+        backdrop.addEventListener('click', closeBag);
+
+        // Quantidade na sacola
+        document.getElementById('bag-items-wrap').addEventListener('click', e => {
+          const inc = e.target.closest('[data-inc]');
+          if (inc) {
+            const idx = parseInt(inc.dataset.inc, 10);
+            if (state.cart[idx]) state.cart[idx].qty++;
+            renderBag();
+            return;
+          }
+          const dec = e.target.closest('[data-dec]');
+          if (dec) {
+            const idx = parseInt(dec.dataset.dec, 10);
+            if (!state.cart[idx]) return;
+            state.cart[idx].qty--;
+            if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+            renderBag();
+          }
+        });
+
+        // Cupom
+        document.getElementById('apply-coupon-btn').addEventListener('click', () => {
+          const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+          const err = document.getElementById('bag-err');
+          if (code === COUPON_CODE) {
+            state.couponApplied = true;
+            err.textContent = '';
+          } else {
+            state.couponApplied = false;
+            err.textContent = `Cupom inválido. Use ${COUPON_CODE}.`;
+          }
+          renderBag();
+        });
+
+        document.getElementById('footer-coupon-btn').addEventListener('click', function () {
+          state.couponApplied = true;
+          document.getElementById('coupon-input').value = COUPON_CODE;
+          this.textContent = 'Cupom FORNO10 Ativado ✓';
+          renderBag();
+          openBag();
+        });
+
+        // Entrega vs Retirada
+        document.getElementById('delivery-mode-group').addEventListener('click', e => {
+          const btn = e.target.closest('[data-dmode]');
+          if (!btn) return;
+          state.deliveryMode = btn.dataset.dmode;
+          document.querySelectorAll('[data-dmode]').forEach(b => b.classList.toggle('is-active', b === btn));
+          document.getElementById('address-fields').style.display = state.deliveryMode === 'entrega' ? 'flex' : 'none';
+          renderBag();
+        });
+
+        // Pagamento
+        document.getElementById('pay-group').addEventListener('click', e => {
+          const btn = e.target.closest('[data-pay]');
+          if (!btn) return;
+          state.payment = btn.dataset.pay;
+          document.querySelectorAll('[data-pay]').forEach(b => b.classList.toggle('is-active', b === btn));
+          document.getElementById('cust-change').style.display = state.payment === 'Dinheiro' ? 'block' : 'none';
+        });
+
+        // Finalizar pedido -> gerar comanda pro WhatsApp
+        document.getElementById('finish-order-btn').addEventListener('click', () => {
+          const err = document.getElementById('bag-err');
+          const name = document.getElementById('cust-name').value.trim();
+          const street = document.getElementById('cust-street').value.trim();
+          const neigh = document.getElementById('cust-neigh').value.trim();
+
+          if (!name) {
+            err.textContent = 'Informe seu nome para identificar a comanda.';
+            document.getElementById('cust-name').focus();
+            return;
+          }
+          if (state.deliveryMode === 'entrega' && (!street || !neigh)) {
+            err.textContent = 'Preencha rua, número e bairro para a entrega.';
+            return;
+          }
+          err.textContent = '';
+
+          const text = buildOrderCopy();
+          document.getElementById('wa-copy-box').textContent = text;
+          document.getElementById('send-wa-btn').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+
+          editView.style.display = 'none';
+          bagFoot.style.display = 'none';
+          receiptView.style.display = 'flex';
+        });
+
+        document.getElementById('back-edit-btn').addEventListener('click', () => {
+          receiptView.style.display = 'none';
+          editView.style.display = 'flex';
+          bagFoot.style.display = 'block';
+        });
+
+        document.getElementById('copy-wa-btn').addEventListener('click', function () {
+          copySafe(document.getElementById('wa-copy-box').textContent, this, 'Copiar Texto do Pedido');
+        });
+
+        document.getElementById('copy-addr-btn').addEventListener('click', function () {
+          copySafe('Av. Antônio Carlos Comitre, 980 - Parque Campolim, Sorocaba - SP, 18047-620', this, 'Copiar Endereço');
+        });
+      }
+
+      // Inicialização
+      renderLiveAndHours();
+      renderBestsellers();
+      renderBuilder();
+      renderFullMenu();
+      renderBag();
+      initEvents();
+    })();
+  </script>
+</body>
+</html>

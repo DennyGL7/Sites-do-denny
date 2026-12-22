@@ -85,6 +85,14 @@ export function normalizeSeoConfig(raw = {}) {
   };
 }
 
+const CLOSED_CLIENT_VALUES = new Set(["fechado", "cliente", "venda_concluida"]);
+
+/** True when the lead was marked as paying client / closed deal (demo restrictions end). */
+export function isClosedClientLead(lead = {}) {
+  const vals = [lead?.closed_outcome, lead?.stage, lead?.status, lead?.estagio];
+  return vals.some((v) => CLOSED_CLIENT_VALUES.has(String(v || "").trim().toLowerCase()));
+}
+
 export function resolveVerifiedIndexability({ seo = {}, lead = {} } = {}) {
   const norm = normalizeSeoConfig(seo);
   const hasValidPublishedAt = Boolean(
@@ -96,7 +104,8 @@ export function resolveVerifiedIndexability({ seo = {}, lead = {} } = {}) {
   );
   const hasPublicationEvidence = hasValidPublishedAt || hasOfficialLeadPublication;
   const isOfficialIndexable =
-    norm.indexMode === "index" && norm.officialSiteConfirmed === true && hasPublicationEvidence;
+    isClosedClientLead(lead) ||
+    (norm.indexMode === "index" && norm.officialSiteConfirmed === true && hasPublicationEvidence);
 
   return {
     isOfficialIndexable,
@@ -189,21 +198,42 @@ export function normalizeEditableContent(raw = {}) {
         .sort((a, b) => a.order - b.order)
     : [];
 
+  const DEFAULT_BARBER_NAMES = new Set([
+    "corte masculino",
+    "barba / barboterapia",
+    "corte + barba",
+    "acabamento (pezinho)",
+    "sobrancelha",
+  ]);
+  const inferredNiche = cleanStr(src.niche || src.categoria || src.templateId || "", 40).toLowerCase();
+  const isExplicitNonBarber =
+    Boolean(inferredNiche) &&
+    /(food|comida|delivery|hamburguer|pizzaria|sushi|auto|automotivo|oficina|beauty|estetica-feminina|clinica)/.test(inferredNiche);
+
   const services = Array.isArray(src.services)
     ? src.services
-        .filter((s) => s && typeof s === "object" && cleanStr(s.name, 120))
+        .filter((s) => {
+          if (!s || typeof s !== "object" || !cleanStr(s.name, 120)) return false;
+          // Nunca vazar serviços default de barbearia em leads de outros nichos
+          if (isExplicitNonBarber && DEFAULT_BARBER_NAMES.has(cleanStr(s.name, 120).toLowerCase())) {
+            return false;
+          }
+          return true;
+        })
         .map((s, idx) => {
           const numPrice = Number(String(s.price ?? "").replace(",", "."));
           const numDur = Number(s.duration ?? 0);
+          const rawCat = cleanStr(s.category || (isExplicitNonBarber ? "geral" : "cabelo"), 40).toLowerCase();
           return {
             id: cleanStr(s.id || `svc-${idx + 1}`, 80),
             name: cleanStr(s.name, 120),
             description: cleanStr(s.description, 260),
-            category: cleanStr(s.category || "cabelo", 40).toLowerCase(),
+            category: isExplicitNonBarber && rawCat === "cabelo" ? "geral" : rawCat,
             categoryLabel: cleanStr(s.categoryLabel, 60),
             price: Number.isFinite(numPrice) && numPrice > 0 ? numPrice : 0,
             priceText: cleanStr(s.priceText, 40),
             duration: Number.isFinite(numDur) && numDur > 0 ? Math.round(numDur) : 0,
+            imageUrl: cleanStr(s.imageUrl || s.image || "", 500),
             bookingUrl: cleanStr(s.bookingUrl, 300),
             featured: Boolean(s.featured),
             hidden: Boolean(s.hidden),
@@ -213,6 +243,11 @@ export function normalizeEditableContent(raw = {}) {
           };
         })
         .sort((a, b) => a.order - b.order)
+        .slice(0, isExplicitNonBarber ? 500 : 120)
+    : [];
+
+  const categories = Array.isArray(src.categories)
+    ? [...new Set(src.categories.map((c) => cleanStr(typeof c === "string" ? c : c?.label || c?.name || "", 60)).filter(Boolean))].slice(0, 60)
     : [];
 
   const team = Array.isArray(src.team)
@@ -307,8 +342,44 @@ export function normalizeEditableContent(raw = {}) {
 
   const lockedFields = normalizeLockedFields(src.lockedFields);
   const seo = normalizeSeoConfig(src.seo || {});
+  const templateId = cleanStr(src.templateId || "", 40);
+  const logoUrl = cleanStr(src.logoUrl || "", 500);
+  const orderUrl = cleanStr(src.orderUrl || "", 500);
+  const heroImageUrl = cleanStr(src.heroImageUrl || "", 500);
+  const subTheme = cleanStr(src.subTheme || "", 40);
+  const inlineEdits = {};
+  if (src.inlineEdits && typeof src.inlineEdits === "object" && !Array.isArray(src.inlineEdits)) {
+    for (const [sel, val] of Object.entries(src.inlineEdits).slice(0, 120)) {
+      const k = cleanStr(sel, 240);
+      if (k && typeof val === "string") {
+        const cleaned = cleanStr(val, 4000).replace(/<script[\s\S]*?<\/script>/gi, "");
+        if (cleaned) inlineEdits[k] = cleaned;
+      }
+    }
+  }
+  const inlineStyles = {};
+  if (src.inlineStyles && typeof src.inlineStyles === "object" && !Array.isArray(src.inlineStyles)) {
+    for (const [sel, st] of Object.entries(src.inlineStyles).slice(0, 120)) {
+      const k = cleanStr(sel, 240);
+      if (!k || !st || typeof st !== "object") continue;
+      const cleanSt = {};
+      if (st.color && /^#[0-9a-f]{3,8}$|^rgb/i.test(String(st.color).trim())) cleanSt.color = cleanStr(st.color, 40);
+      if (st.fontSize && /^\d{1,3}(?:\.\d+)?px$/i.test(String(st.fontSize).trim())) cleanSt.fontSize = cleanStr(st.fontSize, 16);
+      if (st.fontWeight && /^(?:\d{3}|normal|bold)$/i.test(String(st.fontWeight).trim())) cleanSt.fontWeight = cleanStr(st.fontWeight, 12);
+      if (st.fontFamily) cleanSt.fontFamily = cleanStr(st.fontFamily, 80);
+      if (Object.keys(cleanSt).length > 0) inlineStyles[k] = cleanSt;
+    }
+  }
 
   return {
+    ...(templateId ? { templateId } : {}),
+    ...(logoUrl ? { logoUrl } : {}),
+    ...(orderUrl ? { orderUrl } : {}),
+    ...(heroImageUrl ? { heroImageUrl } : {}),
+    ...(subTheme ? { subTheme } : {}),
+    ...(categories.length > 0 ? { categories } : {}),
+    ...(Object.keys(inlineEdits).length > 0 ? { inlineEdits } : {}),
+    ...(Object.keys(inlineStyles).length > 0 ? { inlineStyles } : {}),
     identity,
     gallery,
     structure,

@@ -13,6 +13,16 @@ import {
   buildLandingDemoHtml,
   detectLandingSegment,
 } from "./builders/landing.mjs";
+import { resolveLeadTaxonomy } from "./niche-catalog.mjs";
+import { injectFoodThemeLayer } from "./art-direction.mjs";
+import { renderFoodLayoutHtml } from "./food-layout-renderer.mjs";
+import {
+  buildFaithfulTemplateHtml,
+  detectLeadTemplateNiche,
+  getTemplateById,
+  getTemplatesByNiche,
+} from "./template-registry.mjs";
+import { getLeadSiteContent } from "./db.mjs";
 import {
   generateMonogramSvg,
   isProtectedSiteFolder,
@@ -36,7 +46,7 @@ export {
 /**
  * Generates a responsive, non-official demo site in sites/demo-<slug>/ for barbershop or delivery leads.
  */
-export async function buildDemoForLead({ db, workspaceRoot, leadId, playbook = {}, fetchFn = fetch }) {
+export async function buildDemoForLead({ db, workspaceRoot, leadId, templateId = "", playbook = {}, fetchFn = fetch }) {
   const lead = getLeadById(db, leadId);
   if (!lead) {
     return { ok: false, error: "lead_not_found", message: "Lead não encontrado." };
@@ -98,6 +108,144 @@ export async function buildDemoForLead({ db, workspaceRoot, leadId, playbook = {
     return { ok: true, preservedExisting: true, dir: directSiteDir, demoUrl: updated.demo_url, lead: updated };
   }
 
+  // Onda 1: Clonagem fiel de um dos 10 templates aprovados em templates/{templateId}/index.html
+  const editableRecord = db ? getLeadSiteContent(db, lead.id) : null;
+  const editable = editableRecord?.content || {};
+  const tplNiche = detectLeadTemplateNiche(lead);
+  const candidateTplId = [
+    String(templateId || "").trim(),
+    String(editable.templateId || "").trim(),
+    String(lead.builder_key || "").trim(),
+  ].find((id) => id && getTemplateById(id));
+  const tpl = (candidateTplId ? getTemplateById(candidateTplId) : null) || getTemplatesByNiche(tplNiche)[0];
+  const tplAbsPath = tpl ? path.join(workspaceRoot, tpl.entryPath) : "";
+
+  if (tpl && tplAbsPath && fs.existsSync(tplAbsPath)) {
+    const demoFolderName = resolveDemoFolderName(lead);
+    const demoDir = path.join(workspaceRoot, "sites", demoFolderName);
+    const templateDir = path.dirname(tplAbsPath);
+    // Preserva assets locais já salvos (ex.: logo-ig.jpg / fotos enviadas) ao limpar a demo anterior
+    const safeCheckDir = path.resolve(demoDir);
+    const safeRel = path.relative(sitesRoot, safeCheckDir);
+    const existingAssetsDir = path.join(safeCheckDir, "assets");
+    let preservedAssetsBackup = "";
+    if (safeRel && !safeRel.startsWith("..") && !path.isAbsolute(safeRel) && !isProtectedSiteFolder(demoFolderName)) {
+      if (fs.existsSync(existingAssetsDir)) {
+        preservedAssetsBackup = path.join(os.tmpdir(), `sd-assets-bak-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+        fs.cpSync(existingAssetsDir, preservedAssetsBackup, { recursive: true, force: true });
+      }
+      fs.rmSync(safeCheckDir, { recursive: true, force: true });
+    }
+    fs.mkdirSync(demoDir, { recursive: true });
+    // Copia recursivamente todos os arquivos do template (CSS, JS, imagens, fontes, subpastas)
+    fs.cpSync(templateDir, demoDir, { recursive: true, force: true });
+    if (preservedAssetsBackup && fs.existsSync(preservedAssetsBackup)) {
+      fs.cpSync(preservedAssetsBackup, path.join(demoDir, "assets"), { recursive: true, force: true });
+      fs.rmSync(preservedAssetsBackup, { recursive: true, force: true });
+    }
+
+    const tax = resolveLeadTaxonomy(lead);
+    const isOfficial = Boolean(
+      editable?.seo?.officialSiteConfirmed && editable?.seo?.indexMode === "index"
+    );
+    const rawHtml = fs.readFileSync(tplAbsPath, "utf8");
+    const leadPayload = {
+      id: lead.id,
+      templateId: tpl.id,
+      niche: tplNiche,
+      categoria: tax.categoria,
+      subcategoria: tax.subcategoria,
+      nome: lead.nome || "",
+      bairro: lead.bairro || "",
+      cidade: lead.cidade || "",
+      estado: lead.estado || "SP",
+      endereco: lead.endereco || "",
+      whatsapp: lead.whatsapp || "",
+      whatsappDigits: lead.whatsapp_digits || "",
+      instagram: lead.instagram || "",
+      logoUrl: lead.logo_url || editable.logoUrl || "",
+      orderUrl: lead.order_url || editable.orderUrl || "",
+      heroImageUrl: editable.heroImageUrl || "",
+      subTheme: editable.subTheme || "",
+      identity: editable.identity || {},
+      appearance: editable.appearance || {},
+      inlineEdits: editable.inlineEdits || {},
+      inlineStyles: editable.inlineStyles || {},
+      timezone: "America/Sao_Paulo",
+      hours: editable.hours || null,
+      hoursSummary: editable.location?.hoursSummary || "",
+      categories: editable.categories || [],
+      services: editable.services || [],
+      booking: editable.booking || (tplNiche === "barber" ? { mode: "micro", appBarberUrl: "" } : undefined),
+      delivery: editable.delivery || (tplNiche === "food" ? { fee: "", eta: "" } : undefined),
+      couponCode: editable.couponCode || "",
+      vehicleSizes: editable.vehicleSizes || [],
+      specialists: editable.specialists || [],
+    };
+    let finalHtml;
+    if (tplNiche === "food") {
+      const indexPath = path.join(demoDir, "index.html");
+      const existingHtml = fs.existsSync(indexPath) ? fs.readFileSync(indexPath, "utf8") : "";
+      finalHtml = renderFoodLayoutHtml({
+        leadPayload: {
+          ...leadPayload,
+          slug: demoFolderName,
+          templateId: tpl.id,
+          art_direction: lead.art_direction || editable.appearance?.artDirection || "",
+        },
+        existingHtml,
+        rawHtml,
+        templateId: tpl.id,
+        isOfficial,
+        artDirectionOverride: lead.art_direction || editable.appearance?.artDirection || "",
+        appearanceOverride: editable.appearance || {},
+      });
+    } else {
+      finalHtml = buildFaithfulTemplateHtml({
+        rawHtml,
+        templateId: tpl.id,
+        leadPayload,
+        appearance: editable.appearance || {},
+        isOfficial,
+        schemaJsonLd: tax.schemaJsonLd,
+      });
+    }
+    fs.writeFileSync(path.join(demoDir, "index.html"), finalHtml, "utf8");
+
+    const robotsTxt = isOfficial ? "User-agent: *\nAllow: /\n" : "User-agent: *\nDisallow: /\n";
+    fs.writeFileSync(path.join(demoDir, "robots.txt"), robotsTxt, "utf8");
+    const demoUrl = lead.demo_status === "publicada" && /^https?:\/\//i.test(lead.demo_url || "")
+      ? lead.demo_url
+      : `/demos/${demoFolderName}/`;
+
+    const updated = updateLeadState(db, lead.id, {
+      demo_status: lead.demo_status === "publicada" ? "publicada" : "criada",
+      demo_url: demoUrl,
+      stage: lead.stage === "qualificado" ? "site_pronto" : lead.stage,
+      categoria: tax.categoria,
+      subcategoria: tax.subcategoria,
+      builder_key: tpl.id,
+      schema_json_ld: tax.schemaJsonLd,
+    });
+    const cacheBust = String(Date.now());
+    const isPublishedCloudflare =
+      lead.demo_status === "publicada" && /^https:\/\/[a-z0-9.-]+\.pages\.dev/i.test(lead.demo_url || "");
+    const demoTarget = isPublishedCloudflare ? "cloudflare" : "local";
+    return {
+      ok: true,
+      faithfulClone: true,
+      templateId: tpl.id,
+      isOfficial,
+      dir: demoDir,
+      demoFolderName,
+      demoUrl,
+      demoTarget,
+      requiresRedeploy: isPublishedCloudflare,
+      cacheBust,
+      lead: updated,
+    };
+  }
+
   const niche =
     lead.niche === "delivery"
       ? "delivery"
@@ -147,50 +295,56 @@ function isAllowedPublicAssetFile(name = "") {
   return ALLOWED_PUBLIC_ASSET_EXTS.has(ext);
 }
 
-export function stagePublicDemoFiles(demoDir, stageDir) {
-  const allowedTopFiles = [
-    "index.html",
-    "styles.css",
-    "brand-theme.css",
-    "script.js",
-    "demo-config.js",
-    "_headers",
-    "robots.txt",
-    "sitemap.xml",
-  ];
-  const stagedFiles = [];
-  for (const file of allowedTopFiles) {
-    const src = path.join(demoDir, file);
-    if (fs.existsSync(src)) {
-      fs.copyFileSync(src, path.join(stageDir, file));
-      stagedFiles.push(file);
-    }
+function isSafePublicRootFile(name = "") {
+  const lower = String(name || "").toLowerCase();
+  if (!lower) return false;
+  if (lower === "_headers" || lower === "_redirects" || lower === "robots.txt" || lower === "sitemap.xml") {
+    return true;
   }
+  if (lower.startsWith(".")) return false;
+  if (FORBIDDEN_ASSET_FILE_NAMES.has(lower)) return false;
+  if (
+    lower.endsWith(".json") ||
+    lower.endsWith(".md") ||
+    lower.endsWith(".tmp") ||
+    lower.endsWith(".bak") ||
+    lower.endsWith(".sqlite") ||
+    lower.endsWith(".sqlite3") ||
+    lower.endsWith(".db") ||
+    lower.startsWith(".env")
+  ) {
+    return false;
+  }
+  return true;
+}
 
-  const assetsSrc = path.join(demoDir, "assets");
-  if (fs.existsSync(assetsSrc)) {
-    const assetsDst = path.join(stageDir, "assets");
-    fs.mkdirSync(assetsDst, { recursive: true });
+export function stagePublicDemoFiles(demoDir, stageDir) {
+  const stagedFiles = [];
+  if (!fs.existsSync(demoDir)) return stagedFiles;
 
-    const walkAssets = (currentSrcDir, currentDstDir, relPrefix) => {
-      for (const entry of fs.readdirSync(currentSrcDir, { withFileTypes: true })) {
-        if (!entry.name || entry.name.startsWith(".")) continue;
-        const srcPath = path.join(currentSrcDir, entry.name);
-        const dstPath = path.join(currentDstDir, entry.name);
-        const relPath = `${relPrefix}/${entry.name}`;
-        if (entry.isDirectory()) {
-          if (FORBIDDEN_ASSET_DIR_NAMES.has(entry.name.toLowerCase())) continue;
-          fs.mkdirSync(dstPath, { recursive: true });
-          walkAssets(srcPath, dstPath, relPath);
-        } else if (entry.isFile() && isAllowedPublicAssetFile(entry.name)) {
+  const walkPublic = (currentSrcDir, currentDstDir, relPrefix) => {
+    for (const entry of fs.readdirSync(currentSrcDir, { withFileTypes: true })) {
+      const name = entry.name;
+      if (!name) continue;
+      const srcPath = path.join(currentSrcDir, name);
+      const dstPath = path.join(currentDstDir, name);
+      const relPath = relPrefix ? `${relPrefix}/${name}` : name;
+
+      if (entry.isDirectory()) {
+        if (name.startsWith(".") || FORBIDDEN_ASSET_DIR_NAMES.has(name.toLowerCase())) continue;
+        fs.mkdirSync(dstPath, { recursive: true });
+        walkPublic(srcPath, dstPath, relPath);
+      } else if (entry.isFile()) {
+        const allowed = relPrefix ? isAllowedPublicAssetFile(name) || /\.(css|js|woff2?|ttf|otf|html)$/i.test(name) : isSafePublicRootFile(name);
+        if (allowed) {
           fs.copyFileSync(srcPath, dstPath);
           stagedFiles.push(relPath);
         }
       }
-    };
+    }
+  };
 
-    walkAssets(assetsSrc, assetsDst, "assets");
-  }
+  walkPublic(demoDir, stageDir, "");
   return stagedFiles;
 }
 
@@ -510,6 +664,94 @@ export async function publishDemoToCloudflarePages({
   } finally {
     fs.rmSync(stageDir, { recursive: true, force: true });
   }
+}
+
+/**
+ * Lists Cloudflare Pages projects for cleanup inspection.
+ */
+export async function listCloudflarePagesProjects({
+  accountId = process.env.CLOUDFLARE_ACCOUNT_ID || "",
+  apiToken = process.env.CLOUDFLARE_API_TOKEN || "",
+} = {}) {
+  if (!accountId || !apiToken) {
+    return { ok: false, error: "cloudflare_not_configured", projects: [] };
+  }
+  const projects = [];
+  for (let page = 1; page <= 30; page += 1) {
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/pages/projects?page=${page}&per_page=10`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${apiToken}`,
+          "Content-Type": "application/json",
+        },
+        signal: AbortSignal.timeout(15000),
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data?.success === false) {
+      const msg = Array.isArray(data?.errors) ? data.errors.map((e) => e.message).join("; ") : `HTTP ${res.status}`;
+      throw new Error(`Cloudflare Pages list HTTP ${res.status}: ${msg}`);
+    }
+    const batch = Array.isArray(data?.result) ? data.result : [];
+    for (const p of batch) {
+      const name = String(p?.name || "").trim();
+      if (!name) continue;
+      const subdomain = String(p?.subdomain || `${name}.pages.dev`).trim();
+      projects.push({
+        name,
+        subdomain,
+        url: `https://${subdomain}`,
+        createdOn: p?.created_on || null,
+        latestDeployedAt: p?.latest_deployment?.created_on || p?.created_on || null,
+      });
+    }
+    if (batch.length < 10) break;
+  }
+  return { ok: true, projects };
+}
+
+/**
+ * Deletes a Cloudflare Pages demo project.
+ * Hard safety rail: ONLY allows projects starting with "demo-".
+ */
+export async function deleteCloudflarePagesProject({
+  accountId = process.env.CLOUDFLARE_ACCOUNT_ID || "",
+  apiToken = process.env.CLOUDFLARE_API_TOKEN || "",
+  projectName = "",
+} = {}) {
+  const name = String(projectName || "").trim().toLowerCase();
+  if (!/^demo-[a-z0-9-]+$/i.test(name)) {
+    return {
+      ok: false,
+      error: "protected_project_name",
+      message: `Por segurança, apenas projetos que começam com "demo-" podem ser excluídos (${name || "vazio"}).`,
+    };
+  }
+  if (!accountId || !apiToken) {
+    return { ok: false, error: "cloudflare_not_configured", message: "Credenciais Cloudflare não configuradas." };
+  }
+  const res = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/pages/projects/${encodeURIComponent(name)}`,
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+        "Content-Type": "application/json",
+      },
+      signal: AbortSignal.timeout(15000),
+    }
+  );
+  if (res.status === 404) {
+    return { ok: true, projectName: name, alreadyGone: true };
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data?.success === false) {
+    const msg = Array.isArray(data?.errors) ? data.errors.map((e) => e.message).join("; ") : `HTTP ${res.status}`;
+    return { ok: false, projectName: name, error: "cloudflare_delete_failed", message: msg };
+  }
+  return { ok: true, projectName: name, alreadyGone: false };
 }
 
 /**

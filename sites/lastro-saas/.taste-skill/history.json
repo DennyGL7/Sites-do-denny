@@ -1,0 +1,22 @@
+{
+  "palettes": [
+    "cool-grey-cobalt",
+    "cool-grey-cobalt"
+  ],
+  "types": [
+    "funnel",
+    "geist"
+  ],
+  "dealt": [
+    "funnel",
+    "geist",
+    "outfit"
+  ],
+  "moments": [
+    {
+      "id": "liquid-type",
+      "at": "2026-12-18T04:35:25.877Z",
+      "seed": "7e0fb592"
+    }
+  ]
+}

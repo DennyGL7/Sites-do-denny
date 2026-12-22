@@ -74,20 +74,39 @@ function resolveAbsoluteOgImage({ seoOgImage = "", assets = {}, lead = {}, canon
   return "";
 }
 
+const NICHE_LABEL = { barbearia: "Barbearia", delivery: "Delivery", landing: "Serviços" };
+
+function normalizeCityLabel(city = "") {
+  const c = String(city || "").trim().replace(/,\s*[A-Za-z]{2}$/, "");
+  return c ? `${c}/SP` : "SP";
+}
+
+/** "<Nome> — <nicho> em <Cidade>/SP" (base de todos os alts do site). */
+export function buildImageAltBase({ lead = {}, niche = "barbearia" } = {}) {
+  const nome = String(lead?.nome || "").trim() || "Estabelecimento";
+  const label = (NICHE_LABEL[niche] || "Negócio local").toLowerCase();
+  return `${nome} — ${label} em ${normalizeCityLabel(lead?.cidade)}`;
+}
+
+/**
+ * Semantic alt text for gallery images: "<base>[ — detalhe], foto n".
+ */
+export function buildSemanticImageAlt({ lead = {}, niche = "barbearia", index = 0, detail = "" } = {}) {
+  const base = buildImageAltBase({ lead, niche });
+  const extra = String(detail || "").trim();
+  return extra ? `${base} — ${extra}, foto ${Number(index) + 1}` : `${base} — foto ${Number(index) + 1} da galeria`;
+}
+
 function buildDefaultTitle({ lead = {}, niche = "barbearia", segmentLabel = "", isOfficialIndexable = false, unitLabel = "" } = {}) {
   const nome = String(lead?.nome || "Estabelecimento").trim();
   const city = String(lead?.cidade || "").trim();
   const suffix = isOfficialIndexable ? "" : " (Prévia)";
 
-  if (niche === "barbearia") {
-    const local = unitLabel || city;
-    return `${nome}${local ? ` — ${local}` : ""}${suffix}`;
-  }
-  if (niche === "delivery") {
-    return `${nome}${city ? ` — ${city}` : ""} · Cardápio Digital${suffix}`;
-  }
+  const place = normalizeCityLabel(city);
+  if (niche === "barbearia") return `${nome} | Barbearia em ${place}${suffix}`;
+  if (niche === "delivery") return `${nome} | Delivery e Cardápio em ${place}${suffix}`;
   const seg = segmentLabel || String(lead?.subnicho || "Serviços Locais").trim();
-  return `${nome} — ${seg}${city ? ` em ${city}` : ""}${suffix}`;
+  return `${nome} | ${seg} em ${place}${suffix}`;
 }
 
 function buildDefaultDescription({ lead = {}, niche = "barbearia", subtitle = "" } = {}) {
@@ -99,13 +118,14 @@ function buildDefaultDescription({ lead = {}, niche = "barbearia", subtitle = ""
   if (subtitle && String(subtitle).trim().length >= 30) {
     return String(subtitle).trim().slice(0, 320);
   }
+  const place = normalizeCityLabel(cidade);
   if (niche === "barbearia") {
-    return `${nome}${local ? ` — ${local}` : ""}. Cortes, barba e agendamento direto pelo WhatsApp.`;
+    return `${nome}, barbearia em ${place}${endereco ? ` — ${endereco}` : ""}. Corte, barba e agendamento direto pelo WhatsApp.`;
   }
   if (niche === "delivery") {
-    return `Peça direto no WhatsApp da ${nome}${cidade ? ` em ${cidade}` : ""} sem taxas de aplicativo.`;
+    return `Peça direto no WhatsApp da ${nome} em ${place}, sem taxas de aplicativo.${endereco ? ` ${endereco}.` : ""}`;
   }
-  return `${nome}${local ? ` — ${local}` : ""}. Solicite atendimento e orçamento direto.`;
+  return `${nome} em ${place}${endereco ? ` — ${endereco}` : ""}. Solicite atendimento e orçamento direto.`;
 }
 
 function computeSeoDiagnostics({
@@ -275,6 +295,7 @@ export function buildSeoBundle({
   return {
     leadId: String(lead?.id || "").trim(),
     niche,
+    imageAltBase: buildImageAltBase({ lead, niche }),
     title,
     description,
     robots: indexability.robotsContent,

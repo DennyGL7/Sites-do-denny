@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Casa Amora — Doceria &amp; Confeitaria Artesanal</title>
+  <meta name="description" content="Doces artesanais feitos diariamente com chocolate belga, manteiga de fazenda e frutas frescas. Brigadeiros gourmet, tortas inteiras e caixas para presente.">
+  <meta name="theme-color" content="#FBF7F2">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Casa Amora — Doceria &amp; Confeitaria Artesanal">
+  <meta property="og:description" content="Brigadeiros gourmet, tortas artesanais e caixas para presente preparadas todos os dias.">
+  <meta property="og:image" content="assets/hero-vitrine.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Bakery",
+    "name": "Casa Amora Doceria Artesanal",
+    "description": "Doceria e confeitaria artesanal com brigadeiros gourmet, tortas e caixas presente.",
+    "servesCuisine": "Confeitaria Artesanal",
+    "priceRange": "$$",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Rua das Acácias, 148",
+      "addressLocality": "Paulista",
+      "addressRegion": "PE",
+      "addressCountry": "BR"
+    },
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday"],
+        "opens": "10:00",
+        "closes": "19:30"
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Saturday", "Sunday"],
+        "opens": "10:00",
+        "closes": "18:00"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <header class="site-header" id="topo">
+    <div class="wrap header-inner">
+      <a href="#topo" class="brand" aria-label="Casa Amora — Início">
+        <span class="brand-mark" aria-hidden="true">CA</span>
+        <span class="brand-name">Casa Amora</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegação principal">
+        <a href="#cardapio">Cardápio</a>
+        <a href="#presentes">Caixas Presente</a>
+        <a href="#cozinha">Nossa Cozinha</a>
+        <a href="#localizacao">Horários &amp; Local</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="status-pill" id="live-status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="live-status-text">Verificando horário…</span>
+        </div>
+        <a href="https://wa.me/5581999990000?text=Ol%C3%A1%2C%20Casa%20Amora!%20Gostaria%20de%20fazer%20um%20pedido." class="btn btn-primary header-cta" target="_blank" rel="noopener noreferrer">
+          Pedir no WhatsApp
+        </a>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Abrir menu">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <nav class="mobile-nav" aria-label="Menu mobile">
+        <a href="#cardapio">Cardápio</a>
+        <a href="#presentes">Caixas Presente</a>
+        <a href="#cozinha">Nossa Cozinha</a>
+        <a href="#localizacao">Horários &amp; Local</a>
+        <a href="https://wa.me/5581999990000?text=Ol%C3%A1%2C%20Casa%20Amora!%20Gostaria%20de%20fazer%20um%20pedido." class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+          Pedir no WhatsApp
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Confeitaria Artesanal · Produção Diária</p>
+          <h1>Doces feitos à mão, no ponto exato do cacau.</h1>
+          <p class="hero-lead">
+            Brigadeiros enrolados na hora com chocolate belga, tortas de frutas frescas e caixas montadas para presente. Retirada no balcão ou entrega rápida na região.
+          </p>
+          <div class="hero-actions">
+            <a href="#cardapio" class="btn btn-primary">Montar meu pedido</a>
+            <a href="https://wa.me/5581999990000?text=Ol%C3%A1%2C%20Casa%20Amora!%20Quero%20saber%20os%20doces%20dispon%C3%ADveis%20na%20vitrine%20hoje." class="btn btn-outline" target="_blank" rel="noopener noreferrer">
+              Consultar vitrine de hoje
+            </a>
+          </div>
+
+          <dl class="hero-facts">
+            <div>
+              <dt>Fornada fresca</dt>
+              <dd>Terça a Domingo, das 10h</dd>
+            </div>
+            <div>
+              <dt>Ingredientes</dt>
+              <dd>Cacau 54% e manteiga pura</dd>
+            </div>
+            <div>
+              <dt>Encomendas</dt>
+              <dd>Caixas e tortas sob medida</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-media">
+          <figure class="media-frame hero-frame">
+            <img src="assets/hero-vitrine.jpg" alt="Vitrine da Casa Amora com brigadeiros gourmet e tortas artesanais iluminadas pela luz da manhã" width="1280" height="720" fetchpriority="high">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARDÁPIO INTERATIVO -->
+    <section class="section menu-section" id="cardapio">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Vitrine &amp; Encomendas</p>
+            <h2>Cardápio do dia</h2>
+          </div>
+          <div class="filter-bar" role="tablist" aria-label="Filtrar doces por categoria">
+            <button type="button" class="filter-btn is-active" data-filter="todos" role="tab" aria-selected="true">Todos</button>
+            <button type="button" class="filter-btn" data-filter="brigadeiros" role="tab" aria-selected="false">Brigadeiros</button>
+            <button type="button" class="filter-btn" data-filter="tortas" role="tab" aria-selected="false">Tortas &amp; Fatias</button>
+            <button type="button" class="filter-btn" data-filter="caixas" role="tab" aria-selected="false">Caixas Presente</button>
+          </div>
+        </div>
+
+        <div class="menu-grid" id="menu-grid">
+          <!-- Item 1 -->
+          <article class="menu-card" data-category="brigadeiros" data-id="brigadeiro-belga" data-name="Brigadeiro Belga 54%" data-price="6.50">
+            <div class="card-media">
+              <img src="assets/doce-brigadeiros.jpg" alt="Brigadeiros gourmet de chocolate belga, pistache e avelã em prato de cerâmica" width="800" height="600" loading="lazy">
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <h3>Brigadeiro Belga 54%</h3>
+                <span class="price">R$ 6,50</span>
+              </div>
+              <p>Massa cremosa de cacau meio amargo envolta em splits de chocolate belga Callebaut. Unidade 25g.</p>
+              <div class="card-footer">
+                <span class="unit-note">Unidade · 25g</span>
+                <div class="qty-control">
+                  <button type="button" class="qty-btn" data-action="dec" aria-label="Remover Brigadeiro Belga 54%">−</button>
+                  <span class="qty-value" aria-live="polite">0</span>
+                  <button type="button" class="qty-btn" data-action="inc" aria-label="Adicionar Brigadeiro Belga 54%">+</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 2 -->
+          <article class="menu-card" data-category="brigadeiros" data-id="brigadeiro-pistache" data-name="Brigadeiro de Pistache Torrado" data-price="7.50">
+            <div class="card-media">
+              <img src="assets/doce-brigadeiros.jpg" alt="Brigadeiro de pistache torrado com chocolate branco" width="800" height="600" loading="lazy">
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <h3>Pistache Torrado</h3>
+                <span class="price">R$ 7,50</span>
+              </div>
+              <p>Pasta artesanal de pistache com chocolate branco caramelizado e farofa crocante de pistache.</p>
+              <div class="card-footer">
+                <span class="unit-note">Unidade · 25g</span>
+                <div class="qty-control">
+                  <button type="button" class="qty-btn" data-action="dec" aria-label="Remover Pistache Torrado">−</button>
+                  <span class="qty-value" aria-live="polite">0</span>
+                  <button type="button" class="qty-btn" data-action="inc" aria-label="Adicionar Pistache Torrado">+</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 3 -->
+          <article class="menu-card" data-category="tortas" data-id="torta-amora-ganache" data-name="Fatia Torta Ganache &amp; Amora" data-price="22.00">
+            <div class="card-media">
+              <img src="assets/doce-torta.jpg" alt="Fatia de torta de ganache de chocolate meio amargo com amoras frescas" width="800" height="600" loading="lazy">
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <h3>Torta Ganache &amp; Amora</h3>
+                <span class="price">R$ 22,00</span>
+              </div>
+              <p>Base sablée de cacau e amêndoas, ganache intensa de chocolate 60% e compota fresca de amora.</p>
+              <div class="card-footer">
+                <span class="unit-note">Fatia generosa · 160g</span>
+                <div class="qty-control">
+                  <button type="button" class="qty-btn" data-action="dec" aria-label="Remover Torta Ganache e Amora">−</button>
+                  <span class="qty-value" aria-live="polite">0</span>
+                  <button type="button" class="qty-btn" data-action="inc" aria-label="Adicionar Torta Ganache e Amora">+</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 4 -->
+          <article class="menu-card" data-category="tortas" data-id="torta-inteira-amora" data-name="Torta Inteira Ganache &amp; Amora (1,4kg)" data-price="148.00">
+            <div class="card-media">
+              <img src="assets/hero-vitrine.jpg" alt="Torta inteira artesanal na vitrine da Casa Amora" width="800" height="600" loading="lazy">
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <h3>Torta Inteira (10 fatias)</h3>
+                <span class="price">R$ 148,00</span>
+              </div>
+              <p>Serve de 10 a 12 pessoas. Disponível sob encomenda com 24h de antecedência ou pronta-entrega limitada.</p>
+              <div class="card-footer">
+                <span class="unit-note">Aro 22cm · 1,4kg</span>
+                <div class="qty-control">
+                  <button type="button" class="qty-btn" data-action="dec" aria-label="Remover Torta Inteira">−</button>
+                  <span class="qty-value" aria-live="polite">0</span>
+                  <button type="button" class="qty-btn" data-action="inc" aria-label="Adicionar Torta Inteira">+</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 5 -->
+          <article class="menu-card" data-category="caixas" data-id="caixa-degustacao-12" data-name="Caixa Presente 12 Doces" data-price="74.00">
+            <div class="card-media">
+              <img src="assets/doce-presente.jpg" alt="Caixa presente kraft e linho com 12 doces artesanais e fita de cetim terracota" width="800" height="600" loading="lazy">
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <h3>Caixa Presente · 12 Doces</h3>
+                <span class="price">R$ 74,00</span>
+              </div>
+              <p>Seleção curada com 4 brigadeiros belgas, 4 de pistache, 2 caramelo salgado e 2 avelã. Embalagem com fita.</p>
+              <div class="card-footer">
+                <span class="unit-note">Caixa rígida + cartão</span>
+                <div class="qty-control">
+                  <button type="button" class="qty-btn" data-action="dec" aria-label="Remover Caixa Presente 12 Doces">−</button>
+                  <span class="qty-value" aria-live="polite">0</span>
+                  <button type="button" class="qty-btn" data-action="inc" aria-label="Adicionar Caixa Presente 12 Doces">+</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 6 -->
+          <article class="menu-card" data-category="caixas" data-id="caixa-degustacao-6" data-name="Caixa Degustação 6 Doces" data-price="39.00">
+            <div class="card-media">
+              <img src="assets/doce-presente.jpg" alt="Caixa degustação com 6 doces sortidos artesanais" width="800" height="600" loading="lazy">
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <h3>Caixa Degustação · 6 Doces</h3>
+                <span class="price">R$ 39,00</span>
+              </div>
+              <p>Ideal para presentear no dia a dia ou acompanhar o café da tarde. Sabores sortidos da vitrine.</p>
+              <div class="card-footer">
+                <span class="unit-note">Caixa kraft · 6 unid.</span>
+                <div class="qty-control">
+                  <button type="button" class="qty-btn" data-action="dec" aria-label="Remover Caixa Degustação 6 Doces">−</button>
+                  <span class="qty-value" aria-live="polite">0</span>
+                  <button type="button" class="qty-btn" data-action="inc" aria-label="Adicionar Caixa Degustação 6 Doces">+</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Resumo do Pedido Desktop -->
+        <div class="order-summary" id="order-summary" hidden>
+          <div class="order-summary-info">
+            <strong id="order-count-label">0 itens selecionados</strong>
+            <span id="order-total-label">Total estimado: R$ 0,00</span>
+          </div>
+          <div class="order-summary-actions">
+            <button type="button" class="btn btn-text" id="clear-order">Limpar seleção</button>
+            <a href="#" class="btn btn-primary" id="send-order-btn" target="_blank" rel="noopener noreferrer">
+              Enviar pedido no WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRESENTES & ENCOMENDAS -->
+    <section class="section split-feature" id="presentes">
+      <div class="wrap split-grid">
+        <div class="split-media">
+          <figure class="media-frame">
+            <img src="assets/doce-presente.jpg" alt="Caixa de presente Casa Amora aberta mostrando doces finos e laço de cetim" width="800" height="600" loading="lazy">
+          </figure>
+        </div>
+        <div class="split-copy">
+          <p class="eyebrow">Presentes &amp; Eventos</p>
+          <h2>Caixas montadas para celebrar sem pressa.</h2>
+          <p>
+            Produzimos caixas personalizadas para aniversários, agradecimentos corporativos e mesas de doces íntimas. Cada remessa sai da cozinha no mesmo dia da entrega.
+          </p>
+          <ul class="feature-list">
+            <li>Cartão impresso com sua mensagem incluso sem custo adicional</li>
+            <li>Personalização de sabores a partir de 24 unidades</li>
+            <li>Agendamento de horário para retirada ou entrega programada</li>
+          </ul>
+          <a href="https://wa.me/5581999990000?text=Ol%C3%A1%2C%20Casa%20Amora!%20Gostaria%20de%20um%20or%C3%A7amento%20para%20caixas%20presente%20ou%20encomenda%20de%20evento." class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+            Solicitar orçamento de encomenda
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOSSA COZINHA -->
+    <section class="section story-section" id="cozinha">
+      <div class="wrap split-grid split-reverse">
+        <div class="split-media">
+          <figure class="media-frame">
+            <img src="assets/ambiente-loja.jpg" alt="Interior acolhedor da doceria Casa Amora com balcão de madeira e luz natural" width="800" height="600" loading="lazy">
+          </figure>
+        </div>
+        <div class="split-copy">
+          <p class="eyebrow">Nossa Cozinha</p>
+          <h2>Receita de panela, tempo de descanso e ingredientes de verdade.</h2>
+          <p>
+            Na Casa Amora, nenhum doce leva essência artificial ou mistura pronta. Usamos leite condensado cozido em fogo baixo, manteiga sem sal de fazenda, creme de leite fresco e frutas da estação.
+          </p>
+          <div class="craft-metrics">
+            <div>
+              <strong>100%</strong>
+              <span>Manteiga pura e cacau belga</span>
+            </div>
+            <div>
+              <strong>0%</strong>
+              <span>Conservantes ou essências artificiais</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOCALIZAÇÃO E HORÁRIOS -->
+    <section class="section location-section" id="localizacao">
+      <div class="wrap location-grid">
+        <div class="location-info">
+          <p class="eyebrow">Visite o Balcão</p>
+          <h2>Horários &amp; Endereço</h2>
+          <p class="address-line">
+            Rua das Acácias, 148 — Centro<br>
+            Paulista, PE · Atendimento presencial e retirada
+          </p>
+
+          <table class="hours-table" aria-label="Horário de funcionamento semanal">
+            <tbody>
+              <tr data-day="1">
+                <th scope="row">Segunda-feira</th>
+                <td>Fechado (produção interna)</td>
+              </tr>
+              <tr data-day="2">
+                <th scope="row">Terça-feira</th>
+                <td>10:00 – 19:30</td>
+              </tr>
+              <tr data-day="3">
+                <th scope="row">Quarta-feira</th>
+                <td>10:00 – 19:30</td>
+              </tr>
+              <tr data-day="4">
+                <th scope="row">Quinta-feira</th>
+                <td>10:00 – 19:30</td>
+              </tr>
+              <tr data-day="5">
+                <th scope="row">Sexta-feira</th>
+                <td>10:00 – 19:30</td>
+              </tr>
+              <tr data-day="6">
+                <th scope="row">Sábado</th>
+                <td>10:00 – 18:00</td>
+              </tr>
+              <tr data-day="0">
+                <th scope="row">Domingo</th>
+                <td>10:00 – 18:00</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="location-actions">
+            <a href="https://maps.google.com/?q=Paulista,PE" class="btn btn-outline" target="_blank" rel="noopener noreferrer">
+              Abrir rota no Google Maps
+            </a>
+            <a href="https://wa.me/5581999990000?text=Ol%C3%A1%2C%20Casa%20Amora!%20Gostaria%20de%20confirmar%20a%20disponibilidade%20para%20retirada%20hoje." class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+              Falar no WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <div class="location-map">
+          <iframe
+            title="Mapa de localização da Casa Amora em Paulista, PE"
+            src="https://www.google.com/maps?q=Paulista,PE&output=embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <span class="brand-name footer-brand">Casa Amora</span>
+        <p class="footer-note">Doceria &amp; Confeitaria Artesanal · Página demonstrativa modelo.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#cardapio">Cardápio</a>
+        <a href="#presentes">Encomendas</a>
+        <a href="#localizacao">Localização</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Barra fixa mobile -->
+  <div class="mobile-sticky-bar" id="mobile-sticky-bar">
+    <div class="sticky-info">
+      <strong id="mobile-order-count">Cardápio Casa Amora</strong>
+      <span id="mobile-order-total">Peça direto pelo WhatsApp</span>
+    </div>
+    <a href="https://wa.me/5581999990000?text=Ol%C3%A1%2C%20Casa%20Amora!%20Gostaria%20de%20fazer%20um%20pedido." class="btn btn-primary sticky-cta" id="mobile-order-btn" target="_blank" rel="noopener noreferrer">
+      Pedir agora
+    </a>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

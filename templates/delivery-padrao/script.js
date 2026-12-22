@@ -138,7 +138,10 @@ function renderMenu() {
       media.className = "item-media";
       const img = document.createElement("img");
       img.src = item.image;
-      img.alt = item.name;
+      img.alt = item.alt || (cfg.imageAltBase ? `${cfg.imageAltBase} — ${item.name}` : item.name);
+      img.width = 800;
+      img.height = 600;
+      img.loading = "lazy";
       img.decoding = "async";
       img.addEventListener("error", () => {
         if (!img.dataset.fallbackApplied) {
@@ -475,4 +478,27 @@ document.addEventListener("DOMContentLoaded", () => {
       : `#`;
     window.open(targetUrl, "_blank", "noopener,noreferrer");
   });
+
+  // Destaca o dia atual nos horários (fuso America/Sao_Paulo).
+  try {
+    const spDay = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "America/Sao_Paulo" }).format(new Date());
+    const dayMap = { Sun: "0", Mon: "1", Tue: "2", Wed: "3", Thu: "4", Fri: "5", Sat: "6" };
+    const today = dayMap[spDay] || String(new Date().getDay());
+    const row = document.querySelector(`.delivery-hours [data-day="${today}"]`);
+    if (row) row.classList.add("is-today");
+  } catch {
+    const row = document.querySelector(`.delivery-hours [data-day="${new Date().getDay()}"]`);
+    if (row) row.classList.add("is-today");
+  }
+
+  // Click-to-Edit leve (ativo somente dentro do iframe do Visual Studio).
+  if (window.parent && window.parent !== window) {
+    document.querySelectorAll("[data-studio-section]").forEach((sec) => {
+      sec.style.cursor = "pointer";
+      sec.addEventListener("click", (ev) => {
+        if (ev.target && ev.target.closest("a, button, input, textarea, select")) return;
+        window.parent.postMessage({ type: "site-denny:studio-focus", section: sec.getAttribute("data-studio-section") }, "*");
+      });
+    });
+  }
 });

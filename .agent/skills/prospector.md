@@ -1,7 +1,7 @@
 # Skill: Agente Prospector (`prospector.md`)
 
 ## Objetivo
-Encontrar diariamente (entre **09h00 e 18h00**, fuso `America/Recife`) de **1 a 10 estabelecimentos** por nicho (`barbearia` ou `delivery` — pizzarias e hamburguerias) ativos nas cidades de **Abreu e Lima, Igarassu e Paulista (PE)** usando **Playwright + Google Maps Web (100% gratuito)**, salvando cada um no banco SQLite com status `qualificado`.
+Encontrar diariamente (entre **09h00 e 18h00**, fuso `America/Sao_Paulo`) de **1 a 10 estabelecimentos** por nicho (`barbearia` ou `delivery` — pizzarias e hamburguerias) ativos nas cidades de **Indaiatuba, Campinas, Jundiaí, São José dos Campos, Ribeirão Preto e Sorocaba (SP)** usando **Playwright + Google Maps Web (100% gratuito)**, salvando cada um no banco SQLite com status `qualificado`.
 
 ## Regras Obrigatórias
 1. **Multi-nicho estrito:**

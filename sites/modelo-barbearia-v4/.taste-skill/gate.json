@@ -1,0 +1,437 @@
+{
+ "start": "2026-12-19T05:13:43.671Z",
+ "round": 3,
+ "idle": 0,
+ "errors": 0,
+ "status": "open",
+ "history": [
+  {
+   "at": "2026-12-19T05:33:01.130Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 7,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-19T05:36:03.696Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 7,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-19T05:38:31.926Z",
+   "mode": "manual",
+   "status": "open",
+   "fails": 5,
+   "round": 3,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "index.html",
+  "url": null,
+  "root": null,
+  "kind": "place",
+  "category": "barbearia",
+  "primary": "Agendar horário",
+  "rounds": 3,
+  "start": "2026-12-19T05:13:43.671Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "141e71dccc3bbbdf:da39a3ee",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "141e71dccc3bbbdf",
+ "page": "index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "scroll-reveal",
+    "where": "section#servicos > div.wrap > div.section-head--split > a.link \"Reservar cadeira\"",
+    "msg": "starts \"color\" (0.1 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section#servicos > div.wrap > div.section-head--split > a.link \"Reservar cadeira\""
+    ]
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#servicos / section#oficio",
+    "msg": "459px between these sections, +128% against the median 201px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-gaps"
+    ],
+    "wheres": [
+     "section#servicos / section#oficio"
+    ]
+   },
+   {
+    "check": "photo-upscale",
+    "where": "div.wrap.mo-ph > div.mo-ph__stage > figure.mo-ph__pic:nth-of-type(1) > img \"img: Mãos do barbeiro trabalhando com te\"",
+    "msg": "pexels-39559306-740.webp: 390x259 shown at 342x532, blown up 2.06x",
+    "fix": "use a source at least as wide as the picture is shown (twice that for sharp screens)",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "photo-upscale"
+    ],
+    "wheres": [
+     "div.wrap.mo-ph > div.mo-ph__stage > figure.mo-ph__pic:nth-of-type(1) > img \"img: Mãos do barbeiro trabalhando com te\""
+    ]
+   },
+   {
+    "check": "photo-upscale",
+    "where": "div.wrap.mo-ph > div.mo-ph__stage > figure.mo-ph__pic:nth-of-type(2) > img \"img: Aparação precisa de barba com tesou\"",
+    "msg": "pexels-3998417-740.webp: 390x259 shown at 363x564, blown up 2.18x",
+    "fix": "use a source at least as wide as the picture is shown (twice that for sharp screens)",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "photo-upscale"
+    ],
+    "wheres": [
+     "div.wrap.mo-ph > div.mo-ph__stage > figure.mo-ph__pic:nth-of-type(2) > img \"img: Aparação precisa de barba com tesou\""
+    ]
+   },
+   {
+    "check": "photo-upscale",
+    "where": "div.wrap.mo-ph > div.mo-ph__stage > figure.mo-ph__pic:nth-of-type(3) > img \"img: Perfil de corte masculino com degra\"",
+    "msg": "pexels-12074386-740.webp: 390x312 shown at 363x564, blown up 1.81x",
+    "fix": "use a source at least as wide as the picture is shown (twice that for sharp screens)",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "photo-upscale"
+    ],
+    "wheres": [
+     "div.wrap.mo-ph > div.mo-ph__stage > figure.mo-ph__pic:nth-of-type(3) > img \"img: Perfil de corte masculino com degra\""
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "scroll-reveal",
+    "where": "section#oficio \"Cortes e barba na cadeira Do desenho ini\"",
+    "msg": "starts \"opacity\" (0.2 s) the moment it is scrolled into view (an IntersectionObserver) on div.mo-ph__words (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "pinned",
+    "where": "section#oficio > div.wrap.mo-ph \"Cortes e barba na cadeira Do desenho ini\"",
+    "msg": "held on screen for 2 screens of scroll (position: sticky) while the page moves on (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)",
+    "fix": "let the section scroll with the page",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cta",
+    "where": "section#oficio \"Cortes e barba na cadeira\"",
+    "msg": "a section over 1.5 screens long with no link or button in it",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-headings",
+    "where": "div.grid.offer-split > div.span-6.offer-groups > div.offer-group:nth-of-type(2) > h3.t-label \"Barba e navalha\"",
+    "msg": "\"Barba e navalha\" names no product, part, place or section (the one brand line a page may have)",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-buttons",
+    "where": "header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"Agendar horário\"",
+    "msg": "\"Agendar horário\" does not start with a verb (book, buy, try, start, get, see...)",
+    "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#oficio / footer#contact",
+    "msg": "152px between these sections, -42% against the median 264px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#servicos / section#oficio",
+    "msg": "uneven space at the edge of a band: 104px outside its edge, 191px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(4) > a.nav__link \"Contato\"",
+    "msg": "\"Contato\" goes to #contact, in the footer",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "main#top > section.hero.hero--place > picture.hero__bg > img \"photo-f101285686.webp\"",
+    "msg": "6 photographs in more than one look: saturation from 0.00 to 0.41; warm and cool photographs mixed (b* -5 to +25); the odd one out is photo-f101285686.webp",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-credit",
+    "where": "section#visita > div.wrap.grid > figure.pl-photo.pl-photo--end > img",
+    "msg": "5 library sources (wikimedia, pexels): the page credits wikimedia, pexels-7922651-760.webp, pexels-39559306.webp, pexels-3998417.webp, pexels-12074386.webp; confirm each shows the client's own product, place or people",
+    "fix": "confirm the library photograph shows the client's own product, place or people; otherwise replace it",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "header.nav > div.wrap.nav__bar > a.nav__logo \"Cais Alto\"",
+    "msg": "\"Cais Alto\" opens a section headed \"Barbearia na Rua da Hora, Espinheiro\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(2) > a.nav__link \"Serviços\"",
+    "msg": "\"Serviços\" opens a section headed \"Barbearia: cortes e barba\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(4) > a.nav__link \"Contato\"",
+    "msg": "\"Contato\" opens a section headed \"Cadeira na Rua da Hora\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-current",
+    "where": "header.nav",
+    "msg": "the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+    "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "skip-link",
+    "where": "header.nav > div.wrap.nav__bar > a.skip-link:nth-of-type(1) \"Pular para o conteúdo\"",
+    "msg": "the first Tab stop is \"Pular para o conteúdo\", not a skip link: a keyboard user tabs through the whole nav on every visit",
+    "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"agendar horário\"",
+    "msg": "\"agendar horário\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "assumed",
+    "where": "section#visita > div.wrap.grid > div.visit-col.span-6 > dl.hours \"Terça a sexta 9h às 20h Sábado 9h às 18h\"",
+    "msg": "8 facts marked as assumed, for the report: \"Terça a sexta 9h às 20h Sábado 9h às 18h Domingo e segunda F\", \"R$ 54\", \"R$ 48\", \"R$ 86\", \"R$ 42\", \"R$ 64\", \"R$ 32\", \"Terça a sexta 9h às 20h Sábado 9h às 18h Domingo e segunda F\"",
+    "fix": "list each assumed fact in the report for the client to confirm, or take it from the brief",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-height",
+    "where": "main#top",
+    "msg": "the page is 7 screens long (6300px on a 900px screen): a place page runs 3 to 6 screens (over 7 FAIL) (SR-2)",
+    "fix": "keep a place page at 3 to 6 screens: merge a short block into the section above, or cut a section",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#top > section.hero.hero--place / section#visita",
+    "msg": "121px between these sections, -40% against the median 201px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "main#top > section.hero.hero--place > picture.hero__bg > img \"photo-f101285686-780x975.webp\"",
+    "msg": "5 photographs in more than one look: saturation from 0.00 to 0.38; warm and cool photographs mixed (b* -5 to +9); the odd one out is photo-f101285686-780x975.webp",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 89,
+   "layout": 4
+  }
+ },
+ "open": [
+  {
+   "check": "scroll-reveal",
+   "where": "section#servicos > div.wrap > div.section-head--split > a.link \"Reservar cadeira\"",
+   "msg": "starts \"color\" (0.1 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section#servicos > div.wrap > div.section-head--split > a.link \"Reservar cadeira\""
+   ]
+  },
+  {
+   "check": "section-gaps",
+   "where": "section#servicos / section#oficio",
+   "msg": "459px between these sections, +128% against the median 201px of gaps at a change of ground",
+   "fix": "use one gap between sections (all within 25% of each other)",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-gaps"
+   ],
+   "wheres": [
+    "section#servicos / section#oficio"
+   ]
+  },
+  {
+   "check": "photo-upscale",
+   "where": "div.wrap.mo-ph > div.mo-ph__stage > figure.mo-ph__pic:nth-of-type(1) > img \"img: Mãos do barbeiro trabalhando com te\"",
+   "msg": "pexels-39559306-740.webp: 390x259 shown at 342x532, blown up 2.06x",
+   "fix": "use a source at least as wide as the picture is shown (twice that for sharp screens)",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "photo-upscale"
+   ],
+   "wheres": [
+    "div.wrap.mo-ph > div.mo-ph__stage > figure.mo-ph__pic:nth-of-type(1) > img \"img: Mãos do barbeiro trabalhando com te\""
+   ]
+  },
+  {
+   "check": "photo-upscale",
+   "where": "div.wrap.mo-ph > div.mo-ph__stage > figure.mo-ph__pic:nth-of-type(2) > img \"img: Aparação precisa de barba com tesou\"",
+   "msg": "pexels-3998417-740.webp: 390x259 shown at 363x564, blown up 2.18x",
+   "fix": "use a source at least as wide as the picture is shown (twice that for sharp screens)",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "photo-upscale"
+   ],
+   "wheres": [
+    "div.wrap.mo-ph > div.mo-ph__stage > figure.mo-ph__pic:nth-of-type(2) > img \"img: Aparação precisa de barba com tesou\""
+   ]
+  },
+  {
+   "check": "photo-upscale",
+   "where": "div.wrap.mo-ph > div.mo-ph__stage > figure.mo-ph__pic:nth-of-type(3) > img \"img: Perfil de corte masculino com degra\"",
+   "msg": "pexels-12074386-740.webp: 390x312 shown at 363x564, blown up 1.81x",
+   "fix": "use a source at least as wide as the picture is shown (twice that for sharp screens)",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "photo-upscale"
+   ],
+   "wheres": [
+    "div.wrap.mo-ph > div.mo-ph__stage > figure.mo-ph__pic:nth-of-type(3) > img \"img: Perfil de corte masculino com degra\""
+   ]
+  }
+ ],
+ "waived": [],
+ "warnCount": 20,
+ "at": "2026-12-19T05:38:31.926Z",
+ "openTold": true
+}

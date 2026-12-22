@@ -200,6 +200,12 @@ test("WhatsApp Safe Mode, Baileys connection guard (409), reset-outreach e envio
 test("Anti-saudação WhatsApp Business: cooldown 15s, filtro heurístico e liberação em resposta humana real", async () => {
   assert.equal(isWhatsAppBusinessAutoReply("A Barbearia Alfa agradece seu contato! Atendemos por ordem de chegada."), true);
   assert.equal(isWhatsAppBusinessAutoReply("Em breve responderemos sua mensagem."), true);
+  assert.equal(
+    isWhatsAppBusinessAutoReply(
+      "🍔 Olá, seja bem-vindo ao Praia Burger! Faça seu pedido pelo nosso aplicativo: 🎁 15% OFF com cupom CLIENTE. Acesse nosso cardápio e Peça agora: https://instadelivery.com.br/praiaburger"
+    ),
+    true
+  );
   assert.equal(isWhatsAppBusinessAutoReply("Oi, quanto custa o site?"), false);
 
   const tmpRoot = makeTmpWorkspace();

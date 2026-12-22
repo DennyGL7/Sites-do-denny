@@ -1525,7 +1525,18 @@ const GENERIC_BARBER_STOPWORDS = new Set([
   "por",
   "assinatura",
   "pe",
+  "sp",
   "pernambuco",
+  "sao",
+  "paulo",
+  "indaiatuba",
+  "campinas",
+  "jundiai",
+  "jose",
+  "campos",
+  "ribeirao",
+  "preto",
+  "sorocaba",
 ]);
 
 const KNOWN_CONFLICT_CITIES = [
@@ -1539,8 +1550,12 @@ const KNOWN_CONFLICT_CITIES = [
   "brasilia",
   "goiania",
   "manaus",
-  "campinas",
   "floripa",
+  "santos",
+  "guarulhos",
+  "osasco",
+  "piracicaba",
+  "limeira",
   "florianopolis",
   "natal",
   "joao pessoa",
@@ -2268,17 +2283,36 @@ export function confirmInstagramProfile({
     return { ok: false, error: "invalid_instagram", message: "Informe um @usuario ou URL válida do Instagram." };
   }
 
+  const decodeEntities = (s = "") =>
+    String(s || "")
+      .replace(/&#0?64;/g, "@")
+      .replace(/&#0?39;|&apos;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+      .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(parseInt(d, 10)));
+
+  const nextStatus =
+    !existing.profile?.accessStatus || existing.profile.accessStatus === "not_configured"
+      ? "confirmed_manual"
+      : existing.profile.accessStatus;
   existing.profile = {
     ...existing.profile,
     handle: prof.handle,
     url: prof.url,
-    profileName: profileName || existing.profile?.profileName || lead?.nome || prof.handle,
+    profileName: decodeEntities(profileName || existing.profile?.profileName || lead?.nome || prof.handle),
     avatarUrl: avatarUrl || existing.profile?.avatarUrl || "",
     confirmed: true,
     accessible: existing.profile?.accessible ?? false,
-    accessStatus: existing.profile?.accessStatus || "confirmed_manual",
-    accessNote: existing.profile?.accessNote || "Perfil oficial confirmado pelo operador.",
+    accessStatus: nextStatus,
+    accessNote:
+      !existing.profile?.accessNote || existing.profile.accessStatus === "not_configured"
+        ? "Perfil oficial confirmado pelo operador."
+        : existing.profile.accessNote,
   };
+  existing.access_status = nextStatus;
   existing.leadId = lead?.id || existing.leadId || "";
   existing.nome = lead?.nome || existing.nome || "";
   existing.updatedAt = new Date().toISOString();

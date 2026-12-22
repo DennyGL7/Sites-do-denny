@@ -6,15 +6,15 @@ Guia único de operação comercial, proposta padrão, tratamento de objeções 
 
 ## 1. Parâmetros Comerciais (Hipótese Inicial para Validação)
 
-> Os valores abaixo representam a hipótese comercial de entrada do `site-denny` para validação no mercado local (Abreu e Lima, Igarassu, Paulista e RMR Norte/PE).
+> Os valores abaixo representam a operação comercial ativa do `site-denny` nas **6 cidades estratégicas de São Paulo**: **Indaiatuba, SP**, **Campinas, SP**, **Jundiaí, SP**, **São José dos Campos, SP**, **Ribeirão Preto, SP** e **Sorocaba, SP**.
 
-- **Valor padrão:** **R$ 297** em pagamento único (Pix ou cartão em até 3x).
+- **Valor padrão (âncora):** **R$ 297** em pagamento único (Pix, cartão em até 3x ou **50% na entrada e 50% depois de pronto/aprovado**).
 - **Hospedagem incluída:** publicação em **Cloudflare Pages (`*.pages.dev`)** sem mensalidade obrigatória *(sujeita à manutenção das condições gratuitas da plataforma)*.
 - **Domínio próprio (`.com.br`):** **opcional**, contratado e pago à parte pelo cliente caso deseje (não está incluído nos R$ 297).
 - **Revisões incluídas:** **2 rodadas de ajustes** incluídas no ato da compra (textos, fotos reais, serviços, preços e horários).
 - **Revisões extras após entrega:** **R$ 30** por alteração avulsa.
 - **Suporte e manutenção contínua (opcional):** **R$ 60/mês** para atualizações recorrentes.
-- **Piso excepcional de negociação:** até **15% de desconto à vista no Pix**, com **piso mínimo de R$ 250** (oferecer somente se o cliente pedir desconto ou objetar preço).
+- **Piso excepcional de negociação:** até **15% de desconto à vista no Pix**, com **piso mínimo de R$ 250** (oferecer somente se o cliente pedir desconto ou objetar preço). Abaixo de R$ 250 → handoff humano imediato.
 - **Prazo de entrega:** até **48 horas** após aprovação e envio dos dados/fotos reais.
 
 ---
@@ -95,7 +95,7 @@ Antes de abordar clientes reais ou durante uma apresentação presencial/remota,
 7. Revisar o texto da proposta personalizada e aprovar manualmente antes de qualquer envio.
 8. Registrar qualquer resposta ou objeção recebida, usando o simulador/negociador como apoio sem pressão.
 9. Conduzir interessados em fechamento para o handoff humano (`Concluir Venda` / coleta de dados reais).
-10. Ao final do expediente, confirmar o histórico de auditoria, contatos do dia e manter a operação controlada em `modo_seguro` quando fora do horário comercial (09h–18h, `America/Recife`).
+10. Ao final do expediente, confirmar o histórico de auditoria, contatos do dia e manter a operação controlada em `modo_seguro` quando fora do horário comercial (09h–18h, `America/Sao_Paulo`).
 
 ---
 
@@ -106,5 +106,5 @@ Antes de abordar clientes reais ou durante uma apresentação presencial/remota,
 - [ ] `global_paused=true` sempre que não houver operação humana supervisionada.
 - [ ] `ENABLE_EVOLUTION_WEBHOOK=false` (provider ativo é Baileys).
 - [ ] Aprovação humana obrigatória (`aprovacao_humana_obrigatoria: true`) antes de qualquer 1º contato.
-- [ ] Respeitar opt-out imediato, blocklist, limite diário de novos contatos (máx. 6/dia), cooldown (45s) e horário comercial (09h–18h `America/Recife`).
+- [ ] Respeitar opt-out imediato, blocklist, limite diário de novos contatos (máx. 6/dia), cooldown (45s) e horário comercial (09h–18h `America/Sao_Paulo`).
 - [ ] Nunca sobrescrever `sites/barbearia-matheus-correia/`, `sites/modelo-*` ou `sites/portfolio/`.

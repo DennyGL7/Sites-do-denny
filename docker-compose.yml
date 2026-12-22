@@ -27,7 +27,7 @@ services:
       - ENABLE_EVOLUTION_WEBHOOK=${ENABLE_EVOLUTION_WEBHOOK:-false}
       - WEBHOOK_SECRET=${WEBHOOK_SECRET:-}
       - PIPELINE_INTERVAL_MS=${PIPELINE_INTERVAL_MS:-30000}
-      - TZ=America/Recife
+      - TZ=America/Sao_Paulo
     volumes:
       - ./auth_info:/app/auth_info
       - agent_data:/app/automation/data

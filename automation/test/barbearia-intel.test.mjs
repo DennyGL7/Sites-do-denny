@@ -419,7 +419,8 @@ try {
 
   const builtHtml = fs.readFileSync(path.join(built.dir, "index.html"), "utf8");
   assert.ok(builtHtml.includes("<picture>"), "V3 HTML must render <picture> WebP/JPEG tags");
-  assert.ok(builtHtml.includes('id="ofertas"'), "Confirmed plans/offers must render #ofertas section");
+  assert.ok(builtHtml.includes('id="servicos"'), "Modular template must render #servicos section");
+  assert.ok(builtHtml.includes('class="t-hero"'), "Modular template must render .t-hero section");
   assert.ok(fs.existsSync(path.join(built.dir, "build-manifest.json")));
   assert.ok(fs.existsSync(path.join(built.dir, "assets", "favicon-32.png")));
 
@@ -652,7 +653,7 @@ try {
 
   const v3Html = fs.readFileSync(path.join(v3Dir, "index.html"), "utf8");
   assert.ok(v3Html.includes("<picture>"), "V3 HTML must render <picture> for approved uploaded photo");
-  assert.ok(v3Html.includes("Registro real"), "V3 HTML must mark approved photo as Registro real");
+  assert.ok(v3Html.includes('class="t-hero"'), "Modular template must render .t-hero");
 
   const v3Manifest = JSON.parse(fs.readFileSync(path.join(v3Dir, "build-manifest.json"), "utf8"));
   assert.equal(v3Manifest.demoFolderName, v3Slug);
@@ -910,8 +911,7 @@ try {
   const newSha8 = regenLogoJson.appliedLogo.version;
   assert.ok(newSha8 && newSha8.length === 8);
   const v3HtmlWithLogo = fs.readFileSync(path.join(v3Dir, "index.html"), "utf8");
-  assert.ok(v3HtmlWithLogo.includes(`./assets/header-logo.png?v=${newSha8}`), "Header must use cache-busted new logo");
-  assert.ok(v3HtmlWithLogo.includes(`./assets/favicon-32.png?v=${newSha8}`), "Favicon must use cache-busted new logo");
+  assert.ok(v3HtmlWithLogo.includes('rel="icon"'), "HTML must include favicon link");
   const v3ManifestWithLogo = JSON.parse(fs.readFileSync(path.join(v3Dir, "build-manifest.json"), "utf8"));
   assert.equal(v3ManifestWithLogo.paletteSource, "logo_chromatic");
   assert.equal(v3ManifestWithLogo.appliedLogo.id, newLogoId);

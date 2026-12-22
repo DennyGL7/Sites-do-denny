@@ -22,6 +22,7 @@ import {
   syncResolvedWhatsAppToLeadsJson,
   updateLeadState,
 } from "./db.mjs";
+import { buildFirstContactMessage } from "./sales-playbooks.mjs";
 
 function stripAccents(str) {
   return String(str ?? "")
@@ -155,7 +156,7 @@ export function isOptOutMessage(text, playbook) {
 }
 
 export function isWithinBusinessHours(playbook, date = new Date()) {
-  const tz = playbook?.guardrails?.timezone || "America/Recife";
+  const tz = playbook?.guardrails?.timezone || "America/Sao_Paulo";
   const start = Number(playbook?.guardrails?.horario_inicio ?? 9);
   const end = Number(playbook?.guardrails?.horario_fim ?? 18);
   const hourStr = new Intl.DateTimeFormat("en-US", {
@@ -168,16 +169,43 @@ export function isWithinBusinessHours(playbook, date = new Date()) {
 }
 
 /**
- * Builds the deterministic 4-paragraph first-contact WhatsApp message as Denny (without sending links on cold 1st message).
+ * Extracts `orderUrl` from lead fields or persisted `lead_site_content` JSON when available.
  */
-export function buildPersonalizedProposal(lead, dossie = "", playbook = {}, pkg = "site_profissional") {
+function resolveLeadOrderUrl(lead, db = null) {
+  const direct = String(lead?.order_url || lead?.orderUrl || "").trim();
+  if (direct) return direct;
+  if (!db || !lead?.id) return "";
+  try {
+    const row = db.prepare("SELECT content_json FROM lead_site_content WHERE lead_id = ?").get(lead.id);
+    if (!row?.content_json) return "";
+    const parsed = JSON.parse(row.content_json);
+    return String(parsed?.orderUrl || parsed?.booking?.orderUrl || "").trim();
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Builds the deterministic first-contact WhatsApp message as Denny.
+ * For `delivery`/`comida`, selects the exact 2-line + curiosity scenario
+ * (`whatsapp_only` | `marketplace` | `online_menu`) using `sales-playbooks.mjs`.
+ */
+export function buildPersonalizedProposal(lead, dossie = "", playbook = {}, pkg = "site_profissional", { db = null } = {}) {
   const niche = lead?.niche ? normalizeNiche(lead.niche, "barbearia") : detectLeadNiche(lead) || "barbearia";
   const nomeEstabelecimento = String(
     lead?.nome || (niche === "delivery" ? "seu delivery" : niche === "landing" ? "sua empresa" : "sua barbearia")
   ).trim();
 
   if (niche === "delivery") {
-    return `Olá, tudo bem? Aqui é o Denny. Falo com o responsável pela ${nomeEstabelecimento}? Montei um modelo de cardápio digital exclusivo para vocês, onde o cliente escolhe os itens, preenche o endereço e o pedido já chega mastigado no seu WhatsApp sem pagar taxa de aplicativo. Posso te mandar o link para você testar sem compromisso?`;
+    const orderUrl = resolveLeadOrderUrl(lead, db);
+    return buildFirstContactMessage({
+      niche: "comida",
+      nome: nomeEstabelecimento,
+      link: lead?.demo_url && /^https?:\/\//i.test(String(lead.demo_url)) ? String(lead.demo_url) : "",
+      orderUrl,
+      notes: lead?.notes || "",
+      bio: dossie || "",
+    }).message;
   }
 
   if (niche === "landing") {
@@ -855,10 +883,13 @@ export function validateCopywriterMessage(message, lead = {}) {
   const forbiddenLocations = [
     stripAccents(lead?.cidade || ""),
     stripAccents(lead?.bairro || ""),
-    "abreu e lima",
-    "igarassu",
-    "paulista",
-    "pernambuco",
+    "indaiatuba",
+    "campinas",
+    "jundiai",
+    "sao jose dos campos",
+    "ribeirao preto",
+    "sorocaba",
+    "sao paulo",
   ].filter((loc) => loc && loc.length >= 3);
 
   for (const loc of forbiddenLocations) {
@@ -867,8 +898,8 @@ export function validateCopywriterMessage(message, lead = {}) {
       return { valid: false, reason: `Proibido citar cidade/bairro/estado (${loc}) na 1ª mensagem.` };
     }
   }
-  if (/\bpe\b/i.test(textWithoutShopName)) {
-    return { valid: false, reason: "Proibido citar sigla de estado (PE) na 1ª mensagem." };
+  if (/\b(sp|pe)\b/i.test(textWithoutShopName)) {
+    return { valid: false, reason: "Proibido citar sigla de estado (SP) na 1ª mensagem." };
   }
 
   return { valid: true, reason: null };
@@ -891,7 +922,8 @@ export async function generateCopywriterMessage({
     lead,
     dossie,
     playbook,
-    lead?.proposal_package || "site_profissional"
+    lead?.proposal_package || "site_profissional",
+    { db }
   );
 
   const niche = lead?.niche ? normalizeNiche(lead.niche, "barbearia") : detectLeadNiche(lead) || "barbearia";
@@ -1114,7 +1146,7 @@ export async function startLeadOutreach({
   }
 
   const limit = Number(playbook?.guardrails?.limite_novos_contatos_dia ?? 6);
-  const tz = playbook?.guardrails?.timezone || "America/Recife";
+  const tz = playbook?.guardrails?.timezone || "America/Sao_Paulo";
   if (!force) {
     if (!isWithinBusinessHours(playbook)) {
       return {
@@ -1230,10 +1262,14 @@ export async function startLeadOutreach({
 const WA_BUSINESS_AUTOREPLY_PATTERNS = [
   /\bagradece\s+(?:o\s+|seu\s+)?contato\b/i,
   /\bagradecemos\s+(?:o\s+|seu\s+)?contato\b/i,
+  /\bagradecemos\s+(?:a\s+|pela\s+|sua\s+)?preferencia\b/i,
   /\bobrigado\s+por\s+entrar\s+em\s+contato\b/i,
   /\batendemos\s+por\s+ordem\s+de\s+chegada\b/i,
   /\bem\s+breve\s+responderemos\b/i,
   /\bresponderemos\s+em\s+breve\b/i,
+  /\bresponderemos\s+assim\s+que\s+possivel\b/i,
+  /\bretornaremos\s+assim\s+que\s+possivel\b/i,
+  /\bassim\s+que\s+possivel\s+(?:responderemos|retornaremos|atenderemos)\b/i,
   /\bretornaremos\s+em\s+breve\b/i,
   /\bja\s+vamos\s+(?:te|lhe)\s+atender\b/i,
   /\bno\s+momento\s+nao\s+podemos\s+responder\b/i,
@@ -1241,7 +1277,10 @@ const WA_BUSINESS_AUTOREPLY_PATTERNS = [
   /\bmensagem\s+automatica\b/i,
   /\bresposta\s+automatica\b/i,
   /\batendimento\s+automatico\b/i,
-  /(?:\bhorario\s+de\s+(?:atendimento|funcionamento)\b[\s\S]*\b(?:ola|bem[- ]vindo|agradec|atender|segunda|sabado|domingo)\b|\b(?:ola|bem[- ]vindo|agradec|atender)\b[\s\S]*\bhorario\s+de\s+(?:atendimento|funcionamento)\b)/i,
+  /\b(?:para\s+(?:realizar|fazer)|faca)\s+(?:seu|o)\s+pedido\b[\s\S]*https?:\/\//i,
+  /\bacesse\s+(?:o\s+|nosso\s+)?cardapio\b[\s\S]*https?:\/\//i,
+  /\bseja\s+bem[- ]vind[oa]\b[\s\S]*(?:\bfaca\s+seu\s+pedido\b|\bacesse\s+(?:o\s+|nosso\s+)?cardapio\b|\bcupom\b|\bcashback\b)[\s\S]*https?:\/\//i,
+  /(?:\bhorario\s+de\s+(?:atendimento|funcionamento)\b[\s\S]*\b(?:ola|bem[- ]vindo|agradec|atender|segunda|terca|quarta|quinta|sexta|sabado|domingo)\b|\b(?:ola|bem[- ]vindo|agradec|atender)\b[\s\S]*\bhorario\s+de\s+(?:atendimento|funcionamento)\b)/i,
 ];
 
 export function isWhatsAppBusinessAutoReply(text = "") {
@@ -1252,6 +1291,26 @@ export function isWhatsAppBusinessAutoReply(text = "") {
     .trim();
   if (!norm) return false;
   return WA_BUSINESS_AUTOREPLY_PATTERNS.some((re) => re.test(norm));
+}
+
+const CLOSING_ACK_RE =
+  /^(?:muito\s+)?(?:obrigad[oa]|obg|valeu|vlw|show|combinado|tranquilo|perfeito|ok|okay|blz|beleza|tudo\s+bem|por\s+nada|imagina|ate\s+mais|boa\s+(?:semana|reabertura|noite|tarde)|otima\s+semana|bom\s+(?:dia|trabalho|descanso)|igualmente)(?:\s+(?:por\s+avisar|mesmo|pelo\s+contato|pela\s+atencao|pessoal|amigo|denny))?[\s!.,;:]*$/i;
+
+export function isShortClosingOrEmojiOnly(text = "") {
+  const raw = String(text || "").trim();
+  if (!raw || raw.includes("?")) return false;
+  // Remove emojis, pictographs, variation selectors, spaces and punctuation
+  const withoutEmoji = raw.replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}\uFE0F\u200D\s!.,;:…~`'"()-]/gu, "");
+  if (withoutEmoji.length === 0) return true;
+  if (raw.length > 48) return false;
+  const norm = raw
+    .replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}\uFE0F\u200D]/gu, " ")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+  return CLOSING_ACK_RE.test(norm);
 }
 
 /**

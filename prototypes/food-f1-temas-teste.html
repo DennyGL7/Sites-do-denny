@@ -1,0 +1,4265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Praia Burger | Cidade Nova I, Indaiatuba - SP</title>
+  <meta name="description" content="Peça direto da chapa na Praia Burger no Cidade Nova I, Indaiatuba - SP. Smash burger Angus, fritas e shakes com pedido montado na hora direto pelo WhatsApp.">
+  <!-- Google Fonts: Barlow Condensed (tipografia de letreiro/menu), Inter (leitura limpa) e IBM Plex Mono (comanda/preços) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Caveat:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Schema.org JSON-LD (FastFoodRestaurant - Indaiatuba/SP) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FastFoodRestaurant",
+    "name": "Praia Burger",
+    "servesCuisine": "Hamburgueria Artesanal",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "R. Alberto Santos Dumont, 1330 - Cidade Nova I, Indaiatuba - SP, 13334-150",
+      "addressLocality": "Indaiatuba",
+      "addressRegion": "SP",
+      "postalCode": "",
+      "addressCountry": "BR"
+    },
+    "telephone": "(19) 98280-8092",
+    "priceRange": "$$",
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Sunday"], "opens": "18:00", "closes": "23:30" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday", "Saturday"], "opens": "18:00", "closes": "00:30" }
+    ]
+  }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. TOKENS — PAPEL KRAFT, TINTA CARVÃO E VERMELHO DE LANCHONETE REAL
+       ========================================================================== */
+    :root {
+      --paper: #F4EFE6;
+      --paper-2: #EAE2D3;
+      --ticket: #FFFDF8;
+      --ink: #161412;
+      --ink-soft: #4F4942;
+      --muted: #787066;
+      --red: #C6281E;
+      --red-dark: #A31F16;
+      --mustard: #D98A1C;
+      --green: #1E7E45;
+      --line: rgba(22, 20, 18, 0.14);
+      --line-strong: #161412;
+
+      --font-display: 'Barlow Condensed', Impact, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      --container: 1320px;
+      --header-h: 64px;
+      --radius: 4px;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      background-color: #0D0C0B;
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+      padding-bottom: 0;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Botões sem firula, com peso real */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: var(--radius);
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1.5px solid var(--ink);
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #FFFDF8;
+    }
+    .btn-red:hover {
+      background: var(--red-dark);
+      border-color: var(--red-dark);
+    }
+
+    .btn-ink {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+    .btn-ink:hover {
+      background: #2C2824;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .btn-outline:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.76rem;
+    }
+
+    /* ==========================================================================
+       3. HEADER DE LANCHONETE DE VERDADE (LINHA ÚNICA, SEM PÍLULA FLUTUANTE)
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 70;
+      height: var(--header-h);
+      background: var(--paper);
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .brand-dot {
+      color: var(--red);
+    }
+
+    .brand-city {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .header-nav {
+      display: none;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .header-nav a {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      transition: color 0.16s ease;
+    }
+    .header-nav a:hover {
+      color: var(--red);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-badge {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+    .live-dot.is-open {
+      background: var(--green);
+    }
+
+    .header-bag-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .header-bag-btn:hover {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .bag-count {
+      font-family: var(--font-mono);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 1px 6px;
+      border-radius: 2px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       4. HERO EDITORIAL SPLIT — FOTO SANGRADA SEM CAIXINHA E SEM GLOW
+       ========================================================================== */
+    .hero {
+      border-bottom: 1.5px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .hero-split {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .hero-copy {
+      padding: 36px 20px 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .hero-top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-top-meta strong {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(3.3rem, 9vw, 6.2rem);
+      line-height: 0.88;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .hero-title span {
+      color: var(--red);
+    }
+
+    .hero-lead {
+      font-size: 0.98rem;
+      color: var(--ink-soft);
+      max-width: 44ch;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-foot-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .hero-foot-strip strong {
+      color: var(--ink);
+    }
+
+    /* Foto sangrando até a borda — sem border-radius, sem sombra falsa */
+    .hero-photo {
+      position: relative;
+      min-height: 300px;
+      aspect-ratio: 4 / 3;
+      background: #1A1715;
+      overflow: hidden;
+      border-top: 1.5px solid var(--ink);
+    }
+
+    .hero-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+    }
+
+    /* Etiqueta discreta estilo etiqueta de balcão */
+    .photo-caption-tag {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      background: var(--ticket);
+      border: 1.5px solid var(--ink);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .photo-caption-tag strong {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .photo-caption-tag span {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--red);
+      font-weight: 600;
+    }
+    .photo-caption-tag em {
+      font-style: normal;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 2px;
+    }
+
+    /* Faixa corrida fina estilo fita de cozinha */
+    .ticker-bar {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 10px 0;
+      overflow: hidden;
+      border-bottom: 1.5px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      gap: 32px;
+      animation: tickerMove 28s linear infinite;
+    }
+
+    .ticker-track span {
+      white-space: nowrap;
+    }
+
+    .ticker-track b {
+      color: var(--mustard);
+      font-weight: 600;
+    }
+
+    @keyframes tickerMove {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track { animation: none; }
+    }
+
+    /* ==========================================================================
+       5. WORKSPACE DE PEDIDO: CARDÁPIO REAL À ESQUERDA + COMANDA AO VIVO À DIREITA
+       ========================================================================== */
+    .order-workspace {
+      padding: 36px 0 64px;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Cabeçalho do cardápio + abas sticky */
+    .menu-sticky-bar {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 40;
+      background: var(--paper);
+      padding: 12px 0;
+      margin-bottom: 24px;
+      border-bottom: 1.5px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .menu-sticky-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-tabs {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cat-tab {
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .cat-tab:hover {
+      color: var(--ink);
+      background: var(--paper-2);
+    }
+    .cat-tab.is-active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .direct-coupon-inline {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .direct-coupon-inline button {
+      background: transparent;
+      border: 1px dashed var(--red);
+      color: var(--red);
+      padding: 4px 8px;
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .direct-coupon-inline button:hover,
+    .direct-coupon-inline button.is-applied {
+      background: var(--red);
+      color: #FFFDF8;
+      border-style: solid;
+    }
+
+    /* Grupos de Seção do Cardápio */
+    .menu-group {
+      margin-bottom: 38px;
+    }
+
+    .menu-group__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .menu-group__title {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      line-height: 1;
+    }
+
+    .menu-group__count {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Lista de itens estilo app real de delivery + menu impresso */
+    .menu-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .dish-row {
+      background: var(--ticket);
+      border: 1px solid rgba(22, 20, 18, 0.16);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr 104px;
+      gap: 14px;
+      align-items: stretch;
+      text-align: left;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .dish-row:hover {
+      border-color: var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .dish-row__info {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dish-row__top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .dish-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .dish-tag {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 2px;
+      background: var(--paper-2);
+      color: var(--ink-soft);
+    }
+    .dish-tag--red {
+      background: rgba(198, 40, 30, 0.12);
+      color: var(--red);
+    }
+
+    .dish-desc {
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .dish-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .dish-price {
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .dish-add-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--red);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .dish-photo {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      border-radius: 3px;
+      overflow: hidden;
+      background: var(--paper-2);
+      align-self: center;
+    }
+
+    .dish-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .dish-in-cart-qty {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 2px;
+      background: var(--red);
+      color: #FFFDF8;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      border: 1px solid #FFFDF8;
+    }
+
+    /* ==========================================================================
+       6. COMANDA AO VIVO (SIDEBAR PINADA NO DESKTOP + GAVETA NO MOBILE)
+       ========================================================================== */
+    .comanda-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(22, 20, 18, 0.58);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .comanda-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .comanda-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 430px;
+      z-index: 95;
+      background: var(--ticket);
+      border-left: 1.5px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(104%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .comanda-panel.is-open {
+      transform: translateX(0);
+    }
+
+    .comanda-head {
+      padding: 16px 18px;
+      background: var(--ink);
+      color: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .comanda-head h2 {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .comanda-head span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #B8B0A5;
+      margin-top: 2px;
+    }
+
+    .comanda-close {
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(244, 239, 230, 0.28);
+      background: transparent;
+      color: var(--paper);
+      border-radius: 2px;
+      font-size: 1.15rem;
+    }
+
+    .comanda-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .comanda-empty {
+      padding: 28px 14px;
+      border: 1px dashed rgba(22, 20, 18, 0.28);
+      border-radius: var(--radius);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .comanda-empty strong {
+      display: block;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .ticket-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ticket-item {
+      padding: 11px 0;
+      border-bottom: 1px dashed rgba(22, 20, 18, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ticket-item:last-child {
+      border-bottom: none;
+    }
+
+    .ticket-item__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .ticket-item__name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .ticket-item__price {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .ticket-item__meta {
+      font-size: 0.74rem;
+      color: var(--ink-soft);
+      line-height: 1.4;
+    }
+
+    .ticket-item__controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    .qty-inline {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(22, 20, 18, 0.24);
+      border-radius: 3px;
+      background: var(--paper);
+    }
+
+    .qty-inline button {
+      width: 26px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .qty-inline button:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .qty-inline span {
+      min-width: 24px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .ticket-divider {
+      border: none;
+      border-top: 1.5px solid var(--ink);
+    }
+
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-soft);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1.5px solid var(--ink);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .seg-btn {
+      border: none;
+      background: var(--paper);
+      padding: 9px 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+    .seg-btn.is-active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .text-input {
+      width: 100%;
+      background: var(--paper);
+      border: 1px solid rgba(22, 20, 18, 0.28);
+      border-radius: 3px;
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      color: var(--ink);
+    }
+    .text-input:focus {
+      outline: none;
+      border-color: var(--ink);
+      background: #FFFFFF;
+    }
+
+    .pay-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .pay-chip {
+      border: 1px solid rgba(22, 20, 18, 0.28);
+      background: var(--paper);
+      border-radius: 3px;
+      padding: 8px 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      text-align: center;
+    }
+    .pay-chip.is-active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .coupon-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .comanda-foot {
+      padding: 14px 18px 18px;
+      background: var(--paper-2);
+      border-top: 1.5px solid var(--ink);
+    }
+
+    .sum-line {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+
+    .sum-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 8px 0 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(22, 20, 18, 0.35);
+    }
+
+    .sum-total strong {
+      font-family: var(--font-mono);
+      font-size: 1.28rem;
+      color: var(--ink);
+    }
+
+    .form-err {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--red);
+      min-height: 1.15em;
+      margin-bottom: 6px;
+    }
+
+    .wa-copy-box {
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 3px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       7. BARRA MOBILE FIXA DA COMANDA (< 1080px)
+       ========================================================================== */
+    .mobile-comanda-bar {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 80;
+      background: var(--red);
+      color: #FFFDF8;
+      border: 1.5px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 4px 4px 0 var(--ink);
+      transform: translateY(150%);
+      transition: transform 0.24s ease;
+    }
+    .mobile-comanda-bar.is-visible {
+      transform: translateY(0);
+    }
+    .mobile-comanda-bar__left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .mobile-comanda-bar__badge {
+      font-family: var(--font-mono);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 2px 7px;
+      border-radius: 2px;
+      font-size: 0.74rem;
+    }
+
+    /* ==========================================================================
+       8. RODAPÉ & HORÁRIOS (INDAIATUBA - SP)
+       ========================================================================== */
+    .info-section {
+      border-top: 1.5px solid var(--ink);
+      background: var(--paper-2);
+      padding: 56px 0;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+
+    .info-title {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .hours-list {
+      list-style: none;
+      border-top: 1px solid var(--line);
+    }
+
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+    }
+    .hours-row.is-today {
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .today-tag {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-left: 8px;
+    }
+
+    .site-footer {
+      border-top: 1.5px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 22px 0;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    /* ==========================================================================
+       9. MODAL DE PERSONALIZAÇÃO DO ITEM (<dialog>)
+       ========================================================================== */
+    dialog.item-dialog {
+      margin: auto;
+      width: calc(100% - 24px);
+      max-width: 500px;
+      max-height: 90svh;
+      background: var(--ticket);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    dialog.item-dialog::backdrop {
+      background: rgba(22, 20, 18, 0.62);
+    }
+
+    .dialog-shell {
+      display: flex;
+      flex-direction: column;
+      max-height: 90svh;
+    }
+
+    .dialog-hero {
+      position: relative;
+      height: 195px;
+      flex-shrink: 0;
+      background: var(--paper-2);
+      border-bottom: 1.5px solid var(--ink);
+    }
+    .dialog-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .dialog-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 2px;
+      border: 1.5px solid var(--ink);
+      background: var(--ticket);
+      color: var(--ink);
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .dialog-scroll {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .opt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .opt-head strong {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .opt-badge {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 2px;
+      background: var(--paper-2);
+      color: var(--ink-soft);
+    }
+
+    .choice-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .choice-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--paper);
+      border: 1px solid rgba(22, 20, 18, 0.16);
+      border-radius: 3px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .choice-row:hover {
+      border-color: var(--ink);
+    }
+    .choice-row input {
+      accent-color: var(--red);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    .choice-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .choice-price {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--red);
+    }
+
+    .dialog-foot {
+      padding: 14px 18px;
+      border-top: 1.5px solid var(--ink);
+      background: var(--paper-2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dialog-qty {
+      display: inline-flex;
+      align-items: center;
+      border: 1.5px solid var(--ink);
+      background: var(--ticket);
+      border-radius: var(--radius);
+    }
+    .dialog-qty button {
+      width: 34px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .dialog-qty span {
+      min-width: 28px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVIDADE (TABLET & DESKTOP COM COMANDA PINADA)
+       ========================================================================== */
+    @media (min-width: 768px) {
+      .brand-city,
+      .header-nav,
+      .live-badge,
+      .direct-coupon-inline {
+        display: inline-flex;
+      }
+
+      .hero-split {
+        grid-template-columns: 1.08fr 0.92fr;
+        min-height: 520px;
+      }
+
+      .hero-copy {
+        padding: 46px 40px 40px max(24px, calc((100vw - var(--container)) / 2 + 20px));
+      }
+
+      .hero-photo {
+        border-top: none;
+        border-left: 1.5px solid var(--ink);
+        aspect-ratio: auto;
+      }
+
+      .menu-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .dish-row {
+        grid-template-columns: 1fr 112px;
+      }
+      .dish-photo {
+        width: 112px;
+        height: 112px;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 64px;
+      }
+
+      .footer-inner {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    /* Desktop largo: Comanda viva pinada na coluna direita (estilo app real) */
+    @media (min-width: 1080px) {
+      body {
+        padding-bottom: 0;
+      }
+
+      .workspace-grid {
+        grid-template-columns: 1fr 390px;
+        gap: 32px;
+      }
+
+      .comanda-backdrop,
+      .comanda-close,
+      .mobile-comanda-bar {
+        display: none !important;
+      }
+
+      .comanda-panel {
+        position: sticky;
+        top: calc(var(--header-h) + 20px);
+        right: auto;
+        bottom: auto;
+        max-width: none;
+        width: 100%;
+        max-height: calc(100vh - var(--header-h) - 36px);
+        transform: none !important;
+        border: 1.5px solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: 5px 5px 0 var(--ink);
+        z-index: 30;
+      }
+    }
+    /* === Craft & Mobile-Native Polish (Chapa & Comanda) === */
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    h1, h2, h3 {
+      text-wrap: balance;
+      letter-spacing: -0.015em;
+    }
+    p { text-wrap: pretty; }
+    a, button, [role="button"], .cat-tab {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    button:active, .btn:active, .cat-tab:active {
+      transform: scale(0.97);
+    }
+    :focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 2px;
+    }
+    header, .site-header, .cat-bar, .cat-nav {
+      backdrop-filter: saturate(1.35) blur(12px);
+      -webkit-backdrop-filter: saturate(1.35) blur(12px);
+    }
+    .menu-card, .item-card, .ticket-card {
+      transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .menu-card:hover, .item-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px -12px rgba(22, 20, 18, 0.2);
+      }
+    }
+    .drawer, .cart-drawer, .modal-sheet, .modal-body {
+      overscroll-behavior: contain;
+    }
+    .mobile-cart-bar, .cart-fab, .drawer-footer {
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+    @media (max-width: 768px) {
+      input[type="text"], input[type="tel"], input[type="number"], textarea, select {
+        font-size: 16px !important;
+      }
+    }
+    /* === Flagship Editorial Redesign: Smoked Cast-Iron & Butcher Paper (Z Deli / Shake Shack) === */
+    .site-header {
+      background: rgba(17, 15, 14, 0.90) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      color: #F8F4EC !important;
+    }
+    .brand-name { color: #FBF7F0 !important; letter-spacing: 0.02em; }
+    .brand-dot { color: #E63322 !important; }
+    .brand-city { color: #A69D92 !important; }
+    .header-nav a { color: #D6CFC5 !important; font-weight: 500; transition: color 150ms var(--ease-out); }
+    .header-nav a:hover { color: #FFFFFF !important; }
+    .live-badge {
+      background: rgba(255, 255, 255, 0.06) !important;
+      border: 1px solid rgba(255, 255, 255, 0.10) !important;
+      color: #E5DFD6 !important;
+      padding: 6px 12px !important;
+      border-radius: 999px !important;
+    }
+    .header-bag-btn {
+      background: #E63322 !important;
+      color: #FFFFFF !important;
+      border: 0 !important;
+      border-radius: 999px !important;
+      padding: 9px 16px !important;
+      box-shadow: 0 8px 20px -8px rgba(230, 51, 34, 0.55);
+    }
+    .header-bag-btn:hover { background: #CC2718 !important; }
+    .bag-count { background: #110F0E !important; color: #FFFFFF !important; border-radius: 999px !important; }
+
+    .hero {
+      background: #110F0E !important;
+      color: #FBF7F0 !important;
+      border-bottom: 0 !important;
+    }
+    .hero-split {
+      min-height: calc(100vh - 68px);
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.08fr) !important;
+      background: radial-gradient(circle at 18% 24%, rgba(230, 51, 34, 0.12), transparent 48%), #110F0E !important;
+    }
+    .hero-copy {
+      background: transparent !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+      padding: clamp(2.4rem, 4.5vw, 4.2rem) clamp(1.5rem, 4.5vw, 4.2rem) !important;
+      justify-content: space-between !important;
+      gap: 28px !important;
+    }
+    .hero-top-meta {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+      padding-bottom: 14px !important;
+      color: #A69D92 !important;
+    }
+    .hero-top-meta strong {
+      background: rgba(230, 51, 34, 0.16);
+      color: #FF7B6B !important;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+    }
+    .hero-title {
+      color: #FBF7F0 !important;
+      font-size: clamp(3.5rem, 6.2vw, 5.7rem) !important;
+      line-height: 0.90 !important;
+      letter-spacing: -0.015em !important;
+      margin-bottom: 18px !important;
+    }
+    .hero-title span { color: #E63322 !important; }
+    .hero-lead {
+      color: #C7BEB3 !important;
+      font-size: 1.02rem !important;
+      line-height: 1.62 !important;
+      max-width: 44ch !important;
+    }
+    .hero-cta-row { gap: 12px !important; margin-top: 26px !important; }
+    .btn-red {
+      background: #E63322 !important;
+      color: #FFFFFF !important;
+      border-radius: 999px !important;
+      padding: 14px 28px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.04em !important;
+      box-shadow: 0 12px 28px -10px rgba(230, 51, 34, 0.65);
+    }
+    .btn-red:hover { background: #CC2718 !important; transform: translateY(-1px); }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04) !important;
+      color: #FBF7F0 !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      border-radius: 999px !important;
+      padding: 14px 24px !important;
+    }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.10) !important; border-color: rgba(255, 255, 255, 0.45) !important; }
+    .hero-foot-strip {
+      border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+      padding-top: 16px !important;
+      color: #A69D92 !important;
+    }
+    .hero-foot-strip strong { color: #FBF7F0 !important; }
+
+    .hero-photo {
+      position: relative !important;
+      overflow: hidden !important;
+      background: #1A1614 !important;
+    }
+    .hero-photo::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(17,15,14,0.55) 0%, rgba(17,15,14,0.08) 28%, rgba(17,15,14,0.45) 100%);
+    }
+    .hero-photo img {
+      transition: transform 700ms var(--ease-out);
+      filter: contrast(1.06) saturate(1.08);
+    }
+    @media (hover: hover) {
+      .hero-photo:hover img { transform: scale(1.03); }
+    }
+    .photo-caption-tag {
+      z-index: 2 !important;
+      bottom: 24px !important;
+      left: 24px !important;
+      right: 24px !important;
+      max-width: 380px !important;
+      background: rgba(17, 15, 14, 0.84) !important;
+      backdrop-filter: blur(14px) !important;
+      -webkit-backdrop-filter: blur(14px) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      border-radius: 16px !important;
+      color: #FBF7F0 !important;
+      padding: 14px 16px !important;
+      box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.72) !important;
+    }
+    .photo-caption-tag strong { color: #FFFFFF !important; font-size: 0.96rem !important; }
+    .photo-caption-tag span { color: #D6CFC5 !important; }
+    .photo-caption-tag .tag-cta, .photo-caption-tag button, .photo-caption-tag > span:last-child {
+      background: #E63322 !important;
+      color: #FFFFFF !important;
+      border-radius: 999px !important;
+      padding: 7px 14px !important;
+    }
+    .ticker-bar {
+      background: #E63322 !important;
+      color: #FFFFFF !important;
+      border-top: 0 !important;
+      border-bottom: 0 !important;
+    }
+    .order-workspace { background: #F7F3EA !important; }
+    .menu-card, .item-card {
+      border-radius: 16px !important;
+      border: 1px solid rgba(22, 20, 18, 0.08) !important;
+      background: #FFFFFF !important;
+      overflow: hidden !important;
+    }
+    /* === Hero Full-Bleed Cinematográfica + Ken Burns (sem ruído em cima do burger) === */
+    @keyframes sdKenBurns {
+      0% { transform: scale(1.0); }
+      100% { transform: scale(1.08); }
+    }
+    @keyframes sdFadeUp {
+      0% { opacity: 0; transform: translateY(18px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .hero-split {
+      position: relative !important;
+      display: flex !important;
+      align-items: center !important;
+      min-height: clamp(540px, 86vh, 820px) !important;
+      grid-template-columns: 1fr !important;
+      overflow: hidden !important;
+      background: #0F0D0C !important;
+    }
+    .hero-photo {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      z-index: 0 !important;
+      overflow: hidden !important;
+    }
+    .hero-photo::before {
+      background: linear-gradient(92deg, rgba(12,10,9,0.92) 0%, rgba(12,10,9,0.68) 42%, rgba(12,10,9,0.14) 76%, rgba(12,10,9,0.28) 100%),
+                  linear-gradient(180deg, rgba(12,10,9,0.35) 0%, transparent 30%, rgba(12,10,9,0.68) 100%) !important;
+      z-index: 1 !important;
+    }
+    .hero-photo img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      object-position: center center !important;
+      filter: contrast(1.07) saturate(1.12) !important;
+      animation: sdKenBurns 18s ease-in-out infinite alternate !important;
+    }
+    .hero-copy {
+      position: relative !important;
+      z-index: 2 !important;
+      max-width: 640px !important;
+      border-right: 0 !important;
+      background: transparent !important;
+      padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 5vw, 4.5rem) !important;
+      animation: sdFadeUp 650ms cubic-bezier(0.23, 1, 0.32, 1) both !important;
+    }
+    .hero-top-meta {
+      border-bottom: 0 !important;
+      padding-bottom: 0 !important;
+      margin-bottom: 14px !important;
+      justify-content: flex-start !important;
+      gap: 12px !important;
+    }
+    .hero-foot-strip,
+    .photo-caption-tag {
+      display: none !important;
+    }
+    .hero-title {
+      font-size: clamp(3.3rem, 7vw, 6rem) !important;
+      line-height: 0.90 !important;
+      text-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+    .hero-lead {
+      font-size: 1.05rem !important;
+      max-width: 42ch !important;
+      color: #E2DBD2 !important;
+    }
+    @media (max-width: 900px) {
+      .hero-split {
+        min-height: 540px !important;
+        align-items: flex-end !important;
+      }
+      .hero-photo::before {
+        background: linear-gradient(180deg, rgba(12,10,9,0.22) 0%, rgba(12,10,9,0.62) 48%, rgba(12,10,9,0.94) 100%) !important;
+      }
+      .hero-copy {
+        border-bottom: 0 !important;
+        padding: 36px 20px 32px !important;
+      }
+      .hero-title {
+        font-size: clamp(2.6rem, 11vw, 3.6rem) !important;
+      }
+      .hero-cta-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+      .hero-cta-row .btn {
+        justify-content: center !important;
+        text-align: center !important;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-photo img, .hero-copy { animation: none !important; }
+    }
+    /* === Burger Factory Editorial Dark & Gold Redesign (referência aprovada) === */
+    :root {
+      --bf-bg: #0D0C0B;
+      --bf-surface: #151311;
+      --bf-gold: #F2B705;
+      --bf-gold-hover: #D9A404;
+      --bf-ink: #FFFFFF;
+      --bf-muted: #B8B1A7;
+      --bf-line: rgba(255, 255, 255, 0.10);
+    }
+    .site-header {
+      background: rgba(13, 12, 11, 0.94) !important;
+      border-bottom: 1px solid var(--bf-line) !important;
+      color: var(--bf-ink) !important;
+    }
+    .brand-dot { color: var(--bf-gold) !important; }
+    .header-nav a { color: #D6CFC5 !important; font-weight: 600; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.08em; }
+    .header-nav a:hover { color: var(--bf-gold) !important; }
+    .header-bag-btn {
+      background: var(--bf-gold) !important;
+      color: #0D0C0B !important;
+      border-radius: 6px !important;
+      font-weight: 800 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.04em !important;
+      box-shadow: 0 8px 22px -8px rgba(242, 183, 5, 0.45) !important;
+    }
+    .header-bag-btn:hover { background: var(--bf-gold-hover) !important; }
+    .bag-count { background: #0D0C0B !important; color: var(--bf-gold) !important; }
+
+    .hero {
+      background: var(--bf-bg) !important;
+      color: var(--bf-ink) !important;
+      border-bottom: 0 !important;
+    }
+    .hero-split {
+      position: relative !important;
+      display: grid !important;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr) !important;
+      align-items: center !important;
+      min-height: clamp(500px, 76vh, 690px) !important;
+      overflow: hidden !important;
+      background: radial-gradient(circle at 72% 48%, rgba(242, 183, 5, 0.12), transparent 46%), var(--bf-bg) !important;
+    }
+    .hero-copy {
+      position: relative !important;
+      z-index: 2 !important;
+      max-width: 600px !important;
+      padding: clamp(2.4rem, 5vw, 4rem) clamp(1.5rem, 4.5vw, 4rem) !important;
+      border-right: 0 !important;
+      background: transparent !important;
+    }
+    .hero-top-meta {
+      margin-bottom: 10px !important;
+      padding: 0 !important;
+      border: 0 !important;
+    }
+    .hero-top-meta span {
+      font-family: 'Caveat', cursive !important;
+      font-size: clamp(1.4rem, 2.2vw, 1.85rem) !important;
+      font-weight: 700 !important;
+      color: var(--bf-gold) !important;
+      text-transform: none !important;
+      letter-spacing: 0.01em !important;
+    }
+    .hero-top-meta strong { display: none !important; }
+    .hero-title {
+      font-family: 'Barlow Condensed', Impact, sans-serif !important;
+      font-size: clamp(3.6rem, 6.8vw, 5.9rem) !important;
+      font-weight: 800 !important;
+      line-height: 0.88 !important;
+      color: #FFFFFF !important;
+      letter-spacing: -0.01em !important;
+      text-shadow: none !important;
+      margin-bottom: 18px !important;
+    }
+    .hero-title span { color: var(--bf-gold) !important; }
+    .hero-lead {
+      color: var(--bf-muted) !important;
+      font-size: 0.98rem !important;
+      line-height: 1.58 !important;
+      max-width: 40ch !important;
+    }
+    .hero-cta-row { margin-top: 26px !important; gap: 12px !important; }
+    .btn-red {
+      background: var(--bf-gold) !important;
+      color: #0D0C0B !important;
+      border-radius: 6px !important;
+      padding: 14px 26px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.05em !important;
+      box-shadow: 0 10px 26px -10px rgba(242, 183, 5, 0.55) !important;
+    }
+    .btn-red:hover { background: var(--bf-gold-hover) !important; transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      border-radius: 6px !important;
+      padding: 14px 22px !important;
+      font-weight: 700 !important;
+    }
+    .btn-outline:hover { border-color: var(--bf-gold) !important; color: var(--bf-gold) !important; }
+
+    .hero-photo {
+      position: relative !important;
+      inset: auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 460px !important;
+      overflow: hidden !important;
+    }
+    .hero-photo::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(90deg, #0D0C0B 0%, rgba(13,12,11,0.35) 20%, transparent 45%),
+                  linear-gradient(0deg, #0D0C0B 0%, transparent 22%) !important;
+    }
+    .hero-photo img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      object-position: center center !important;
+      filter: contrast(1.08) saturate(1.14) !important;
+      animation: sdKenBurns 20s ease-in-out infinite alternate !important;
+    }
+    .hero-foot-strip, .photo-caption-tag { display: none !important; }
+
+    /* Faixa inferior de 4 pilares estilo Burger Factory */
+    .ticker-bar {
+      background: #141210 !important;
+      border-top: 1px solid var(--bf-line) !important;
+      border-bottom: 1px solid var(--bf-line) !important;
+      color: #E5DED3 !important;
+      padding: 16px 0 !important;
+    }
+    .ticker-track { color: #E5DED3 !important; }
+
+    @media (max-width: 900px) {
+      .hero-split {
+        grid-template-columns: 1fr !important;
+        min-height: auto !important;
+      }
+      .hero-copy {
+        order: 2 !important;
+        padding: 24px 20px 32px !important;
+      }
+      .hero-photo {
+        order: 1 !important;
+        min-height: 290px !important;
+        height: 290px !important;
+      }
+      .hero-photo::before {
+        background: linear-gradient(0deg, #0D0C0B 0%, rgba(13,12,11,0.18) 45%, transparent 100%) !important;
+      }
+      .hero-title { font-size: clamp(2.8rem, 12vw, 3.8rem) !important; }
+      .hero-cta-row { flex-direction: column !important; align-items: stretch !important; }
+      .hero-cta-row .btn { justify-content: center !important; text-align: center !important; }
+    }
+    /* === 5 Upgrades Finais da Hero (Zero costura + Halo + Selo + 4 Pilares) === */
+    @keyframes sdSealSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .hero-split {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr) !important;
+      background:
+        radial-gradient(ellipse 46% 62% at 72% 48%, rgba(242, 183, 5, 0.20), transparent 68%),
+        #0D0C0B !important;
+    }
+    .hero-copy {
+      padding: clamp(2.2rem, 4.5vw, 3.8rem) clamp(1.5rem, 4vw, 3.8rem) !important;
+      max-width: 560px !important;
+    }
+    .hero-top-meta {
+      position: relative !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+    }
+    .hero-top-meta::after {
+      content: "";
+      width: 24px;
+      height: 18px;
+      display: inline-block;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18' fill='none' stroke='%23F2B705' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 15L9 3M11 15L16 6M19 14L22 10'/%3E%3C/svg%3E") no-repeat center / contain;
+    }
+    .hero-title {
+      font-size: clamp(3.3rem, 6.2vw, 5.4rem) !important;
+      line-height: 0.92 !important;
+      margin-bottom: 16px !important;
+    }
+    .hero-lead {
+      max-width: 38ch !important;
+      font-size: 1.02rem !important;
+      color: #C8C1B6 !important;
+    }
+    /* Remove totalmente a linha vertical divisória — foto emerge do fundo preto */
+    .hero-photo {
+      border-left: 0 !important;
+      box-shadow: none !important;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 10%, #000 88%, transparent 100%) !important;
+      -webkit-mask-composite: source-in !important;
+      mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 10%, #000 88%, transparent 100%) !important;
+      mask-composite: intersect !important;
+    }
+    .hero-photo::before {
+      background:
+        radial-gradient(ellipse 68% 68% at 54% 50%, transparent 40%, rgba(13, 12, 11, 0.82) 100%),
+        linear-gradient(90deg, #0D0C0B 0%, rgba(13, 12, 11, 0.25) 18%, transparent 38%) !important;
+    }
+    .hero-photo::after {
+      content: "";
+      position: absolute;
+      right: 28px;
+      bottom: 28px;
+      width: 108px;
+      height: 108px;
+      z-index: 3;
+      pointer-events: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3Cpath id='c' d='M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0'/%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='55' fill='rgba(13,12,11,0.86)' stroke='%23F2B705' stroke-width='2'/%3E%3Ccircle cx='60' cy='60' r='34' fill='none' stroke='rgba(242,183,5,0.45)' stroke-dasharray='3 3'/%3E%3Ctext fill='%23F2B705' font-family='sans-serif' font-size='9.5' font-weight='800' letter-spacing='2.2'%3E%3CtextPath href='%23c'%3E100%25 ARTESANAL %E2%80%A2 FEITO NA HORA %E2%80%A2 %3C/textPath%3E%3C/text%3E%3Ctext x='60' y='65' text-anchor='middle' fill='%23FFFFFF' font-family='sans-serif' font-size='14' font-weight='800'%3E100%25%3C/text%3E%3C/svg%3E") no-repeat center / contain;
+      animation: sdSealSpin 22s linear infinite;
+    }
+    /* Faixa de 4 pilares fixos (substitui o letreiro correndo) */
+    .bf-pillars {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 20px;
+    }
+    .bf-pillar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 12px;
+      border-right: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .bf-pillar:last-child { border-right: 0; }
+    .bf-pillar-ico {
+      width: 36px !important;
+      height: 36px !important;
+      flex: 0 0 36px !important;
+      border-radius: 8px !important;
+      border: 1px solid rgba(242, 183, 5, 0.42) !important;
+      background: rgba(242, 183, 5, 0.10) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      color: #F2B705 !important;
+      font-size: 16px !important;
+      line-height: 1 !important;
+      padding: 0 !important;
+    }
+    .bf-pillar strong { display: block; font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: #FFFFFF; }
+    .bf-pillar span { display: block; font-size: 11.5px; color: #A69D92; }
+    @media (max-width: 900px) {
+      html, body {
+        overflow-x: hidden !important;
+        max-width: 100% !important;
+      }
+      .hero-split {
+        grid-template-columns: 1fr !important;
+        min-height: auto !important;
+        width: 100% !important;
+      }
+      .hero-photo {
+        order: 1 !important;
+        height: 270px !important;
+        min-height: 270px !important;
+        width: 100% !important;
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 78%, transparent 100%) !important;
+        mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 78%, transparent 100%) !important;
+      }
+      .hero-copy {
+        order: 2 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 18px 18px 28px !important;
+      }
+      .hero-title {
+        font-size: clamp(2.15rem, 9.2vw, 3.1rem) !important;
+        line-height: 0.96 !important;
+        overflow-wrap: break-word !important;
+        word-break: normal !important;
+      }
+      .hero-lead {
+        max-width: 100% !important;
+        width: 100% !important;
+        font-size: 0.95rem !important;
+        line-height: 1.52 !important;
+      }
+      .hero-photo::after { width: 72px; height: 72px; right: 12px; bottom: 12px; }
+      .bf-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .bf-pillar { border-right: 0; padding: 4px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-photo::after { animation: none !important; }
+    }
+    /* === Redesign Global do Rodapé (Horários + Onde Estamos) — Coeso com Tema Escuro & Ouro === */
+    #horarios, .footer-section, footer.site-footer, .site-footer {
+      background: #0D0C0B !important;
+      color: #F4EFE6 !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+      padding: 64px 20px calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    #horarios .footer-grid, .site-footer .footer-grid {
+      max-width: 1180px !important;
+      margin: 0 auto !important;
+      display: grid !important;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important;
+      gap: 24px !important;
+    }
+    #horarios .footer-grid > div, .site-footer .footer-grid > div {
+      background: #151311 !important;
+      border: 1px solid rgba(255, 255, 255, 0.10) !important;
+      border-radius: 16px !important;
+      padding: 28px !important;
+    }
+    #horarios h2, #horarios h3, .site-footer h2, .site-footer h3 {
+      font-family: 'Barlow Condensed', Impact, sans-serif !important;
+      font-size: 2rem !important;
+      letter-spacing: 0.02em !important;
+      color: #FFFFFF !important;
+      margin: 0 0 18px !important;
+      border-left: 4px solid #F2B705 !important;
+      padding-left: 12px !important;
+    }
+    #horarios .hours-row, .site-footer .hours-row, #horarios li {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      color: #C8C1B6 !important;
+      padding: 10px 0 !important;
+    }
+    #horarios .hours-row.is-today, .site-footer .hours-row.is-today {
+      color: #FFFFFF !important;
+      font-weight: 700 !important;
+      background: rgba(242, 183, 5, 0.10) !important;
+      border-radius: 8px !important;
+      padding: 10px 12px !important;
+      margin: 4px -12px !important;
+    }
+    #horarios .today-tag, .today-badge {
+      background: #F2B705 !important;
+      color: #0D0C0B !important;
+      border-radius: 999px !important;
+      padding: 2px 8px !important;
+      font-weight: 800 !important;
+    }
+    #horarios p, .site-footer p, #horarios address, .site-footer address {
+      color: #C8C1B6 !important;
+      line-height: 1.6 !important;
+    }
+    #horarios strong, .site-footer strong {
+      color: #FFFFFF !important;
+    }
+    #horarios .btn, .site-footer .btn, #horarios a.btn, #horarios button {
+      border-radius: 8px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.04em !important;
+      padding: 12px 20px !important;
+    }
+    #horarios .btn-dark, .site-footer .btn-dark, #horarios a[href*="google.com/maps"] {
+      background: #F2B705 !important;
+      color: #0D0C0B !important;
+      border: 0 !important;
+    }
+    #horarios .btn-outline, .site-footer .btn-outline, #horarios button[onclick*="copy"] {
+      background: transparent !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    }
+    #horarios .btn-outline:hover, #horarios button[onclick*="copy"]:hover {
+      border-color: #F2B705 !important;
+      color: #F2B705 !important;
+    }
+
+    /* === Editorial Transparent Desktop Header (Food-F1) === */
+    .brand {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      text-decoration: none !important;
+      min-width: 0;
+    }
+    .brand-logo-slot {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.65);
+      transition: width 220ms ease, height 220ms ease;
+    }
+    .brand-logo-slot.has-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-logo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      line-height: 1;
+      min-width: 0;
+    }
+    .brand-live-sub {
+      display: none;
+    }
+    .hero-top-meta::after {
+      display: none !important;
+    }
+
+    @media (max-width: 1023px) {
+      .header-inner {
+        gap: 10px !important;
+      }
+      .brand-logo-slot {
+        width: 34px;
+        height: 34px;
+      }
+      .brand-name {
+        font-size: clamp(1.12rem, 4.6vw, 1.35rem) !important;
+        line-height: 1 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .header-bag-btn {
+        height: 36px !important;
+        padding: 0 11px !important;
+        font-size: 0.72rem !important;
+        gap: 6px !important;
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .site-header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 82px !important;
+        z-index: 80 !important;
+        background: linear-gradient(180deg, rgba(13, 12, 11, 0.72) 0%, rgba(13, 12, 11, 0) 100%) !important;
+        border-bottom: 0 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        transition: height 240ms ease, background 240ms ease, border-color 240ms ease, backdrop-filter 240ms ease !important;
+      }
+      .site-header.is-scrolled {
+        height: 70px !important;
+        background: rgba(13, 12, 11, 0.96) !important;
+        backdrop-filter: blur(18px) !important;
+        -webkit-backdrop-filter: blur(18px) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      }
+      body:has(#sd-demo-banner) #sd-demo-banner {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 95 !important;
+        height: 30px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 16px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      body:has(#sd-demo-banner) .site-header {
+        top: 30px !important;
+      }
+      body:has(#sd-demo-banner) .hero-split {
+        padding-top: 112px !important;
+      }
+      .hero-photo::after {
+        bottom: 84px !important;
+        right: 32px !important;
+      }
+      .header-inner {
+        max-width: none !important;
+        width: 100% !important;
+        padding: 0 clamp(1.5rem, 4vw, 3.8rem) !important;
+        display: grid !important;
+        grid-template-columns: 1fr auto 1fr !important;
+        align-items: center !important;
+        gap: 24px !important;
+      }
+      .brand {
+        justify-self: start !important;
+        gap: 13px !important;
+      }
+      .brand-logo-slot {
+        width: 48px;
+        height: 48px;
+      }
+      .site-header.is-scrolled .brand-logo-slot {
+        width: 40px;
+        height: 40px;
+      }
+      .brand-name {
+        font-family: 'Barlow Condensed', Impact, sans-serif !important;
+        font-size: 1.48rem !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.03em !important;
+        line-height: 1 !important;
+        white-space: nowrap;
+      }
+      .brand-city {
+        display: none !important;
+      }
+      .brand-live-sub {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 6px;
+        background: transparent !important;
+        border: 0 !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+        font-family: var(--font-mono) !important;
+        font-size: 0.67rem !important;
+        letter-spacing: 0.03em !important;
+        color: rgba(229, 223, 214, 0.72) !important;
+        line-height: 1.1 !important;
+        white-space: nowrap;
+      }
+      .brand-live-sub .live-dot {
+        width: 6px !important;
+        height: 6px !important;
+      }
+      .header-nav {
+        justify-self: center !important;
+        display: inline-flex !important;
+        gap: 30px !important;
+      }
+      .header-nav a {
+        position: relative;
+        font-size: 0.77rem !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.1em !important;
+        color: rgba(244, 239, 230, 0.84) !important;
+        padding: 6px 0;
+        transition: color 180ms ease !important;
+      }
+      .header-nav a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 1.5px;
+        background: var(--bf-gold, #F2B705);
+        transform: scaleX(0);
+        transform-origin: center;
+        transition: transform 200ms ease;
+      }
+      .header-nav a:hover {
+        color: #FFFFFF !important;
+      }
+      .header-nav a:hover::after {
+        transform: scaleX(1);
+      }
+      .header-right {
+        justify-self: end !important;
+        gap: 0 !important;
+      }
+      .header-bag-btn {
+        height: 42px !important;
+        padding: 0 18px !important;
+        border-radius: 8px !important;
+        border: 0 !important;
+      }
+      .hero-split {
+        padding-top: 82px !important;
+        min-height: clamp(580px, 84vh, 780px) !important;
+      }
+      .hero-copy {
+        max-width: 720px !important;
+      }
+      .hero-lead {
+        max-width: 48ch !important;
+      }
+      .hero-top-meta::after {
+        display: none !important;
+      }
+    }
+  
+    /* === TESTE: 4 Temas Cinematográficos no Protótipo Real (food-f1) === */
+    :root {
+      --tm-bg: #0D0C0B;
+      --tm-bg-deep: #0D0C0B;
+      --tm-surface: #151311;
+      --tm-glow: rgba(242, 183, 5, 0.20);
+      --tm-accent: #F2B705;
+      --tm-accent-hover: #D9A404;
+      --tm-accent-ink: #0D0C0B;
+      --tm-ink: #FBF7F0;
+      --tm-muted: #C8C1B6;
+      --tm-scroll-bg: rgba(13, 12, 11, 0.96);
+    }
+    html[data-tm="vinho"] {
+      --tm-bg: #260B0A;
+      --tm-bg-deep: #140505;
+      --tm-surface: #30110F;
+      --tm-glow: rgba(244, 185, 66, 0.22);
+      --tm-accent: #F4B942;
+      --tm-accent-hover: #DCA432;
+      --tm-accent-ink: #1B0706;
+      --tm-ink: #FFF6E8;
+      --tm-muted: #DFCBB9;
+      --tm-scroll-bg: rgba(26, 7, 6, 0.96);
+    }
+    html[data-tm="verde"] {
+      --tm-bg: #0E231A;
+      --tm-bg-deep: #07130E;
+      --tm-surface: #142D22;
+      --tm-glow: rgba(233, 180, 76, 0.20);
+      --tm-accent: #E9B44C;
+      --tm-accent-hover: #D39E38;
+      --tm-accent-ink: #0A1A13;
+      --tm-ink: #F4F1EA;
+      --tm-muted: #C3D0C7;
+      --tm-scroll-bg: rgba(9, 22, 17, 0.96);
+    }
+    html[data-tm="espresso"] {
+      --tm-bg: #23140E;
+      --tm-bg-deep: #120A07;
+      --tm-surface: #2C1A13;
+      --tm-glow: rgba(232, 106, 23, 0.24);
+      --tm-accent: #E86A17;
+      --tm-accent-hover: #CE5B10;
+      --tm-accent-ink: #FFF7EE;
+      --tm-ink: #F7EAD8;
+      --tm-muted: #D5C1AD;
+      --tm-scroll-bg: rgba(20, 11, 8, 0.96);
+    }
+
+    body,
+    .hero,
+    #horarios,
+    .footer-section,
+    footer.site-footer,
+    .site-footer {
+      background: var(--tm-bg-deep) !important;
+      transition: background 280ms ease;
+    }
+    .hero-split {
+      background:
+        radial-gradient(ellipse 46% 62% at 72% 48%, var(--tm-glow), transparent 68%),
+        linear-gradient(135deg, var(--tm-bg) 0%, var(--tm-bg-deep) 60%) !important;
+      transition: background 280ms ease;
+    }
+    .hero-photo::before {
+      background:
+        radial-gradient(ellipse 68% 68% at 54% 50%, transparent 40%, var(--tm-bg-deep) 100%),
+        linear-gradient(90deg, var(--tm-bg) 0%, transparent 42%) !important;
+    }
+    .site-header.is-scrolled {
+      background: var(--tm-scroll-bg) !important;
+    }
+    .brand-name { color: var(--tm-ink) !important; }
+    .brand-dot,
+    .hero-top-meta span,
+    .hero-title span,
+    .hero-title em,
+    .header-nav a:hover {
+      color: var(--tm-accent) !important;
+    }
+    .header-nav a::after {
+      background: var(--tm-accent) !important;
+    }
+    .hero-lead {
+      color: var(--tm-muted) !important;
+    }
+    .header-bag-btn,
+    .hero-cta-row .btn-red,
+    .hero-cta-row a:first-child {
+      background: var(--tm-accent) !important;
+      border-color: var(--tm-accent) !important;
+      color: var(--tm-accent-ink) !important;
+      box-shadow: 0 8px 22px -8px var(--tm-glow) !important;
+    }
+    .bag-count {
+      background: var(--tm-accent-ink) !important;
+      color: var(--tm-accent) !important;
+    }
+    #sd-catalog-showcase {
+      background: var(--tm-bg-deep) !important;
+      transition: background 280ms ease;
+    }
+    #sd-catalog-showcase .sd-card {
+      background: var(--tm-surface) !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    #sd-catalog-showcase .sd-card-foot a,
+    #sd-catalog-showcase .sd-card-foot button {
+      background: var(--tm-accent) !important;
+      color: var(--tm-accent-ink) !important;
+    }
+    #horarios .footer-grid > div,
+    .site-footer .footer-grid > div {
+      background: var(--tm-surface) !important;
+    }
+    #horarios h2, #horarios h3, .site-footer h2, .site-footer h3 {
+      border-left-color: var(--tm-accent) !important;
+    }
+
+    /* Seletor flutuante discreto (canto inferior esquerdo) */
+    #tm-switcher {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 99999;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(12, 12, 14, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      font-family: Inter, system-ui, sans-serif;
+    }
+    #tm-switcher span.tm-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+      padding: 0 6px 0 4px;
+    }
+    #tm-switcher button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #F4F4F5;
+      font: 600 11.5px/1 Inter, system-ui, sans-serif;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+    #tm-switcher button:hover { background: rgba(255, 255, 255, 0.15); }
+    #tm-switcher button.active {
+      background: #FFFFFF;
+      color: #111113;
+      border-color: #FFFFFF;
+    }
+    #tm-switcher i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+  </style>
+  <script id="lead-data" type="application/json">{"id":"praia-burger","templateId":"food-f1","niche":"food","categoria":"comida","subcategoria":"hamburgueria","nome":"Praia Burger","bairro":"Cidade Nova I","cidade":"Indaiatuba","estado":"SP","endereco":"R. Alberto Santos Dumont, 1330 - Cidade Nova I, Indaiatuba - SP, 13334-150","whatsapp":"(19) 98280-8092","whatsappDigits":"5519982808092","instagram":"@praiaburgeroficial","logoUrl":"./assets/logo-custom.png","orderUrl":"https://instadelivery.com.br/praiaburger","heroImageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17834594926a4d6ea406290.jpeg","subTheme":"","identity":{"brandName":"","slogan":"","heroTitle":"praia burguer artesenal.","heroSubtitle":"Feito na hora com ingredientes frescos e aquele sabor marcante. Peça em segundos e mate a fome sem sair de casa.","heroObjectPosition":"center","primaryCtaText":"","secondaryCtaText":""},"appearance":{"artDirection":"","brandAccent":"#F1AC44","paletteMode":""},"inlineEdits":{"#topo \u003e section:nth-of-type(1) \u003e div \u003e div:nth-of-type(1) \u003e div:nth-of-type(2) \u003e h1":"praia burguer \u003cspan style=\"color: rgb(234, 177, 5) !important;\"\u003e\u003cspan style=\"color: rgb(234, 177, 5) !important;\" class=\"\"\u003eartesenal.\u003c/span\u003e\u003c/span\u003e","#topo \u003e section:nth-of-type(1) \u003e div \u003e div:nth-of-type(1) \u003e div:nth-of-type(2) \u003e p":"\u003cspan style=\"font-family: Inter, sans-serif !important; font-size: 13.2px !important; font-weight: 800 !important;\"\u003eFeito na hora com ingredientes frescos e aquele sabor marcante. Peça em segundos e mate a fome sem sair de casa.\u003c/span\u003e","div \u003e div:nth-of-type(1) \u003e div:nth-of-type(2) \u003e h1 \u003e span \u003e span":"artesanal."},"inlineStyles":{"#topo \u003e section:nth-of-type(1) \u003e div \u003e div:nth-of-type(1) \u003e div:nth-of-type(2) \u003e p":{"fontFamily":"Inter, sans-serif"},"div \u003e div:nth-of-type(1) \u003e div:nth-of-type(2) \u003e h1 \u003e span \u003e span":{"color":"rgb(234, 177, 5)"}},"timezone":"America/Sao_Paulo","hours":null,"hoursSummary":"Seg: 18:00 às 23:00 · Ter: 18:00 às 22:59 · Qua–Sáb: 18:00 às 23:00 · Dom: 18:00 às 22:10","categories":["BURGUERS ESPECIAIS","Combos Promocionais","PÃO SEM GLÚTEN","Porções","Molhos especiais","Sobremesas","Sucos Naturais","Bebidas","Cervejas"],"services":[{"id":"menu-66ebf92c","name":"Malibu BBQ","description":"Pulled Pork defumado e suculento, molho BBQ encorpado, queijo cheddar derretido e salada coleslaw no pão brioche selado na manteiga.","category":"burguers-especiais","categoryLabel":"BURGUERS ESPECIAIS","price":49,"priceText":"R$ 49,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17834583596a4d6a3741fe1.jpeg","bookingUrl":"","featured":true,"hidden":false,"order":0,"source":"instadelivery","confirmed":true},{"id":"menu-6fa1d231","name":"Barra do Sahy (blend fraldinha)","description":"Nosso delicioso blend de fraldinha 150g, queijo minas da canastra, bacon defumado, patê de pimenta biquinho defumado e maionese secreta da casa no pão brioche selado na manteiga","category":"burguers-especiais","categoryLabel":"BURGUERS ESPECIAIS","price":49,"priceText":"R$ 49,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17834586016a4d6b299283f.jpeg","bookingUrl":"","featured":true,"hidden":false,"order":1,"source":"instadelivery","confirmed":true},{"id":"menu-8e8bf3bd","name":"Riviera (blend Costela)","description":"Nosso delicioso blend bovino de costela 180g, perfeitamente combinado com pão australiano, queijo cheddar, cebola caramelizada, bacon defumado e nossa deliciosa maionese secreta da casa.","category":"burguers-especiais","categoryLabel":"BURGUERS ESPECIAIS","price":54,"priceText":"R$ 54,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17834586886a4d6b80e7987.jpeg","bookingUrl":"","featured":true,"hidden":false,"order":2,"source":"instadelivery","confirmed":true},{"id":"menu-2560bd8a","name":"Ilha das Couves - Burger do Bem!! Em prol da Somos do Bem ;)","description":"Delicioso blend de fraldinha (150g), muito queijo minas, crispy de couve, bacon defumado no melaço, maionese da casa no pão brioche selado na manteiga.","category":"burguers-especiais","categoryLabel":"BURGUERS ESPECIAIS","price":55,"priceText":"R$ 55,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17834590516a4d6ceb7ffa4.jpeg","bookingUrl":"","featured":true,"hidden":false,"order":3,"source":"instadelivery","confirmed":true},{"id":"menu-dbc2922b","name":"Juquehy (blend fraldinha)","description":"Pão brioche, delicioso burger blend de fraldinha 150gr, queijo prato, bacon defumado, alface americana, tomate, cebola roxa, e maionese secreta da casa.","category":"burguers-especiais","categoryLabel":"BURGUERS ESPECIAIS","price":34.9,"priceText":"R$ 34,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842322566a5939401e861.jpeg","bookingUrl":"","featured":true,"hidden":false,"order":4,"source":"instadelivery","confirmed":true},{"id":"menu-814c6821","name":"Paraty (Iscas de tilápia)","description":"Iscas de Tilápia, Cream Cheese, Alface Americana, Cebola Roxa, Tomate, Maionese da Casa no Pão Brioche, Selado na Manteiga.","category":"burguers-especiais","categoryLabel":"BURGUERS ESPECIAIS","price":52,"priceText":"R$ 52,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17834593146a4d6df27690c.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":5,"source":"instadelivery","confirmed":true},{"id":"menu-227f91bb","name":"Ubatuba","description":"Burger De Fraldinha 150gr, Bacon no melaço, Queijo Cheddar, Onion Rings, Barbecue, Maionese Da Casa","category":"burguers-especiais","categoryLabel":"BURGUERS ESPECIAIS","price":49,"priceText":"R$ 49,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17834594466a4d6e76cad06.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":6,"source":"instadelivery","confirmed":true},{"id":"menu-8c6a88ee","name":"Big Juquehy (blend fraldinha)","description":"Pão brioche, 2 deliciosos hambúrgueres blend de fraldinha com 150gr cada, 2 fatias de queijo prato, bacon defumado, alface americana, tomate, cebola roxa e nossa maravilhosa maionese secreta da casa.","category":"burguers-especiais","categoryLabel":"BURGUERS ESPECIAIS","price":55,"priceText":"R$ 55,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17834594926a4d6ea406290.jpeg","bookingUrl":"","featured":true,"hidden":false,"order":7,"source":"instadelivery","confirmed":true},{"id":"menu-32da9b33","name":"Maresias (blend Picanha Angus)","description":"O corte mais querido dos brasileiros agora na versão burger. Um Delicioso blend de picanha angus com 180gr, queijo coalho, vinagrete, alface americana, maionese da casa com chimichurri, servidos no pão brioche.","category":"burguers-especiais","categoryLabel":"BURGUERS ESPECIAIS","price":58,"priceText":"R$ 58,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17834595366a4d6ed07c1d0.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":8,"source":"instadelivery","confirmed":true},{"id":"menu-f25673bd","name":"Jureia","description":"Delicioso blend de fraldinha (150 g), queijo minas da canastra, bacon defumado com melaço, maionese da casa no pão brioche selado na manteiga.","category":"burguers-especiais","categoryLabel":"BURGUERS ESPECIAIS","price":49,"priceText":"R$ 49,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17834595926a4d6f0805ace.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":9,"source":"instadelivery","confirmed":true},{"id":"menu-2f0893d6","name":"Camburizinho (Kids)","description":"Nosso saboroso blend de fraldinha com 100gr, queijo prato e ketchup Heinz, no pão de hamburger.","category":"burguers-especiais","categoryLabel":"BURGUERS ESPECIAIS","price":26,"priceText":"R$ 26,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17834596626a4d6f4eb34e2.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":10,"source":"instadelivery","confirmed":true},{"id":"menu-f2c157bf","name":"Barra do Una (blend fraldinha)","description":"Clássico cheeseburger no Pão brioche, nosso saboroso blend de fraldinha de 150gr, queijo prato e maionese secreta da casa","category":"burguers-especiais","categoryLabel":"BURGUERS ESPECIAIS","price":34.9,"priceText":"R$ 34,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842322896a59396148863.jpeg","bookingUrl":"","featured":true,"hidden":false,"order":11,"source":"instadelivery","confirmed":true},{"id":"menu-8a0b1df6","name":"Porto de Galinhas","description":"Delicioso hamburger de peito de frango ou frango empanado, no pão brioche com maionese da casa, alface, tomate, cebola roxa e Catupiry Original.","category":"burguers-especiais","categoryLabel":"BURGUERS ESPECIAIS","price":39,"priceText":"R$ 39,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17834597206a4d6f8852329.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":12,"source":"instadelivery","confirmed":true},{"id":"menu-f69c47aa","name":"Calhetas (Vegetariano)","description":"Burger vegetariano de Shimeji ou Grão de Bico, Catupiry Original, no pão brioche selado na manteiga, com alface americana e maionese da casa.","category":"burguers-especiais","categoryLabel":"BURGUERS ESPECIAIS","price":45,"priceText":"R$ 45,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17834597646a4d6fb44e5f9.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":13,"source":"instadelivery","confirmed":true},{"id":"menu-f49c8ff4","name":"Combo 2 juquehy + 2 batatas + 2 refris + 2 maionese da casa","description":"Tudo em dobro =) pão brioche selado na manteiga, burger de fraldinha de 150gr, alface americana, tomate, cebola roxa, bacon defumado artesanalmente, queijo prato e maionese da casa.","category":"combos-promocionais","categoryLabel":"Combos Promocionais","price":124,"priceText":"R$ 124,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/177830428369fec51bf332c.jpeg","bookingUrl":"","featured":true,"hidden":false,"order":14,"source":"instadelivery","confirmed":true},{"id":"menu-8c7b3dd7","name":"Big juquehy + Batata + Refri","description":"Pão brioche selado na manteiga, 2 carnes de 150g, 2x queijo prato, bacon defumado, alface americana, tomate, cebola roxa e maionese da casa.","category":"combos-promocionais","categoryLabel":"Combos Promocionais","price":75,"priceText":"R$ 75,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/1729039217670f0b71090c2.jpeg","bookingUrl":"","featured":true,"hidden":false,"order":15,"source":"instadelivery","confirmed":true},{"id":"menu-ca1559bc","name":"Juquehy + batata + Refri","description":"Pão brioche selado na manteiga, delicioso burger blend de fraldinha 150gr, queijo prato, bacon defumado artesanalmente, alface americana, tomate, cebola roxa, e maionese secreta da casa.","category":"combos-promocionais","categoryLabel":"Combos Promocionais","price":49,"priceText":"R$ 49,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842333726a593d9c8098d.jpeg","bookingUrl":"","featured":true,"hidden":false,"order":16,"source":"instadelivery","confirmed":true},{"id":"menu-c4b947c3","name":"Barra do Sahy no Pão sem Glúten","description":"osso delicioso blend de fraldinha 150g, queijo minas da canastra, bacon defumado, patê de pimenta biquinho defumado e maionese secreta da casa no pão sem glúten selado na manteiga *Caso queira sem selar na manteiga ,colocar na observação * Celíacos pode haver","category":"pao-sem-gluten","categoryLabel":"PÃO SEM GLÚTEN","price":66,"priceText":"R$ 66,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842323396a593993157de.jpeg","bookingUrl":"","featured":true,"hidden":false,"order":17,"source":"instadelivery","confirmed":true},{"id":"menu-632604d3","name":"Ilha das Couves No Pão sem Glúten","description":"Delicioso blend de fraldinha (150g), muito queijo minas, crispy de couve, bacon defumado no melaço, maionese da casa no pão sem glúten *Caso queira o pão sem selar na manteiga ,colocar na observação * Celíacos pode haver contaminação cruzada","category":"pao-sem-gluten","categoryLabel":"PÃO SEM GLÚTEN","price":67,"priceText":"R$ 67,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842323536a5939a106a26.jpeg","bookingUrl":"","featured":true,"hidden":false,"order":18,"source":"instadelivery","confirmed":true},{"id":"menu-3051f5ae","name":"Juquehy no Pão sem glúten","description":"Delicioso blend de fraldinha (150g), queijo prato, bacon defumado, alface americana, tomate, cebola roxa, maionese da casa no pão sem glúten selado na manteiga. *Caso queira sem selar na manteiga ,colocar na observação * Celíacos pode haver contaminação cruzad","category":"pao-sem-gluten","categoryLabel":"PÃO SEM GLÚTEN","price":52,"priceText":"R$ 52,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842323806a5939bc24518.jpeg","bookingUrl":"","featured":true,"hidden":false,"order":19,"source":"instadelivery","confirmed":true},{"id":"menu-79895266","name":"Jureia No Pão sem Glúten","description":"Delicioso blend de fraldinha (150 g), queijo minas da canastra, bacon defumado com melaço, maionese da casa no pão sem glúten *Caso queira o pão sem selar na manteiga ,colocar na observação * Celíacos pode haver contaminação cruzada","category":"pao-sem-gluten","categoryLabel":"PÃO SEM GLÚTEN","price":61,"priceText":"R$ 61,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842323896a5939c563bff.jpeg","bookingUrl":"","featured":true,"hidden":false,"order":20,"source":"instadelivery","confirmed":true},{"id":"menu-9395eb55","name":"Calhetas (Vegetariano) No Pão sem Glúten","description":"Burger vegetariano de Shimeji ou Grão de Bico, Catupiry Original, no pão sem glúten selado na manteiga, com alface americana e maionese da casa. *Caso queira o pão sem selar na manteiga ,colocar na observação * Celíacos pode haver contaminação cruzada","category":"pao-sem-gluten","categoryLabel":"PÃO SEM GLÚTEN","price":57,"priceText":"R$ 57,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/168731771464926cd22ac75.jpeg","bookingUrl":"","featured":true,"hidden":false,"order":21,"source":"instadelivery","confirmed":true},{"id":"menu-30bff435","name":"Isca de Filé de Tilápia","description":"Deliciosas, sequinhas e crocantes iscas filés de tilápia temperadas e empanadas.","category":"porcoes","categoryLabel":"Porções","price":68,"priceText":"R$ 68,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842325536a593a69dce22.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":22,"source":"instadelivery","confirmed":true},{"id":"menu-923573ef","name":"Dadinho de tapioca","description":"Dadinho de Tapioca com Queijo Coalho, acompanhada de Geleia de Pimenta. (8 unidades)","category":"porcoes","categoryLabel":"Porções","price":26,"priceText":"R$ 26,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842325606a593a70e76a5.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":23,"source":"instadelivery","confirmed":true},{"id":"menu-577bb96d","name":"Porção de Batata Praia com Cheddar e Bacon","description":"Deliciosa porção de 400gr de batatas servidas com cheddar cremoso e bacon crocante. Não podemos garantir que chegue com a mesma qualidade e crocância servida na casa.","category":"porcoes","categoryLabel":"Porções","price":52,"priceText":"R$ 52,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842325836a593a878c308.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":24,"source":"instadelivery","confirmed":true},{"id":"menu-895d03d7","name":"Porção de Batata Praia","description":"Deliciosa porção de batatas sequinhas e crocantes. +/-400gr. Atenção: Não podemos garantir que chegue com a mesma qualidade e crocância servida na casa.","category":"porcoes","categoryLabel":"Porções","price":42,"priceText":"R$ 42,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842326256a593ab1d2395.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":25,"source":"instadelivery","confirmed":true},{"id":"menu-16acd49f","name":"Batata Praia Individual 200gr","description":"Deliciosa batata ondulada sequinha e crocante. Serve 1 pessoa. Atenção: Não podemos garantir que chegue com a mesma qualidade e crocância servida na casa.","category":"porcoes","categoryLabel":"Porções","price":16,"priceText":"R$ 16,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842326436a593ac344712.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":26,"source":"instadelivery","confirmed":true},{"id":"menu-a47da158","name":"Batata Rústica","description":"Experimente nossas deliciosas batatas rústicas. Infelizmente não podemos garantir a mesma qualidade e crocância servida na casa. Sem glúten. Sem lactose. Aproximadamente 300g.","category":"porcoes","categoryLabel":"Porções","price":22,"priceText":"R$ 22,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842326626a593ad6d040a.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":27,"source":"instadelivery","confirmed":true},{"id":"menu-4040c686","name":"Onion Rings 10 unid.","description":"10 unidades","category":"porcoes","categoryLabel":"Porções","price":23,"priceText":"R$ 23,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842326706a593ade9c987.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":28,"source":"instadelivery","confirmed":true},{"id":"menu-7bdd2233","name":"Onion rings 20unid","description":"Deliciosos anéis de cebola empanados e fritos.","category":"porcoes","categoryLabel":"Porções","price":36,"priceText":"R$ 36,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842326806a593ae88eb28.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":29,"source":"instadelivery","confirmed":true},{"id":"menu-fc0a99d7","name":"Batata Smiles","description":"4 unidades","category":"porcoes","categoryLabel":"Porções","price":12,"priceText":"R$ 12,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842333126a593d60c653a.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":30,"source":"instadelivery","confirmed":true},{"id":"menu-4d145653","name":"Maionese da casa","description":"Deliciosa maionese da casa. Feita com ovos pasteurizados. 30ml.","category":"molhos-especiais","categoryLabel":"Molhos especiais","price":4,"priceText":"R$ 4,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/177830007669feb4acab323.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":31,"source":"instadelivery","confirmed":true},{"id":"menu-55448828","name":"Maionese de bacon da casa","description":"Surpreenda-se. Feita com ovos pasteurizados. 30ml","category":"molhos-especiais","categoryLabel":"Molhos especiais","price":4,"priceText":"R$ 4,00","duration":0,"imageUrl":"https://static-images.ifood.com.br/pratos/def430e3-0697-4803-bf25-033e7500b0ae/202003310336_VXbC_d.jpg","bookingUrl":"","featured":false,"hidden":false,"order":32,"source":"instadelivery","confirmed":true},{"id":"menu-7985b258","name":"Patê de Pimentas Vermelhas","description":"Sabor agridoce, levemente picante, 30ml.","category":"molhos-especiais","categoryLabel":"Molhos especiais","price":5,"priceText":"R$ 5,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/177830036169feb5c90c887.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":33,"source":"instadelivery","confirmed":true},{"id":"menu-98ec0817","name":"Barbecue","description":"30ml.","category":"molhos-especiais","categoryLabel":"Molhos especiais","price":5,"priceText":"R$ 5,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/177830018369feb5179b03d.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":34,"source":"instadelivery","confirmed":true},{"id":"menu-b689fd73","name":"Molho Tártaro","description":"Divino para acompanhar nossos empanados. Feita com ovos pasteurizados. 30ml.","category":"molhos-especiais","categoryLabel":"Molhos especiais","price":4,"priceText":"R$ 4,00","duration":0,"imageUrl":"https://static-images.ifood.com.br/pratos/def430e3-0697-4803-bf25-033e7500b0ae/202003310337_hTo0_d.jpg","bookingUrl":"","featured":false,"hidden":false,"order":35,"source":"instadelivery","confirmed":true},{"id":"menu-9b5c0032","name":"Mini Churros","description":"Deliciosa porção de mini churros, passados no açúcar com canela e super recheados com doce de leite (6 unidades)","category":"sobremesas","categoryLabel":"Sobremesas","price":12.9,"priceText":"R$ 12,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17842333276a593d6f0f173.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":36,"source":"instadelivery","confirmed":true},{"id":"menu-9b07f0ee","name":"Pudim do Praia","description":"Nosso delicioso pudim caseiro, feito com leite condensado moça, com aquela calda caramelizada irresistível!","category":"sobremesas","categoryLabel":"Sobremesas","price":16,"priceText":"R$ 16,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17834598986a4d703a616de.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":37,"source":"instadelivery","confirmed":true},{"id":"menu-4b583b04","name":"Suco Natural de Laranja","description":"Sucos naturais com frutas fresquinhas, feitos na casa. 350ml","category":"sucos-naturais","categoryLabel":"Sucos Naturais","price":12,"priceText":"R$ 12,00","duration":0,"imageUrl":"https://static-images.ifood.com.br/pratos/def430e3-0697-4803-bf25-033e7500b0ae/202206041324_1WY5_i.jpg","bookingUrl":"","featured":false,"hidden":false,"order":38,"source":"instadelivery","confirmed":true},{"id":"menu-434f0ced","name":"Suco Natural de Abacaxi","description":"Sucos naturais com frutas fresquinhas, feitos na casa. 350ml","category":"sucos-naturais","categoryLabel":"Sucos Naturais","price":12,"priceText":"R$ 12,00","duration":0,"imageUrl":"https://static-images.ifood.com.br/pratos/def430e3-0697-4803-bf25-033e7500b0ae/202209301554_G438_i.jpg","bookingUrl":"","featured":false,"hidden":false,"order":39,"source":"instadelivery","confirmed":true},{"id":"menu-6ca0ecda","name":"Suco Natural de Abacaxi com Hortelã","description":"Sucos naturais com frutas fresquinhas, feitos na casa. 350ml","category":"sucos-naturais","categoryLabel":"Sucos Naturais","price":14,"priceText":"R$ 14,00","duration":0,"imageUrl":"https://static-images.ifood.com.br/pratos/def430e3-0697-4803-bf25-033e7500b0ae/202209301607_05P2_i.jpg","bookingUrl":"","featured":false,"hidden":false,"order":40,"source":"instadelivery","confirmed":true},{"id":"menu-3769910d","name":"Guaraná Antarctica Zero","description":"Lata 350ml","category":"bebidas","categoryLabel":"Bebidas","price":8,"priceText":"R$ 8,00","duration":0,"imageUrl":"https://static-images.ifood.com.br/pratos/820af392-002c-47b1-bfae-d7ef31743c7f/202303161526_05w61ympj0qw.jpg","bookingUrl":"","featured":false,"hidden":false,"order":41,"source":"instadelivery","confirmed":true},{"id":"menu-ea1290d0","name":"Guaraná Antarctica","description":"Lata 350ml","category":"bebidas","categoryLabel":"Bebidas","price":8,"priceText":"R$ 8,00","duration":0,"imageUrl":"https://static-images.ifood.com.br/pratos/820af392-002c-47b1-bfae-d7ef31743c7f/202301241124_bfl7b3tbeck.jpg","bookingUrl":"","featured":false,"hidden":false,"order":42,"source":"instadelivery","confirmed":true},{"id":"menu-94481bcf","name":"Coca Cola","description":"Lata 350ml","category":"bebidas","categoryLabel":"Bebidas","price":8,"priceText":"R$ 8,00","duration":0,"imageUrl":"https://static-images.ifood.com.br/pratos/820af392-002c-47b1-bfae-d7ef31743c7f/202210180010_cazgjkdma3s.jpg","bookingUrl":"","featured":false,"hidden":false,"order":43,"source":"instadelivery","confirmed":true},{"id":"menu-28f6d0ad","name":"Coca Cola Zero","description":"Lata 350ml","category":"bebidas","categoryLabel":"Bebidas","price":8,"priceText":"R$ 8,00","duration":0,"imageUrl":"https://static-images.ifood.com.br/pratos/820af392-002c-47b1-bfae-d7ef31743c7f/202210190248_njk6fgoixkl.jpg","bookingUrl":"","featured":false,"hidden":false,"order":44,"source":"instadelivery","confirmed":true},{"id":"menu-4eacd53d","name":"Del Valle Uva 100% Del Valle","description":"Garrafa 300ml","category":"bebidas","categoryLabel":"Bebidas","price":12.9,"priceText":"R$ 12,90","duration":0,"imageUrl":"https://instadelivery-public.nyc3.digitaloceanspaces.com/images/ocCUxhOsR3uNu96IX4Z1mU5i1dEskFXog7phVdBF.jpg","bookingUrl":"","featured":false,"hidden":false,"order":45,"source":"instadelivery","confirmed":true},{"id":"menu-baebe22d","name":"Agua Mineral S/Gas 500ml","description":"Garrafa 500ml","category":"bebidas","categoryLabel":"Bebidas","price":5,"priceText":"R$ 5,00","duration":0,"imageUrl":"https://static-images.ifood.com.br/pratos/820af392-002c-47b1-bfae-d7ef31743c7f/202302221600_av4i1z1vkuq.jpg","bookingUrl":"","featured":false,"hidden":false,"order":46,"source":"instadelivery","confirmed":true},{"id":"menu-83850523","name":"Agua Mineral C/Gas 500ml","description":"Garrafa 500ml","category":"bebidas","categoryLabel":"Bebidas","price":6,"priceText":"R$ 6,00","duration":0,"imageUrl":"https://static-images.ifood.com.br/pratos/820af392-002c-47b1-bfae-d7ef31743c7f/202302091912_kelem8u5m8o.jpg","bookingUrl":"","featured":false,"hidden":false,"order":47,"source":"instadelivery","confirmed":true},{"id":"menu-dc2a16a8","name":"guaraná","description":"Lata 350ml","category":"bebidas","categoryLabel":"Bebidas","price":8,"priceText":"R$ 8,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.digitaloceanspaces.com/images/2KokLuyS77Kztr1RwQ3o2YEn1fyQNVPAOlbCRS4e.jpg","bookingUrl":"","featured":false,"hidden":false,"order":48,"source":"instadelivery","confirmed":true},{"id":"menu-3bca097d","name":"Fanta laranja","description":"Refrescante e cítrica, a Fanta laranja é a bebida perfeita para acompanhar nossas deliciosas opções do menu.","category":"bebidas","categoryLabel":"Bebidas","price":7,"priceText":"R$ 7,00","duration":0,"imageUrl":"https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/17801725726a1b471c8d570.jpeg","bookingUrl":"","featured":false,"hidden":false,"order":49,"source":"instadelivery","confirmed":true},{"id":"menu-e99eb5f8","name":"Cerveja Heineken Long Neck 330ml","description":"Produto para maiores de 18 anos","category":"cervejas","categoryLabel":"Cervejas","price":12,"priceText":"R$ 12,00","duration":0,"imageUrl":"https://static-images.ifood.com.br/pratos/820af392-002c-47b1-bfae-d7ef31743c7f/202210190038_wbw78d6o3qs.jpg","bookingUrl":"","featured":false,"hidden":false,"order":50,"source":"instadelivery","confirmed":true}],"booking":{"appbarberUrl":"","whatsappText":"","ctaLabel":""},"delivery":{"fee":"","eta":""},"couponCode":"","vehicleSizes":[],"specialists":[]}</script>
+  
+  <style id="sd-overrides">:root { --brand-accent: #F1AC44; --accent: #F1AC44; }</style>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="./assets/logo-custom.png" />
+  <link rel="apple-touch-icon" href="./assets/logo-custom.png" />
+</head>
+<body>
+  <div id="sd-demo-banner" role="note" style="background:#141416;color:#d6d3cd;border-bottom:1px solid rgba(255,255,255,0.12);font:500 12px/1.35 system-ui,-apple-system,sans-serif;text-align:center;padding:6px 12px;">Prévia ilustrativa personalizada para <strong style="color:#f2efe9;">Praia Burger</strong> — sujeita a ajustes antes da publicação oficial.</div>
+
+  <!-- 1. HEADER DE LANCHONETE REAL -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#topo" class="brand" aria-label="Praia Burger">
+        <span class="brand-logo-slot" id="brand-logo-slot" aria-hidden="true"></span>
+        <span class="brand-text">
+          <span class="brand-name">PRAIA BURGER<span class="brand-dot">.</span></span>
+          <span class="live-badge brand-live-sub">
+            <span class="live-dot" id="live-dot" aria-hidden="true"></span>
+            <span id="live-text">Verificando...</span>
+          </span>
+          <span class="brand-city">Cidade Nova I &middot; Indaiatuba</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Seções do cardápio">
+        <a href="#sec-burgers">Burgers</a>
+        <a href="#sec-combos">Combos</a>
+        <a href="#sec-porcoes">Fritas</a>
+        <a href="#sec-bebidas">Bebidas</a>
+        <a href="#horarios">Horários</a>
+      </nav>
+
+      <div class="header-right">
+        <button type="button" class="header-bag-btn" id="header-bag-btn" aria-label="Abrir comanda">
+          <span>Comanda</span>
+          <span class="bag-count" id="header-bag-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="topo">
+    <!-- 2. HERO EDITORIAL SPLIT (ZERO CAIXINHA COM GLOW) -->
+    <section class="hero">
+      <div class="hero-split">
+        <div class="hero-copy">
+          <div class="hero-top-meta">
+            <span>Pedido direto &bull; sem taxa de aplicativo</span>
+            
+          </div>
+
+          <div>
+            <h1 class="hero-title">SMASH NA CHAPA.<br>FEITO <span>DIRETO.</span></h1>
+            <p class="hero-lead">
+              Carne suculenta, cheddar derretendo e pão brioche tostado na hora. Monte seu pedido direto em segundos.
+            </p>
+            <div class="hero-cta-row">
+              <a href="#cardapio" class="btn btn-red">Montar Pedido</a>
+              <a href="#horarios" class="btn btn-outline">Retirada &amp; Entrega</a>
+            </div>
+          </div>
+
+          <div class="hero-foot-strip">
+            <span><strong>Entrega:</strong> 30–40 min em Indaiatuba</span>
+            <span><strong>Taxa fixa:</strong> R$ 7,00 (Retirada grátis)</span>
+            <span><strong>Endereço:</strong> R. Alberto Santos Dumont, 1330 - Cidade Nova I, Indaiatuba - SP, 13334-150</span>
+          </div>
+        </div>
+
+        <div class="hero-photo">
+          <img
+            src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=85"
+            alt="Duplo Smash Angus com cheddar e bacon na Praia Burger em Indaiatuba"
+            fetchpriority="high"
+            onerror="this.onerror=null;this.src='https://placehold.co/1000x800/161412/F4EFE6?text=Praia+Burger Burger+House+Burger';"
+          >
+          <button type="button" class="photo-caption-tag" data-open-item="duplo-smash">
+            <div>
+              <strong>Duplo Smash Bacon</strong>
+              <span>R$ 38,90 &middot; 2x 90g Angus</span>
+            </div>
+            <em>+ PEDIR</em>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAIXA DE 4 PILARES (ESTILO BURGER FACTORY) -->
+    <div class="ticker-bar" aria-label="Diferenciais da casa">
+      <div class="bf-pillars">
+        <div class="bf-pillar"><span class="bf-pillar-ico">★</span><div><strong>Carne Artesanal</strong><span>Blend fresco todo dia</span></div></div>
+        <div class="bf-pillar"><span class="bf-pillar-ico">♨</span><div><strong>Feito na Hora</strong><span>Prensado na chapa quente</span></div></div>
+        <div class="bf-pillar"><span class="bf-pillar-ico">◷</span><div><strong>Entrega Rápida</strong><span>Direto da cozinha p/ você</span></div></div>
+        <div class="bf-pillar"><span class="bf-pillar-ico">✓</span><div><strong>Sem Taxa Extra</strong><span>Pedido direto sem app</span></div></div>
+      </div>
+    </div>
+
+    <!-- 3. WORKSPACE PRINCIPAL: CARDÁPIO + COMANDA VIVA -->
+    <section class="order-workspace" id="cardapio">
+      <div class="container">
+        <div class="workspace-grid">
+          <!-- COLUNA ESQUERDA: CARDÁPIO REAL -->
+          <div>
+            <div class="menu-sticky-bar">
+              <div class="cat-tabs" id="cat-tabs" role="tablist" aria-label="Categorias do cardápio">
+                <button type="button" class="cat-tab is-active" data-cat="todos">Tudo</button>
+                <button type="button" class="cat-tab" data-cat="burgers">Burgers</button>
+                <button type="button" class="cat-tab" data-cat="combos">Combos</button>
+                <button type="button" class="cat-tab" data-cat="porcoes">Fritas &amp; Porções</button>
+                <button type="button" class="cat-tab" data-cat="bebidas">Bebidas</button>
+              </div>
+
+              <div class="direct-coupon-inline">
+                <span>10% OFF direto:</span>
+                <button type="button" id="quick-coupon-btn"></button>
+              </div>
+            </div>
+
+            <div id="menu-sections-container">
+              <!-- Seções e itens renderizados via JS -->
+            </div>
+          </div>
+
+          <!-- COLUNA DIREITA (DESKTOP) / GAVETA (MOBILE): COMANDA DA COZINHA -->
+          <div class="comanda-backdrop" id="comanda-backdrop"></div>
+          <aside class="comanda-panel" id="comanda-panel" aria-label="Sua comanda de pedido">
+            <div class="comanda-head">
+              <div>
+                <h2>COMANDA #DIRETA</h2>
+                <span id="comanda-subtitle">Praia Burger &middot; Indaiatuba</span>
+              </div>
+              <button type="button" class="comanda-close" id="comanda-close" aria-label="Fechar comanda">&times;</button>
+            </div>
+
+            <div class="comanda-body">
+              <!-- Estado 1: Montando pedido -->
+              <div id="comanda-edit-view" style="display: flex; flex-direction: column; gap: 16px;">
+                <div id="ticket-items-wrap"></div>
+
+                <div id="comanda-checkout-form" style="display: none; flex-direction: column; gap: 15px;">
+                  <hr class="ticket-divider">
+
+                  <!-- Cupom -->
+                  <div class="field-block">
+                    <div class="field-label">
+                      <span>Cupom de desconto</span>
+                      <span id="coupon-hint" style="color: var(--red);"> = 10%</span>
+                    </div>
+                    <div class="coupon-row">
+                      <input type="text" id="coupon-input" class="text-input" placeholder="Código do cupom" style="text-transform: uppercase;">
+                      <button type="button" class="btn btn-outline btn-sm" id="apply-coupon-btn">Aplicar</button>
+                    </div>
+                  </div>
+
+                  <!-- Entrega vs Retirada -->
+                  <div class="field-block">
+                    <span class="field-label">Modalidade</span>
+                    <div class="segmented" role="group" aria-label="Entrega ou retirada">
+                      <button type="button" class="seg-btn is-active" data-mode="entrega">Entrega (R$ 7,00)</button>
+                      <button type="button" class="seg-btn" data-mode="retirada">Retirar (Grátis)</button>
+                    </div>
+                  </div>
+
+                  <!-- Dados do cliente -->
+                  <div class="field-block">
+                    <span class="field-label">Seus dados</span>
+                    <input type="text" id="cust-name" class="text-input" placeholder="Seu nome *" autocomplete="name">
+                    <div id="delivery-address-group" class="field-block">
+                      <input type="text" id="cust-street" class="text-input" placeholder="Rua e número * (Ex: R. Alberto Santos Dumont, 1330 - Cidade Nova I, Indaiatuba - SP, 13334-150)">
+                      <input type="text" id="cust-neighborhood" class="text-input" placeholder="Bairro * (Ex: Cidade Nova I)">
+                      <input type="text" id="cust-comp" class="text-input" placeholder="Apto / Bloco / Referência (opcional)">
+                    </div>
+                  </div>
+
+                  <!-- Pagamento -->
+                  <div class="field-block">
+                    <span class="field-label">Pagamento na entrega / retirada</span>
+                    <div class="pay-row" id="pay-row">
+                      <button type="button" class="pay-chip is-active" data-pay="Pix">Pix</button>
+                      <button type="button" class="pay-chip" data-pay="Cartão">Cartão</button>
+                      <button type="button" class="pay-chip" data-pay="Dinheiro">Dinheiro</button>
+                    </div>
+                    <input type="text" id="cust-change" class="text-input" placeholder="Troco para quanto? (Ex: R$ 100)" style="display: none;">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Estado 2: Cópia pronta pro WhatsApp -->
+              <div id="comanda-receipt-view" style="display: none; flex-direction: column; gap: 12px;">
+                <span class="mono" style="font-size: 0.72rem; font-weight: 600; color: var(--green); text-transform: uppercase;">
+                  &#10003; Comanda pronta para a cozinha
+                </span>
+                <p style="font-size: 0.82rem; color: var(--ink-soft);">
+                  Revise o resumo montado abaixo e clique para enviar direto no WhatsApp da Praia Burger:
+                </p>
+                <div class="wa-copy-box" id="wa-copy-box"></div>
+                <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-red" id="send-wa-btn" style="width: 100%;">
+                  Enviar Pedido no WhatsApp &rarr;
+                </a>
+                <button type="button" class="btn btn-outline btn-sm" id="copy-order-btn" style="width: 100%;">
+                  Copiar Texto do Pedido
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" id="edit-order-btn" style="width: 100%;">
+                  &larr; Editar Comanda
+                </button>
+              </div>
+            </div>
+
+            <!-- Totais e Botão de Finalizar -->
+            <div class="comanda-foot" id="comanda-foot" style="display: none;">
+              <div class="sum-line"><span>Subtotal</span><span id="sum-subtotal">R$ 0,00</span></div>
+              <div class="sum-line" id="sum-discount-row" style="display: none; color: var(--green);"><span>Desconto </span><span id="sum-discount">- R$ 0,00</span></div>
+              <div class="sum-line"><span>Taxa de entrega</span><span id="sum-fee">R$ 7,00</span></div>
+              <div class="sum-total">
+                <span class="mono" style="font-size: 0.78rem; font-weight: 600; text-transform: uppercase;">Total</span>
+                <strong id="sum-total">R$ 0,00</strong>
+              </div>
+              <p class="form-err" id="form-err" role="status"></p>
+              <button type="button" class="btn btn-red" id="finish-btn" style="width: 100%;">
+                Finalizar no WhatsApp &rarr;
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. HORÁRIOS E ENDEREÇO -->
+    <section class="info-section" id="horarios">
+      <div class="container info-grid">
+        <div>
+          <h2 class="info-title">Horários da Chapa</h2>
+          <ul class="hours-list" id="hours-list"></ul>
+        </div>
+
+        <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 20px;">
+          <div>
+            <h2 class="info-title">Onde Estamos</h2>
+            <p style="font-size: 1.05rem; font-weight: 700; margin-bottom: 6px;">R. Alberto Santos Dumont, 1330 - Cidade Nova I, Indaiatuba - SP, 13334-150</p>
+            <p style="font-size: 0.88rem; color: var(--ink-soft); line-height: 1.65;">
+              Indaiatuba, SP<br>
+              Entregas em Indaiatuba e região.<br>
+              WhatsApp: (19) 98280-8092
+            </p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a href="https://www.google.com/maps/search/?api=1&query=R.+Alberto+Santos+Dumont%2C+1330+-+Cidade+Nova+I%2C+Indaiatuba+-+SP%2C+13334-150%2C+Indaiatuba%2C+SP" target="_blank" rel="noopener noreferrer" class="btn btn-ink btn-sm">Abrir no Google Maps</a>
+            <button type="button" class="btn btn-outline btn-sm" id="copy-addr-btn">Copiar Endereço</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>PRAIA BURGER &middot; CIDADE NOVA I, INDAIATUBA - SP</span>
+      <span>PEDIDO DIRETO NO WHATSAPP &middot; FUSO AMERICA/SAO_PAULO</span>
+    </div>
+  </footer>
+
+  <!-- BARRA MOBILE FIXA DA COMANDA -->
+  <button type="button" class="mobile-comanda-bar" id="mobile-comanda-bar" aria-label="Abrir comanda e finalizar">
+    <span class="mobile-comanda-bar__left">
+      <span class="mobile-comanda-bar__badge" id="mob-bar-count">0</span>
+      <span>Ver Comanda</span>
+    </span>
+    <span class="mono" style="font-weight: 600; font-size: 0.94rem;" id="mob-bar-total">R$ 0,00</span>
+  </button>
+
+  <!-- MODAL DE PERSONALIZAÇÃO DO ITEM (PONTO, ADICIONAIS, OBSERVAÇÃO) -->
+  <dialog class="item-dialog" id="item-dialog" aria-labelledby="dlg-title">
+    <div class="dialog-shell">
+      <div class="dialog-hero">
+        <img id="dlg-img" src="" alt="">
+        <button type="button" class="dialog-close" id="dlg-close" aria-label="Fechar">&times;</button>
+      </div>
+
+      <div class="dialog-scroll">
+        <div>
+          <h3 id="dlg-title" style="font-size: 1.18rem; font-weight: 800; margin-bottom: 4px;"></h3>
+          <p id="dlg-desc" style="font-size: 0.84rem; color: var(--ink-soft);"></p>
+        </div>
+
+        <div id="dlg-doneness-wrap">
+          <div class="opt-head">
+            <strong>Ponto da carne</strong>
+            <span class="opt-badge">Obrigatório</span>
+          </div>
+          <div class="choice-stack" id="dlg-doneness-list"></div>
+        </div>
+
+        <div id="dlg-addons-wrap">
+          <div class="opt-head">
+            <strong>Adicionais da chapa</strong>
+            <span class="opt-badge">Opcional</span>
+          </div>
+          <div class="choice-stack" id="dlg-addons-list"></div>
+        </div>
+
+        <div>
+          <div class="opt-head">
+            <strong>Observação para a cozinha</strong>
+            <span class="opt-badge">Opcional</span>
+          </div>
+          <textarea id="dlg-note" class="text-input" rows="2" placeholder="Ex: Sem picles, maionese à parte, cortar ao meio..."></textarea>
+        </div>
+      </div>
+
+      <div class="dialog-foot">
+        <div class="dialog-qty" aria-label="Quantidade">
+          <button type="button" id="dlg-minus" aria-label="Diminuir">&minus;</button>
+          <span id="dlg-qty">1</span>
+          <button type="button" id="dlg-plus" aria-label="Aumentar">+</button>
+        </div>
+        <button type="button" class="btn btn-red" id="dlg-add-btn" style="flex: 1;">
+          Adicionar &middot; R$ 0,00
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. DADOS DO CARDÁPIO (PRAIA BURGER — INDAIATUBA, SP)
+         ======================================================================== */
+      const WA_NUMBER = '5519982808092';
+      const DELIVERY_FEE = 7.00;
+      const COUPON_CODE = '';
+
+      const CATEGORIES = [
+        { id: 'burgers', label: 'Burgers na Chapa' },
+        { id: 'combos', label: 'Combos' },
+        { id: 'porcoes', label: 'Fritas & Porções' },
+        { id: 'bebidas', label: 'Bebidas & Shakes' }
+      ];
+
+      const MENU = [
+        {
+          id: 'duplo-smash',
+          cat: 'burgers',
+          tag: 'Mais pedido',
+          tagRed: true,
+          name: 'Duplo Smash Bacon',
+          price: 38.90,
+          hasDoneness: true,
+          hasAddons: true,
+          desc: 'Dois smashes Angus 90g com crostinha, duplo cheddar inglês, bacon artesanal e maionese defumada no brioche.',
+          img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80'
+        },
+        {
+          id: 'cheese-salada',
+          cat: 'burgers',
+          tag: 'Clássico',
+          tagRed: false,
+          name: 'House Cheese Salada',
+          price: 31.90,
+          hasDoneness: true,
+          hasAddons: true,
+          desc: 'Angus 140g, queijo prato derretido, alface americana crocante, tomate italiano, picles e molho da casa.',
+          img: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80'
+        },
+        {
+          id: 'oklahoma-onion',
+          cat: 'burgers',
+          tag: 'Chapa',
+          tagRed: false,
+          name: 'Oklahoma Onion Smash',
+          price: 35.90,
+          hasDoneness: true,
+          hasAddons: true,
+          desc: 'Dois smashes prensados com cebola branca bem fininha caramelizada na chapa, american cheese e picles.',
+          img: 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?auto=format&fit=crop&w=500&q=80'
+        },
+        {
+          id: 'gorgonzola-mel',
+          cat: 'burgers',
+          tag: '180g Alto',
+          tagRed: false,
+          name: 'Praia Burger Gorgonzola & Mel',
+          price: 42.90,
+          hasDoneness: true,
+          hasAddons: true,
+          desc: 'Burger alto 180g, creme de gorgonzola suave, cebola roxa agridoce e fio de mel apimentado no brioche.',
+          img: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=500&q=80'
+        },
+        {
+          id: 'crispy-chicken',
+          cat: 'burgers',
+          tag: 'Frango',
+          tagRed: false,
+          name: 'Crispy Chicken & Coleslaw',
+          price: 32.90,
+          hasDoneness: false,
+          hasAddons: true,
+          desc: 'Sobrecoxa empanada bem sequinha, coleslaw fresca, picles da casa e maionese de páprica no pão brioche.',
+          img: 'https://images.unsplash.com/photo-1615297928064-24977384d0da?auto=format&fit=crop&w=500&q=80'
+        },
+        {
+          id: 'combo-individual',
+          cat: 'combos',
+          tag: 'Economize R$ 9',
+          tagRed: true,
+          name: 'Combo Duplo Smash + Fritas + Refri',
+          price: 54.90,
+          hasDoneness: true,
+          hasAddons: true,
+          desc: '1 Duplo Smash Bacon + 1 Fritas Crinkle individual com sal de alecrim + 1 refrigerante lata 350ml.',
+          img: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=500&q=80'
+        },
+        {
+          id: 'combo-dois',
+          cat: 'combos',
+          tag: 'Para 2',
+          tagRed: false,
+          name: 'Combo Dois na Chapa',
+          price: 96.00,
+          hasDoneness: true,
+          hasAddons: true,
+          desc: '2 Duplo Smash Bacon + 1 Fritas Cheddar & Bacon grande para dividir + 2 refrigerantes lata 350ml.',
+          img: 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?auto=format&fit=crop&w=500&q=80'
+        },
+        {
+          id: 'fritas-alecrim',
+          cat: 'porcoes',
+          tag: '250g',
+          tagRed: false,
+          name: 'Fritas Crinkle com Páprica & Alecrim',
+          price: 19.90,
+          hasDoneness: false,
+          hasAddons: true,
+          desc: 'Batatas onduladas bem crocantes com sal de páprica defumada. Acompanha potinho de maionese da casa.',
+          img: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80'
+        },
+        {
+          id: 'fritas-cheddar',
+          cat: 'porcoes',
+          tag: 'Para dividir',
+          tagRed: true,
+          name: 'Fritas Cheddar Inglês & Bacon',
+          price: 29.90,
+          hasDoneness: false,
+          hasAddons: true,
+          desc: 'Porção generosa de fritas cobertas com molho cheddar quente feito na casa e cubos de bacon crocante.',
+          img: 'https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?auto=format&fit=crop&w=500&q=80'
+        },
+        {
+          id: 'coca-lata',
+          cat: 'bebidas',
+          tag: '350ml',
+          tagRed: false,
+          name: 'Coca-Cola Original ou Sem Açúcar',
+          price: 7.50,
+          hasDoneness: false,
+          hasAddons: false,
+          desc: 'Lata 350ml bem gelada. Avise na observação caso prefira Sem Açúcar.',
+          img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=500&q=80'
+        },
+        {
+          id: 'shake-ovomaltine',
+          cat: 'bebidas',
+          tag: '400ml',
+          tagRed: false,
+          name: 'Milkshake Ovomaltine & Baunilha',
+          price: 22.90,
+          hasDoneness: false,
+          hasAddons: false,
+          desc: 'Sorvete cremoso batido na hora com bastante Ovomaltine crocante e calda de chocolate meio amargo.',
+          img: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=500&q=80'
+        }
+      ];
+
+      const DONENESS = [
+        'Ao ponto da chapa (Recomendado)',
+        'Bem passado',
+        'Mal passado (mais rosado)'
+      ];
+
+      const ADDONS = [
+        { id: 'bacon', name: 'Bacon artesanal crocante', price: 6.00 },
+        { id: 'cheddar', name: 'Fatia extra de cheddar inglês', price: 5.00 },
+        { id: 'cebola', name: 'Cebola caramelizada', price: 4.00 },
+        { id: 'maionese', name: 'Maionese defumada (potinho)', price: 4.50 },
+        { id: 'carne', name: '+1 Smash Angus 90g', price: 10.00 }
+      ];
+
+      const SCHEDULE = [
+        { day: 1, label: 'Segunda-feira', open: null, close: null, text: 'Fechado' },
+        { day: 2, label: 'Terça-feira',   open: 18,   close: 23.5, text: '18h00 – 23h30' },
+        { day: 3, label: 'Quarta-feira',  open: 18,   close: 23.5, text: '18h00 – 23h30' },
+        { day: 4, label: 'Quinta-feira',  open: 18,   close: 23.5, text: '18h00 – 23h30' },
+        { day: 5, label: 'Sexta-feira',   open: 18,   close: 24.5, text: '18h00 – 00h30' },
+        { day: 6, label: 'Sábado',        open: 18,   close: 24.5, text: '18h00 – 00h30' },
+        { day: 0, label: 'Domingo',       open: 18,   close: 23.5, text: '18h00 – 23h30' }
+      ];
+
+      /* ========================================================================
+         2. ESTADO
+         ======================================================================== */
+      const state = {
+        activeCat: 'todos',
+        cart: [],
+        couponApplied: false,
+        deliveryMode: 'entrega',
+        payment: 'Pix',
+        dlgItem: null,
+        dlgDoneness: DONENESS[0],
+        dlgAddons: new Set(),
+        dlgQty: 1
+      };
+
+      /* ========================================================================
+         3. UTILITÁRIOS
+         ======================================================================== */
+      function formatBRL(v) {
+        return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      function getSpNow() {
+        try {
+          const now = new Date();
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Sao_Paulo',
+            weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+          }).formatToParts(now);
+          const m = {};
+          parts.forEach(p => { m[p.type] = p.value; });
+          const dMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+          return {
+            weekday: dMap[m.weekday] ?? now.getDay(),
+            hour: parseInt(m.hour, 10) || 0,
+            minute: parseInt(m.minute, 10) || 0
+          };
+        } catch (e) {
+          const now = new Date();
+          return { weekday: now.getDay(), hour: now.getHours(), minute: now.getMinutes() };
+        }
+      }
+
+      function copySafe(text, btn, originalLabel) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          btn.textContent = 'Copiado ✓';
+          setTimeout(() => { btn.textContent = originalLabel; }, 1800);
+        } catch (e) {
+          btn.textContent = 'Erro ao copiar';
+          setTimeout(() => { btn.textContent = originalLabel; }, 1800);
+        }
+      }
+
+      function itemQtyInCart(itemId) {
+        return state.cart.filter(c => c.id === itemId).reduce((s, c) => s + c.qty, 0);
+      }
+
+      /* ========================================================================
+         4. RENDERIZAÇÃO: HORÁRIOS, CARDÁPIO & COMANDA
+         ======================================================================== */
+      function renderLiveAndHours() {
+        const sp = getSpNow();
+        const today = SCHEDULE.find(s => s.day === sp.weekday);
+        const dec = sp.hour + sp.minute / 60;
+        const isOpen = today && today.open !== null && dec >= today.open && dec < today.close;
+
+        document.getElementById('live-dot').classList.toggle('is-open', Boolean(isOpen));
+        document.getElementById('live-text').textContent = isOpen
+          ? 'Aberto agora · 30–40 min'
+          : 'Abre às 18h · Pré-pedido ativo';
+
+        document.getElementById('hours-list').innerHTML = SCHEDULE.map(r => {
+          const isToday = r.day === sp.weekday;
+          return `
+            <li class="hours-row ${isToday ? 'is-today' : ''}">
+              <span>${r.label}${isToday ? '<span class="today-tag">Hoje</span>' : ''}</span>
+              <span class="mono">${r.text}</span>
+            </li>
+          `;
+        }).join('');
+      }
+
+      function renderMenu() {
+        const catsToShow = state.activeCat === 'todos'
+          ? CATEGORIES
+          : CATEGORIES.filter(c => c.id === state.activeCat);
+
+        const html = catsToShow.map(cat => {
+          const items = MENU.filter(i => i.cat === cat.id);
+          return `
+            <div class="menu-group" id="sec-${cat.id}">
+              <div class="menu-group__head">
+                <h2 class="menu-group__title">${cat.label}</h2>
+                <span class="menu-group__count">${items.length} ${items.length === 1 ? 'item' : 'itens'}</span>
+              </div>
+              <div class="menu-list">
+                ${items.map(item => {
+                  const qty = itemQtyInCart(item.id);
+                  return `
+                    <button type="button" class="dish-row" data-open-item="${item.id}">
+                      <div class="dish-row__info">
+                        <div>
+                          <div class="dish-row__top">
+                            <span class="dish-name">${item.name}</span>
+                            ${item.tag ? `<span class="dish-tag ${item.tagRed ? 'dish-tag--red' : ''}">${item.tag}</span>` : ''}
+                          </div>
+                          <p class="dish-desc">${item.desc}</p>
+                        </div>
+                        <div class="dish-bottom">
+                          <span class="dish-price">${formatBRL(item.price)}</span>
+                          <span class="dish-add-label">${qty > 0 ? `+ Outro` : `+ Adicionar`}</span>
+                        </div>
+                      </div>
+                      <div class="dish-photo">
+                        <img
+                          src="${item.img}"
+                          alt="${item.name} — Praia Burger em Indaiatuba"
+                          loading="lazy"
+                          onerror="this.onerror=null;this.src='https://placehold.co/240x240/EAE2D3/161412?text=Praia+Burger';"
+                        >
+                        ${qty > 0 ? `<span class="dish-in-cart-qty">${qty}</span>` : ''}
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('menu-sections-container').innerHTML = html;
+      }
+
+      function getTotals() {
+        const subtotal = state.cart.reduce((s, c) => s + c.unitPrice * c.qty, 0);
+        const discount = state.couponApplied ? subtotal * 0.10 : 0;
+        const fee = state.deliveryMode === 'entrega' && state.cart.length > 0 ? DELIVERY_FEE : 0;
+        const total = Math.max(0, subtotal - discount + fee);
+        const count = state.cart.reduce((s, c) => s + c.qty, 0);
+        return { subtotal, discount, fee, total, count };
+      }
+
+      function renderComanda() {
+        const { subtotal, discount, fee, total, count } = getTotals();
+
+        // Contadores globais
+        document.getElementById('header-bag-count').textContent = String(count);
+        document.getElementById('mob-bar-count').textContent = `${count} ${count === 1 ? 'item' : 'itens'}`;
+        document.getElementById('mob-bar-total').textContent = formatBRL(total);
+        document.getElementById('mobile-comanda-bar').classList.toggle('is-visible', count > 0);
+
+        const wrap = document.getElementById('ticket-items-wrap');
+        const form = document.getElementById('comanda-checkout-form');
+        const foot = document.getElementById('comanda-foot');
+
+        if (state.cart.length === 0) {
+          wrap.innerHTML = `
+            <div class="comanda-empty">
+              <strong>Comanda em branco</strong>
+              Toque em qualquer burger, porção ou bebida ao lado para começar seu pedido direto.
+            </div>
+          `;
+          form.style.display = 'none';
+          foot.style.display = 'none';
+          return;
+        }
+
+        form.style.display = 'flex';
+        foot.style.display = 'block';
+
+        wrap.innerHTML = `<div class="ticket-list">` + state.cart.map((entry, idx) => {
+          const details = [];
+          if (entry.doneness) details.push(entry.doneness.replace(' (Recomendado)', ''));
+          if (entry.addons.length) details.push('+ ' + entry.addons.map(a => a.name).join(', '));
+          if (entry.note) details.push(`Obs: "${entry.note}"`);
+
+          return `
+            <div class="ticket-item">
+              <div class="ticket-item__top">
+                <span class="ticket-item__name">${entry.qty}x ${entry.name}</span>
+                <span class="ticket-item__price">${formatBRL(entry.unitPrice * entry.qty)}</span>
+              </div>
+              ${details.length ? `<div class="ticket-item__meta">${details.join(' · ')}</div>` : ''}
+              <div class="ticket-item__controls">
+                <span class="mono" style="font-size: 0.7rem; color: var(--muted);">${formatBRL(entry.unitPrice)} un.</span>
+                <div class="qty-inline">
+                  <button type="button" data-dec="${idx}" aria-label="Diminuir">&minus;</button>
+                  <span>${entry.qty}</span>
+                  <button type="button" data-inc="${idx}" aria-label="Aumentar">+</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+
+        document.getElementById('sum-subtotal').textContent = formatBRL(subtotal);
+        document.getElementById('sum-discount-row').style.display = state.couponApplied ? 'flex' : 'none';
+        document.getElementById('sum-discount').textContent = `- ${formatBRL(discount)}`;
+        document.getElementById('sum-fee').textContent = fee > 0 ? formatBRL(fee) : 'Grátis';
+        document.getElementById('sum-total').textContent = formatBRL(total);
+        document.getElementById('coupon-hint').textContent = state.couponApplied ? ' ATIVO (-10%)' : ' = 10%';
+
+        const quickBtn = document.getElementById('quick-coupon-btn');
+        if (quickBtn) {
+          quickBtn.classList.toggle('is-applied', state.couponApplied);
+          quickBtn.textContent = state.couponApplied ? ' ✓' : '';
+        }
+      }
+
+      /* ========================================================================
+         5. MODAL DE ITEM
+         ======================================================================== */
+      const itemDialog = document.getElementById('item-dialog');
+
+      function updateDialogButton() {
+        if (!state.dlgItem) return;
+        let extras = 0;
+        state.dlgAddons.forEach(id => {
+          const a = ADDONS.find(x => x.id === id);
+          if (a) extras += a.price;
+        });
+        const total = (state.dlgItem.price + extras) * state.dlgQty;
+        document.getElementById('dlg-qty').textContent = String(state.dlgQty);
+        document.getElementById('dlg-add-btn').textContent = `Adicionar • ${formatBRL(total)}`;
+      }
+
+      function openItemDialog(itemId) {
+        const item = MENU.find(m => m.id === itemId);
+        if (!item) return;
+        state.dlgItem = item;
+        state.dlgDoneness = DONENESS[0];
+        state.dlgAddons = new Set();
+        state.dlgQty = 1;
+
+        document.getElementById('dlg-img').src = item.img;
+        document.getElementById('dlg-img').alt = item.name;
+        document.getElementById('dlg-title').textContent = item.name;
+        document.getElementById('dlg-desc').textContent = item.desc;
+        document.getElementById('dlg-note').value = '';
+
+        const donWrap = document.getElementById('dlg-doneness-wrap');
+        if (item.hasDoneness) {
+          donWrap.style.display = 'block';
+          document.getElementById('dlg-doneness-list').innerHTML = DONENESS.map((d, i) => `
+            <label class="choice-row">
+              <span class="choice-left">
+                <input type="radio" name="dlg-doneness" value="${d}" ${i === 0 ? 'checked' : ''}>
+                <span>${d}</span>
+              </span>
+            </label>
+          `).join('');
+        } else {
+          donWrap.style.display = 'none';
+        }
+
+        const addWrap = document.getElementById('dlg-addons-wrap');
+        if (item.hasAddons) {
+          addWrap.style.display = 'block';
+          document.getElementById('dlg-addons-list').innerHTML = ADDONS.map(a => `
+            <label class="choice-row">
+              <span class="choice-left">
+                <input type="checkbox" value="${a.id}" data-dlg-addon>
+                <span>${a.name}</span>
+              </span>
+              <span class="choice-price">+ ${formatBRL(a.price)}</span>
+            </label>
+          `).join('');
+        } else {
+          addWrap.style.display = 'none';
+        }
+
+        updateDialogButton();
+        if (!itemDialog.open) itemDialog.showModal();
+      }
+
+      /* ========================================================================
+         6. MONTAR CÓPIA DA COMANDA PARA O WHATSAPP
+         ======================================================================== */
+      function buildOrderText() {
+        const orderNum = Math.floor(100 + Math.random() * 900);
+        const name = document.getElementById('cust-name').value.trim();
+        const street = document.getElementById('cust-street').value.trim();
+        const neigh = document.getElementById('cust-neighborhood').value.trim();
+        const comp = document.getElementById('cust-comp').value.trim();
+        const change = document.getElementById('cust-change').value.trim();
+        const { subtotal, discount, fee, total } = getTotals();
+
+        const itemsBlock = state.cart.map(c => {
+          let str = `• ${c.qty}x ${c.name} — ${formatBRL(c.unitPrice * c.qty)}`;
+          if (c.doneness) str += `\n   Ponto: ${c.doneness.replace(' (Recomendado)', '')}`;
+          if (c.addons.length) str += `\n   Adicionais: ${c.addons.map(a => a.name).join(', ')}`;
+          if (c.note) str += `\n   Obs: ${c.note}`;
+          return str;
+        }).join('\n\n');
+
+        const modeLine = state.deliveryMode === 'entrega'
+          ? `ENTREGA:\n${street} — ${neigh}${comp ? `\nComp/Ref: ${comp}` : ''}`
+          : `RETIRADA NO BALCÃO (R. Alberto Santos Dumont, 1330 - Cidade Nova I, Indaiatuba - SP, 13334-150)`;
+
+        const payLine = state.payment === 'Dinheiro' && change
+          ? `Dinheiro (Troco para ${change})`
+          : state.payment;
+
+        return [
+          `*PEDIDO #${orderNum} — PRAIA BURGER*`,
+          `Cliente: ${name}`,
+          `------------------------------`,
+          itemsBlock,
+          `------------------------------`,
+          modeLine,
+          `Pagamento: ${payLine}`,
+          ``,
+          `Subtotal: ${formatBRL(subtotal)}`,
+          state.couponApplied ? `Cupom  (-10%): -${formatBRL(discount)}` : null,
+          `Entrega: ${fee > 0 ? formatBRL(fee) : 'Grátis'}`,
+          `*TOTAL: ${formatBRL(total)}*`
+        ].filter(line => line !== null).join('\n');
+      }
+
+      /* ========================================================================
+         7. GAVETA MOBILE & EVENTOS
+         ======================================================================== */
+      const comandaPanel = document.getElementById('comanda-panel');
+      const comandaBackdrop = document.getElementById('comanda-backdrop');
+      const editView = document.getElementById('comanda-edit-view');
+      const receiptView = document.getElementById('comanda-receipt-view');
+      const comandaFoot = document.getElementById('comanda-foot');
+
+      function openMobileComanda() {
+        comandaPanel.classList.add('is-open');
+        comandaBackdrop.classList.add('is-open');
+      }
+
+      function closeMobileComanda() {
+        comandaPanel.classList.remove('is-open');
+        comandaBackdrop.classList.remove('is-open');
+      }
+
+      function initEvents() {
+        // Categorias
+        document.getElementById('cat-tabs').addEventListener('click', e => {
+          const btn = e.target.closest('[data-cat]');
+          if (!btn) return;
+          state.activeCat = btn.dataset.cat;
+          document.querySelectorAll('.cat-tab').forEach(b => b.classList.toggle('is-active', b === btn));
+          renderMenu();
+        });
+
+        // Abrir modal ao clicar no item
+        document.addEventListener('click', e => {
+          const trigger = e.target.closest('[data-open-item]');
+          if (!trigger) return;
+          openItemDialog(trigger.dataset.openItem);
+        });
+
+        // Eventos do modal
+        document.getElementById('dlg-close').addEventListener('click', () => itemDialog.close());
+        itemDialog.addEventListener('click', e => { if (e.target === itemDialog) itemDialog.close(); });
+
+        document.getElementById('dlg-doneness-list').addEventListener('change', e => {
+          if (e.target.name === 'dlg-doneness') state.dlgDoneness = e.target.value;
+        });
+
+        document.getElementById('dlg-addons-list').addEventListener('change', e => {
+          if (!e.target.matches('[data-dlg-addon]')) return;
+          if (e.target.checked) state.dlgAddons.add(e.target.value);
+          else state.dlgAddons.delete(e.target.value);
+          updateDialogButton();
+        });
+
+        document.getElementById('dlg-minus').addEventListener('click', () => {
+          if (state.dlgQty > 1) { state.dlgQty--; updateDialogButton(); }
+        });
+        document.getElementById('dlg-plus').addEventListener('click', () => {
+          if (state.dlgQty < 20) { state.dlgQty++; updateDialogButton(); }
+        });
+
+        document.getElementById('dlg-add-btn').addEventListener('click', () => {
+          const item = state.dlgItem;
+          if (!item) return;
+          const addons = Array.from(state.dlgAddons).map(id => ADDONS.find(a => a.id === id)).filter(Boolean);
+          const extrasSum = addons.reduce((s, a) => s + a.price, 0);
+
+          state.cart.push({
+            id: item.id,
+            name: item.name,
+            unitPrice: item.price + extrasSum,
+            qty: state.dlgQty,
+            doneness: item.hasDoneness ? state.dlgDoneness : null,
+            addons,
+            note: document.getElementById('dlg-note').value.trim()
+          });
+
+          // Volta para vista de edição caso estivesse na tela de recibo
+          editView.style.display = 'flex';
+          receiptView.style.display = 'none';
+          renderMenu();
+          renderComanda();
+          itemDialog.close();
+        });
+
+        // Botão da Comanda no Header e Barra Mobile
+        document.getElementById('header-bag-btn').addEventListener('click', () => {
+          if (window.innerWidth >= 1080) {
+            document.getElementById('comanda-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else {
+            openMobileComanda();
+          }
+        });
+        document.getElementById('mobile-comanda-bar').addEventListener('click', openMobileComanda);
+        document.getElementById('comanda-close').addEventListener('click', closeMobileComanda);
+        comandaBackdrop.addEventListener('click', closeMobileComanda);
+
+        // Alterar quantidade na comanda
+        document.getElementById('ticket-items-wrap').addEventListener('click', e => {
+          const inc = e.target.closest('[data-inc]');
+          if (inc) {
+            const idx = parseInt(inc.dataset.inc, 10);
+            if (state.cart[idx]) state.cart[idx].qty++;
+            renderMenu();
+            renderComanda();
+            return;
+          }
+          const dec = e.target.closest('[data-dec]');
+          if (dec) {
+            const idx = parseInt(dec.dataset.dec, 10);
+            if (!state.cart[idx]) return;
+            state.cart[idx].qty--;
+            if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+            renderMenu();
+            renderComanda();
+          }
+        });
+
+        // Cupom rápido + input de cupom
+        document.getElementById('quick-coupon-btn').addEventListener('click', () => {
+          state.couponApplied = true;
+          document.getElementById('coupon-input').value = COUPON_CODE;
+          renderComanda();
+        });
+
+        document.getElementById('apply-coupon-btn').addEventListener('click', () => {
+          const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+          const err = document.getElementById('form-err');
+          if (code === COUPON_CODE) {
+            state.couponApplied = true;
+            err.textContent = '';
+          } else {
+            state.couponApplied = false;
+            err.textContent = `Cupom inválido. Use ${COUPON_CODE}.`;
+          }
+          renderComanda();
+        });
+
+        // Entrega vs Retirada
+        document.querySelector('.segmented').addEventListener('click', e => {
+          const btn = e.target.closest('[data-mode]');
+          if (!btn) return;
+          state.deliveryMode = btn.dataset.mode;
+          document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('is-active', b === btn));
+          document.getElementById('delivery-address-group').style.display = state.deliveryMode === 'entrega' ? 'flex' : 'none';
+          renderComanda();
+        });
+
+        // Pagamento
+        document.getElementById('pay-row').addEventListener('click', e => {
+          const btn = e.target.closest('[data-pay]');
+          if (!btn) return;
+          state.payment = btn.dataset.pay;
+          document.querySelectorAll('[data-pay]').forEach(b => b.classList.toggle('is-active', b === btn));
+          document.getElementById('cust-change').style.display = state.payment === 'Dinheiro' ? 'block' : 'none';
+        });
+
+        // Finalizar pedido -> gerar cópia pro WhatsApp
+        document.getElementById('finish-btn').addEventListener('click', () => {
+          const err = document.getElementById('form-err');
+          const name = document.getElementById('cust-name').value.trim();
+          const street = document.getElementById('cust-street').value.trim();
+          const neigh = document.getElementById('cust-neighborhood').value.trim();
+
+          if (!name) {
+            err.textContent = 'Preencha seu nome para identificar o pedido.';
+            document.getElementById('cust-name').focus();
+            return;
+          }
+          if (state.deliveryMode === 'entrega' && (!street || !neigh)) {
+            err.textContent = 'Informe rua, número e bairro para a entrega.';
+            return;
+          }
+          err.textContent = '';
+
+          const text = buildOrderText();
+          document.getElementById('wa-copy-box').textContent = text;
+          document.getElementById('send-wa-btn').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+
+          editView.style.display = 'none';
+          comandaFoot.style.display = 'none';
+          receiptView.style.display = 'flex';
+        });
+
+        document.getElementById('edit-order-btn').addEventListener('click', () => {
+          receiptView.style.display = 'none';
+          editView.style.display = 'flex';
+          comandaFoot.style.display = 'block';
+        });
+
+        document.getElementById('copy-order-btn').addEventListener('click', function () {
+          copySafe(document.getElementById('wa-copy-box').textContent, this, 'Copiar Texto do Pedido');
+        });
+
+        document.getElementById('copy-addr-btn').addEventListener('click', function () {
+          copySafe('R. Alberto Santos Dumont, 1330 - Cidade Nova I, Indaiatuba - SP, 13334-150 - Cidade Nova I, Indaiatuba - SP', this, 'Copiar Endereço');
+        });
+      }
+
+      // Inicialização
+      renderLiveAndHours();
+      renderMenu();
+      renderComanda();
+      initEvents();
+      (function () {
+        const hdr = document.querySelector('.site-header');
+        if (!hdr) return;
+        const onScroll = () => hdr.classList.toggle('is-scrolled', window.scrollY > 36);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+      })();
+    })();
+  </script>
+  <script>
+(function () {
+  var TIMEZONE = "America/Sao_Paulo";
+  try {
+    var _ldEl = document.getElementById("lead-data");
+    if (_ldEl && _ldEl.textContent) window.__LEAD_DATA__ = JSON.parse(_ldEl.textContent);
+  } catch (e) {}
+  function applyLeadPayload(data) {
+    if (!data || typeof data !== "object") return;
+    window.__LEAD_DATA__ = data;
+    var el = document.getElementById("lead-data");
+    if (el) el.textContent = JSON.stringify(data);
+    try {
+      document.dispatchEvent(new CustomEvent("site-denny:lead-data", { detail: data }));
+    } catch (e) {}
+  }
+  // Fallback de erro em todas as imagens
+  document.addEventListener("error", function (ev) {
+    var img = ev.target;
+    if (img && img.tagName === "IMG" && !img.dataset.sdFallbackApplied) {
+      img.dataset.sdFallbackApplied = "1";
+      img.style.objectFit = "cover";
+      img.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="#161618"/><text x="50%" y="50%" fill="#888" font-family="sans-serif" font-size="20" text-anchor="middle" dy=".35em">Imagem indisponível</text></svg>');
+    }
+  }, true);
+  // Destaque do dia atual (America/Sao_Paulo) para templates com [data-day]
+  try {
+    var spDay = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: TIMEZONE }).format(new Date());
+    var map = { Sun: "0", Mon: "1", Tue: "2", Wed: "3", Thu: "4", Fri: "5", Sat: "6" };
+    var todayIdx = map[spDay] || String(new Date().getDay());
+    document.querySelectorAll('[data-day="' + todayIdx + '"]').forEach(function (row) {
+      row.classList.add("is-today");
+    });
+  } catch (e) {}
+  // Redireciona CTAs principais de pedido/agendamento para orderUrl quando configurado
+  function applyOrderUrlCtas(data) {
+    try {
+      var orderUrl = String((data && data.orderUrl) || "").trim();
+      if (!/^https?:\/\//i.test(orderUrl)) return;
+      var ctaRe = /fazer pedido|pedir agora|pedir no|ver card[aá]pio e pedir|agendar online|agendar agora/i;
+      document.querySelectorAll("a, button").forEach(function (el) {
+        var txt = (el.textContent || "").trim();
+        // "Montar Pedido" / "Ver Cardápio" sempre rola para a vitrine de hambúrgueres no próprio site
+        if (/montar pedido|ver card[aá]pio/i.test(txt)) {
+          if (el.tagName === "A") {
+            el.setAttribute("href", "#sd-catalog-showcase");
+            el.removeAttribute("target");
+          }
+          if (!el.dataset.sdScrollBound) {
+            el.dataset.sdScrollBound = "1";
+            el.addEventListener("click", function (ev) {
+              var target = document.getElementById("sd-catalog-showcase") || document.getElementById("cardapio");
+              if (target) {
+                ev.preventDefault();
+                target.scrollIntoView({ behavior: "smooth", block: "start" });
+              }
+            });
+          }
+          return;
+        }
+        if (el.dataset.orderCta === "1" || (txt && txt.length <= 42 && ctaRe.test(txt))) {
+          if (el.tagName === "A") {
+            el.setAttribute("href", orderUrl);
+            el.setAttribute("target", "_blank");
+            el.setAttribute("rel", "noopener noreferrer");
+          } else if (!el.dataset.sdOrderBound) {
+            el.dataset.sdOrderBound = "1";
+            el.addEventListener("click", function (ev) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              window.open(orderUrl, "_blank", "noopener,noreferrer");
+            });
+          }
+        }
+      });
+    } catch (e) {}
+  }
+  // Aplica cor (--brand-accent / --bf-gold), fonte e bordas ao vivo (funciona mesmo sobre !important)
+  function applyAppearanceLive(data) {
+    try {
+      var ap = (data && data.appearance) || {};
+      var FONT_MAP = {
+        "serif-sans": { url: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap", d: "'Instrument Serif', Georgia, serif", t: "'Plus Jakarta Sans', system-ui, sans-serif" },
+        "editorial-clean": { url: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap", d: "'Fraunces', Georgia, serif", t: "'Inter', system-ui, sans-serif" },
+        "grotesk-bold": { url: "https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap", d: "'Oswald', system-ui, sans-serif", t: "'Inter', system-ui, sans-serif" },
+      };
+      var RAD_MAP = { reto: "0px", medio: "10px", "médio": "10px", arredondado: "18px" };
+      var rules = [];
+      var varRules = [];
+      var acc = String(ap.brandAccent || ap.accent || "").trim();
+      if (/^#[0-9a-f]{6}$/i.test(acc)) {
+        varRules.push("--brand-accent:" + acc + "!important;--accent:" + acc + "!important;--bf-gold:" + acc + "!important;");
+        rules.push(".hero-title span,.hero-top-meta span,.bf-pillar-ico,.brand-dot{color:" + acc + "!important;}");
+        rules.push(".btn-red,.header-bag-btn,.btn-terra,.btn-vermilion,.bag-trigger{background:" + acc + "!important;border-color:" + acc + "!important;}");
+        rules.push("#horarios h2,#horarios h3,.site-footer h2,.site-footer h3{border-left-color:" + acc + "!important;}");
+        rules.push("#horarios a[href*='google.com/maps'],.today-badge{background:" + acc + "!important;}");
+      }
+      var fp = FONT_MAP[String(ap.fontPair || "").trim()];
+      if (fp) {
+        var lf = document.getElementById("sd-live-font") || document.createElement("link");
+        lf.id = "sd-live-font"; lf.rel = "stylesheet"; lf.href = fp.url;
+        if (!lf.parentNode) document.head.appendChild(lf);
+        varRules.push("--font-display:" + fp.d + "!important;--font-text:" + fp.t + "!important;--font-body:" + fp.t + "!important;");
+        rules.push("h1,h2,h3,.hero-title,.hero-brand-display{font-family:" + fp.d + "!important;}");
+        rules.push("body,p,a,button,input{font-family:" + fp.t + "!important;}");
+      }
+      var rad = RAD_MAP[String(ap.radius || "").trim().toLowerCase()];
+      if (rad) {
+        varRules.push("--radius:" + rad + "!important;");
+        rules.push(".btn,.btn-red,.btn-outline,.header-bag-btn,article{border-radius:" + rad + "!important;}");
+      }
+      if (varRules.length || rules.length) {
+        var st = document.getElementById("sd-live-appearance") || document.createElement("style");
+        st.id = "sd-live-appearance";
+        st.textContent = (varRules.length ? ":root{" + varRules.join("") + "}" : "") + rules.join("");
+        if (!st.parentNode) document.head.appendChild(st);
+      }
+    } catch (e) {}
+  }
+
+  // Reaplica edições de texto salvas em draft.inlineEdits + estilos (cor/tamanho/negrito) em draft.inlineStyles
+  function applyInlineEdits(data) {
+    try {
+      var edits = data && data.inlineEdits;
+      if (edits && typeof edits === "object") {
+        Object.keys(edits).forEach(function (sel) {
+          try {
+            var el = document.querySelector(sel);
+            if (!el || typeof edits[sel] !== "string") return;
+            var rawEdit = edits[sel];
+            if (/<span\s+style=/i.test(rawEdit) && !/<script/i.test(rawEdit)) {
+              el.innerHTML = rawEdit;
+            } else {
+              el.textContent = rawEdit;
+            }
+          } catch (err) {}
+        });
+      }
+      var styles = data && data.inlineStyles;
+      if (styles && typeof styles === "object") {
+        Object.keys(styles).forEach(function (sel) {
+          try {
+            var el2 = document.querySelector(sel);
+            var st = styles[sel];
+            if (el2 && st && typeof st === "object") {
+              if (st.color) el2.style.setProperty("color", st.color, "important");
+              if (st.fontSize) el2.style.setProperty("font-size", st.fontSize, "important");
+              if (st.fontWeight) el2.style.setProperty("font-weight", st.fontWeight, "important");
+              if (st.fontFamily) el2.style.setProperty("font-family", st.fontFamily, "important");
+            }
+          } catch (err) {}
+        });
+      }
+    } catch (e) {}
+  }
+  // Floating WhatsApp discreet button ("Tirar dúvidas")
+  function ensureFloatingWhatsApp(data) {
+    try {
+      var digits = String((data && data.whatsappDigits) || "").replace(/\D/g, "");
+      if (!digits || document.getElementById("sd-wa-float")) return;
+      var msg = encodeURIComponent("Olá! Vim pelo site e gostaria de tirar uma dúvida.");
+      var a = document.createElement("a");
+      a.id = "sd-wa-float";
+      a.href = "https://wa.me/" + digits + "?text=" + msg;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.setAttribute("aria-label", "Tirar dúvidas no WhatsApp");
+      a.textContent = "WhatsApp · Dúvidas";
+      a.style.cssText = "position:fixed;right:18px;bottom:max(18px,env(safe-area-inset-bottom));z-index:9900;background:#1E7E45;color:#fff;font:600 13px/1 system-ui,-apple-system,sans-serif;padding:12px 16px;border-radius:999px;text-decoration:none;box-shadow:0 10px 26px -8px rgba(0,0,0,0.45);transition:transform 140ms ease;";
+      a.addEventListener("mouseenter", function () { a.style.transform = "translateY(-2px)"; });
+      a.addEventListener("mouseleave", function () { a.style.transform = ""; });
+      document.body.appendChild(a);
+    } catch (e) {}
+  }
+
+  // Aplica logo na aba do navegador (favicon), header e campos de Identidade & Hero ao vivo
+  function applyIdentityAndFavicon(data) {
+    try {
+      if (!data) return;
+      var logoSrc = String(data.logoUrl || data.logo || "").trim();
+      if (logoSrc && (/^https?:\/\//i.test(logoSrc) || /^\.?\//.test(logoSrc) || /^data:image\//i.test(logoSrc))) {
+        // Favicon (ícone na aba do navegador)
+        var icon = document.querySelector('link[rel="icon"], link[rel="shortcut icon"]');
+        if (!icon) {
+          icon = document.createElement("link");
+          icon.rel = "icon";
+          document.head.appendChild(icon);
+        }
+        icon.href = logoSrc;
+        // Logo no header (preserva nome da marca + status sutil quando o template possui .brand-logo-slot)
+        var brandEl = document.querySelector('header a.brand, header a.logo, .site-header a.brand, .site-header a.logo');
+        if (brandEl) {
+          var safeAlt = String(data.nome || "Logo").replace(/"/g, "&quot;");
+          var logoSlot = brandEl.querySelector(".brand-logo-slot");
+          var brandNameEl = brandEl.querySelector(".brand-name");
+          if (logoSlot) {
+            var slotImg = logoSlot.querySelector("img[data-sd-logo]");
+            if (slotImg) {
+              slotImg.src = logoSrc;
+              slotImg.alt = safeAlt;
+            } else {
+              logoSlot.innerHTML = '<img src="' + logoSrc.replace(/"/g, "&quot;") + '" alt="' + safeAlt + '" data-sd-logo="1" />';
+            }
+            logoSlot.classList.add("has-logo");
+            if (data.nome) {
+              brandEl.setAttribute("aria-label", String(data.nome));
+              if (brandNameEl) {
+                brandNameEl.innerHTML = String(data.nome).replace(/</g, "&lt;").toUpperCase() + '<span class="brand-dot">.</span>';
+              }
+            }
+          } else {
+            var existingImg = brandEl.querySelector("img[data-sd-logo]");
+            if (existingImg) {
+              existingImg.src = logoSrc;
+            } else {
+              brandEl.innerHTML = '<img src="' + logoSrc.replace(/"/g, "&quot;") + '" alt="' + safeAlt + '" data-sd-logo="1" style="height:40px;max-width:160px;width:auto;object-fit:contain;border-radius:6px;display:block;" />';
+            }
+          }
+        }
+      }
+      var idn = data.identity || {};
+      if (idn.heroTitle) {
+        var h1 = document.querySelector("section.hero h1, .hero-title, .hero-brand-display");
+        if (h1) h1.textContent = idn.heroTitle;
+      }
+      if (idn.heroSubtitle) {
+        var lead = document.querySelector("section.hero .hero-lead, .hero-lead");
+        if (lead) lead.textContent = idn.heroSubtitle;
+      }
+      if (idn.slogan) {
+        var sl = document.querySelector(".hero-top-meta span, .hero-kicker");
+        if (sl) sl.textContent = idn.slogan;
+      }
+    } catch (e) {}
+  }
+
+  // Aplica heroImageUrl real (escolhida com 1 clique no cardápio ou Nano Banana) + subTheme cultural
+  function applyHeroAndSubTheme(data) {
+    try {
+      var heroSrc = String((data && data.heroImageUrl) || "").trim();
+      // Se não houver Hero manual, usa automaticamente a 1ª foto real em destaque do cardápio (evita Unsplash genérico)
+      if (!heroSrc && data && Array.isArray(data.services) && data.services.length > 0) {
+        var featWithImg = data.services.find(function (s) { return s && s.featured && s.imageUrl && /^https?:\/\//i.test(s.imageUrl); });
+        var anyWithImg = data.services.find(function (s) { return s && s.imageUrl && /^https?:\/\//i.test(s.imageUrl); });
+        heroSrc = (featWithImg && featWithImg.imageUrl) || (anyWithImg && anyWithImg.imageUrl) || "";
+      }
+      if (heroSrc && (/^https?:\/\//i.test(heroSrc) || /^\.?\//.test(heroSrc))) {
+        var hImg = document.querySelector('.hero-photo img, .hero-bg img, .hero-plate img, section.hero img[fetchpriority="high"]');
+        if (hImg && hImg.getAttribute("src") !== heroSrc) {
+          if (!hImg.dataset.sdOrigSrc) hImg.dataset.sdOrigSrc = hImg.getAttribute("src") || "";
+          hImg.onerror = function () {
+            if (hImg.dataset.sdOrigSrc && hImg.getAttribute("src") !== hImg.dataset.sdOrigSrc) {
+              hImg.onerror = null;
+              hImg.src = hImg.dataset.sdOrigSrc;
+            }
+          };
+          hImg.src = heroSrc;
+        }
+      }
+      // Injeta horário real sincronizado do cardápio online na seção #horarios
+      // (substitui as linhas fictícias do template em vez de só adicionar um aviso contraditório)
+      var hoursSummary = String((data && (data.hoursSummary || (data.location && data.location.hoursSummary))) || "").trim();
+      if (hoursSummary) {
+        var parseRealHours = function (raw) {
+          var DAY_NAMES = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+          var DAY_SHORT = { dom: 0, seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
+          var norm = function (s) {
+            return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          };
+          var fmtTime = function (h, m) {
+            var hh = String(h).padStart(2, "0");
+            var mm = String(m || "00").padStart(2, "0");
+            return hh + "h" + mm;
+          };
+          var schedule = [null, null, null, null, null, null, null];
+          var matchedAny = false;
+          var segments = String(raw || "").split(/[;|·•\n]+/);
+          for (var si = 0; si < segments.length; si++) {
+            var seg = norm(segments[si]).trim();
+            if (!seg) continue;
+            var timeMatch = seg.match(/(\d{1,2})(?:[:h](\d{2}))?\s*(?:as|a|-|–|ate)\s*(\d{1,2})(?:[:h](\d{2}))?/);
+            if (!timeMatch) continue;
+            var rangeStr = fmtTime(timeMatch[1], timeMatch[2]) + " – " + fmtTime(timeMatch[3], timeMatch[4]);
+            var dayPart = seg.slice(0, timeMatch.index);
+            var isClosed = /fechad/.test(seg);
+            if (/todos os dias|diariamente|seg a dom|dom a dom/.test(dayPart)) {
+              for (var d = 0; d < 7; d++) schedule[d] = isClosed ? "Fechado" : rangeStr;
+              matchedAny = true;
+              continue;
+            }
+            var rangeMatch = dayPart.match(/(dom|seg|ter|qua|qui|sex|sab)[a-z-]*\s*(?:a|ate|-|–)\s*(dom|seg|ter|qua|qui|sex|sab)[a-z-]*/);
+            if (rangeMatch) {
+              var sIdx = DAY_SHORT[rangeMatch[1]];
+              var eIdx = DAY_SHORT[rangeMatch[2]];
+              var cur = sIdx;
+              for (var guard = 0; guard < 7; guard++) {
+                schedule[cur] = isClosed ? "Fechado" : rangeStr;
+                if (cur === eIdx) break;
+                cur = (cur + 1) % 7;
+              }
+              matchedAny = true;
+              continue;
+            }
+            var keys = Object.keys(DAY_SHORT);
+            for (var ki = 0; ki < keys.length; ki++) {
+              if (new RegExp("\\b" + keys[ki]).test(dayPart)) {
+                schedule[DAY_SHORT[keys[ki]]] = isClosed ? "Fechado" : rangeStr;
+                matchedAny = true;
+              }
+            }
+          }
+          if (!matchedAny) return null;
+          var ORDER = [1, 2, 3, 4, 5, 6, 0];
+          return ORDER.map(function (dow) {
+            return { dow: dow, label: DAY_NAMES[dow], text: schedule[dow] || "Fechado" };
+          });
+        };
+
+        var getSpDow = function () {
+          try {
+            var wd = new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", weekday: "short" }).format(new Date());
+            var map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+            return map[wd] !== undefined ? map[wd] : new Date().getDay();
+          } catch (e) {
+            return new Date().getDay();
+          }
+        };
+
+        var applyHoursToDom = function () {
+          var hList = document.querySelector("#horarios .hours-list, #horarios ul");
+          var hTable = document.querySelector("#horarios table");
+          var targetBox = hList || hTable;
+          if (!targetBox) return;
+          var parsed = parseRealHours(hoursSummary);
+          var oldNote = document.getElementById("sd-real-hours-note");
+          if (parsed && hList) {
+            var todayDow = getSpDow();
+            hList.innerHTML = parsed.map(function (row) {
+              var isToday = row.dow === todayDow;
+              return '<li class="hours-row' + (isToday ? ' is-today' : '') + '">'
+                + '<span>' + row.label + (isToday ? '<span class="today-tag">Hoje</span>' : '') + '</span>'
+                + '<span>' + row.text + '</span>'
+                + '</li>';
+            }).join("");
+            if (oldNote) oldNote.remove();
+          } else {
+            if (!oldNote) {
+              oldNote = document.createElement("div");
+              oldNote.id = "sd-real-hours-note";
+              oldNote.style.cssText = "margin-bottom:14px;padding:10px 14px;border-radius:10px;background:rgba(242,183,5,0.12);border:1px solid rgba(242,183,5,0.35);color:#F2B705;font-weight:700;font-size:14px;";
+              targetBox.parentNode.insertBefore(oldNote, targetBox);
+            }
+            oldNote.textContent = "Horário oficial: " + hoursSummary;
+            targetBox.style.display = "none";
+          }
+        };
+
+        applyHoursToDom();
+        setTimeout(applyHoursToDom, 150);
+      }
+      var sub = String((data && data.subTheme) || "").trim().toLowerCase();
+      if (sub === "poke-matcha") {
+        var s = document.getElementById("sd-subtheme-style") || document.createElement("style");
+        s.id = "sd-subtheme-style";
+        s.textContent = ".site-header{background:rgba(244,247,241,0.92)!important;color:#142117!important;border-bottom:1px solid rgba(20,33,23,0.1)!important}.site-header a,.site-header .brand,.site-header .brand strong,.live-status{color:#142117!important}.hero{background:linear-gradient(135deg,#F2F6EE 0%,#E4EEE0 100%)!important;color:#142117!important}.hero-brand-display,.hero-sub-display,.hero-facts strong{color:#142117!important}.hero-lead,.hero-kicker,.hero-facts{color:#3F5243!important}.btn-vermilion{background:#2F6F44!important;box-shadow:0 12px 26px -10px rgba(47,111,68,0.5)!important}.hero-plate{box-shadow:12px 12px 0 -1px #E4EEE0,12px 12px 0 0 #2F6F44!important}";
+        document.head.appendChild(s);
+      } else if (sub === "ramen-amber") {
+        var s2 = document.getElementById("sd-subtheme-style") || document.createElement("style");
+        s2.id = "sd-subtheme-style";
+        s2.textContent = ".hero{background:radial-gradient(circle at 80% 30%,rgba(217,119,6,0.22),transparent 48%),#140E0A!important}.btn-vermilion{background:#D97706!important;box-shadow:0 12px 26px -10px rgba(217,119,6,0.55)!important}.hero-kicker b{color:#FBBF24!important}.hero-plate{box-shadow:12px 12px 0 -1px #140E0A,12px 12px 0 0 rgba(217,119,6,0.7)!important}";
+        document.head.appendChild(s2);
+      }
+    } catch (e) {}
+  }
+
+  // Vitrine global definitiva (Mais Pedidos + busca + abas + paginação + Mini-Comanda WhatsApp automática)
+  function renderGlobalVitrine(data) {
+    try {
+      var items = (data && Array.isArray(data.services)) ? data.services.filter(function (s) { return s && s.name && !s.hidden; }) : [];
+      if (!items.length) return;
+      var old = document.getElementById("sd-catalog-showcase");
+      if (old) old.remove();
+
+      var niche = String((data && data.niche) || "food").toLowerCase();
+      var orderUrl = String((data && data.orderUrl) || "").trim();
+      var hasOrderUrl = /^https?:\/\//i.test(orderUrl);
+      var waDigits = String((data && data.whatsappDigits) || "").replace(/\D/g, "");
+      var ctaLabel = hasOrderUrl ? (niche === "food" ? "Pedir no Cardápio" : "Agendar / Ver") : "+ Adicionar";
+      var sdCart = [];
+      var drawerEl = null;
+      var updateWaFloatBadge = function () {
+        var fBtn = document.getElementById("sd-wa-float");
+        if (!fBtn || hasOrderUrl) return;
+        var qty = sdCart.reduce(function (acc, c) { return acc + c.qty; }, 0);
+        fBtn.textContent = qty > 0 ? ("Ver Comanda (" + qty + ")") : "WhatsApp · Dúvidas";
+      };
+      var openComandaDrawer = function () {
+        if (!drawerEl) {
+          drawerEl = document.createElement("div");
+          drawerEl.id = "sd-comanda-drawer";
+          drawerEl.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:9990;display:flex;justify-content:flex-end;font-family:Inter,system-ui,-apple-system,sans-serif;";
+          document.body.appendChild(drawerEl);
+        }
+        var total = sdCart.reduce(function (s, c) { return s + (Number(c.price || 0) * c.qty); }, 0);
+        var rowsHtml = sdCart.length
+          ? sdCart.map(function (c, idx) {
+              return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,0.08);">' +
+                '<div style="min-width:0;flex:1;"><strong style="font-size:13.5px;display:block;color:#111;">' + String(c.name).replace(/</g, "&lt;") + '</strong><span style="font-size:12px;color:#57534e;">R$ ' + Number(c.price || 0).toFixed(2).replace(".", ",") + '</span></div>' +
+                '<div style="display:flex;align-items:center;gap:6px;"><button data-sd-dec="' + idx + '" style="width:26px;height:26px;border-radius:999px;border:1px solid #ddd;background:#fff;cursor:pointer;">-</button><strong style="min-width:18px;text-align:center;font-size:13px;">' + c.qty + '</strong><button data-sd-inc="' + idx + '" style="width:26px;height:26px;border-radius:999px;border:1px solid #ddd;background:#fff;cursor:pointer;">+</button></div>' +
+              '</div>';
+            }).join("")
+          : '<div style="padding:24px 0;color:#71717a;font-size:13px;text-align:center;">Sua comanda está vazia.</div>';
+        drawerEl.innerHTML =
+          '<div style="width:min(390px,100vw);height:100%;background:#fff;color:#111;display:flex;flex-direction:column;padding:18px;box-sizing:border-box;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:12px;"><strong style="font-size:16px;">Sua Comanda</strong><button id="sd-cmd-close" style="background:none;border:none;font-size:22px;cursor:pointer;">×</button></div>' +
+            '<div style="flex:1;overflow-y:auto;padding:8px 0;">' + rowsHtml + '</div>' +
+            '<div style="border-top:1px solid #eee;padding-top:12px;display:flex;flex-direction:column;gap:8px;">' +
+              '<input id="sd-cmd-name" placeholder="Seu nome" style="padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px;">' +
+              '<input id="sd-cmd-addr" placeholder="Endereço ou Retirada" style="padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px;">' +
+              '<div style="display:flex;justify-content:space-between;font-size:15px;"><span>Total estimado</span><strong>R$ ' + total.toFixed(2).replace(".", ",") + '</strong></div>' +
+              '<button id="sd-cmd-send" style="background:#1E7E45;color:#fff;border:0;border-radius:999px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;">Enviar Pedido no WhatsApp</button>' +
+            '</div>' +
+          '</div>';
+        drawerEl.style.display = "flex";
+        drawerEl.querySelector("#sd-cmd-close").onclick = function () { drawerEl.style.display = "none"; };
+        drawerEl.onclick = function (ev) { if (ev.target === drawerEl) drawerEl.style.display = "none"; };
+        drawerEl.querySelectorAll("[data-sd-inc]").forEach(function (b) {
+          b.onclick = function () { sdCart[Number(b.dataset.sdInc)].qty++; updateWaFloatBadge(); openComandaDrawer(); };
+        });
+        drawerEl.querySelectorAll("[data-sd-dec]").forEach(function (b) {
+          b.onclick = function () {
+            var i = Number(b.dataset.sdDec);
+            sdCart[i].qty--;
+            if (sdCart[i].qty <= 0) sdCart.splice(i, 1);
+            updateWaFloatBadge();
+            openComandaDrawer();
+          };
+        });
+        drawerEl.querySelector("#sd-cmd-send").onclick = function () {
+          if (!sdCart.length) return;
+          var nm = (drawerEl.querySelector("#sd-cmd-name").value || "").trim();
+          var ad = (drawerEl.querySelector("#sd-cmd-addr").value || "").trim();
+          var lines = ["Olá! Quero fazer um pedido:"];
+          sdCart.forEach(function (c) { lines.push("• " + c.qty + "x " + c.name + (c.price > 0 ? (" (R$ " + (c.price * c.qty).toFixed(2).replace(".", ",") + ")") : "")); });
+          lines.push("Total estimado: R$ " + total.toFixed(2).replace(".", ","));
+          if (nm) lines.push("Nome: " + nm);
+          if (ad) lines.push("Entrega/Retirada: " + ad);
+          if (waDigits) window.open("https://wa.me/" + waDigits + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener,noreferrer");
+        };
+      };
+      var fBtnHook = document.getElementById("sd-wa-float");
+      if (fBtnHook && !hasOrderUrl && !fBtnHook.dataset.sdCmdBound) {
+        fBtnHook.dataset.sdCmdBound = "1";
+        fBtnHook.addEventListener("click", function (ev) {
+          if (sdCart.length > 0) { ev.preventDefault(); openComandaDrawer(); }
+        });
+      }
+
+      var placeholderLabel = niche === "food" ? "Prato" : (niche === "auto" ? "Serviço" : (niche === "beauty" ? "Protocolo" : "Serviço"));
+      var makePlaceholder = function (name) {
+        var short = String(name || placeholderLabel).slice(0, 18).replace(/[<>&"]/g, "");
+        return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450"><rect width="100%" height="100%" fill="#18181b"/><text x="50%" y="50%" fill="#a1a1aa" font-family="system-ui,sans-serif" font-size="22" font-weight="600" text-anchor="middle" dy=".35em">' + short + '</text></svg>');
+      };
+
+      var fmtPrice = function (it) {
+        if (it.priceText) return it.priceText;
+        var p = Number(it.price || 0);
+        return p > 0 ? ("R$ " + p.toFixed(2).replace(".", ",")) : "Sob consulta";
+      };
+
+      var cats = [];
+      var catSeen = {};
+      items.forEach(function (it) {
+        var lbl = String(it.categoryLabel || it.category || "Geral").trim();
+        var key = String(it.category || lbl).toLowerCase();
+        if (!catSeen[key]) { catSeen[key] = true; cats.push({ key: key, label: lbl }); }
+      });
+
+      var featured = items.filter(function (it) { return it.featured; }).slice(0, 8);
+      if (!featured.length) featured = items.slice(0, 6);
+
+      var tplId = String((data && data.templateId) || "").toLowerCase();
+      var THEMES = {
+        "food-f1": { bg: "#0F0E0D", card: "#181614", ink: "#FFFFFF", muted: "#B8B1A7", accent: "#F2B705", accentInk: "#0D0C0B", badgeBg: "#F2B705", badgeInk: "#0D0C0B", headFont: "'Barlow Condensed', system-ui, sans-serif", radius: "12px", dark: true },
+        "food-f2": { bg: "#1B1512", card: "#241C18", ink: "#FBF6EE", muted: "#C9BFB3", accent: "#C9451C", accentInk: "#FFFFFF", badgeBg: "#D9A86C", badgeInk: "#1B1512", headFont: "'Cormorant Garamond', Georgia, serif", radius: "14px", dark: true },
+        "food-f3": { bg: "#F7F4EE", card: "#FFFFFF", ink: "#161412", muted: "#5A554E", accent: "#D93822", accentInk: "#FFFFFF", badgeBg: "#161412", badgeInk: "#FFFFFF", headFont: "'Shippori Mincho', Georgia, serif", radius: "10px", dark: false },
+      };
+      var T = THEMES[tplId] || { bg: "#F7F5F0", card: "#FFFFFF", ink: "#141414", muted: "#57534E", accent: "#111111", accentInk: "#FFFFFF", badgeBg: "#111111", badgeInk: "#F5C542", headFont: "system-ui, -apple-system, sans-serif", radius: "14px", dark: false };
+      var isDark = Boolean(T.dark);
+      var borderCol = isDark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.08)";
+
+      // Remove/oculta o cardápio fake antigo do template para evitar duplicação (Vitrine Única!)
+      document.querySelectorAll(".order-workspace, .bestsellers-band, .builder-band, #mais-pedidas, #monte-sua-pizza, #cardapio, #combo-destaque, .menu-section, .cat-strip-wrap, .promo-section").forEach(function (el) {
+        if (el.id !== "sd-catalog-showcase") el.style.display = "none";
+      });
+
+      var sec = document.createElement("section");
+      sec.id = "sd-catalog-showcase";
+      sec.style.cssText = "background:" + T.bg + ";color:" + T.ink + ";padding:56px clamp(1.5rem,4vw,3.8rem) 72px;font-family:Inter,system-ui,-apple-system,sans-serif;border-top:1px solid " + borderCol + ";";
+
+      var inner = document.createElement("div");
+      inner.style.cssText = "max-width:1360px;margin:0 auto;";
+
+      // CSS global responsivo da Vitrine (Desktop = grid 4 colunas | Mobile = carrossel horizontal + lista estilo app)
+      if (!document.getElementById("sd-vitrine-responsive")) {
+        var rStyle = document.createElement("style");
+        rStyle.id = "sd-vitrine-responsive";
+        rStyle.textContent =
+          "html,body{overflow-x:hidden!important;max-width:100%!important;}" +
+          "#sd-catalog-showcase .sd-tab-bar{display:flex!important;gap:8px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x!important;cursor:grab;padding:2px 0 4px!important;}" +
+          "#sd-catalog-showcase .sd-tab-bar::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;}" +
+          "#sd-catalog-showcase .sd-feat-grid,#sd-catalog-showcase .sd-cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;}" +
+          "@media (max-width:768px){" +
+            "#sd-catalog-showcase{padding:32px 14px 56px!important;}" +
+            "#sd-catalog-showcase .sd-nav-wrap{flex-direction:column!important;align-items:stretch!important;gap:10px!important;}" +
+            "#sd-catalog-showcase .sd-tab-bar{flex:none!important;width:100%!important;}" +
+            "#sd-catalog-showcase .sd-search-inp{width:100%!important;flex:none!important;max-width:100%!important;box-sizing:border-box!important;border-radius:999px!important;font-size:15px!important;}" +
+            "#sd-catalog-showcase .sd-feat-grid{display:flex!important;overflow-x:auto!important;gap:12px!important;scroll-snap-type:x mandatory!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x!important;padding-bottom:8px;scrollbar-width:none!important;}" +
+            "#sd-catalog-showcase .sd-feat-grid::-webkit-scrollbar{display:none!important;}" +
+            "#sd-catalog-showcase .sd-feat-grid .sd-card{flex:0 0 80%!important;max-width:295px!important;scroll-snap-align:start!important;}" +
+            "#sd-catalog-showcase .sd-cat-grid{grid-template-columns:1fr!important;gap:10px!important;}" +
+            "#sd-catalog-showcase .sd-cat-grid .sd-card{flex-direction:row-reverse!important;align-items:stretch!important;min-height:112px!important;}" +
+            "#sd-catalog-showcase .sd-cat-grid .sd-card-img{flex:0 0 108px!important;width:108px!important;height:auto!important;aspect-ratio:1/1!important;}" +
+            "#sd-catalog-showcase .sd-cat-grid .sd-card-img span{display:none!important;}" +
+            "#sd-catalog-showcase .sd-cat-grid .sd-card-body{padding:11px 12px!important;gap:4px!important;}" +
+            "#sd-catalog-showcase .sd-cat-grid .sd-card-body h3{font-size:14.5px!important;}" +
+            "#sd-catalog-showcase .sd-cat-grid .sd-card-body p{font-size:11.5px!important;-webkit-line-clamp:2!important;}" +
+            "#sd-catalog-showcase .sd-cat-grid .sd-card-foot{padding-top:6px!important;gap:6px!important;}" +
+            "#sd-catalog-showcase .sd-cat-grid .sd-card-foot strong{font-size:14px!important;}" +
+            "#sd-catalog-showcase .sd-cat-grid .sd-card-foot a,#sd-catalog-showcase .sd-cat-grid .sd-card-foot button{padding:7px 11px!important;font-size:11.5px!important;}" +
+            "#horarios{padding-bottom:84px!important;}" +
+            "#horarios .btn,#horarios a.btn,#horarios button{width:100%!important;justify-content:center!important;}" +
+            "#sd-wa-float{right:12px!important;bottom:max(12px,env(safe-area-inset-bottom))!important;padding:10px 14px!important;font-size:12px!important;}" +
+          "}";
+        document.head.appendChild(rStyle);
+      }
+
+      var enableDragScroll = function (el) {
+        if (!el || el.dataset.sdDragBound) return;
+        el.dataset.sdDragBound = "1";
+        var down = false, startX = 0, scrollLeft = 0, moved = false;
+        el.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "touch") return;
+          down = true; moved = false; startX = e.pageX - el.offsetLeft; scrollLeft = el.scrollLeft;
+        });
+        window.addEventListener("pointerup", function () { down = false; });
+        el.addEventListener("pointermove", function (e) {
+          if (!down) return;
+          var x = e.pageX - el.offsetLeft;
+          if (Math.abs(x - startX) > 4) moved = true;
+          el.scrollLeft = scrollLeft - (x - startX) * 1.4;
+        });
+        el.addEventListener("click", function (e) {
+          if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+        }, true);
+      };
+
+      var buildCard = function (it, showBadge) {
+        var card = document.createElement("article");
+        card.className = "sd-card";
+        card.style.cssText = "background:" + T.card + ";border:1px solid " + borderCol + ";border-radius:" + T.radius + ";overflow:hidden;display:flex;flex-direction:column;transition:transform 180ms cubic-bezier(0.23,1,0.32,1),box-shadow 180ms cubic-bezier(0.23,1,0.32,1);";
+        var imgWrap = document.createElement("div");
+        imgWrap.className = "sd-card-img";
+        var isDrinkItem = /(bebid|refri|suco|cervej|drink|agua|água|vinho|energet|energét|chope|chopp)/i.test(String(it.categoryLabel || it.category || ""));
+        imgWrap.style.cssText = isDrinkItem
+          ? "position:relative;aspect-ratio:4/3;background:#FFFFFF;overflow:hidden;padding:10px;box-sizing:border-box;"
+          : "position:relative;aspect-ratio:4/3;background:#18181b;overflow:hidden;";
+        var img = document.createElement("img");
+        img.loading = "lazy";
+        img.alt = it.name || "";
+        img.src = (it.imageUrl && /^https?:\/\//i.test(it.imageUrl)) ? it.imageUrl : makePlaceholder(it.name);
+        img.style.cssText = isDrinkItem
+          ? "width:100%;height:100%;object-fit:contain;display:block;transition:transform 400ms cubic-bezier(0.23,1,0.32,1);"
+          : "width:100%;height:100%;object-fit:cover;display:block;transition:transform 400ms cubic-bezier(0.23,1,0.32,1);";
+        img.onerror = function () { this.onerror = null; this.src = makePlaceholder(it.name); };
+        imgWrap.appendChild(img);
+        if (showBadge) {
+          var badge = document.createElement("span");
+          badge.textContent = "Mais pedido";
+          badge.style.cssText = "position:absolute;top:10px;left:10px;background:" + T.badgeBg + ";color:" + T.badgeInk + ";font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;letter-spacing:0.03em;";
+          imgWrap.appendChild(badge);
+        }
+        var body = document.createElement("div");
+        body.className = "sd-card-body";
+        body.style.cssText = "padding:16px;display:flex;flex-direction:column;gap:6px;flex:1;";
+        var title = document.createElement("h3");
+        title.textContent = it.name;
+        title.style.cssText = "margin:0;font-size:16px;font-weight:700;line-height:1.25;color:" + T.ink + ";";
+        var desc = document.createElement("p");
+        desc.textContent = it.description || "";
+        desc.style.cssText = "margin:0;font-size:12.5px;line-height:1.45;color:" + T.muted + ";display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;";
+        var foot = document.createElement("div");
+        foot.className = "sd-card-foot";
+        foot.style.cssText = "margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;";
+        var price = document.createElement("strong");
+        price.textContent = fmtPrice(it);
+        price.style.cssText = "font-size:16px;font-variant-numeric:tabular-nums;color:" + T.ink + ";";
+        var btn = document.createElement(hasOrderUrl ? "a" : "button");
+        if (hasOrderUrl) {
+          btn.target = "_blank";
+          btn.rel = "noopener noreferrer";
+          btn.href = orderUrl;
+        } else {
+          btn.type = "button";
+          btn.addEventListener("click", function () {
+            var existing = sdCart.find(function (c) { return c.name === it.name; });
+            if (existing) existing.qty++;
+            else sdCart.push({ name: it.name, price: Number(it.price || 0), qty: 1 });
+            updateWaFloatBadge();
+            btn.textContent = "Adicionado ✓";
+            setTimeout(function () { btn.textContent = ctaLabel; }, 900);
+          });
+        }
+        btn.textContent = ctaLabel;
+        btn.style.cssText = "background:" + T.accent + ";color:" + (T.accentInk || "#fff") + ";border:0;cursor:pointer;font-size:12px;font-weight:800;padding:9px 14px;border-radius:8px;text-decoration:none;white-space:nowrap;letter-spacing:0.02em;";
+        foot.append(price, btn);
+        body.append(title);
+        if (it.description) body.append(desc);
+        body.append(foot);
+        card.append(imgWrap, body);
+        return card;
+      };
+
+      // === Regra Global de Ordenação Estratégica das Seções ===
+      // 1) Mais Pedidos / Combos  2) Principais (150g, 90g, Entradas, etc.)  3) Sobremesas  4) Bebidas (por último!)
+      var catPriority = function (cat) {
+        var txt = (cat.label + " " + cat.key).toLowerCase();
+        if (/combo|maiss*pedid|destaqu|promo/.test(txt)) return 10;
+        if (/150g|artesanal|burger|hamburg|especial|pizza|combinad|sashimi/.test(txt) && !/90g|smash/.test(txt)) return 20;
+        if (/90g|smash|junior|kids|roll|uramaki|temaki/.test(txt)) return 30;
+        if (/entrada|porc|porç|frita|acompanha|aperitiv|poke|quente/.test(txt)) return 40;
+        if (/sobremes|doce|milk|shake/.test(txt)) return 80;
+        if (/bebid|refri|suco|cervej|drink|agua|água/.test(txt)) return 90;
+        return 50;
+      };
+      var orderedCats = cats.slice().sort(function (a, b) { return catPriority(a) - catPriority(b); });
+
+      // Barra superior de atalhos (rola direto até cada seção) + busca em tempo real
+      var navWrap = document.createElement("div");
+      navWrap.className = "sd-nav-wrap";
+      navWrap.style.cssText = "position:sticky;top:64px;z-index:40;background:" + T.bg + ";padding:12px 0 12px;margin-bottom:26px;border-bottom:1px solid " + borderCol + ";display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;";
+      var tabBar = document.createElement("div");
+      tabBar.className = "sd-tab-bar";
+      var searchInp = document.createElement("input");
+      searchInp.className = "sd-search-inp";
+      searchInp.type = "search";
+      searchInp.placeholder = "Buscar no cardápio...";
+      searchInp.style.cssText = "min-width:200px;flex:0 1 260px;padding:10px 16px;border-radius:999px;border:1px solid " + borderCol + ";background:" + T.card + ";color:" + T.ink + ";font-size:13.5px;";
+      enableDragScroll(tabBar);
+
+      var makeAnchor = function (targetId, label, activeStyle) {
+        var a = document.createElement("a");
+        a.href = "#" + targetId;
+        a.textContent = label;
+        a.style.cssText = "white-space:nowrap;padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:700;text-decoration:none;border:1px solid " + (activeStyle ? T.accent : borderCol) + ";" + (activeStyle ? ("background:" + T.accent + ";color:" + (T.accentInk || "#fff") + ";") : ("background:" + T.card + ";color:" + T.ink + ";"));
+        return a;
+      };
+      tabBar.appendChild(makeAnchor("sd-sec-featured", "★ Mais Pedidos", true));
+      orderedCats.forEach(function (c) {
+        tabBar.appendChild(makeAnchor("sd-sec-" + c.key, c.label.split("(")[0].trim(), false));
+      });
+      navWrap.append(tabBar, searchInp);
+      inner.appendChild(navWrap);
+
+      var sectionsContainer = document.createElement("div");
+      sectionsContainer.id = "sd-sections-container";
+      inner.appendChild(sectionsContainer);
+
+      var renderAllSections = function () {
+        sectionsContainer.innerHTML = "";
+        var q = String(searchInp.value || "").trim().toLowerCase();
+        var matchQ = function (it) {
+          if (!q) return true;
+          return String(it.name || "").toLowerCase().includes(q) || String(it.description || "").toLowerCase().includes(q);
+        };
+
+        // 1) Seção Mais Pedidos / Destaques
+        var featFiltered = featured.filter(matchQ);
+        if (featFiltered.length > 0) {
+          var fs = document.createElement("section");
+          fs.id = "sd-sec-featured";
+          fs.style.cssText = "scroll-margin-top:130px;margin-bottom:46px;";
+          var fh = document.createElement("h2");
+          fh.textContent = niche === "food" ? "Mais Pedidos" : "Destaques";
+          fh.style.cssText = "margin:0 0 18px;font-family:" + T.headFont + ";font-size:clamp(28px,3.8vw,40px);font-weight:800;text-transform:uppercase;letter-spacing:0.01em;color:" + T.ink + ";border-left:4px solid " + T.accent + ";padding-left:12px;";
+          var fg = document.createElement("div");
+          fg.className = "sd-feat-grid";
+          featFiltered.forEach(function (it) { fg.appendChild(buildCard(it, true)); });
+          enableDragScroll(fg);
+          fs.append(fh, fg);
+          sectionsContainer.appendChild(fs);
+        }
+
+        // 2) Cada categoria em sua PRÓPRIA seção separada (150g, 90g, Entradas ... Sobremesas e Bebidas por último)
+        orderedCats.forEach(function (c) {
+          var catItems = items.filter(function (it) {
+            return String(it.category || it.categoryLabel || "").toLowerCase() === c.key && matchQ(it);
+          });
+          if (!catItems.length) return;
+          var cs = document.createElement("section");
+          cs.id = "sd-sec-" + c.key;
+          cs.style.cssText = "scroll-margin-top:130px;margin-bottom:46px;";
+          var ch = document.createElement("div");
+          ch.style.cssText = "display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px;border-bottom:1px solid " + borderCol + ";padding-bottom:10px;";
+          var ct = document.createElement("h2");
+          ct.textContent = c.label;
+          ct.style.cssText = "margin:0;font-family:" + T.headFont + ";font-size:clamp(24px,3.2vw,34px);font-weight:800;text-transform:uppercase;letter-spacing:0.01em;color:" + T.ink + ";";
+          var cc = document.createElement("span");
+          cc.textContent = catItems.length + (catItems.length === 1 ? " item" : " itens");
+          cc.style.cssText = "font-size:12px;font-weight:600;color:" + T.muted + ";white-space:nowrap;";
+          ch.append(ct, cc);
+          var cg = document.createElement("div");
+          cg.className = "sd-cat-grid";
+          catItems.forEach(function (it) { cg.appendChild(buildCard(it, Boolean(it.featured))); });
+          cs.append(ch, cg);
+          sectionsContainer.appendChild(cs);
+        });
+      };
+
+      searchInp.addEventListener("input", renderAllSections);
+      renderAllSections();
+      sec.appendChild(inner);
+
+      var heroEl = document.querySelector("section.hero, .hero, main > section");
+      if (heroEl && heroEl.parentNode) {
+        heroEl.parentNode.insertBefore(sec, heroEl.nextSibling);
+      } else {
+        document.body.appendChild(sec);
+      }
+    } catch (e) {}
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { applyAppearanceLive(window.__LEAD_DATA__); applyIdentityAndFavicon(window.__LEAD_DATA__); applyOrderUrlCtas(window.__LEAD_DATA__); applyInlineEdits(window.__LEAD_DATA__); ensureFloatingWhatsApp(window.__LEAD_DATA__); applyHeroAndSubTheme(window.__LEAD_DATA__); renderGlobalVitrine(window.__LEAD_DATA__); });
+  } else {
+    applyAppearanceLive(window.__LEAD_DATA__);
+    applyIdentityAndFavicon(window.__LEAD_DATA__);
+    applyOrderUrlCtas(window.__LEAD_DATA__);
+    applyInlineEdits(window.__LEAD_DATA__);
+    setTimeout(function () { applyInlineEdits(window.__LEAD_DATA__); }, 180);
+    ensureFloatingWhatsApp(window.__LEAD_DATA__);
+    applyHeroAndSubTheme(window.__LEAD_DATA__);
+    renderGlobalVitrine(window.__LEAD_DATA__);
+  }
+  document.addEventListener("site-denny:lead-data", function (ev) { applyAppearanceLive(ev.detail); applyIdentityAndFavicon(ev.detail); applyOrderUrlCtas(ev.detail); applyInlineEdits(ev.detail); ensureFloatingWhatsApp(ev.detail); applyHeroAndSubTheme(ev.detail); renderGlobalVitrine(ev.detail); });
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.type === "site-denny:update-lead" && ev.data.payload) {
+      applyLeadPayload(ev.data.payload);
+    }
+  });
+})();
+</script>
+
+  <div id="tm-switcher" role="region" aria-label="Teste de temas">
+    <span class="tm-lbl">Tema</span>
+    <button type="button" data-tm="noir" class="active"><i style="background:linear-gradient(135deg,#0D0C0B 50%,#F2B705 50%)"></i>Noir</button>
+    <button type="button" data-tm="vinho"><i style="background:linear-gradient(135deg,#260B0A 50%,#F4B942 50%)"></i>Vinho Brasa</button>
+    <button type="button" data-tm="verde"><i style="background:linear-gradient(135deg,#0E231A 50%,#E9B44C 50%)"></i>Verde Musgo</button>
+    <button type="button" data-tm="espresso"><i style="background:linear-gradient(135deg,#23140E 50%,#E86A17 50%)"></i>Espresso BBQ</button>
+  </div>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('#tm-switcher button[data-tm]');
+      function apply(k) {
+        if (k === 'noir') document.documentElement.removeAttribute('data-tm');
+        else document.documentElement.setAttribute('data-tm', k);
+        btns.forEach(function (b) { b.classList.toggle('active', b.dataset.tm === k); });
+      }
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () { apply(b.dataset.tm); });
+      });
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veloce Auto Studio | PPF, Envelopamento &amp; Estética Automotiva em Ribeirão Preto - SP</title>
+  <meta name="description" content="PPF com recorte digital, envelopamento premium, vitrificação cerâmica e películas nanocerâmicas no Jardim Botânico, Ribeirão Preto - SP. Simule seu orçamento e agende direto no WhatsApp.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Google Fonts: Outfit (display automotivo geométrico), Inter (leitura) e JetBrains Mono (valores/especificações) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Schema.org JSON-LD (AutomotiveBusiness - Ribeirão Preto/SP) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AutomotiveBusiness",
+    "name": "Veloce Auto Studio",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Av. Professor João Fiúsa, 1890",
+      "addressLocality": "Ribeirão Preto",
+      "addressRegion": "SP",
+      "postalCode": "14024-250",
+      "addressCountry": "BR"
+    },
+    "telephone": "+55 16 99785-4410",
+    "priceRange": "$$$",
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "18:30" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "08:30", "closes": "13:30" }
+    ]
+  }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. TOKENS — PRETO METÁLICO, BRANCO LIMPO & VERMELHO RACING (MODELO A2)
+       ========================================================================== */
+    :root {
+      --dark: #0A0A0C;
+      --dark-2: #141418;
+      --dark-3: #1C1C22;
+      --light: #F4F4F6;
+      --white: #FFFFFF;
+      --red: #D92027;
+      --red-hover: #BA181E;
+      --ink: #111114;
+      --ink-soft: #54555E;
+      --muted-dark: #9B9DA8;
+      --line-light: rgba(17, 17, 20, 0.10);
+      --line-dark: rgba(255, 255, 255, 0.11);
+      --green: #16A34A;
+
+      --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --container: 1220px;
+      --header-h: 72px;
+      --radius: 8px;
+      --radius-lg: 14px;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--dark);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      background: var(--light);
+      color: var(--ink);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 10px;
+    }
+    .eyebrow::before {
+      content: '';
+      width: 24px;
+      height: 2px;
+      background: var(--red);
+      display: inline-block;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.9rem, 3.8vw, 2.75rem);
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .section-title span {
+      color: var(--red);
+    }
+
+    /* Botões precisos */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 24px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      border: 1.5px solid transparent;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #FFFFFF;
+    }
+    .btn-red:hover {
+      background: var(--red-hover);
+      border-color: var(--red-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-dark {
+      background: var(--dark);
+      border-color: var(--dark);
+      color: #FFFFFF;
+    }
+    .btn-dark:hover {
+      background: #232329;
+    }
+
+    .btn-outline-light {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.32);
+      color: #FFFFFF;
+    }
+    .btn-outline-light:hover {
+      border-color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-outline-dark {
+      background: transparent;
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .btn-outline-dark:hover {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      padding: 9px 16px;
+      font-size: 0.74rem;
+    }
+
+    /* ==========================================================================
+       3. HEADER ESCURO DE ALTO CONTRASTE
+       ========================================================================== */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      z-index: 80;
+      background: rgba(10, 10, 12, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line-dark);
+      transition: background-color 0.22s ease;
+    }
+    .site-header.is-scrolled {
+      background: rgba(10, 10, 12, 0.96);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #FFFFFF;
+    }
+
+    .brand-slash {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+    }
+    .brand-slash svg {
+      width: 22px;
+      height: 22px;
+      fill: var(--red);
+    }
+
+    .brand-text {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+    .brand-text span {
+      color: var(--red);
+    }
+
+    .header-nav {
+      display: none;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .header-nav a {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #C4C6D0;
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+      transition: color 0.16s ease, border-color 0.16s ease;
+    }
+    .header-nav a:hover {
+      color: #FFFFFF;
+      border-bottom-color: var(--red);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-pill {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted-dark);
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6E707A;
+    }
+    .live-dot.is-open {
+      background: #4ADE80;
+    }
+
+    .menu-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      display: grid;
+      place-items: center;
+    }
+    .menu-toggle svg {
+      width: 18px;
+      height: 18px;
+      stroke: #FFFFFF;
+      stroke-width: 1.8;
+      fill: none;
+    }
+
+    /* Mobile Drawer */
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: var(--dark);
+      color: #FFFFFF;
+      padding: 24px 22px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .mobile-drawer.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .drawer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .drawer-links a {
+      font-family: var(--font-display);
+      font-size: 1.85rem;
+      font-weight: 700;
+      border-bottom: 1px solid var(--line-dark);
+      padding-bottom: 10px;
+    }
+
+    /* ==========================================================================
+       4. HERO ESCURA COM CARRO ESPORTIVO + BARRA SOBREPOSTA (REF: AUTODRIVE)
+       ========================================================================== */
+    .hero {
+      position: relative;
+      background: var(--dark);
+      color: #FFFFFF;
+      padding: calc(var(--header-h) + 54px) 0 118px;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 74% center;
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background:
+        linear-gradient(90deg, #0A0A0C 0%, rgba(10, 10, 12, 0.94) 36%, rgba(10, 10, 12, 0.50) 64%, rgba(10, 10, 12, 0.16) 100%),
+        linear-gradient(180deg, rgba(10, 10, 12, 0.65) 0%, transparent 25%, rgba(10, 10, 12, 0.90) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      max-width: 590px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #E2E3EA;
+      margin-bottom: 20px;
+    }
+    .hero-tag i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      display: inline-block;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2.6rem, 6.2vw, 4.45rem);
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+      margin-bottom: 18px;
+    }
+    .hero-title span {
+      color: var(--red);
+    }
+
+    .hero-lead {
+      font-size: 0.98rem;
+      color: #C7C9D3;
+      max-width: 46ch;
+      margin-bottom: 28px;
+      line-height: 1.65;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Barra Escura Flutuante Sobreposta entre a Hero e a Faixa Clara */
+    .finder-wrap {
+      position: relative;
+      z-index: 15;
+      margin-top: -54px;
+      padding-bottom: 24px;
+    }
+
+    .finder-bar {
+      background: var(--dark-2);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: 0 22px 46px rgba(10, 10, 12, 0.24);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .finder-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .finder-field label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted-dark);
+    }
+
+    .finder-select {
+      width: 100%;
+      background: var(--dark-3);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+    .finder-select:focus {
+      outline: none;
+      border-color: var(--red);
+    }
+
+    /* ==========================================================================
+       5. FAIXA CLARA 1: SERVIÇOS & PROJETOS EM DESTAQUE (4 CARDS ESCUROS NO BRANCO)
+       ========================================================================== */
+    .featured-section {
+      padding: 54px 0 80px;
+      background: var(--light);
+    }
+
+    .featured-head {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: space-between;
+      margin-bottom: 30px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line-light);
+      background: var(--white);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      transition: all 0.16s ease;
+    }
+    .filter-pill:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .filter-pill.is-active {
+      background: var(--dark);
+      border-color: var(--dark);
+      color: #FFFFFF;
+    }
+
+    .featured-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .showcase-card {
+      background: var(--dark-2);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      text-align: left;
+      border: 1px solid rgba(17, 17, 20, 0.08);
+    }
+    .showcase-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 34px rgba(10, 10, 12, 0.16);
+    }
+
+    .showcase-card__media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: var(--dark);
+    }
+    .showcase-card__media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .showcase-card:hover .showcase-card__media img {
+      transform: scale(1.05);
+    }
+
+    .showcase-card__tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(10, 10, 12, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 4px;
+    }
+
+    .showcase-card__body {
+      padding: 18px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .showcase-card__name {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 5px;
+    }
+
+    .showcase-card__desc {
+      font-size: 0.8rem;
+      color: var(--muted-dark);
+      line-height: 1.5;
+    }
+
+    .showcase-card__foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line-dark);
+    }
+
+    .showcase-card__price span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      color: var(--muted-dark);
+    }
+    .showcase-card__price strong {
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      color: #FFFFFF;
+    }
+
+    .arrow-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      font-size: 0.95rem;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .showcase-card:hover .arrow-circle {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    /* ==========================================================================
+       6. FAIXA CLARA 2: "POR QUE A VELOCE" + 4 BLOCOS ESCUROS + FOTO LANTERNA
+       ========================================================================== */
+    .why-section {
+      background: var(--white);
+      padding: 76px 0;
+      border-top: 1px solid var(--line-light);
+      border-bottom: 1px solid var(--line-light);
+      overflow: hidden;
+    }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .why-copy p {
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+      margin: 14px 0 24px;
+      max-width: 38ch;
+      line-height: 1.65;
+    }
+
+    .why-tiles {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .why-tile {
+      background: var(--dark-2);
+      color: #FFFFFF;
+      border-radius: var(--radius);
+      padding: 20px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .why-tile svg {
+      width: 26px;
+      height: 26px;
+      stroke: var(--red);
+      stroke-width: 1.6;
+      fill: none;
+    }
+
+    .why-tile strong {
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .why-tile span {
+      font-size: 0.72rem;
+      color: var(--muted-dark);
+    }
+
+    .why-photo {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      background: var(--dark);
+    }
+    .why-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ==========================================================================
+       7. FAIXA ESCURA DE AUTORIDADE (INTERIOR + MANIFESTO + 3 KPIS VERMELHOS)
+       ========================================================================== */
+    .authority-band {
+      background: var(--dark);
+      color: #FFFFFF;
+      padding: 0;
+    }
+
+    .authority-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      align-items: stretch;
+    }
+
+    .authority-photo {
+      min-height: 280px;
+      background: var(--dark-2);
+    }
+    .authority-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .authority-copy {
+      padding: 48px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .authority-copy .section-title {
+      color: #FFFFFF;
+      font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+      margin-bottom: 14px;
+    }
+
+    .authority-copy p {
+      font-size: 0.9rem;
+      color: var(--muted-dark);
+      max-width: 44ch;
+      margin-bottom: 24px;
+      line-height: 1.65;
+    }
+
+    .authority-kpis {
+      padding: 32px 24px 48px;
+      border-top: 1px solid var(--line-dark);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-content: center;
+    }
+
+    .kpi-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-item strong {
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 3vw, 2.35rem);
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1;
+    }
+    .kpi-item strong em {
+      font-style: normal;
+      color: var(--red);
+    }
+
+    .kpi-item span {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--muted-dark);
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       8. AVALIAÇÕES NO FUNDO CLARO + BANNER ESCURO CTA FINAL
+       ========================================================================== */
+    .reviews-section {
+      background: var(--light);
+      padding: 78px 0 84px;
+    }
+
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-top: 32px;
+      margin-bottom: 58px;
+    }
+
+    .review-card {
+      background: var(--white);
+      border: 1px solid var(--line-light);
+      border-radius: var(--radius-lg);
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .review-stars {
+      color: var(--red);
+      font-size: 0.88rem;
+      letter-spacing: 0.08em;
+    }
+
+    .review-text {
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      line-height: 1.6;
+    }
+
+    .review-author {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      padding-top: 12px;
+      border-top: 1px solid var(--line-light);
+    }
+    .review-author strong {
+      color: var(--ink);
+    }
+
+    /* Banner CTA Final arredondado (Ref: AutoDrive) */
+    .cta-banner {
+      background: var(--dark);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 36px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      justify-content: space-between;
+      align-items: flex-start;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .cta-banner h2 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.65rem, 3.4vw, 2.35rem);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .cta-banner p {
+      font-size: 0.88rem;
+      color: var(--muted-dark);
+    }
+
+    .cta-banner-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px 24px;
+    }
+
+    .cta-contact-item {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: #D5D7E0;
+    }
+
+    /* ==========================================================================
+       9. RODAPÉ & HORÁRIOS (RIBEIRÃO PRETO - SP)
+       ========================================================================== */
+    .site-footer {
+      background: var(--dark);
+      color: #FFFFFF;
+      padding: 52px 0 28px;
+      border-top: 1px solid var(--line-dark);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 34px;
+      padding-bottom: 34px;
+      border-bottom: 1px solid var(--line-dark);
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 14px;
+    }
+
+    .hours-list {
+      list-style: none;
+    }
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line-dark);
+      font-size: 0.82rem;
+      color: var(--muted-dark);
+    }
+    .hours-row.is-today {
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .today-tag {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-left: 6px;
+    }
+
+    .footer-bottom {
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted-dark);
+    }
+
+    /* ==========================================================================
+       10. MODAL DE SIMULAÇÃO & AGENDAMENTO DE AVALIAÇÃO (<dialog>)
+       ========================================================================== */
+    dialog.quote-dialog {
+      margin: auto;
+      width: calc(100% - 26px);
+      max-width: 540px;
+      max-height: 92svh;
+      background: var(--white);
+      color: var(--ink);
+      border: 2px solid var(--dark);
+      border-radius: var(--radius-lg);
+      padding: 0;
+      overflow: hidden;
+    }
+    dialog.quote-dialog::backdrop {
+      background: rgba(10, 10, 12, 0.78);
+      backdrop-filter: blur(4px);
+    }
+
+    .qd-shell {
+      display: flex;
+      flex-direction: column;
+      max-height: 92svh;
+    }
+
+    .qd-head {
+      padding: 18px 22px;
+      background: var(--dark);
+      color: #FFFFFF;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .qd-head h3 {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+    .qd-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: transparent;
+      color: #FFFFFF;
+      font-size: 1.15rem;
+    }
+
+    .qd-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .m-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+
+    .m-input {
+      width: 100%;
+      background: var(--light);
+      border: 1px solid rgba(17, 17, 20, 0.20);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: var(--ink);
+    }
+    .m-input:focus {
+      outline: none;
+      border-color: var(--red);
+      background: #FFFFFF;
+    }
+
+    .addon-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .addon-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      background: var(--light);
+      border: 1px solid var(--line-light);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .addon-opt input {
+      accent-color: var(--red);
+      width: 15px;
+      height: 15px;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .slot-chip {
+      padding: 9px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(17, 17, 20, 0.22);
+      background: var(--light);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .slot-chip:hover:not(:disabled) {
+      border-color: var(--red);
+      color: var(--red);
+    }
+    .slot-chip.is-selected {
+      background: var(--red);
+      border-color: var(--red);
+      color: #FFFFFF;
+    }
+    .slot-chip:disabled {
+      opacity: 0.4;
+      border-style: dashed;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    .qd-foot {
+      padding: 16px 22px 20px;
+      background: var(--light);
+      border-top: 1px solid var(--line-light);
+    }
+
+    .qd-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .qd-total strong {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      color: var(--red);
+    }
+
+    .wa-copy-box {
+      background: var(--light);
+      border: 1.5px solid var(--dark);
+      border-radius: 6px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       11. RESPONSIVIDADE (TABLET & DESKTOP)
+       ========================================================================== */
+    @media (min-width: 768px) {
+      .header-nav,
+      .live-pill {
+        display: inline-flex;
+      }
+      .menu-toggle {
+        display: none;
+      }
+
+      .finder-bar {
+        grid-template-columns: 1fr 1.25fr 1fr auto;
+        padding: 20px 24px;
+        gap: 16px;
+      }
+
+      .featured-head {
+        flex-direction: row;
+        align-items: flex-end;
+      }
+
+      .featured-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .why-grid {
+        grid-template-columns: 0.9fr 1.1fr;
+      }
+
+      .why-tiles {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .reviews-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .cta-banner {
+        flex-direction: row;
+        align-items: center;
+        padding: 38px 42px;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1.1fr 1fr 1fr;
+      }
+
+      .footer-bottom {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    @media (min-width: 1060px) {
+      .featured-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .why-grid {
+        grid-template-columns: 0.85fr 1.25fr 0.9fr;
+        gap: 32px;
+      }
+
+      .authority-grid {
+        grid-template-columns: 1fr 1.15fr 0.75fr;
+      }
+
+      .authority-copy {
+        padding: 56px 44px;
+      }
+
+      .authority-kpis {
+        border-top: none;
+        border-left: 1px solid var(--line-dark);
+        padding: 44px 36px;
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. HEADER ESCURO DE ALTO CONTRASTE -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#topo" class="brand" aria-label="Veloce Auto Studio">
+        <span class="brand-slash" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 20L12 4h5L9 20H4zm9 0l5-10h3l-5 10h-3z"/></svg>
+        </span>
+        <span class="brand-text">Veloce<span>Studio</span></span>
+      </a>
+
+      <nav class="header-nav" aria-label="Navegação principal">
+        <a href="#servicos">Serviços</a>
+        <a href="#diferenciais">Cabine</a>
+        <a href="#autoridade">O Estúdio</a>
+        <a href="#avaliacoes">Avaliações</a>
+        <a href="#horarios">Contato</a>
+      </nav>
+
+      <div class="header-right">
+        <span class="live-pill">
+          <span class="live-dot" id="live-dot" aria-hidden="true"></span>
+          <span id="live-text">Verificando estúdio...</span>
+        </span>
+        <button type="button" class="btn btn-red btn-sm" id="header-quote-btn">Simular Orçamento &rarr;</button>
+        <button type="button" class="menu-toggle" id="mob-open" aria-label="Abrir menu">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE DRAWER -->
+  <div class="mobile-drawer" id="mob-drawer" aria-hidden="true">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <span class="brand-text">Veloce<span>Studio</span></span>
+      <button type="button" class="qd-close" id="mob-close" aria-label="Fechar">&times;</button>
+    </div>
+    <nav class="drawer-links">
+      <a href="#servicos" data-mob-link>Serviços &amp; PPF</a>
+      <a href="#diferenciais" data-mob-link>Nossa Cabine</a>
+      <a href="#avaliacoes" data-mob-link>Avaliações</a>
+      <a href="#horarios" data-mob-link>Horários &amp; Local</a>
+    </nav>
+    <button type="button" class="btn btn-red" style="width: 100%;" id="mob-quote-btn" data-mob-link>Simular Orçamento</button>
+  </div>
+
+  <main id="topo">
+    <!-- 2. HERO ESCURA COM CARRO ESPORTIVO -->
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <img
+          src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1600&q=85"
+          alt="Carro esportivo preto protegido com PPF na Veloce Auto Studio em Ribeirão Preto"
+          fetchpriority="high"
+          onerror="this.onerror=null;this.src='https://placehold.co/1600x900/0A0A0C/D92027?text=Veloce+Auto+Studio';"
+        >
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="hero-content">
+          <span class="hero-tag"><i></i>Av. Fiúsa &bull; Ribeirão Preto, SP &bull; Cabine Climatizada</span>
+          <h1 class="hero-title">Proteção de Pintura<br>para <span>Alto Padrão.</span></h1>
+          <p class="hero-lead">
+            PPF autorregenerativo com recorte digital, envelopamento premium, vitrificação cerâmica 9H e películas nanocerâmicas. Preserve o brilho de zero km sem lâmina na lataria.
+          </p>
+          <div class="hero-actions">
+            <a href="#servicos" class="btn btn-red">Explorar Serviços &rarr;</a>
+            <a href="#diferenciais" class="btn btn-outline-light">Conhecer a Cabine</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BARRA ESCURA SOBREPOSTA DE SIMULAÇÃO INSTANTÂNEA (ASSINATURA A2) -->
+    <section class="finder-wrap" aria-label="Simulador rápido de orçamento">
+      <div class="container">
+        <form class="finder-bar" id="finder-form">
+          <div class="finder-field">
+            <label for="finder-size">1. Porte do Veículo</label>
+            <select id="finder-size" class="finder-select">
+              <option value="hatch">Hatch / Compacto</option>
+              <option value="sedan" selected>Sedan / Cupê</option>
+              <option value="suv">SUV / Crossover</option>
+              <option value="esportivo">Esportivo / Picape</option>
+            </select>
+          </div>
+
+          <div class="finder-field">
+            <label for="finder-service">2. Proteção / Serviço</label>
+            <select id="finder-service" class="finder-select"></select>
+          </div>
+
+          <div class="finder-field">
+            <label for="finder-finish">3. Acabamento Desejado</label>
+            <select id="finder-finish" class="finder-select">
+              <option value="Brilho Espelhado (Gloss)">Brilho Espelhado (Gloss)</option>
+              <option value="Fosco Acetinado (Satin)">Fosco Acetinado (Satin)</option>
+              <option value="Conforto Térmico (Vidros)">Conforto Térmico (Vidros)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-red" style="height: 44px; margin-top: auto;">
+            Simular Valor &rarr;
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. FAIXA CLARA 1: SERVIÇOS & PROJETOS EM DESTAQUE (4 CARDS ESCUROS NO BRANCO) -->
+    <section class="featured-section" id="servicos">
+      <div class="container">
+        <div class="featured-head">
+          <div>
+            <span class="eyebrow">ESPECIALIDADES VELOCE</span>
+            <h2 class="section-title">Serviços em <span>Destaque</span></h2>
+          </div>
+
+          <div class="filter-pills" id="filter-pills" role="tablist" aria-label="Filtrar serviços">
+            <button type="button" class="filter-pill is-active" data-cat="todos">Todos</button>
+            <button type="button" class="filter-pill" data-cat="ppf">PPF</button>
+            <button type="button" class="filter-pill" data-cat="vitrificacao">Vitrificação</button>
+            <button type="button" class="filter-pill" data-cat="envelopamento">Envelopamento</button>
+            <button type="button" class="filter-pill" data-cat="pelicula">Películas IR</button>
+          </div>
+        </div>
+
+        <div class="featured-grid" id="featured-grid">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FAIXA CLARA 2: "POR QUE A VELOCE" + 4 TILES ESCUROS + FOTO LANTERNA -->
+    <section class="why-section" id="diferenciais">
+      <div class="container why-grid">
+        <div class="why-copy">
+          <span class="eyebrow">ENGENHARIA &amp; CUIDADO</span>
+          <h2 class="section-title">Seu Estúdio de<br><span>Confiança</span></h2>
+          <p>
+            Não improvisamos estilete sobre a pintura. Usamos plotter de recorte computadorizado, ambiente com pressão positiva livre de poeira e garantia registrada por chassi.
+          </p>
+          <button type="button" class="btn btn-red btn-sm" id="why-cta-btn">Agendar Avaliação Gratuita</button>
+        </div>
+
+        <div class="why-tiles">
+          <div class="why-tile">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <strong>Recorte Digital</strong>
+            <span>Zero estilete no verniz</span>
+          </div>
+          <div class="why-tile">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9 12l2 2 4-4"></path></svg>
+            <strong>Garantia 10 Anos</strong>
+            <span>Certificado por chassi</span>
+          </div>
+          <div class="why-tile">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line></svg>
+            <strong>Cabine Positiva</strong>
+            <span>Controle de poeira e luz</span>
+          </div>
+          <div class="why-tile">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"></path><circle cx="7.5" cy="17.5" r="1.5"></circle><circle cx="16.5" cy="17.5" r="1.5"></circle></svg>
+            <strong>Guincho Fechado</strong>
+            <span>Leva e traz opcional</span>
+          </div>
+        </div>
+
+        <div class="why-photo">
+          <img
+            src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=85"
+            alt="Acabamento de pintura e lanterna após aplicação de PPF na Veloce Auto Studio"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/700x440/141418/D92027?text=Cabine+Veloce';"
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FAIXA ESCURA DE AUTORIDADE (INTERIOR + MANIFESTO + 3 KPIS) -->
+    <section class="authority-band" id="autoridade">
+      <div class="authority-grid">
+        <div class="authority-photo">
+          <img
+            src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=85"
+            alt="Detalhamento e proteção interna de cockpit automotivo na Veloce"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/800x600/141418/FFFFFF?text=Cockpit+Detailing';"
+          >
+        </div>
+
+        <div class="authority-copy">
+          <span class="eyebrow">SOBRE A VELOCE</span>
+          <h2 class="section-title">Mais Que Estética,<br><span>Preservação Real</span></h2>
+          <p>
+            Atendemos proprietários exigentes e concessionárias da região de Ribeirão Preto que buscam proteger carros zero km na saída da loja ou restaurar o brilho original de veículos esportivos e SUVs.
+          </p>
+          <div>
+            <button type="button" class="btn btn-red btn-sm" id="auth-cta-btn">Falar com Especialista</button>
+          </div>
+        </div>
+
+        <div class="authority-kpis">
+          <div class="kpi-item">
+            <strong>1.400<em>+</em></strong>
+            <span>Carros protegidos</span>
+          </div>
+          <div class="kpi-item">
+            <strong>4.9<em>/5</em></strong>
+            <span>Nota no Google SP</span>
+          </div>
+          <div class="kpi-item">
+            <strong>10<em> anos</em></strong>
+            <span>Garantia em PPF</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. AVALIAÇÕES NO FUNDO CLARO + BANNER ESCURO CTA FINAL -->
+    <section class="reviews-section" id="avaliacoes">
+      <div class="container">
+        <span class="eyebrow">DEPOIMENTOS VERIFICADOS</span>
+        <h2 class="section-title">O Que Dizem Nossos <span>Clientes</span></h2>
+
+        <div class="reviews-grid">
+          <article class="review-card">
+            <div>
+              <div class="review-stars" aria-label="5 de 5 estrelas">★★★★★</div>
+              <p class="review-text" style="margin-top: 10px;">
+                “Tirei meu Porsche Macan da concessionária direto no guincho para a Veloce aplicar PPF Frontal + Vitrificação. Acabamento invisível nas dobras, impossível dizer que tem película.”
+              </p>
+            </div>
+            <p class="review-author"><strong>Ricardo B.</strong> &middot; Porsche Macan &middot; Jardim Botânico</p>
+          </article>
+
+          <article class="review-card">
+            <div>
+              <div class="review-stars" aria-label="5 de 5 estrelas">★★★★★</div>
+              <p class="review-text" style="margin-top: 10px;">
+                “Coloquei a película nanocerâmica em todos os vidros da minha SW4. No calor de Ribeirão Preto fez uma diferença absurda na cabine e manteve visibilidade perfeita à noite.”
+              </p>
+            </div>
+            <p class="review-author"><strong>Marcelo T.</strong> &middot; Toyota SW4 &middot; Nova Aliança</p>
+          </article>
+
+          <article class="review-card">
+            <div>
+              <div class="review-stars" aria-label="5 de 5 estrelas">★★★★★</div>
+              <p class="review-text" style="margin-top: 10px;">
+                “Fiz o envelopamento Satin Black + chrome delete no meu Audi A3. Transparência total no prazo, me enviaram vídeo diário da cabine e o carro virou outro.”
+              </p>
+            </div>
+            <p class="review-author"><strong>Lucas V.</strong> &middot; Audi A3 &middot; Fiúsa</p>
+          </article>
+        </div>
+
+        <!-- Banner Escuro CTA Final -->
+        <div class="cta-banner">
+          <div>
+            <span class="eyebrow" style="margin-bottom: 6px;">ATENDIMENTO EXCLUSIVO</span>
+            <h2>Pronto para Proteger Seu Carro?</h2>
+            <p>Simule agora o investimento exato para o seu modelo e agende uma avaliação presencial na Av. Fiúsa.</p>
+          </div>
+          <div class="cta-banner-right">
+            <span class="cta-contact-item">(16) 99785-4410</span>
+            <button type="button" class="btn btn-red" id="banner-cta-btn">Simular no WhatsApp &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. RODAPÉ & HORÁRIOS (RIBEIRÃO PRETO - SP) -->
+  <footer class="site-footer" id="horarios">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand" style="margin-bottom: 14px;">
+            <span class="brand-slash" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 20L12 4h5L9 20H4zm9 0l5-10h3l-5 10h-3z"/></svg>
+            </span>
+            <span class="brand-text">Veloce<span>Studio</span></span>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--muted-dark); line-height: 1.65; margin-bottom: 16px;">
+            Av. Professor João Fiúsa, 1890<br>
+            Jardim Botânico &middot; Ribeirão Preto, SP &middot; CEP 14024-250<br>
+            WhatsApp: (16) 99785-4410
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a href="https://www.google.com/maps/search/?api=1&query=Av.+Professor+Joao+Fiusa+1890+Ribeirao+Preto+SP" target="_blank" rel="noopener noreferrer" class="btn btn-red btn-sm">Google Maps</a>
+            <button type="button" class="btn btn-outline-light btn-sm" id="copy-addr-btn">Copiar Endereço</button>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Horário da Cabine (SP)</h4>
+          <ul class="hours-list" id="hours-list"></ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Serviços Certificados</h4>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.84rem; color: var(--muted-dark);">
+            <li><a href="#servicos">PPF Frontal &amp; Full Body</a></li>
+            <li><a href="#servicos">Vitrificação Cerâmica 9H</a></li>
+            <li><a href="#servicos">Envelopamento &amp; Chrome Delete</a></li>
+            <li><a href="#servicos">Películas Nanocerâmicas IR</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 VELOCE AUTO STUDIO &middot; RIBEIRÃO PRETO, SP</span>
+        <span>ORÇAMENTO DIRETO NO WHATSAPP &middot; AMERICA/SAO_PAULO</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MODAL DE SIMULAÇÃO & AGENDAMENTO DE AVALIAÇÃO (<dialog>)
+       ======================================================================== -->
+  <dialog class="quote-dialog" id="quote-dialog" aria-labelledby="qd-title">
+    <div class="qd-shell">
+      <div class="qd-head">
+        <div>
+          <span class="mono" style="font-size: 0.65rem; color: #FF7B80; text-transform: uppercase;">SIMULADOR VELOCE &middot; RIBEIRÃO PRETO</span>
+          <h3 id="qd-title">Simular &amp; Agendar Box</h3>
+        </div>
+        <button type="button" class="qd-close" id="qd-close" aria-label="Fechar">&times;</button>
+      </div>
+
+      <div class="qd-body">
+        <!-- Vista 1: Formulário -->
+        <div id="qd-form-view" style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label class="m-label" for="m-size">Porte do veículo</label>
+              <select id="m-size" class="m-input">
+                <option value="hatch">Hatch / Compacto</option>
+                <option value="sedan">Sedan / Cupê</option>
+                <option value="suv">SUV / Crossover</option>
+                <option value="esportivo">Esportivo / Picape</option>
+              </select>
+            </div>
+            <div>
+              <label class="m-label" for="m-service">Serviço principal</label>
+              <select id="m-service" class="m-input"></select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label class="m-label" for="m-name">Seu nome *</label>
+              <input type="text" id="m-name" class="m-input" placeholder="Ex: Henrique Costa">
+            </div>
+            <div>
+              <label class="m-label" for="m-car">Modelo e ano *</label>
+              <input type="text" id="m-car" class="m-input" placeholder="Ex: BMW X1 2025">
+            </div>
+          </div>
+
+          <div>
+            <span class="m-label">Proteções complementares (opcional)</span>
+            <div class="addon-stack" id="m-addons"></div>
+          </div>
+
+          <div>
+            <div class="m-label">
+              <span>Data &amp; Horário para avaliação / entrada</span>
+              <button type="button" id="reset-locks-btn" style="background:none;border:none;color:var(--ink-soft);font-size:0.66rem;text-transform:none;text-decoration:underline;">Resetar teste</button>
+            </div>
+            <div class="slots-grid" id="m-dates" style="margin-bottom: 8px;"></div>
+            <div class="slots-grid" id="m-slots"></div>
+          </div>
+        </div>
+
+        <!-- Vista 2: Mensagem Pronta para o WhatsApp -->
+        <div id="qd-result-view" style="display: none; flex-direction: column; gap: 12px;">
+          <span class="mono" style="font-size: 0.72rem; font-weight: 700; color: var(--green); text-transform: uppercase;">
+            &#10003; Horário pré-reservado na cabine
+          </span>
+          <p style="font-size: 0.83rem; color: var(--ink-soft);">
+            Confira o resumo da sua simulação abaixo e clique para enviar direto no WhatsApp da Veloce Auto Studio:
+          </p>
+          <div class="wa-copy-box" id="wa-copy-box"></div>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-red" id="send-wa-link" style="width: 100%;">
+            Enviar Orçamento no WhatsApp &rarr;
+          </a>
+          <button type="button" class="btn btn-outline-dark btn-sm" id="copy-wa-btn" style="width: 100%;">Copiar Mensagem</button>
+          <button type="button" class="btn btn-outline-dark btn-sm" id="back-form-btn" style="width: 100%;">&larr; Alterar Simulação</button>
+        </div>
+      </div>
+
+      <div class="qd-foot" id="qd-foot">
+        <div class="qd-total">
+          <span class="mono" style="font-size: 0.74rem; color: var(--ink-soft);" id="m-meta-txt">Prazo: 2 dias</span>
+          <strong id="m-total-txt">R$ 0</strong>
+        </div>
+        <p id="m-err" style="font-size: 0.76rem; font-weight: 600; color: var(--red); min-height: 1.15em; margin-bottom: 6px;" role="status"></p>
+        <button type="button" class="btn btn-red" id="m-confirm-btn" style="width: 100%;">
+          Reservar Avaliação &amp; Enviar no WhatsApp &rarr;
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. DADOS — VELOCE AUTO STUDIO (RIBEIRÃO PRETO - SP)
+         ======================================================================== */
+      const WA_NUMBER = '5516997854410';
+      const STORAGE_KEY = 'veloce_auto_a2_locks_v1';
+
+      const SIZES = {
+        hatch:     { label: 'Hatch / Compacto',  mult: 1.00 },
+        sedan:     { label: 'Sedan / Cupê',      mult: 1.12 },
+        suv:       { label: 'SUV / Crossover',   mult: 1.25 },
+        esportivo: { label: 'Esportivo / Picape', mult: 1.38 }
+      };
+
+      const SERVICES = [
+        {
+          id: 'ppf-frontal',
+          cat: 'ppf',
+          tag: 'Garantia 10 anos',
+          name: 'PPF Frontal Completo',
+          basePrice: 4900,
+          duration: '2 dias',
+          desc: 'Película TPU autorregenerativa no para-choque, capô, para-lamas, faróis e retrovisores com recorte digital.',
+          img: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'vitrificacao-9h',
+          cat: 'vitrificacao',
+          tag: 'Mais pedido',
+          name: 'Vitrificação Cerâmica 9H',
+          basePrice: 1490,
+          duration: '2 dias',
+          desc: 'Correção de pintura em 2 etapas + dupla camada cerâmica hidrofóbica com garantia certificada de 3 anos.',
+          img: 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'envelopamento',
+          cat: 'envelopamento',
+          tag: 'Personalização',
+          name: 'Envelopamento Premium',
+          basePrice: 5400,
+          duration: '4 dias',
+          desc: 'Mudança total de cor (Satin, Fosco ou Metálico) com vinil cast importado removível sem afetar a pintura original.',
+          img: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'nanoceramica',
+          cat: 'pelicula',
+          tag: 'Rejeição 92% IR',
+          name: 'Película Nanocerâmica IR',
+          basePrice: 1180,
+          duration: '4 horas',
+          desc: 'Máximo bloqueio térmico contra o calor do interior paulista com altíssima nitidez noturna e proteção UV 99%.',
+          img: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'ppf-full',
+          cat: 'ppf',
+          tag: 'Proteção Total',
+          name: 'PPF Full Body (Carro Inteiro)',
+          basePrice: 13800,
+          duration: '5 dias',
+          desc: 'Blindagem transparente de 100% da lataria contra pedriscos, arranhões e dejetos em versão Gloss ou Stealth Fosco.',
+          img: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'chrome-delete',
+          cat: 'envelopamento',
+          tag: 'Visual Black',
+          name: 'Chrome Delete & Pinças',
+          basePrice: 980,
+          duration: '1 dia',
+          desc: 'Acabamento Black Piano ou Satin em frisos, grade frontal, emblemas e pintura térmica personalizada das pinças.',
+          img: 'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=700&q=80'
+        }
+      ];
+
+      const ADDONS = [
+        { id: 'ppf-quinas', name: 'PPF em quinas de portas, maçanetas e colunas Black Piano', price: 690 },
+        { id: 'vidros-9h',  name: 'Vitrificação hidrofóbica em todos os vidros', price: 280 },
+        { id: 'rodas-9h',   name: 'Vitrificação de rodas e pinças de freio', price: 420 },
+        { id: 'couro-prot', name: 'Impermeabilização e proteção UV de bancos de couro', price: 390 }
+      ];
+
+      const SLOTS = ['08:30', '10:30', '13:30', '15:30', '17:00'];
+
+      const SCHEDULE = [
+        { day: 1, label: 'Segunda-feira', open: 8,   close: 18.5, text: '08h00 – 18h30' },
+        { day: 2, label: 'Terça-feira',   open: 8,   close: 18.5, text: '08h00 – 18h30' },
+        { day: 3, label: 'Quarta-feira',  open: 8,   close: 18.5, text: '08h00 – 18h30' },
+        { day: 4, label: 'Quinta-feira',  open: 8,   close: 18.5, text: '08h00 – 18h30' },
+        { day: 5, label: 'Sexta-feira',   open: 8,   close: 18.5, text: '08h00 – 18h30' },
+        { day: 6, label: 'Sábado',        open: 8.5, close: 13.5, text: '08h30 – 13h30' },
+        { day: 0, label: 'Domingo',       open: null, close: null, text: 'Fechado' }
+      ];
+
+      /* ========================================================================
+         2. UTILITÁRIOS (AMERICA/SAO_PAULO, PREÇO & STORAGE)
+         ======================================================================== */
+      function formatBRL(v) {
+        return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+      }
+
+      function calcPrice(basePrice, sizeKey) {
+        const mult = SIZES[sizeKey] ? SIZES[sizeKey].mult : 1;
+        return Math.round((basePrice * mult) / 10) * 10;
+      }
+
+      function getSpNow() {
+        try {
+          const now = new Date();
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Sao_Paulo',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+          }).formatToParts(now);
+          const m = {};
+          parts.forEach(p => { m[p.type] = p.value; });
+          const dMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+          return {
+            year: parseInt(m.year, 10),
+            month: parseInt(m.month, 10) - 1,
+            day: parseInt(m.day, 10),
+            weekday: dMap[m.weekday] ?? now.getDay(),
+            hour: parseInt(m.hour, 10) || 0,
+            minute: parseInt(m.minute, 10) || 0
+          };
+        } catch (e) {
+          const now = new Date();
+          return { year: now.getFullYear(), month: now.getMonth(), day: now.getDate(), weekday: now.getDay(), hour: now.getHours(), minute: now.getMinutes() };
+        }
+      }
+
+      const spNow = getSpNow();
+
+      function buildUpcomingDays() {
+        const list = [];
+        const base = new Date(spNow.year, spNow.month, spNow.day);
+        const wds = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+        let i = 0;
+        while (list.length < 6 && i < 15) {
+          const d = new Date(base);
+          d.setDate(base.getDate() + i);
+          i++;
+          if (d.getDay() === 0) continue;
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          list.push({
+            key,
+            label: `${wds[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
+          });
+        }
+        return list;
+      }
+
+      const upcomingDays = buildUpcomingDays();
+      const firstDayKey = upcomingDays[0] ? upcomingDays[0].key : '2026-12-21';
+      const DEFAULT_LOCKS = [`${firstDayKey}|08:30`, `${firstDayKey}|15:30`];
+
+      function loadLocks() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (Array.isArray(raw)) return new Set(raw);
+        } catch (e) {}
+        return new Set(DEFAULT_LOCKS);
+      }
+
+      function saveLocks(set) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+      }
+
+      function copySafe(text, btn, originalLabel) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          btn.textContent = 'Copiado ✓';
+          setTimeout(() => { btn.textContent = originalLabel; }, 1800);
+        } catch (e) {
+          btn.textContent = 'Erro ao copiar';
+          setTimeout(() => { btn.textContent = originalLabel; }, 1800);
+        }
+      }
+
+      /* ========================================================================
+         3. ESTADO
+         ======================================================================== */
+      const state = {
+        activeCat: 'todos',
+        finderSize: 'sedan',
+        modalSize: 'sedan',
+        modalServiceId: 'ppf-frontal',
+        modalFinish: 'Brilho Espelhado (Gloss)',
+        modalAddons: new Set(),
+        modalDateKey: firstDayKey,
+        modalSlot: '10:30',
+        locks: loadLocks()
+      };
+
+      /* ========================================================================
+         4. RENDERIZAÇÃO
+         ======================================================================== */
+      function renderLiveAndHours() {
+        const today = SCHEDULE.find(s => s.day === spNow.weekday);
+        const dec = spNow.hour + spNow.minute / 60;
+        const isOpen = today && today.open !== null && dec >= today.open && dec < today.close;
+
+        document.getElementById('live-dot').classList.toggle('is-open', Boolean(isOpen));
+        document.getElementById('live-text').textContent = isOpen
+          ? 'Cabine aberta · Av. Fiúsa'
+          : 'Cabine fechada · Simule online';
+
+        document.getElementById('hours-list').innerHTML = SCHEDULE.map(r => {
+          const isToday = r.day === spNow.weekday;
+          return `
+            <li class="hours-row ${isToday ? 'is-today' : ''}">
+              <span>${r.label}${isToday ? '<span class="today-tag">Hoje</span>' : ''}</span>
+              <span class="mono">${r.text}</span>
+            </li>
+          `;
+        }).join('');
+      }
+
+      function renderFinderSelect() {
+        document.getElementById('finder-service').innerHTML = SERVICES.map(s =>
+          `<option value="${s.id}">${s.name} (a partir de ${formatBRL(s.basePrice)})</option>`
+        ).join('');
+      }
+
+      function renderFeaturedCards() {
+        const list = state.activeCat === 'todos'
+          ? SERVICES.slice(0, 4)
+          : SERVICES.filter(s => s.cat === state.activeCat);
+
+        document.getElementById('featured-grid').innerHTML = list.map(s => {
+          const price = calcPrice(s.basePrice, state.finderSize);
+          return `
+            <button type="button" class="showcase-card" data-open-service="${s.id}">
+              <div class="showcase-card__media">
+                <img
+                  src="${s.img}"
+                  alt="${s.name} na Veloce Auto Studio em Ribeirão Preto"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/640x400/141418/D92027?text=${encodeURIComponent(s.name)}';"
+                >
+                <span class="showcase-card__tag">${s.tag}</span>
+              </div>
+              <div class="showcase-card__body">
+                <div>
+                  <h3 class="showcase-card__name">${s.name}</h3>
+                  <p class="showcase-card__desc">${s.desc}</p>
+                </div>
+                <div class="showcase-card__foot">
+                  <div class="showcase-card__price">
+                    <span>${SIZES[state.finderSize].label} &middot; ${s.duration}</span>
+                    <strong>${formatBRL(price)}</strong>
+                  </div>
+                  <span class="arrow-circle" aria-hidden="true">&rarr;</span>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderModal() {
+        document.getElementById('m-size').value = state.modalSize;
+        document.getElementById('m-service').innerHTML = SERVICES.map(s => {
+          const p = calcPrice(s.basePrice, state.modalSize);
+          return `<option value="${s.id}" ${s.id === state.modalServiceId ? 'selected' : ''}>${s.name} — ${formatBRL(p)}</option>`;
+        }).join('');
+
+        document.getElementById('m-addons').innerHTML = ADDONS.map(a => `
+          <label class="addon-opt">
+            <span style="display: flex; align-items: center; gap: 9px;">
+              <input type="checkbox" value="${a.id}" data-m-addon ${state.modalAddons.has(a.id) ? 'checked' : ''}>
+              <span>${a.name}</span>
+            </span>
+            <span class="mono" style="color: var(--red); font-size: 0.76rem; font-weight: 600;">+ ${formatBRL(a.price)}</span>
+          </label>
+        `).join('');
+
+        document.getElementById('m-dates').innerHTML = upcomingDays.map(d => `
+          <button type="button" class="slot-chip ${d.key === state.modalDateKey ? 'is-selected' : ''}" data-m-date="${d.key}">
+            ${d.label}
+          </button>
+        `).join('');
+
+        if (state.modalSlot && state.locks.has(`${state.modalDateKey}|${state.modalSlot}`)) {
+          state.modalSlot = null;
+        }
+
+        document.getElementById('m-slots').innerHTML = SLOTS.map(s => {
+          const locked = state.locks.has(`${state.modalDateKey}|${s}`);
+          const active = state.modalSlot === s && !locked;
+          return `
+            <button type="button" class="slot-chip ${active ? 'is-selected' : ''}" data-m-slot="${s}" ${locked ? 'disabled' : ''}>
+              ${locked ? 'Ocupado' : s}
+            </button>
+          `;
+        }).join('');
+
+        const srv = SERVICES.find(x => x.id === state.modalServiceId) || SERVICES[0];
+        const base = calcPrice(srv.basePrice, state.modalSize);
+        let addonsSum = 0;
+        state.modalAddons.forEach(id => {
+          const a = ADDONS.find(x => x.id === id);
+          if (a) addonsSum += a.price;
+        });
+
+        document.getElementById('m-meta-txt').textContent = `Prazo em cabine: ${srv.duration}`;
+        document.getElementById('m-total-txt').textContent = formatBRL(base + addonsSum);
+      }
+
+      /* ========================================================================
+         5. MODAL & EVENTOS
+         ======================================================================== */
+      const dialog = document.getElementById('quote-dialog');
+      const formView = document.getElementById('qd-form-view');
+      const resultView = document.getElementById('qd-result-view');
+      const footView = document.getElementById('qd-foot');
+
+      function openQuoteModal(opts = {}) {
+        state.modalSize = opts.size || state.finderSize;
+        state.modalServiceId = opts.serviceId || 'ppf-frontal';
+        if (opts.finish) state.modalFinish = opts.finish;
+        state.modalAddons = new Set();
+        document.getElementById('m-err').textContent = '';
+
+        formView.style.display = 'flex';
+        footView.style.display = 'block';
+        resultView.style.display = 'none';
+        renderModal();
+        if (!dialog.open) dialog.showModal();
+      }
+
+      function initEvents() {
+        const header = document.getElementById('site-header');
+        window.addEventListener('scroll', () => {
+          header.classList.toggle('is-scrolled', window.scrollY > 24);
+        }, { passive: true });
+
+        // Mobile Drawer
+        const mobDrawer = document.getElementById('mob-drawer');
+        document.getElementById('mob-open').addEventListener('click', () => {
+          mobDrawer.classList.add('is-open');
+          mobDrawer.setAttribute('aria-hidden', 'false');
+        });
+        document.getElementById('mob-close').addEventListener('click', () => {
+          mobDrawer.classList.remove('is-open');
+          mobDrawer.setAttribute('aria-hidden', 'true');
+        });
+        document.querySelectorAll('[data-mob-link]').forEach(el => {
+          el.addEventListener('click', () => {
+            mobDrawer.classList.remove('is-open');
+            mobDrawer.setAttribute('aria-hidden', 'true');
+          });
+        });
+
+        // Barra sobreposta: trocar porte já atualiza os preços dos cards abaixo
+        document.getElementById('finder-size').addEventListener('change', e => {
+          state.finderSize = e.target.value;
+          renderFeaturedCards();
+        });
+
+        document.getElementById('finder-form').addEventListener('submit', e => {
+          e.preventDefault();
+          openQuoteModal({
+            size: document.getElementById('finder-size').value,
+            serviceId: document.getElementById('finder-service').value,
+            finish: document.getElementById('finder-finish').value
+          });
+        });
+
+        // Filtros da vitrine
+        document.getElementById('filter-pills').addEventListener('click', e => {
+          const btn = e.target.closest('[data-cat]');
+          if (!btn) return;
+          state.activeCat = btn.dataset.cat;
+          document.querySelectorAll('.filter-pill').forEach(b => b.classList.toggle('is-active', b === btn));
+          renderFeaturedCards();
+        });
+
+        // Clique em qualquer card de serviço
+        document.getElementById('featured-grid').addEventListener('click', e => {
+          const card = e.target.closest('[data-open-service]');
+          if (!card) return;
+          openQuoteModal({ serviceId: card.dataset.openService, size: state.finderSize });
+        });
+
+        // CTAs da página
+        ['header-quote-btn', 'mob-quote-btn', 'why-cta-btn', 'auth-cta-btn', 'banner-cta-btn'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('click', () => openQuoteModal());
+        });
+
+        // Modal controls
+        document.getElementById('qd-close').addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+
+        document.getElementById('m-size').addEventListener('change', e => {
+          state.modalSize = e.target.value;
+          renderModal();
+        });
+
+        document.getElementById('m-service').addEventListener('change', e => {
+          state.modalServiceId = e.target.value;
+          renderModal();
+        });
+
+        document.getElementById('m-addons').addEventListener('change', e => {
+          if (!e.target.matches('[data-m-addon]')) return;
+          if (e.target.checked) state.modalAddons.add(e.target.value);
+          else state.modalAddons.delete(e.target.value);
+          renderModal();
+        });
+
+        document.getElementById('m-dates').addEventListener('click', e => {
+          const btn = e.target.closest('[data-m-date]');
+          if (!btn) return;
+          state.modalDateKey = btn.dataset.mDate;
+          renderModal();
+        });
+
+        document.getElementById('m-slots').addEventListener('click', e => {
+          const btn = e.target.closest('[data-m-slot]');
+          if (!btn || btn.disabled) return;
+          state.modalSlot = btn.dataset.mSlot;
+          document.getElementById('m-err').textContent = '';
+          renderModal();
+        });
+
+        document.getElementById('reset-locks-btn').addEventListener('click', () => {
+          state.locks = new Set(DEFAULT_LOCKS);
+          saveLocks(state.locks);
+          state.modalSlot = '10:30';
+          renderModal();
+        });
+
+        // Confirmar simulação + travar horário
+        document.getElementById('m-confirm-btn').addEventListener('click', () => {
+          const err = document.getElementById('m-err');
+          const name = document.getElementById('m-name').value.trim();
+          const car = document.getElementById('m-car').value.trim();
+
+          if (!name || !car) {
+            err.textContent = 'Informe seu nome e o modelo/ano do veículo.';
+            return;
+          }
+          if (!state.modalSlot) {
+            err.textContent = 'Selecione um horário livre para avaliação na cabine.';
+            return;
+          }
+          err.textContent = '';
+
+          const srv = SERVICES.find(x => x.id === state.modalServiceId) || SERVICES[0];
+          const sizeObj = SIZES[state.modalSize];
+          const dayObj = upcomingDays.find(d => d.key === state.modalDateKey);
+          const base = calcPrice(srv.basePrice, state.modalSize);
+          const addonsArr = Array.from(state.modalAddons).map(id => ADDONS.find(x => x.id === id)).filter(Boolean);
+          const addonsSum = addonsArr.reduce((s, a) => s + a.price, 0);
+          const total = base + addonsSum;
+
+          state.locks.add(`${state.modalDateKey}|${state.modalSlot}`);
+          saveLocks(state.locks);
+
+          const msg = [
+            `*SIMULAÇÃO & AVALIAÇÃO — VELOCE AUTO STUDIO*`,
+            `Cliente: ${name}`,
+            `Veículo: ${car} (${sizeObj.label})`,
+            `Acabamento: ${state.modalFinish}`,
+            `------------------------------`,
+            `• Serviço: ${srv.name} — ${formatBRL(base)}`,
+            ...addonsArr.map(a => `• Complemento: ${a.name} — ${formatBRL(a.price)}`),
+            `------------------------------`,
+            `Avaliação / Box: ${dayObj ? dayObj.label : state.modalDateKey} às ${state.modalSlot}`,
+            `Prazo estimado: ${srv.duration}`,
+            `*INVESTIMENTO ESTIMADO: ${formatBRL(total)}*`
+          ].join('\n');
+
+          document.getElementById('wa-copy-box').textContent = msg;
+          document.getElementById('send-wa-link').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+
+          formView.style.display = 'none';
+          footView.style.display = 'none';
+          resultView.style.display = 'flex';
+        });
+
+        document.getElementById('back-form-btn').addEventListener('click', () => {
+          resultView.style.display = 'none';
+          formView.style.display = 'flex';
+          footView.style.display = 'block';
+          renderModal();
+        });
+
+        document.getElementById('copy-wa-btn').addEventListener('click', function () {
+          copySafe(document.getElementById('wa-copy-box').textContent, this, 'Copiar Mensagem');
+        });
+
+        document.getElementById('copy-addr-btn').addEventListener('click', function () {
+          copySafe('Av. Professor João Fiúsa, 1890 - Jardim Botânico, Ribeirão Preto - SP, 14024-250', this, 'Copiar Endereço');
+        });
+      }
+
+      // Inicialização
+      renderLiveAndHours();
+      renderFinderSelect();
+      renderFeaturedCards();
+      initEvents();
+    })();
+  </script>
+</body>
+</html>
